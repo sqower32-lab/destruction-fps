@@ -16,7 +16,7 @@ export const MATCH={
   snip:{t:'Tylko snajperki',g:[25,50,100],d:25,u:'zabójstw'},pist:{t:'Tylko pistolety',g:[25,50,100,200],d:50,u:'zabójstw'},
   team:{t:'Drużynowy',g:[25,50,100,200,500],d:50,u:'zabójstw'},ffa:{t:'Każdy na każdego',g:[25,50,100],d:50,u:'zabójstw'},
   tags:{t:'Nieśmiertelniki',g:[25,50,100,200,500],d:50,u:'punktów',col:'Zeb.'},dom:{t:'Dominacja',g:[100,200,500],d:200,u:'punktów',col:'Przej.'},conq:{t:'Podbój',g:[100,200,500],d:200,u:'biletów',col:'Przej.'},bomb:{t:'Bomba',g:[10],d:10,u:'wygranych rund',col:'Bomba'},
-  duel:{t:'Arena 1 na 1',g:[15,30,50],d:30,u:'punktów',col:'Areny'}};
+  obr:{t:'Fale',g:[5,10,15],d:10,u:'fal'},duel:{t:'Arena 1 na 1',g:[15,30,50],d:30,u:'punktów',col:'Areny'}};
 // tryb z własną mapą
 export const OWNMAP={duel:'arenki'};
 export const isMatch=m=>m in MATCH;
@@ -264,5 +264,27 @@ class Conq extends Dom{
   killed(v){if(this.a.done)return;const t=this.a.team;t[v.team]=Math.max(0,t[v.team]-1)}
   tally(dt){this.acc[0]=this.acc[1]=0;const c=[0,1].map(t=>this.z.filter(z=>z.own===t).length),d=c[0]-c[1];this.lose_=d>0?1:d<0?0:-1;if(d&&!this.a.done&&(this.dr+=dt*Math.abs(d)/2.8)>=1){this.dr--;const t=d>0?1:0;this.a.team[t]=Math.max(0,this.a.team[t]-1)}const L=[0,1].map(t=>this.a.team[t]<=this.a.goal*.15);if(L[0]&&!this.w0){this.w0=1;this.g.ui.banner('Kończą się nam bilety','Przejmijcie więcej punktów')}if(L[1]&&!this.w1){this.w1=1;this.g.ui.banner('Wróg traci ostatnie bilety','Trzymajcie punkty')}}
 }
+// ---------------------------------------------------------------- Obrona we wspólnej grze: wszyscy gracze razem, a wrogowie przychodzą falami
+// Wspólne życia: każda śmierć zabiera jedno, odparta fala dodaje po jednym na gracza. Bez żyć czeka się do następnej fali.
+class Waves extends Mode{
+  constructor(a){super(a);this.nt=a.nt;this.n=0;this.gap=6;this.rest=0;this.el=0;this.lives=3*this.hum().length}
+  hum(){return[this.a.you,...this.a.bots].filter(x=>x.team===0&&(x.me||x.hu))}
+  get left(){return this.gap>0?this.gap:this.el}
+  zs_(){return['w',this.n,this.rest,Math.round(Math.max(0,this.gap)*10),this.lives]}
+  // wróg wraca dopiero z nową falą, a gracz tylko wtedy, gdy zostały życia
+  may(b){return b.team!==1||!!b.go}
+  back(){return this.ok!==false}
+  killed(v){if(v.me)this.ok=this.lives>0;if(this.nt?.guest)return;if(v.team===1){v.go=0;this.rest=Math.max(0,this.rest-1)}else if(v.me||v.hu)this.lives=Math.max(0,this.lives-1)}
+  quit(){}
+  wave(n){const g=this.g;this.n=n;this.gap=0;this.el=0;g.ui.banner('Fala '+n,this.rest?`${this.rest} przeciwników`:'Nadchodzą');g.audio.uiTick(520);if(!g.pl.alive&&this.a.dead!==0||this.ok===false){this.ok=true;if(!g.pl.alive)this.a.spawnMe()}}
+  clear(){const g=this.g;g.wp.refill();g.earn(PAY.round,'obj');g.audio.chime(1);if(this.n<this.a.goal)g.ui.banner(`Fala ${this.n} odparta`,'Amunicja uzupełniona, zaraz następna')}
+  update(dt){const g=this.g,a=this.a,N=this.nt,Z=N?.guest&&N.zs?.[0]==='w'?N.zs:null;if(this.gap<=0)this.el+=dt;
+    if(N?.guest){if(Z&&Z!==this.lz){this.lz=Z;this.rest=Z[2];this.lives=Z[4];const gp=Z[3]/10;if(Z[1]!==this.n)this.wave(Z[1]);if(gp>0&&this.gap<=0&&this.n)this.clear();this.gap=gp}}
+    else if(this.gap>0){if((this.gap-=dt)<=0){const H=this.hum().length,L=a.bots.filter(b=>b.team===1),k=Math.min(L.length,Math.max(3,Math.round((2+(this.n+1)*1.6)*(g.ai.diff.count||1)*(.55+.45*H))));L.sort(()=>Math.random()-.5).forEach((b,i)=>{b.go=i<k?1:0;b.t=.2+i*.45});this.rest=k;this.wave(this.n+1)}}
+    else if(this.n&&!this.rest){a.team[0]=this.n;this.lives+=this.hum().length;this.gap=8;this.clear();N?.score()}
+    else if(!this.lives&&this.hum().every(x=>x.me?!g.pl.alive:!x.e?.alive)){if((this.end_=(this.end_||0)+dt)>2.5){a.team[1]=a.goal;N?.score()}}else this.end_=0;
+    if((this.ut=(this.ut||0)-dt)<=0){this.ut=.25;$('mpos').textContent=this.gap>0?`Fala ${this.n+1} z ${a.goal} za chwilę, życia ${this.lives}`:`Fala ${this.n} z ${a.goal}, wrogów ${this.rest}, życia ${this.lives}`}
+    if(!g.pl.alive&&this.ok===false)$('rsp').textContent='Wracasz z następną falą'}
+}
 const Duel=duelClass(Mode);
-export const makeMode=(m,a)=>m==='duel'?new Duel(a):m==='conq'?new Conq(a):m==='tags'?new Tags(a):m==='dom'?new Dom(a):m==='bomb'?new Bomb(a):null;
+export const makeMode=(m,a)=>m==='obr'?new Waves(a):m==='duel'?new Duel(a):m==='conq'?new Conq(a):m==='tags'?new Tags(a):m==='dom'?new Dom(a):m==='bomb'?new Bomb(a):null;

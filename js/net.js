@@ -13,9 +13,9 @@ import {Link,NETV} from './room.js';
 import {clamp,lerp,rnd,pick,angDiff,TAU} from './util.js';
 import {VNet} from './vnet.js';
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),$=i=>document.getElementById(i),num=(x,a,b)=>Number.isFinite(x)?clamp(x,a,b):0;
-export const NMODE=['team','dom','ffa','duel','conq','bomb','tags','snip','pist'],MAXH=10;
+export const NMODE=['team','dom','ffa','duel','conq','bomb','tags','obr','snip','pist'],MAXH=10;
 const solo=m=>m==='ffa'||m==='duel';   // każdy gra na siebie
-const VH=['team','dom','ffa','conq','tags'];   // tryby, w których mogą jeździć pojazdy
+const VH=['team','dom','ffa','conq','tags','obr'];   // tryby, w których mogą jeździć pojazdy
 export const hasVeh=(m,map)=>VH.includes(m)&&!!MAPS[map]?.veh?.length;
 const F={cr:1,aim:2,sl:4,air:8,tor:16,rel:32,veh:64},S1=50,TICK=50;
 // --- zapis dwójkowy w tekście ---
@@ -58,8 +58,8 @@ export class Net{
 
   // ================= lobby =================
   // ustawienia meczu, które gospodarz pokazuje innym
-  offer(){const s=this.g.set,m=NMODE.includes(s.nmode)?s.nmode:'team',ffa=solo(m),map=MAPS[s.map]&&!MAPS[s.map].hid?s.map:'kompleks';let b=(m==='bomb'?[0,2,5,6]:[0,5,10,15]).includes(s.nbots)?s.nbots:5;const vs=!!s.nvs,hc=this.guests.size+1,hn=vs?Math.ceil(hc/2):hc;if(b>10&&!MAPS[map].big)b=10;if(m==='bomb'){const w=Math.min(6,hn);if(b&&b<w)b=[2,5,6].find(x=>x>=w)}else if(b===5&&!ffa&&hn>=10)b=10;if(m==='duel'&&b)b=5;if(!ffa&&!vs&&!b)b=5;if((m==='dom'||m==='conq')&&!b&&!vs)b=5;const G=this.goals(m,b);return{m,map,b,vs,hn,vh:hasVeh(m,map)&&s.nveh!==0?1:0,goal:G.includes(s.ngoal)?s.ngoal:G[b?1:0],df:s.diff}}
-  goals(m,b){return m==='bomb'?[10]:m==='duel'?b?[15,30,50]:[5,10,20]:m==='dom'||m==='conq'?[50,100,200]:b?[25,50,100]:[10,20,30]}
+  offer(){const s=this.g.set,m=NMODE.includes(s.nmode)?s.nmode:'team',ffa=solo(m),map=MAPS[s.map]&&!MAPS[s.map].hid?s.map:'kompleks';let b=(m==='bomb'?[0,2,5,6]:[0,5,10,15]).includes(s.nbots)?s.nbots:5;const vs=!!s.nvs&&m!=='obr',hc=this.guests.size+1,hn=vs?Math.ceil(hc/2):hc;if(b>10&&!MAPS[map].big)b=10;if(m==='obr')b=hc>4?18:12;else if(m==='bomb'){const w=Math.min(6,hn);if(b&&b<w)b=[2,5,6].find(x=>x>=w)}else if(b===5&&!ffa&&hn>=10)b=10;if(m==='duel'&&b)b=5;if(!ffa&&!vs&&!b)b=5;if((m==='dom'||m==='conq')&&!b&&!vs)b=5;const G=this.goals(m,b);return{m,map,b,vs,hn,vh:hasVeh(m,map)&&s.nveh!==0?1:0,goal:G.includes(s.ngoal)?s.ngoal:G[b?1:0],df:s.diff}}
+  goals(m,b){return m==='bomb'?[10]:m==='obr'?[5,10,15]:m==='duel'?b?[15,30,50]:[5,10,20]:m==='dom'||m==='conq'?[50,100,200]:b?[25,50,100]:[10,20,30]}
   open(){this.g.ui.show('net');this.people()}
   async create(){this.quitJoin();const R=this.L.rtc;if(R&&!(R.isHost&&R.code)){if(R.busy)return;R.busy=1;this.view?.();try{await R.host()}catch(e){R.busy=0;this.note='Nie udało się połączyć z serwerem, który przedstawia graczy. Spróbuj jeszcze raz';this.view?.();return}R.busy=0}this.hosting=true;this.say()}
   // dołączenie kodem z linku (tylko poza claude.ai)
@@ -79,10 +79,10 @@ export class Net{
   // ================= start =================
   // gospodarz układa skład: ludzie, a resztę miejsc zajmują boty
   roster(o){const ffa=solo(o.m),H=[this.L.me,...this.guests],N_=NAMES.slice().sort(()=>Math.random()-.5),used=new Set(H.map(h=>h===this.L.me?this.g.set.nick:this.nameOf(h))),O=ONLY[o.m],K=O?[O[0],O[0],O.at(-1)]:['rifle','smg','rifle','smg','shotgun'],P=H.map((h,i)=>[h===this.L.me?this.g.set.nick:this.nameOf(h),ffa?i:o.vs?i%2:0,O?O[0]:'rifle',h]);const name=()=>{let n;do n=N_.pop()||'Bot';while(used.has(n));return n};
-    if(ffa){const T=o.m==='duel'?o.b?10:P.length+P.length%2:o.b?ffaOf(o.b):P.length;while(P.length<T)P.push([name(),P.length,K[P.length%K.length],0])}else{const c=[0,0];for(const p of P)c[p[1]]++;const n=Math.max(o.b,...c);for(const t of[0,1])if(o.b)for(let i=0;c[t]<n;i++,c[t]++)P.push([name(),t,K[i%K.length],0])}return P}
+    if(ffa){const T=o.m==='duel'?o.b?10:P.length+P.length%2:o.b?ffaOf(o.b):P.length;while(P.length<T)P.push([name(),P.length,K[P.length%K.length],0])}else if(o.m==='obr'){for(let i=0;i<o.b;i++)P.push([name(),1,K[i%K.length],0])}else{const c=[0,0];for(const p of P)c[p[1]]++;const n=Math.max(o.b,...c);for(const t of[0,1])if(o.b)for(let i=0;c[t]<n;i++,c[t]++)P.push([name(),t,K[i%K.length],0])}return P}
   async startHost(){const g=this.g;if(g.busy||!this.guests.size)return;const o=this.offer(),P=this.roster(o),ffa=solo(o.m),n=ffa?(o.b||5):Math.max(1,P.filter(p=>p[1]===0).length,P.filter(p=>p[1]===1).length);
     // czas meczu: jak w grze solo, a w pojedynku bez botów 45 s na punkt, najwyżej kwadrans
-    const time=o.m==='dom'?o.goal*2.2+90:o.m==='conq'?o.goal*2.6+240:o.b?o.goal*(ffa?11:7.2*Math.sqrt(5/n))+60:Math.min(900,o.goal*45+60);
+    const time=o.m==='obr'?3600:o.m==='dom'?o.goal*2.2+90:o.m==='conq'?o.goal*2.6+240:o.b?o.goal*(ffa?11:7.2*Math.sqrt(5/n))+60:Math.min(900,o.goal*45+60);
     this.L.need=new Set(this.guests);for(const id of this.guests)this.L.add(id);this.role='host';this.rd=new Set();const cfg={...o,mid:++this.mid,n,time:Math.round(time/30)*30,P};this.begin(cfg);this.L.send(['go',cfg]);this.say();await this.play()}
   begin(cfg){this.awake(1);this.reset();this.cfg=cfg;this.on=true;this.ready=false;this.st_=null;this.pid=cfg.P.findIndex(p=>p[3]===this.L.me);this.myT=cfg.P[this.pid][1];this.pf={};this.hostId=cfg.P[0][3];
     // ustawienia gracza wracają po meczu, więc zapis ich nie nadpisze
