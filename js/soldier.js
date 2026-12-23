@@ -1,0 +1,95 @@
+// Żołnierz: warianty wyglądu, automat animacji (kierunki ruchu, skok, ślizg, odrzut, trafienia), dłonie na broni, śmierć z klipu lub ragdoll.
+import * as THREE from 'three';
+import {A} from './assets.js';
+import {M,U} from './render.js';
+import {GRP} from './config.js';
+import {clamp,lerp,damp,smooth,rnd,angDiff} from './util.js';
+import {initSkel,Pose,B,PA,ID,REST,INV,LIMB,UP,GRIP} from './skel.js';
+const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),Q=()=>new THREE.Quaternion(),X=V(1,0,0),Y=V(0,1,0),Z=V(0,0,1);
+export const initSoldier=initSkel;
+// podchwyt lewej dłoni i dosunięcie kolby do barku dla każdej broni (układ broni: x do przodu, y w górę, z w prawo)
+const HOLD={dmr:[.030,-.006,0],revolver:[-.262,-.066,.022],coil:[-.030,-.004,0],rifle:[0,0,0],smg:[-.045,-.004,0],shotgun:[.030,-.008,0],lmg:[.040,-.012,0],sniper:[.020,-.004,0],pistol:[-.262,-.062,.022]};
+const SIDE={pistol:1,revolver:1};
+const butt=k=>{const g=A.wpn[k].geo.low||A.wpn[k].geo.body;g.boundingBox||g.computeBoundingBox();return g.boundingBox.min.x};
+const I4=new THREE.Matrix4();
+export class Soldier{
+  constructor(scene,kind,team=1,look){this.scene=scene;this.kind=kind;this.team=team;this.root=new THREE.Group();this.bones=B.map(b=>{const o=new THREE.Bone();o.position.set(...b.o);return o});B.forEach((b,i)=>b.p>=0?this.bones[b.p].add(this.bones[i]):this.root.add(this.bones[i]));this.sk=new THREE.Skeleton(this.bones,INV);{const k=this.sk,u=k.update.bind(k);k.update=()=>{if(k.tk!==U.tick){k.tk=U.tick;u()}}}   // macierze kości liczone raz na klatkę, nie osobno dla cienia i obrazu
+
+    // ciężki pancerz nosi strzelbę; reszta różni się głową i oporządzeniem
+    const r=Math.random();this.look=look||(kind==='shotgun'?'heavy':team===0?(r<.35?'cap':'face'):(r<.22?'cap':r<.36?'face':'mask'));const sp=this.sp=Soldier.suit&&A.suit,g=A.soldier.geo[sp?'space':this.look],mt=(sp?M.spaceT:M.team)[team];this.hi=new THREE.SkinnedMesh(g.hi,mt);this.lo=new THREE.SkinnedMesh(g.lo,mt);for(const m of[this.hi,this.lo]){m.bind(this.sk,new THREE.Matrix4());m.frustumCulled=false;m.boundingSphere=BS;m.layers.set(2);this.root.add(m)}
+    // skafander: hełm, plecak i opaski na tych samych kościach
+    if(sp){const s=this.su=new THREE.SkinnedMesh(sp[team],M.suit);s.bind(this.sk,new THREE.Matrix4());s.frustumCulled=false;s.boundingSphere=BS;s.layers.set(2);this.root.add(s)}
+    this.gun=new THREE.Mesh(A.wpn[kind].geo.low||A.wpn[kind].geo.body,M.gun[kind]);this.gun.layers.set(2);this.root.add(this.gun);scene.add(this.root);
+    // żołnierz, którego nie widać ani w obrazie, ani w cieniu, nie potrzebuje macierzy 40 kości
+    {const r=this.root,up=r.updateMatrixWorld;r.updateMatrixWorld=f=>{if(this.ly===5&&!f&&!this.rag){r.updateMatrix();r.matrixWorld.multiplyMatrices(r.parent?.matrixWorld||I4,r.matrix);return}up.call(r,f)}}
+    this.ps=new Pose();this.old=new Pose();this.q=this.ps.q;this.w=this.ps.w;this.p=this.ps.p;this.sd=SIDE[kind];this.pull=butt('rifle')-butt(kind);this.hold=V(...(HOLD[kind]||HOLD.rifle));
+    this.ph=Math.random();this.t=Math.random()*9;this.cr=this.spd=this.wk=this.aim=this.pit=this.air=this.airT=this.sl=this.land=this.kick=this.lean=this.trn=0;this.dx=1;this.dz=0;this.act=null;this.hitT=9;this.dead=null;this.rag=null;this.yaw0=null}
+  get hp(){return this.ps.hp}
+  setGround(f){this.ground=f}
+  // zmiana broni w rękach
+  arm(k){this.kind=k;const g=A.wpn[k].geo;this.gun.geometry=g.low||g.body;this.gun.material=M.gun[k];this.sd=SIDE[k];this.pull=butt('rifle')-butt(k);this.hold.set(...(HOLD[k]||HOLD.rifle))}
+  play(n,sp=1){this.act={c:A.soldier.clips[n],n,t:0,sp}}
+  hit(side){this.hitT=0;this.hitC=A.soldier.clips[side]}
+  recoil(k=1){this.kick=Math.min(1.6,this.kick+k)}
+  // poza kierowcy liczona raz: biodra w punkcie zero, stopy przed fotelem, dłonie na kierownicy; hd = dłonie [x,y,±z]
+  sit(hd=[.40,.24,.13]){const P=this.ps;P.begin();P.mix(A.soldier.clips.idle,0,1);P.hp.set(0,0,0);P.turn(0,Z,.10);P.turn(1,Z,-.06);P.fk();for(const[l,z]of[[LIMB.legL,-.13],[LIMB.legR,.13]])P.ik(l,_t.set(.50,-.24,z),_q.identity(),_v.set(.32,.55,z*.6));for(const[l,z]of[[LIMB.armL,-1],[LIMB.armR,1]])P.ik(l,_t.set(hd[0],hd[1],hd[2]*z),_q.setFromAxisAngle(Z,.5),_v.set(.10,-.10,.34*z));this.write();this.gun.visible=false;this.root.visible=true}
+  stand(){this.gun.visible=true;this.root.rotation.set(0,this.root.rotation.y,0)}
+  // o: speed, dir (kierunek ruchu względem frontu, + w lewo), crouch, aim 0..1, pitch, air, slide
+  update(dt,o,far){
+    if(this.rag){this.ragUpdate(dt);return}const C=A.soldier.clips,P=this.ps;this.t+=dt;
+    if(this.dead){const d=this.dead;d.t+=dt;P.put(d.c,d.t,1);P.from(this.old,1-smooth(d.t/.16));P.fk();this.write();return}
+    this.cr=damp(this.cr,o.crouch?1:0,9,dt);this.spd=damp(this.spd,o.speed,10,dt);this.aim=damp(this.aim,o.aim,9,dt);this.pit=damp(this.pit,o.pitch||0,10,dt);this.sl=damp(this.sl,o.slide?1:0,13,dt);this.wk=damp(this.wk,o.work?1:0,8,dt);this.kick=damp(this.kick,0,13,dt);
+    // lot i lądowanie
+    if(o.air){if(!this.fly){this.fly=1;this.airT=0}this.airT+=dt;this.air=damp(this.air,1,16,dt)}else{if(this.fly){this.fly=0;this.land=Math.min(1,.45+this.airT*.7)}this.air=damp(this.air,0,18,dt)}this.land=damp(this.land,0,7.5,dt);
+    // skręt w miejscu: drobne kroki; skręt w biegu: przechył do środka łuku
+    const yaw=this.root.rotation.y,yr=this.yaw0===null?0:clamp(angDiff(this.yaw0,yaw)/Math.max(dt,.004),-8,8);this.yaw0=yaw;this.trn=damp(this.trn,yr,9,dt);
+    const v=this.spd,mv=clamp(v/.7),still=1-mv,step=still*clamp((Math.abs(this.trn)-.5)/2.2)*(1-this.cr)*.55;this.lean=damp(this.lean,clamp(-this.trn*v*.012,-.16,.16),8,dt);
+    // wygładzony kierunek ruchu -> udziały chodów: przód, tył, boki
+    this.dx=damp(this.dx,Math.cos(o.dir||0),9,dt);this.dz=damp(this.dz,Math.sin(o.dir||0),9,dt);let f=Math.max(0,this.dx),b=Math.max(0,-this.dx),s=Math.abs(this.dz);const n=f+b+s||1;f/=n;b/=n;s/=n;const a=this.aim,c=this.cr,rw=clamp((v-2.05)/1.3),st=this.dz>=0?C.strafe_l:C.strafe_r;
+    const G=this.G;let k=0;const g=(cl,w)=>{if(w>.01){G[k++]=cl;G[k++]=w}};
+    if(mv>.01){const m=mv*(1-c);g(C.walk,m*f*(1-rw)*(1-a));g(C.walk_aim,m*f*(1-rw)*a);g(C.run,m*f*rw*(1-a));g(C.jog,m*f*rw*a);g(C.back,m*b);g(st,m*s);g(C.crouch_walk,mv*c)}
+    let sw=0,sd=0;for(let i=0;i<k;i+=2){sw+=G[i+1];sd+=G[i+1]*G[i].speed*G[i].T}
+    // wspólna faza kroku wynika z prędkości i długości kroku, więc stopy nie ślizgają się po podłożu
+    const rev=c>.5&&this.dx<-.25?-1:1;if(sw>0)this.ph=(this.ph+rev*v*sw/sd*dt+1)%1;else if(step>.02)this.ph=(this.ph+(.7+Math.abs(this.trn)*.22)*dt)%1;
+    P.begin();P.mix(C.idle,this.t,still*(1-c)*(1-a));P.mix(C.aim,this.t,still*(1-c)*a);P.mix(C.crouch,this.t,still*c);for(let i=0;i<k;i+=2)P.mix(G[i],this.ph*G[i].T,G[i+1]);if(step>.02)P.mix(this.trn>0?C.strafe_l:C.strafe_r,this.ph*C.strafe_l.T,step);
+    if(this.air>.02)P.put(C.jump,this.airT+.02,this.air);if(this.sl>.02)P.put(C.slide,this.t,this.sl);
+    if(this.act){const q=this.act;q.t+=dt*q.sp;P.put(q.c,q.t,clamp(Math.min(q.t*7,(q.c.T-q.t)*6)),UP);if(q.t>=q.c.T)this.act=null}
+    this.hitT+=dt;if(this.hitC&&this.hitT<this.hitC.T)P.add(this.hitC,this.hitT,1);
+    // przy kucaniu nogi obracają się w kierunku ruchu, tułów zostaje na celu
+    if(c>.05&&mv>.05){const d=clamp(Math.atan2(this.dz*rev,Math.abs(this.dx)+.001),-1,1)*c*mv;_s.copy(P.q[0]);P.q[0].premultiply(_q.setFromAxisAngle(Y,d));P.q[1].premultiply(_r.copy(P.q[0]).invert().multiply(_s))}
+    if(Math.abs(this.lean)>.004)P.turn(0,X,this.lean);const pt=this.pit*Math.max(a,this.act?.5:0)-this.kick*.02;P.turn(1,Z,pt*.45);P.turn(2,Z,pt*.55);
+    const wk=this.wk>.02?smooth(this.wk):0;if(wk){P.turn(1,Z,-.30*wk);P.turn(2,Z,-.24*wk);P.turn(ID.head,Z,-.16*wk)}
+    // odrzut i dosunięcie kolby
+    const wi=ID.weapon;_v.copy(X).applyQuaternion(P.q[wi]);P.wp.addScaledVector(_v,(this.sd?.02+.13*a:this.pull)-this.kick*.030);if(this.kick>.02){_q.setFromAxisAngle(Z,this.kick*.035);P.q[wi].multiply(_q)}
+    const dip=this.land*.13;P.hp.y-=dip;P.fk();
+    // przy bombie: dłonie pracują przy ziemi, a broń wisi na plecach
+    if(wk){const T=this.t;for(const[l,z,f]of[[LIMB.armL,-1,0],[LIMB.armR,1,2.1]]){const m=Math.sin(T*(z>0?9:2.3)+f),g=_t.set(.52+.018*m*(z>0?1:.4),.30+.026*Math.max(0,m)*(z>0?1:.3),.085*z+.022*Math.sin(T*3.1+f)).lerp(P.p[l.c],1-wk);_q.copy(P.w[l.c]).slerp(z>0?WHR:WHL,wk);P.ik(l,g,_q)}}
+    if(!far){if(wk<.5)this.hands();const L=[LIMB.legL,LIMB.legR],gr=this.ground&&this.air<.3&&this.sl<.3;for(const l of L){const p=P.p[l.c],dy=gr?this.ground(p):0,up=Math.max(dip+(Math.abs(dy)>.025?clamp(dy,-.3,.35):0),gr?.087+Math.max(0,dy)-p.y:-1);if(Math.abs(up)>.004){_t.copy(p);_t.y+=up;P.ik(l,_t)}}}
+    this.write()}
+  // dłonie dociśnięte do chwytu i łoża, chyba że klip właśnie je prowadzi (magazynek, granat)
+  hands(){const P=this.ps,wi=ID.weapon;for(const c of['R','L']){const g=c==='R'?P.gr:P.gl;if(g<.02)continue;const l=LIMB['arm'+c],G=GRIP[c];_t.copy(G.p);if(c==='L')_t.add(this.hold);_t.applyQuaternion(P.w[wi]).add(P.p[wi]);_q.multiplyQuaternions(P.w[wi],G.q);if(g<.98){_t.lerp(P.p[l.c],1-g);_q.slerp(P.w[l.c],1-g)}P.ik(l,_t,_q)}}
+  write(){const P=this.ps;for(let i=0;i<B.length;i++)this.bones[i].quaternion.copy(P.q[i]);this.bones[0].position.copy(P.hp);if(!this.dropped&&this.wk>.45){const c=ID.chest;this.gun.position.set(-.19,.06,0).applyQuaternion(P.w[c]).add(P.p[c]);this.gun.quaternion.copy(P.w[c]).multiply(SLING)}else if(!this.dropped){const w=ID.weapon;this.gun.position.copy(P.p[w]);this.gun.quaternion.copy(P.w[w])}}
+  // położenie kości w układzie postaci z przesunięciem (kolidery, efekty)
+  at(n,o,x=0,y=0,z=0){const i=ID[n];return o.set(x,y,z).applyQuaternion(this.ps.w[i]).add(this.ps.p[i])}
+  // blisko widać pełną siatkę, ale cień zawsze rzuca uproszczona; ly: 2 w kadrze, 4 sam cień, 5 nic
+  lod(d,lim){const n=d<lim;if(n!==this.nr){this.nr=n;this.mask(this.ly??2)}}
+  mask(ly){this.ly=ly;const n=this.nr&&ly===2;this.hi.visible=n;this.hi.layers.set(0);this.lo.visible=ly!==5;this.lo.layers.set(n?4:ly);if(this.su){this.su.visible=ly!==5;this.su.layers.set(ly)}this.gun.layers.set(ly)}
+  muzzle(o){const m=A.wpn[this.kind].pts.muzzle;return o.set(m[0],m[1],m[2]).applyQuaternion(this.gun.quaternion).add(this.gun.position).applyMatrix4(this.root.matrixWorld)}
+  dropGun(w){if(this.dropped)return;this.hi.material=this.lo.material=(this.sp?M.space:M.soldier)[this.team];this.dropped=true;this.root.updateMatrixWorld(true);const p=V(),q=Q();this.gun.getWorldPosition(p);this.gun.getWorldQuaternion(q);this.root.remove(this.gun);this.scene.add(this.gun);this.gun.position.copy(p);this.gun.quaternion.copy(q);const R=w.R;this.gb=w.rw.createRigidBody(R.RigidBodyDesc.dynamic().setTranslation(p.x,p.y,p.z).setRotation(q).setLinvel(rnd(-1,1),1,rnd(-1,1)).setAngvel({x:rnd(-4,4),y:rnd(-4,4),z:rnd(-4,4)}).setAngularDamping(1));w.rw.createCollider(R.ColliderDesc.cuboid(.42,.05,.025).setTranslation(.1,0,0).setCollisionGroups(GRP.debris).setDensity(1).setFriction(.9),this.gb)}
+  die(w,clip){this.old.copy(this.ps);this.dead={c:A.soldier.clips[clip],t:0};this.dropGun(w)}
+  // ragdoll Rapier: 10 brył, przeguby kuliste i zawiasowe z limitami
+  ragdoll(w,imp,at){this.dropGun(w);this.root.updateMatrixWorld(true);const R=w.R,rq=Q(),rp=V();this.root.getWorldQuaternion(rq);this.root.getWorldPosition(rp);const D=[['hips','neck',.15,.24,.19,2.2,'chest'],['head',null,.09,.11,.09,.8],['armL','foreL',.05],['foreL','handL',.045],['armR','foreR',.05],['foreR','handR',.045],['thighL','shinL',.08],['shinL','footL',.06],['thighR','shinR',.08],['shinR','footR',.06]];this.rb={};
+    for(const[a,b,r,h,d,dn,wb]of D){const i=ID[a],e=b?REST[ID[b]]:REST[i].clone().add(V(0,.16,0)),mid=REST[i].clone().add(e).multiplyScalar(.5),off=mid.clone().sub(REST[i]),ww=rq.clone().multiply(this.w[wb?ID[wb]:i]),bp=this.p[i].clone().applyQuaternion(rq).add(rp),c=off.clone().applyQuaternion(ww).add(bp),bd=w.rw.createRigidBody(R.RigidBodyDesc.dynamic().setTranslation(c.x,c.y,c.z).setRotation(ww).setLinearDamping(.25).setAngularDamping(2.2).setLinvel(imp.x*(.8+Math.random()*.4),imp.y*(.8+Math.random()*.4),imp.z*(.8+Math.random()*.4)));
+      const len=e.distanceTo(REST[i]),cd=h?R.ColliderDesc.cuboid(r,h,d):R.ColliderDesc.capsule(Math.max(.02,len/2-r*.8),r).setRotation(Q().setFromUnitVectors(Y,e.clone().sub(REST[i]).normalize()));w.rw.createCollider(cd.setCollisionGroups(GRP.rag).setDensity(dn||1).setFriction(.95),bd);this.rb[a]={bd,mid,i}}
+    const J=(a,b,ax,lo,hi)=>{const A1=this.rb[a],B1=this.rb[b],j=REST[ID[b]],p1=j.clone().sub(A1.mid),p2=j.clone().sub(B1.mid);const jd=ax?R.JointData.revolute(p1,p2,ax):R.JointData.spherical(p1,p2);if(ax){jd.limitsEnabled=true;jd.limits=[lo,hi]}w.rw.createImpulseJoint(jd,A1.bd,B1.bd,true)};
+    J('hips','head');J('hips','armL');J('hips','armR');J('hips','thighL');J('hips','thighR');J('armL','foreL',LIMB.armL.n0,-.05,2.3);J('armR','foreR',LIMB.armR.n0,-.05,2.3);J('thighL','shinL',LIMB.legL.n0,-.05,2.2);J('thighR','shinR',LIMB.legR.n0,-.05,2.2);
+    if(at)this.rb.hips.bd.applyTorqueImpulse({x:rnd(-1,1)*.4,y:rnd(-1,1)*.3,z:rnd(-1,1)*.4},true);this.rag={t:0,w};this.root.position.set(0,0,0);this.root.rotation.set(0,0,0);this.root.updateMatrixWorld(true);this.ragUpdate(0)}
+  ragUpdate(dt){const g=this.rag;if(g.off)return;g.t+=dt;const W={};let sl=true;for(const k in this.rb){const b=this.rb[k],r=b.bd.rotation();W[b.i]=Q().set(r.x,r.y,r.z,r.w);sl=sl&&b.bd.isSleeping()}const h=this.rb.hips,t=h.bd.translation();this.ps.hp.copy(REST[0]).sub(h.mid).applyQuaternion(W[0]).add(t);for(let i=0;i<B.length;i++){const p=PA[i];if(W[i]){this.w[i].copy(W[i]);p<0?this.q[i].copy(W[i]):this.q[i].copy(this.w[p]).invert().multiply(W[i])}else{this.q[i].slerp(_q.set(0,0,0,1),Math.min(1,dt*6));this.w[i].multiplyQuaternions(this.w[p],this.q[i])}}this.write();if(g.t>7||g.t>2&&sl){for(const k in this.rb)g.w.rw.removeRigidBody(this.rb[k].bd);g.off=1}}
+  syncGun(){if(this.gb){this.gun.position.copy(this.gb.translation());this.gun.quaternion.copy(this.gb.rotation())}}
+  remove(w){this.scene.remove(this.root);this.scene.remove(this.gun);this.gone=1;if(this.gb){w.rw.removeRigidBody(this.gb);this.gb=null}if(this.rag&&!this.rag.off){for(const k in this.rb)w.rw.removeRigidBody(this.rb[k].bd);this.rag.off=1}this.sk.dispose()}
+}
+// gotowa kula otaczająca: bez niej three przeliczało na procesorze skórę każdej nowej postaci
+const BS=new THREE.Sphere(V(0,1,0),2.2);
+const _q=Q(),_r=Q(),_s=Q(),_v=V(),_t=V();
+const SLING=Q().setFromRotationMatrix(new THREE.Matrix4().makeBasis(V(0,.8,.6),V(0,.6,-.8),V(-1,0,0))),WHL=Q().setFromEuler(new THREE.Euler(.2,.15,-.75)),WHR=Q().setFromEuler(new THREE.Euler(-.2,-.15,-.75));
+Soldier.prototype.G=[];

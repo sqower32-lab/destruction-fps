@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<title>Destruction FPS</title>
+<meta name="claude:search" content="Gra FPS 3D w przeglądarce z destrukcją otoczenia: dynamiczne, zręcznościowe walki, w których gracz wybija dziury w ścianach, wysadza fragmenty budynków i przechodzi przez wyrwy. Cztery mapy: kompleks, pustynna kopalnia, port o zmierzchu i zimowe osiedle. Pojazdy: łazik z karabinem, spychacz i czołg, które taranują ściany. Szybkie mecze z botami: drużynowy i każdy na każdego, z seriami zabójstw, ślizgami i odradzaniem. Stropy i dach zapadają się po podcięciu ścian. Menu uzbrojenia z klasami, dodatkami do broni, perkami i nagrodami za serie. Monety za granie, a za nie skrzynki ze skinami na broń i rękawice, z jawnymi szansami i kolekcją. Punkty za triki takie jak 360, noscope i kolateral oraz efekty zabójstw do wyboru. Są też fale i poligon. Można grać z kolegą zaproszonym przez udostępnienie strony: razem przeciw botom albo przeciwko sobie. Realistyczna, ciemna oprawa, sterowanie myszą i klawiaturą lub dotykiem. Strzelanka, pierwszoosobowa, Three.js, fizyka.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="css/style.css">
+<script type="importmap">{"imports":{"three":"./js/lib/three.module.min.js","rapier":"./js/lib/rapier.es.js"}}</script>
+</head>
+<body class="menu">
+<canvas id="gl" tabindex="0" aria-label="Widok gry"></canvas>
+
+<div id="blind" aria-hidden="true"></div>
+<div id="hud" aria-hidden="true">
+  <div id="scope" hidden><i></i><div id="breath"><span><kbd>Shift</kbd><b id="brt">Wstrzymaj oddech</b></span><u><u id="brb"></u></u></div></div><div id="adr" hidden></div>
+  <div id="marks"></div><div id="nums"></div><div id="om"><span id="omd"></span></div><div id="vmk"><i id="vmi"></i><span id="vmd"></span></div><div id="dmk"><i id="dmi"></i><span id="dmd"></span></div><div id="vaim"></div><div id="smk" class="zk sec"><i></i><span></span></div><div id="evk" class="zk evt"><i></i><span></span></div><div id="zm" hidden></div>
+  <div id="xh"><i></i><i></i><i></i><i></i><i></i></div><div id="hm"></div><div id="dmg"></div>
+  <div id="act" hidden><span id="actt"></span><i id="actb"></i></div>
+  <div id="hint" hidden></div><div id="dev" hidden><b id="devt"></b><i id="devb"></i></div><div id="ban"></div><div id="sub"></div><div id="toast"></div><div id="misr"><i></i><b id="misa"></b></div><div id="unl" hidden></div>
+  <div id="left"><canvas id="mini" width="200" height="200" hidden></canvas><div id="evt" hidden><span id="evi"></span><b id="evn"></b><i id="evb"></i></div><ul id="obj"></ul></div>
+  <div id="wal" hidden></div><div id="cash" hidden></div>
+  <div id="hp"><span id="hpi"></span><b id="hpn">100</b><div class="bars"><div class="arm" hidden><i id="arb"></i></div><div class="hb"><i id="hpb"></i></div><div class="stm" aria-hidden="true"><i id="stb"></i></div></div></div>
+  <div id="amo"><ul id="streaks" hidden></ul><div id="veh"><div class="wp"><span id="vn"></span><span id="vw"></span></div><p><span id="vhn">100</span><span class="sp"><b id="vs">0</b> km/h</span></p><i class="vb"><i id="vhp"></i></i><div class="vg"><span id="vgt"></span><i><i id="vgb"></i></i></div><div class="vg" id="vg2" hidden><span id="vgt2"></span><i><i id="vgb2"></i></i></div><ol id="vst"></ol><span class="ky"><kbd>F</kbd>Wysiądź</span></div><ul id="slots"></ul><div class="wp"><span id="wn"></span><span id="wk"></span></div><p><span id="mag"></span><span id="res"></span></p><i id="pips"></i><div id="tor" hidden><svg viewBox="0 0 24 24"><path d="M3 9h9l5-3v12l-5-3H3zM20 7l2-1M20.500 12H23M20 17l2 1"/></svg><kbd>L</kbd></div><div id="eq"><span id="eqs"></span><span id="eqb"></span><span id="eqf"><b id="fr"></b></span><span id="eqc"><b id="ch"></b></span></div></div>
+  <div id="match" hidden><b id="t0"></b><i id="b0"></i><strong id="mtime"></strong><i id="b1"></i><b id="t1"></b><small id="mpos"></small><div id="pts" hidden></div></div>
+  <div id="cap" hidden><b id="capt"></b><i id="capb"></i></div><div id="spec" hidden></div><div id="tape" hidden></div>
+  <ul id="feed"></ul><div id="pops"></div>
+  <div id="resp" hidden><span id="rby"></span><b id="rwho"></b><span id="rgun"></span><span id="rhp" hidden></span><span><span id="rsp">Odrodzenie za</span> <i id="rtime"></i></span><div id="rsel" hidden></div></div><div id="dcard" hidden></div><div id="board" class="board" hidden></div>
+  <div id="fpsc" hidden></div><div id="wv" hidden></div>
+</div>
+
+<div id="rep" hidden><p><b>Najlepsza akcja</b><span id="rpn"></span></p><strong id="rps"></strong><ul id="rpk"></ul><button class="b" id="rpx">Pomiń <kbd>Spacja</kbd></button><i id="rpb"></i></div>
+
+<div id="shop" hidden></div><i id="shcur" hidden></i>
+<div id="touch">
+  <div id="stick"><i></i></div>
+  <button data-a="fire" aria-label="Strzał"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><path d="M12 2v6M12 16v6M2 12h6M16 12h6"/></svg></button>
+  <button data-a="ads" aria-label="Celowanie"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="3"/><circle cx="12" cy="12" r="1.2"/></svg></button>
+  <button data-a="jump" aria-label="Skok lub wspinanie"><svg viewBox="0 0 24 24"><path d="M5 14l7-8 7 8M5 20l7-8 7 8"/></svg></button>
+  <button data-a="crouch" aria-label="Kucanie lub ślizg"><svg viewBox="0 0 24 24"><path d="M5 4l7 8 7-8M5 11l7 8 7-8"/></svg></button>
+  <button data-a="reload" aria-label="Przeładowanie"><svg viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-2.2-5.1M19 3v5h-5"/></svg></button>
+  <button data-a="bash" aria-label="Drzwi lub wyłamanie"><svg viewBox="0 0 24 24"><path d="M6 21V4l9-1v19M15 5h3v16M12 12v1M3 21h18"/></svg></button>
+  <button data-a="grenade" aria-label="Granat"><svg viewBox="0 0 24 24"><circle cx="11" cy="14" r="6.5"/><path d="M9 7.5V4h4v3.5M13 5l5 2v5"/></svg></button>
+  <button data-a="charge" aria-label="Ładunek wybuchowy"><svg viewBox="0 0 24 24"><rect x="4" y="8" width="16" height="11" rx="1.5"/><path d="M9 8v11M15 8v11M8 8c0-4 4-1 4-5"/></svg></button>
+  <button data-a="torch" aria-label="Latarka"><svg viewBox="0 0 24 24"><path d="M3 9h9l5-3v12l-5-3H3zM20 7l2-1M20.500 12H23M20 17l2 1"/></svg></button>
+  <button data-a="nsel" aria-label="Zmień rodzaj granatu"><svg viewBox="0 0 24 24"><path d="M4 9a8 8 0 0 1 14-3l2 2M20 3v5h-5M20 15a8 8 0 0 1-14 3l-2-2M4 21v-5h5"/></svg></button>
+  <button data-a="shop" aria-label="Sklep" hidden><b>$</b></button>
+  <button data-a="next" aria-label="Następna broń"><em></em></button>
+  <button data-a="streak" aria-label="Użyj nagrody za serię" hidden><svg viewBox="0 0 24 24"><path d="M12 3l2.7 5.8 6.3.7-4.7 4.2 1.3 6.3L12 16.8 6.4 20l1.3-6.3L3 9.5l6.3-.7z"/></svg></button>
+  <button data-a="breath" aria-label="Wstrzymaj oddech"><svg viewBox="0 0 24 24"><path d="M3 9h10a3 3 0 1 0-3-3M3 13h15a3 3 0 1 1-3 3M3 17h6a2.500 2.500 0 1 1-2.500 2.500"/></svg></button>
+  <button data-a="ll" aria-label="Wychyl w lewo"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <button data-a="lr" aria-label="Wychyl w prawo"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+  <button data-a="pause" aria-label="Pauza"><svg viewBox="0 0 24 24"><path d="M9 5v14M15 5v14"/></svg></button>
+</div>
+
+<section class="scr" id="load"><div><h1>Destruction FPS</h1><div class="bar"><i id="bar"></i></div><p id="lmsg">Uruchamiam silnik</p></div></section>
+<section class="scr" id="busy" hidden><div><h2 id="busyt">Buduję mapę</h2><div class="bar"><i id="bbar"></i></div></div></section>
+
+<section class="scr" id="menu" hidden><div class="col">
+  <h1>Destruction FPS</h1>
+  <div class="modes" role="group" aria-label="Tryb gry"><button data-mode="team">Drużynowy</button><button data-mode="dom">Dominacja</button><button data-mode="bomb">Bomba</button><button data-mode="tags">Nieśmiertelniki</button><button data-mode="ffa">Każdy na każdego</button><button data-mode="snip">Snajperki</button><button data-mode="pist">Pistolety</button><button data-mode="duel">Arena 1v1</button><button data-mode="conq">Podbój</button><button data-mode="waves">Fale</button><button data-mode="sandbox">Poligon</button></div>
+  <p id="mdesc"></p>
+  <div class="maps" id="maps" role="group" aria-label="Mapa"></div><p id="mapd"></p>
+  <div class="duo"><div class="seg" id="diffs" role="group" aria-label="Poziom trudności"><button data-diff="easy">Łatwy</button><button data-diff="normal">Normalny</button><button data-diff="hard">Trudny</button></div><div class="seg" id="vehs"><button data-veh="1">Pojazdy: tak</button><button data-veh="0">Pojazdy: nie</button></div><div class="seg" id="grs" hidden><button></button></div><div class="seg" id="ups" hidden><button></button></div><div class="seg"><button id="evs"></button></div></div>
+  <div class="seg" id="bsizes" role="group" aria-label="Wielkość drużyn w Bombie"><button data-bsize="2">2 na 2</button><button data-bsize="5">5 na 5</button><button data-bsize="6">6 na 6</button></div>
+  <div class="opts" id="opts"><div class="seg" id="sizes" role="group" aria-label="Wielkość drużyn"><button data-size="5"></button><button data-size="10"></button><button data-size="15"></button><button data-size="20"></button><button data-size="30"></button></div><div class="seg" id="goals" role="group" aria-label="Punkty do wygranej"><button data-goal="15">Do 15</button><button data-goal="25">Do 25</button><button data-goal="30">Do 30</button><button data-goal="50">Do 50</button><button data-goal="100">Do 100</button><button data-goal="200">Do 200</button><button data-goal="500">Do 500</button></div></div>
+  <div class="seg gfx" role="group" aria-label="Grafika"><span>Grafika</span><button data-gfx="perf">Wydajność</button><button data-gfx="bal">Normalna</button><button data-gfx="max">Maksymalna</button></div><p id="gfxn" hidden></p>
+  <div class="stick two"><button class="b go" id="start">Graj</button><button class="b" id="bnet">Z kolegą</button></div></div>
+  <button class="kit" id="blo" aria-label="Zmień uzbrojenie"></button>
+  <nav class="util"><button class="b" id="bbox"><span class="i" data-ic="wood"></span><span class="lb">Skrzynki</span><b id="bbn"></b></button><button class="b" id="bset"><span class="i" data-ic="gear"></span>Ustawienia</button><button class="b" id="bctl"><span class="i" data-ic="keys"></span>Sterowanie</button><button class="b" id="bsec"><span class="i" data-ic="eye"></span>Sekrety</button><button class="b" id="bfull" data-full hidden><span class="i"></span><span class="lb">Pełny ekran</span></button></nav>
+</section>
+
+<section class="scr" id="net" hidden><div class="col"><h2>Graj z kolegą</h2><p id="nst" aria-live="polite"></p><label id="nnk">Twój nick<input id="nnick" maxlength="14" autocomplete="off" spellcheck="false" enterkeyhint="done"></label><div id="nrt" hidden><div id="nlk" hidden><code id="nurl"></code><button class="b" id="ncp">Kopiuj link</button></div><div id="ncd"><input id="ncode" maxlength="80" placeholder="Kod albo link od kolegi" aria-label="Kod albo link od kolegi" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="b" id="ncj">Dołącz</button></div></div><ul id="nls"></ul>
+  <div id="nop" hidden><div class="seg" id="nmo" role="group" aria-label="Tryb"></div><div class="maps" id="nmp" role="group" aria-label="Mapa"></div><div class="seg" id="nvs" role="group" aria-label="Drużyny"></div><div class="seg" id="nbo" role="group" aria-label="Boty"></div><div class="seg" id="ngl" role="group" aria-label="Punkty do wygranej"></div><div class="seg" id="ndf" role="group" aria-label="Poziom botów"></div></div>
+  <div class="stick two"><button class="b go" id="ngo">Załóż mecz</button><button class="b" id="nback">Wróć</button></div></div></section>
+
+<section class="scr" id="pause" hidden><div class="col"><h2>Pauza</h2><button class="b go" id="resume">Wróć do gry</button><div class="btns"><button class="b" id="blo2">Uzbrojenie: <span class="cn"></span></button><button class="b" id="bset2">Ustawienia</button><button class="b" id="bctl2">Sterowanie</button><button class="b" id="bsec2">Sekrety</button><button class="b" id="bfull2" data-full hidden><span class="i"></span><span class="lb">Pełny ekran</span></button><button class="b" id="bups2" hidden>Ulepszenia Areny</button><button class="b" id="restart">Od nowa</button><button class="b" id="tomenu">Menu główne</button><button class="b" id="addenemy" hidden>Dodaj przeciwnika</button><button class="b" id="addev" hidden>Wybierz wydarzenie</button></div></div></section>
+
+<section class="scr" id="loadout" hidden aria-label="Uzbrojenie"><div class="col">
+  <h2>Uzbrojenie</h2><div class="seg" id="locls" role="group" aria-label="Klasa"></div><p id="lodesc"></p><div class="seg" id="lotab" role="group" aria-label="Dział klasy"></div>
+  <div id="lobody"></div><p id="lonote" hidden>Zmiany w klasie zaczną działać po najbliższym odrodzeniu.</p><span id="cname" hidden></span>
+  <div class="stick"><button class="b go" id="lback">Gotowe</button></div></div></section>
+
+<section class="scr" id="crates" hidden aria-label="Skrzynki"><div class="col">
+  <h2>Skrzynki</h2><div class="cards" id="crb" role="group" aria-label="Rodzaj skrzynki"></div><div id="crp"></div>
+  <button class="b go" data-k="open">Rozbij</button><div><h3 id="croh">Szanse na skin</h3><ul id="cro"></ul></div><p id="crmsg"></p>
+  <div class="btns"><button class="b" id="crc" data-k="col"></button><button class="b" id="crback">Menu główne</button></div></div></section>
+<button class="scr" id="smash" hidden><span id="smt"></span></button>
+<section class="scr" id="got" hidden aria-live="polite"></section>
+
+<section class="scr" id="settings" hidden><div class="col"><h2>Ustawienia</h2><div class="seg gfx" role="group" aria-label="Grafika"><span>Grafika</span><button data-gfx="perf">Wydajność</button><button data-gfx="bal">Normalna</button><button data-gfx="max">Maksymalna</button></div><p id="gfxd"></p><p id="gfxt" hidden></p><div id="setb"></div><p id="qnote" hidden>Obraz zmienia się od razu, a liczba odłamków od następnej gry.</p><div class="stick"><button class="b go" id="sback">Gotowe</button></div></div></section>
+
+<section class="scr" id="controls" hidden><div class="col"><h2>Sterowanie</h2>
+  <dl class="keys"><dt>W A S D</dt><dd>ruch. Dwa szybkie W i przytrzymanie włącza sprint</dd><dt>Shift</dt><dd>trzymany włącza sprint, dopóki starcza żółtego paska pod zdrowiem. Podczas celowania przez lunetę wstrzymuje oddech na 3 sekundy i uspokaja celownik</dd><dt>Spacja</dt><dd>skok, wspinanie, odbicie od ściany. Trzymaj, żeby skakać bez utraty pędu. Naciśnięta drugi raz w powietrzu otwiera spadochron, a kolejny raz go odpina</dd><dt>C</dt><dd>ślizg w biegu, kucanie w miejscu. Skok ze ślizgu przyspiesza</dd><dt>T</dt><dd>nagroda za serię zabójstw</dd><dt>Tab</dt><dd>tabela wyników</dd><dt>Q / E</dt><dd>wychylanie zza osłony</dd><dt>Mysz</dt><dd>lewy strzał, prawy celowanie, rolka zmiana broni</dd><dt>R</dt><dd>przeładowanie</dd><dt>F</dt><dd>drzwi, konsole, podniesienie broni z ziemi, wyłamywanie, cios, wsiadanie do pojazdu i wysiadanie. W trybie Bomba przytrzymaj, żeby podłożyć albo rozbroić bombę</dd><dt>G</dt><dd>rzut granatem</dd><dt>H</dt><dd>zmiana granatu: odłamkowy, błyskowy, dymny</dd><dt>B</dt><dd>sklep w trybie Bomba, otwarty przez pierwsze 15 sekund rundy w pobliżu startu</dd><dt>X</dt><dd>ładunek wybuchowy na ścianie</dd><dt>1–7, V</dt><dd>broń, poprzednia broń</dd><dt>L</dt><dd>latarka na broni. Po ciemku widać z nią dalej, ale wrogowie też widzą Ciebie</dd><dt>I</dt><dd>oglądanie broni (na telefonie: dotknij wybranej broni)</dd><dt>O</dt><dd>pełny ekran, w menu i w trakcie gry</dd><dt>Esc / P</dt><dd>pauza</dd></dl>
+  <h3>W pojeździe</h3><dl class="keys"><dt>W S A D</dt><dd>jazda i skręt, spychacz i czołg obracają się w miejscu</dd><dt>Mysz</dt><dd>celowanie wieżą i strzał, w spychaczu rozpęd na taran. Prawy przycisk przybliża</dd><dt>1 2 3</dt><dd>przesiadka. Czołg: kierowca z kaemem, działonowy, strzelec ckm. Łazik: kierowca i strzelec. Wolne miejsca zajmują sojusznicy, a karabiny się przegrzewają</dd><dt>Spacja</dt><dd>hamulec, w łaziku poślizg, a w księżycowym łaziku „Selene” skok na dyszach</dd><dt>F</dt><dd>wysiadanie. Płonący pojazd wybucha po kilku sekundach</dd></dl>
+  <p>Kierowcę łazika widać i można go zranić albo zabić przez otwartą kabinę. W spychaczu osłania go krata. W czołgu kierowca i działonowy są bezpieczni, ale strzelca ckm wystającego z włazu można trafić. To samo dotyczy Ciebie.</p>
+  <h3>Konsole i zagrożenia</h3><p>Konsole uruchamia się klawiszem F. Laser na Księżycu: mysz prowadzi wiązkę, prawy przycisk przybliża, a F oddaje stery. Potem, tak samo jak po Twojej śmierci, celuje dalej sam. Rakieta na Kosmodromie pali wszystko wokół stanowiska, a po starcie daje drużynie radar. Silnik samolotu na Lotnisku wciąga z przodu, a z tyłu pali i odrzuca. Śmigłowiec strąca jedna rakieta z bazooki. Na Księżycu spadają meteoryty, więc uciekaj z czerwonych pierścieni.</p>
+  <h3>Bonusy za styl</h3><p>Im więcej naraz, tym lepiej: cztery medale dają ×1,5, a sześć ×2. Trudne triki dodają adrenalinę i przyspieszają serię.</p><dl class="keys" id="trl"></dl>
+  <p>Na telefonie: lewa połowa ekranu to ruch (przeciągnij daleko w górę, żeby biec), prawa to rozglądanie. Palcem na przycisku strzału też możesz celować. Przy celowaniu przez lunetę po lewej pojawia się przycisk wstrzymania oddechu.</p>
+  <div class="stick"><button class="b go" id="cback">Gotowe</button></div></div></section>
+
+<section class="scr" id="secrets" hidden><div class="col"><h2>Sekrety</h2><p id="secd"></p><div id="secl" role="group" aria-label="Mapa"></div><div id="secp"></div><div class="seg"><button id="secon"></button></div><p>Znacznik prowadzi do najbliższego symbolu i pokazuje symbole na minimapie. Symbole nie działają w Bombie i na Arenie.</p><dl class="keys" id="secr"></dl>
+  <div class="stick two"><button class="b go" id="secgo">Szukaj na Poligonie</button><button class="b" id="secback">Gotowe</button></div></div></section>
+
+<section class="scr" id="evsel" hidden><div class="col"><h2>Wydarzenia</h2><p>Wybierz, co ma się stać na mapie. Zacznie się po kilku sekundach.</p><div id="evl"></div><div class="stick"><button class="b go" id="evback">Wróć</button></div></div></section>
+
+<section class="scr" id="boonset" hidden><div class="col"><h2>Ulepszenia Areny</h2><p id="bod"></p><div class="btns"><button class="b" id="bon1">Włącz wszystkie</button><button class="b" id="bon0">Wyłącz wszystkie</button></div><div id="bol"></div><div class="stick"><button class="b go" id="boback">Gotowe</button></div></div></section>
+
+<section class="scr" id="end" hidden><div id="mvp" hidden></div><div class="col"><h2 id="et"></h2><p id="ew"></p><dl id="stats"></dl><div id="loot" hidden><p id="lot"></p><div id="lop"></div><p id="low"></p><button class="b" id="bcr2"></button></div><div id="mis" hidden></div><div id="eboard" class="board"></div><div class="btns"><button class="b" id="blo3">Uzbrojenie</button></div><div class="stick two"><button class="b go" id="again">Zagraj ponownie</button><button class="b" id="tomenu2">Wróć do menu</button></div></div></section>
+
+<script>
+window.fail=e=>{const m=document.getElementById('lmsg'),l=document.getElementById('load');if(window.failed)return;window.failed=1;console.error(e);document.querySelectorAll('.scr').forEach(s=>s.hidden=s!==l);document.body.className='menu';m.textContent=/webgl|context/i.test(String(e))?'Ta przeglądarka nie udostępnia WebGL 2, którego gra potrzebuje. Spróbuj w Chrome, Edge lub Safari na innym urządzeniu.':'Gra zatrzymała się przez błąd: '+(e&&e.message||e)+'. Odśwież stronę, żeby spróbować ponownie.'};
+addEventListener('error',e=>{if(e.target&&e.target.tagName==='SCRIPT')window.fail(new Error('nie udało się pobrać plików gry'))},true);
+/*SIZES*/window.SIZES={hi:38737502,lo:21359812};/*END*/
+</script>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
