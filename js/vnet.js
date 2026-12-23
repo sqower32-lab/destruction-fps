@@ -16,7 +16,7 @@ export class VNet{
   // --- wysyłanie: jadące pojazdy zawsze, stojące po jednym na migawkę, i kąty moich działek ---
   out_(){const N=this.N,V=this.V,B=[],G=[];if(!V?.list.length)return'';for(const v of V.list){if(v.gone)continue;if(this.mine(v)&&(!v.idle||v.crew[0]))B.push(v);if(!v.dead)for(let k=0;k<=v.ex.length;k++){const c=this.ctl(v,k);if(c==='player'||N.host&&c&&!c.net)G.push([v,k])}}
     if(N.host){const L=V.list.filter(v=>!v.gone&&!B.includes(v)&&this.mine(v));if(L.length)B.push(L[this.rr++%L.length])}if(!B.length&&!G.length)return'';const q16=x=>Math.round(clamp(x,-1,1)*32767);
-    return this.pack(1+B.length*17+G.length*5,w=>{w.u8(B.length);for(const v of B){w.u8(v.ni);w.i16(v.cp.x*PS);w.i16(v.cp.y*PS);w.i16(v.cp.z*PS);for(const c of['x','y','z','w'])w.i16(q16(v.cq[c]));w.i8((v.thr||0)*100);w.i8((v.st||0)*100)}for(const[v,k]of G){const q=V.q(v,k);w.u8(v.ni);w.u8(k);w.u16(((q.gy%TAU+TAU)%TAU)/TAU*65535);w.i8(q.gp*80)}})}
+    return this.pack(1+B.length*17+G.length*5,w=>{w.u8(B.length);for(const v of B){w.u8(v.ni);const p=v.root.position,u=v.root.quaternion;w.i16(p.x*PS);w.i16(p.y*PS);w.i16(p.z*PS);for(const c of['x','y','z','w'])w.i16(q16(u[c]));w.i8((v.thr||0)*100);w.i8((v.st||0)*100)}for(const[v,k]of G){const q=V.q(v,k);w.u8(v.ni);w.u8(k);w.u16(((q.gy%TAU+TAU)%TAU)/TAU*65535);w.i8(q.gp*80)}})}
   in_(q,s,t){const N=this.N,V=this.V;if(!V?.list.length)return;const r=this.open(s);if(!r.left)return;let n=r.u8();while(n-->0&&r.left>=17){const v=this.at(r.u8()),p=V3(r.i16()/PS,r.i16()/PS,r.i16()/PS),u=new THREE.Quaternion(r.i16(),r.i16(),r.i16(),r.i16()).normalize(),th=r.i8()/100,st=r.i8()/100;if(!v||v.gone||this.mine(v)||this.owner(v)!==q.id)continue;const b=v.nb=v.nb||[],l=b[b.length-1];if(l&&t<=l.t)continue;if(l&&l.p.distanceTo(p)>7)b.length=0;b.push({t,p,u,th,st});while(b.length>24)b.shift()}
     while(r.left>=5){const v=this.at(r.u8()),k=r.u8(),gy=r.u16()/65535*TAU,gp=r.i8()/80;if(!v||v.gone||k>v.ex.length)continue;const c=this.ctl(v,k);if(!c||c==='player'||!c.net||(c.prof.hu?c.prof.w:N.hostId)!==q.id)continue;const g=V.q(v,k);g.ny=gy;g.np=gp;g.nt=V.t+.4}}
   // --- co klatkę ---
@@ -30,7 +30,9 @@ export class VNet{
   lead(dt){const N=this.N,V=this.V;for(const v of V.list){const p=v.crew.map(c=>c?N.idOf(c):-1),s=p.join();if((this.sig.get(v.ni)??p.map(()=>-1).join())!==s){this.sig.set(v.ni,s);N.L.send(['vc',v.ni,p])}}if((this.ht-=dt)<=0){this.ht=.25;const l=[];for(const v of V.list){const h=Math.round(v.hp);if(!v.dead&&(this.hps.get(v.ni)??v.d.hp)!==h){this.hps.set(v.ni,h);l.push([v.ni,h])}}if(l.length)N.L.send(['vp',l])}}
   full(){const N=this.N,V=this.V;for(const v of V.list){if(v.dead)N.L.send(['vd',v.ni,-1,1]);else if(v.crew.some(Boolean))N.L.send(['vc',v.ni,v.crew.map(c=>c?N.idOf(c):-1)])}const l=V.list.filter(v=>!v.dead&&v.hp<v.d.hp).map(v=>[v.ni,Math.round(v.hp)]);if(l.length)N.L.send(['vp',l])}
   // gość: sadza ludzi i boty tak, jak podał gospodarz
-  crew(v){const W=v.sit,V=this.V,N=this.N,pl=N.g.pl;if(!W||v.dead||v.dying)return;for(let i=0;i<v.crew.length;i++){let x=W[i]>=0?N.ent(W[i]):null;if(x==='player'){if(!pl.alive||this.out===v&&V.t<this.outT)x=null}else if(x&&!x.alive)x=null;const c=v.crew[i];if(c===x||!c&&!x)continue;this.rec=1;const j=x?v.crew.indexOf(x):-1;if(j>=0)V.move(v,j,i);else{if(c)c==='player'?pl.alive?V.exit():V.leave(v,c):V.leave(v,c);if(x){const o=x==='player'?pl.veh:x.veh;if(o)V.leave(o,x);V.enter(v,x,x==='player'?pl.team:x.team,i)}}this.rec=0}}
+  crew(v){const W=v.sit,V=this.V,N=this.N,pl=N.g.pl;if(!W||v.dead||v.dying)return;for(let i=0;i<v.crew.length;i++){let x=W[i]>=0?N.ent(W[i]):null;if(x==='player'){if(!pl.alive||this.out===v&&V.t<this.outT)x=null}else if(x&&!x.alive)x=null;const c=v.crew[i];if(c===x||!c&&!x)continue;this.rec=1;try{const j=x?v.crew.indexOf(x):-1;if(j>=0)V.move(v,j,i);else{if(c)c==='player'?pl.alive?V.exit():V.leave(v,c):V.leave(v,c);if(x){const o=x==='player'?pl.veh:x.veh;if(o)V.leave(o,x);V.enter(v,x,x==='player'?pl.team:x.team,i)}}}finally{this.rec=0}}}
+  // gracz sam wie najlepiej, czy siedzi w pojeździe: gdy jego migawki od ponad sekundy mówią, że nie, wysadzamy go i tutaj
+  check(e,inv){if(!e?.veh){return}if(inv){e.vt=0;return}const T=this.V.t;if(!e.vt)e.vt=T;else if(T-e.vt>1.2){const v=e.veh;e.vt=0;if(v.sit)v.sit=v.sit.map(p=>p===e.prof.pid?-1:p);this.V.leave(v,e)}}
   // --- prośby gościa ---
   board(v){if(this.V.t<this.ask)return;this.ask=this.V.t+.35;this.out=null;this.N.L.send(['ve',v.ni])}
   swap(v,i){if(i!==this.N.g.pl.seat&&!human(v.crew[i]))this.N.L.send(['vw',v.ni,i])}
@@ -45,7 +47,7 @@ export class VNet{
     if(k==='vn'){if(host){const v=this.at(e[1]);if(v)V.renew(v)}return}
     const v=this.at(e[1]);if(!v)return;const x=N.pf[h]?.e;
     if(k==='vc'){if(host&&Array.isArray(e[2]))v.sit=v.crew.map((_,i)=>Number.isInteger(e[2][i])?e[2][i]:-1)}
-    else if(k==='vd'){if(!host||v.dead)return;this.rec=1;v.sit=null;if(e[3]){for(const c of v.crew.filter(Boolean))V.leave(v,c);v.dead=13;v.hp=0}else N.rx(()=>V.destroy(v,N.ent(e[2])||null));this.rec=0}
+    else if(k==='vd'){if(!host||v.dead)return;this.rec=1;v.sit=null;try{if(e[3]){for(const c of v.crew.filter(Boolean))V.leave(v,c);v.dead=13;v.hp=0}else N.rx(()=>V.destroy(v,N.ent(e[2])||null))}finally{this.rec=0}}
     else if(k==='vs'){const s=by(e[8])?N.ent(e[8]):null;if(s&&s!=='player')V.ghost(v,V3(...e.slice(2,5).map(a=>num(a,-600,600))),V3(...e.slice(5,8).map(a=>num(a,-200,200))),s)}
     else if(!N.host)return;
     else if(k==='ve'){if(!x?.alive||x.veh||v.dead||v.gone||v.dying||!(v.team===2||!N.g.arena.ffa&&v.team===x.team)||V.gap(v,x.p)>3.5)return;const i=V.place(v);if(i>=0)V.enter(v,x,x.team,i)}

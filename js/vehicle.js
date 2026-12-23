@@ -256,7 +256,7 @@ export class Vehicles{
   // nowy pojazd w miejsce wraku
   renew(v){const w=this.w;if(!v.gone){v.gone=1;for(const c of v.cols)w.cols.delete(c.handle);w.rw.removeRigidBody(v.body)}w.scene.remove(v.root);v.im.dispose();v.mat.dispose();v.mat2.dispose();this.list.splice(this.list.indexOf(v),1);const n=this.make(v.pad);this.block(n,true);w.fx.dust(n.p,[.6,.56,.5],8,1.6);w.rend.shDirty=true}
   // po kroku fizyki: płynne ustawienie brył między krokami, kamera, dźwięk silników i pasek pojazdu
-  late(dt){const w=this.w,k=clamp(w.acc/H),g=this.g;let mv=0;for(const v of this.list){if(v.gone)continue;if(!v.idle||v.team!==2||v.rec>.01){this.pose(v,k,dt);if(v.vel.lengthSq()>.02||v.team!==2){mv=1;this.layer(v,2)}}else if(v.ly===2)this.layer(v,1)}if(mv)w.moving=true;this.sound(dt);if(g.pl.veh)this.camera(g.pl.veh,dt)}
+  late(dt){const w=this.w,k=clamp(w.acc/H),g=this.g;let mv=0;for(const v of this.list){if(v.gone)continue;if(!v.idle||v.team!==2||v.rec>.01){this.pose(v,k,dt);if(v.vel.lengthSq()>.02||v.team!==2){if(v.p.distanceToSquared(g.rend.cam.position)<4900)mv=1;this.layer(v,2)}}else if(v.ly===2)this.layer(v,1)}if(mv)w.moving=true;this.sound(dt);if(g.pl.veh)this.camera(g.pl.veh,dt)}
   pose(v,k,dt=0){const s=v.s,r=v.root;r.position.lerpVectors(v.pp,v.cp,k);r.quaternion.slerpQuaternions(v.pq,v.cq,k);v.p.copy(r.position);const f=_f.set(1,0,0).applyQuaternion(r.quaternion);v.yaw=Math.atan2(-f.z,f.x);v.rec=damp(v.rec,0,v.d.gun==='cannon'?3.6:26,dt);
     // strzelec wystający z włazu ma własne kolidery: głowę i tułów
     for(let i=0;i<v.man.length;i++){const q=v.man[i],on=!!v.crew[q.i]&&!v.dead;if(q.on!==on){q.on=on;q.c.setEnabled(on)}if(on){const h=this.hip(v,q.i,_hp);q.c.setTranslationWrtParent({x:h.x+(q.h?.03:0),y:h.y+(q.h?.70:.26),z:h.z})}}

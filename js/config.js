@@ -6,10 +6,10 @@ export const METAL=[0,0,0,0,0,0,0,0,0,.55,.7,.15,0,0,0,0,0,0,0,0,0,0,0,0,0,.45];
 
 // Profile jakości. debris = aktywne bryły fizyczne, rubble = zamrożony gruz, bits = drobne okruchy, parts = cząsteczki
 export const QUALITY={
-  low:   {label:'Niska',   tex:512, scale:.76,rs:.56,maxPR:1,   shadow:1024,shadowEvery:2,shFull:3,ao:0,vol:0,bloom:1,taa:1,dof:0,debris:60, rubble:220, bits:140,parts:220, decals:90, ragdolls:0,lights:1,lod:9},
-  medium:{label:'Średnia',tex:512, scale:.95,rs:.68,maxPR:1.25,shadow:2048,shadowEvery:2,shFull:2,ao:1,vol:1,bloom:1,taa:1,dof:0,debris:120,rubble:500, bits:320,parts:420, decals:160,ragdolls:2,lights:1,lod:14},
-  high:  {label:'Wysoka',  tex:1024,scale:1,  rs:.76,maxPR:1.5, shadow:2048,shadowEvery:1,shFull:1,ao:1,vol:1,bloom:1,taa:2,dof:1,debris:220,rubble:1000,bits:600,parts:800, decals:260,ragdolls:4,lights:2,lod:22},
-  ultra: {label:'Ultra', tex:1024,scale:1,  rs:1,  maxPR:2,   shadow:4096,shadowEvery:1,shFull:1,ao:2,vol:2,bloom:1,taa:2,dof:1,debris:360,rubble:1800,bits:1000,parts:1300,decals:400,ragdolls:6,lights:2,lod:40},
+  low:   {label:'Niska',   tex:512, scale:.76,rs:.56,maxPR:1,   shadow:1024,shadowEvery:2,shFull:6,ao:0,vol:0,bloom:1,taa:1,dof:0,debris:60, rubble:220, bits:140,parts:220, decals:90, ragdolls:0,lights:1,lod:9},
+  medium:{label:'Średnia',tex:512, scale:.95,rs:.68,maxPR:1.25,shadow:2048,shadowEvery:2,shFull:5,ao:1,vol:1,bloom:1,taa:1,dof:0,debris:120,rubble:500, bits:320,parts:420, decals:160,ragdolls:2,lights:1,lod:14},
+  high:  {label:'Wysoka',  tex:1024,scale:1,  rs:.76,maxPR:1.5, shadow:2048,shadowEvery:1,shFull:4,ao:1,vol:1,bloom:1,taa:2,dof:1,debris:220,rubble:1000,bits:600,parts:800, decals:260,ragdolls:4,lights:2,lod:22},
+  ultra: {label:'Ultra', tex:1024,scale:1,  rs:1,  maxPR:2,   shadow:4096,shadowEvery:1,shFull:3,ao:2,vol:2,bloom:1,taa:2,dof:1,debris:360,rubble:1800,bits:1000,parts:1300,decals:400,ragdolls:6,lights:2,lod:40},
 };
 
 // Szybki wybór grafiki: jednym kliknięciem ustawia profil i efekty. Na telefonie najwyższy jest profil "high", bo ultra nie mieści się w pamięci.

@@ -23,7 +23,7 @@ export class Shop{
   keep(alive){const g=this.g,wp=g.wp,i=this.inv;if(!alive){this.inv=this.bare();return}i.pri=wp.belt.find(k=>!SIDE.has(k))||null;i.sec=wp.belt.find(k=>SIDE.has(k))||'pistol';i.arm=g.pl.armor|0;if(!i.arm)i.helm=0;i.chg=Math.min(2,wp.chg);i.frag=Math.min(1,wp.frag);i.flash=wp.flash;i.smk=wp.smk}
   // ustawienie gracza na starcie rundy i po każdym zakupie
   apply(first){const g=this.g,wp=g.wp,i=this.inv;wp.belt=this.belt();wp.frag=i.frag;wp.flash=i.flash;wp.smk=i.smk;wp.chg=i.chg;g.pl.armor=i.arm;g.pl.helm=i.helm;g.ui.slots(wp.belt,wp.cfg);if(first)wp.equip(wp.belt[0],true)}
-  round(){this.got=new Map();this.apply(true);this.strat();for(const b of this.md.a.bots)this.bot(b);this.show()}
+  round(){this.got=new Map();this.apply(true);this.strat();if(!this.md.nt?.guest)for(const b of this.md.a.bots)if(!b.hu)this.bot(b);this.show()}
   picked(k,old){if(SIDE.has(k))this.inv.sec=k;else this.inv.pri=k;this.got?.delete(k);this.got?.delete(old)}
   // --- pieniądze ---
   add(x,n){if(!x||!n)return;x.cash=Math.max(0,Math.min(MAX,(x.cash||0)+n));if(x.me){this.dl=(this.dt>0?this.dl:0)+n;this.dt=2.4;this.show()}}
@@ -32,7 +32,7 @@ export class Shop{
   pay(t,obj,planted,atk){const P=[this.you,...this.md.a.bots];for(const s of[0,1]){const win=s===t,n=win?obj?3500:3250:1900+400*Math.min(4,this.ls[s])+(planted&&s===atk?800:0);this.ls[s]=win?0:this.ls[s]+1;for(const x of P)if(x.team===s)this.add(x,n)}}
   show(){$('cash').innerHTML=`<b>${usd(this.you.cash)}</b>${this.dt>0&&this.dl?`<i class="${this.dl>0?'':'m'}">${this.dl>0?'+':'−'}${usd(Math.abs(this.dl))}</i>`:''}`;if(this.on)this.draw()}
   // --- plan drużyny: średnia gotówka i seria porażek decydują, czy oszczędzać ---
-  strat(){const md=this.md;for(const s of[0,1]){const L=md.a.bots.filter(b=>b.team===s),m=L.length?L.reduce((n,b)=>n+b.cash+(b.inv.gun!=='pistol'?2200:0),0)/L.length:this.you.cash,last=(md.n%5)===0||md.a.team[1-s]>=md.a.goal-1;this.plan[s]=md.n%5===1?'pist':m>=3700?'full':last||m>=1900&&Math.random()<.45?'force':'eco'}}
+  strat(){const md=this.md;if(md.nt?.guest)return;for(const s of[0,1]){const L=md.a.bots.filter(b=>b.team===s&&!b.hu),m=L.length?L.reduce((n,b)=>n+b.cash+(b.inv.gun!=='pistol'?2200:0),0)/L.length:this.you.cash,last=(md.n%5)===0||md.a.team[1-s]>=md.a.goal-1;this.plan[s]=md.n%5===1?'pist':m>=3700?'full':last||m>=1900&&Math.random()<.45?'force':'eco'}}
   bot(b){const p=this.plan[b.team],i=b.inv,buy=(c,f)=>{if(b.cash>=c){b.cash-=c;f();return true}return false},arm=()=>{if(i.arm<30)buy(1000,()=>i.arm=45)||buy(650,()=>i.arm=30)},nade=q=>{for(const k of['smk','flash','frag'])if(!i[k]&&Math.random()<q)buy(GEAR[k].p,()=>i[k]=1)};
     if(p==='pist'){Math.random()<.55?arm():nade(.4);return}if(p==='eco'){if(i.gun==='pistol'&&b.cash>3200)buy(700,()=>i.gun='revolver');return}
     if(i.gun==='pistol'||i.gun==='revolver'){if(p==='full')Math.random()<.16&&buy(4750,()=>i.gun='sniper')||Math.random()<.12&&buy(3900,()=>i.gun='lmg')||Math.random()<.18&&buy(2400,()=>i.gun='dmr')||buy(2900,()=>i.gun='rifle')||buy(1250,()=>i.gun='smg');else Math.random()<.25&&buy(2900,()=>i.gun='rifle')||Math.random()<.4&&buy(1500,()=>i.gun='shotgun')||buy(1250,()=>i.gun='smg')}
