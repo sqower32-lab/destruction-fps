@@ -4,7 +4,7 @@ const PRE='dfps-',ABC='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',rid=n=>Array.from({leng
 export const canRtc=()=>!window.claude?.use&&/^https?:$/.test(location.protocol)&&'RTCPeerConnection'in window;
 const lib=()=>window.Peer?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src=new URL('js/lib/peerjs.min.js',document.baseURI).href;s.onload=ok;s.onerror=()=>no(Error('lib'));document.head.append(s)});
 export class Rtc{
-  constructor(){this.me=rid(10);this.my={};this.v=0;this.dirty=0;this.last=0;this.C=new Map();this.P=new Map();this.H=[];this.ch={j:new Set([this.me]),u:new Set(),l:[]};this.P.set(this.me,this.mk(this.me,{}));this.code=null;this.peer=null;this.note='';this.busy=0;setInterval(()=>this.tick(),33);addEventListener('pagehide',()=>this.close())}
+  constructor(){this.me=rid(6);this.my={};this.v=0;this.dirty=0;this.last=0;this.C=new Map();this.P=new Map();this.H=[];this.ch={j:new Set([this.me]),u:new Set(),l:[]};this.P.set(this.me,this.mk(this.me,{}));this.code=null;this.peer=null;this.note='';this.busy=0;setInterval(()=>this.tick(),33);addEventListener('pagehide',()=>this.close())}
   mk(id,pr){return Object.freeze({peer:id,by:null,isMe:id===this.me,sameTab:id===this.me,kind:'viewer',guest:false,presence:pr,updatedAt:Date.now()})}
   // --- to samo, co daje kanał strony ---
   presence(o){const n={...this.my,...o};for(const k in n)if(n[k]===null)delete n[k];this.my=n;this.dirty=1;this.P.set(this.me,this.mk(this.me,n));return Promise.resolve()}

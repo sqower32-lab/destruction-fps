@@ -22,8 +22,10 @@ export class Link{
   send(e){if(!this.need.size)return;this.out.push([this.seq++,e,size(e)+1])}
   // kolejka od najstarszego niepotwierdzonego; kto dołączył później, dostaje zdarzenia od chwili dołączenia
   flush(extra){let lo=Infinity;for(const id of this.need)lo=Math.min(lo,this.peers.get(id)?.ack??0);if(!this.need.size)this.out.length=0;while(this.out.length&&this.out[0][0]<=lo)this.out.shift();
-    const o={...extra};if(this.out.length){const k=[this.out[0][0]];let b=0;for(const[,e,n]of this.out){if(b+n>LIM&&k.length>1)break;k.push(e);b+=n}o.k=k}else if(this.pr.k)o.k=null;
-    const a={};for(const id of this.need){const q=this.peers.get(id);if(q)a[id]=q.seen}if(JSON.stringify(a)!==this.aj){this.aj=JSON.stringify(a);o.a=this.need.size?a:null}if(Object.keys(o).length)this.put(o)}
+    const o={...extra};
+    const a={};for(const id of this.need){const q=this.peers.get(id);if(q)a[id]=q.seen}if(JSON.stringify(a)!==this.aj){this.aj=JSON.stringify(a);o.a=this.need.size?a:null}
+    // kanał strony odrzuca cały stan większy niż 4096 B, więc zdarzenia dostają tylko to, co zostało
+    if(this.out.length){const L=this.rtc?5000:Math.min(LIM,4000-size({...this.pr,...o,k:0})),k=[this.out[0][0]];let b=0;for(const[,e,n]of this.out){if(b+n>L&&k.length>1)break;k.push(e);b+=n}o.k=k}else if(this.pr.k)o.k=null;if(Object.keys(o).length)this.put(o)}
   add(id){this.need.add(id);const q=this.peers.get(id);if(q)q.ack=Math.max(q.ack,this.out.length?this.out[0][0]-1:this.seq-1)}
   // czas u drugiego gracza przeliczony na nasz zegar
   clock(q){return performance.now()-(q.off||0)}

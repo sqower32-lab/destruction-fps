@@ -12,7 +12,7 @@ import {MAPS} from './maps.js';
 import {Link,NETV} from './room.js';
 import {clamp,lerp,rnd,pick,angDiff,TAU} from './util.js';
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),$=i=>document.getElementById(i),num=(x,a,b)=>Number.isFinite(x)?clamp(x,a,b):0;
-export const NMODE=['team','dom','ffa','duel','conq','snip','pist'],MAXH=4;
+export const NMODE=['team','dom','ffa','duel','conq','snip','pist'],MAXH=10;
 const solo=m=>m==='ffa'||m==='duel';   // każdy gra na siebie
 const F={cr:1,aim:2,sl:4,air:8,tor:16,rel:32},S1=50,TICK=50;
 // --- zapis dwójkowy w tekście ---
@@ -53,13 +53,13 @@ export class Net{
 
   // ================= lobby =================
   // ustawienia meczu, które gospodarz pokazuje innym
-  offer(){const s=this.g.set,m=NMODE.includes(s.nmode)?s.nmode:'team',ffa=solo(m),map=MAPS[s.map]&&!MAPS[s.map].hid?s.map:'kompleks';let b=[0,5,10].includes(s.nbots)?s.nbots:5;const vs=!!s.nvs;if(m==='duel'&&b)b=5;if(!ffa&&!vs&&!b)b=5;if((m==='dom'||m==='conq')&&!b&&!vs)b=5;const G=this.goals(m,b);return{m,map,b,vs,goal:G.includes(s.ngoal)?s.ngoal:G[b?1:0],df:s.diff}}
+  offer(){const s=this.g.set,m=NMODE.includes(s.nmode)?s.nmode:'team',ffa=solo(m),map=MAPS[s.map]&&!MAPS[s.map].hid?s.map:'kompleks';let b=[0,5,10,15].includes(s.nbots)?s.nbots:5;const vs=!!s.nvs,hc=this.guests.size+1,hn=vs?Math.ceil(hc/2):hc;if(b>10&&!MAPS[map].big)b=10;if(b===5&&!ffa&&hn>=10)b=10;if(m==='duel'&&b)b=5;if(!ffa&&!vs&&!b)b=5;if((m==='dom'||m==='conq')&&!b&&!vs)b=5;const G=this.goals(m,b);return{m,map,b,vs,hn,goal:G.includes(s.ngoal)?s.ngoal:G[b?1:0],df:s.diff}}
   goals(m,b){return m==='duel'?b?[15,30,50]:[5,10,20]:m==='dom'||m==='conq'?[50,100,200]:b?[25,50,100]:[10,20,30]}
   open(){this.g.ui.show('net');this.people()}
   async create(){this.quitJoin();const R=this.L.rtc;if(R&&!(R.isHost&&R.code)){if(R.busy)return;R.busy=1;this.view?.();try{await R.host()}catch(e){R.busy=0;this.note='Nie udało się połączyć z serwerem, który przedstawia graczy. Spróbuj jeszcze raz';this.view?.();return}R.busy=0}this.hosting=true;this.say()}
   // dołączenie kodem z linku (tylko poza claude.ai)
   async byCode(c){const R=this.L.rtc;if(!R||R.busy)return;if(this.hosting)this.unhost();this.quitJoin();R.busy=2;this.note=null;this.view?.();try{await R.join(c);for(let i=0;i<100&&![...this.L.peers.values()].some(q=>q.d?.g);i++)await new Promise(r=>setTimeout(r,100));const h=[...this.L.peers.values()].find(q=>q.d?.g);if(!h)throw Error('nokod');R.busy=0;this.joinTo(h.id)}catch(e){R.busy=0;R.close();this.note=e.message==='nokod'?'Nie ma już meczu z tym kodem. Poproś kolegę o nowy link':'Nie udało się połączyć. Sprawdź kod i spróbuj jeszcze raz';this.view?.()}}
-  say(){if(!this.hosting)this.L.put({g:null});else this.L.put({g:{...this.offer(),st:this.on?'play':'lobby'}});this.people()}
+  say(){this.no=[];if(!this.hosting)this.L.put({g:null});else this.L.put({g:{...this.offer(),st:this.on?'play':'lobby'}});this.people()}
   joinTo(id){if(this.hosting)this.unhost();this.hostOf=id;this.L.put({j:{h:id,t:Date.now()%1e6}});this.people()}
   quitJoin(){if(!this.hostOf)return;this.hostOf=null;this.L.put({j:null});this.people()}
   unhost(){this.hosting=false;this.guests.clear();this.L.put({g:null});this.people()}
@@ -67,7 +67,8 @@ export class Net{
   nick(v){v=String(v||'').replace(/\s+/g,' ').trim().slice(0,14);if(!v)return;this.g.set.nick=v;this.g.save();this.L.put({n:v})}
   nameOf(id){return String(this.L.peers.get(id)?.d?.n||'Gracz').slice(0,14)}
   // kto jest na stronie: zapisani do mnie, zaproszenia i reszta
-  people(){const P=[...this.L.peers.values()].filter(q=>q.d);this.guests=new Set(P.filter(q=>this.hosting&&q.d.j?.h===this.L.me).map(q=>q.id).slice(0,MAXH-1));if(this.hostOf&&!this.on&&this.L.st==='on'&&!this.L.peers.get(this.hostOf)?.d?.g){const was=this.hostOf;setTimeout(()=>{if(this.hostOf===was&&!this.on&&!this.L.peers.get(was)?.d?.g){this.quitJoin();this.g.ui.toast?.('Gospodarz zamknął mecz')}},1500)}
+  people(){const P=[...this.L.peers.values()].filter(q=>q.d);const J=P.filter(q=>this.hosting&&q.d.j?.h===this.L.me).map(q=>q.id),in_=[...this.guests].filter(id=>J.includes(id));for(const id of J)if(in_.length<MAXH-1&&!in_.includes(id))in_.push(id);const nw=in_.length!==this.guests.size;this.guests=new Set(in_);const no=J.filter(id=>!in_.includes(id));if(this.hosting&&this.L.pr.g&&(String(no)!==String(this.no||[])||nw&&!this.on)){this.no=no;const g_={...this.offer(),st:this.on?'play':'lobby'};if(no.length)g_.no=no;this.L.put({g:g_})}
+    if(this.hostOf&&!this.on&&this.L.peers.get(this.hostOf)?.d?.g?.no?.includes?.(this.L.me)){this.note=`Mecz jest pełny, gra już ${MAXH} osób`;this.quitJoin();return}if(this.hostOf&&!this.on&&this.L.st==='on'&&!this.L.peers.get(this.hostOf)?.d?.g){const was=this.hostOf;setTimeout(()=>{if(this.hostOf===was&&!this.on&&!this.L.peers.get(was)?.d?.g){this.quitJoin();this.g.ui.toast?.('Gospodarz zamknął mecz')}},1500)}
     if(this.host&&this.ready)for(const p of this.cfg.P.slice(1))if(p[3]&&!this.guests.has(p[3]))this.gone(p[3]);if(this.host&&this.ready)for(const id of this.guests)if(!this.L.need.has(id)&&!this.late)this.addLate(id);this.view?.()}
 
   // ================= start =================
@@ -86,7 +87,7 @@ export class Net{
   async follow(q,c){if(!this.valid(c))return;c.P.forEach(p=>p[0]=String(p[0]).slice(0,14));c.goal=num(c.goal,1,500);c.time=num(c.time,30,3600);c.n=num(c.n,1,30);if(!['easy','normal','hard'].includes(c.df))c.df='normal';const g=this.g;for(let i=0;i<300&&g.busy;i++)await new Promise(r=>setTimeout(r,200));if(this.hostOf!==q.id)return;if(g.state==='play'||g.state==='pause')g.toMenu(1);this.role='guest';this.L.need=new Set(c.P.map(p=>p[3]).filter(x=>x&&x!==this.L.me));for(const id of this.L.need)this.L.add(id);this.begin(c);await this.play()}
   // mapa gotowa: gospodarz czeka na pozostałych, goście na sygnał
   async barrier(){const g=this.g,t0=performance.now();$('busyt').textContent=this.role==='host'?'Czekam, aż kolega wczyta mapę':'Czekam na gospodarza';$('bbar').style.width='100%';const mid=this.cfg.mid;
-    if(this.role==='host'){while(this.on&&this.cfg.mid===mid&&[...this.L.need].some(id=>!this.rd.has(id))&&performance.now()-t0<90000)await new Promise(r=>setTimeout(r,60));if(!this.on)return false;for(const id of[...this.L.need])if(!this.rd.has(id))this.kick(id);if(!this.L.need.size){this.g.ui.toast('Kolega nie zdążył dołączyć');return false}this.st_=this.places();this.L.send(['st',mid,this.st_])}
+    if(this.role==='host'){while(this.on&&this.cfg.mid===mid&&[...this.L.need].some(id=>!this.rd.has(id))&&performance.now()-t0<90000){const N_=this.L.need.size;if(N_>1)$('busyt').textContent=`Czekam na graczy: ${[...this.L.need].filter(id=>this.rd.has(id)).length} z ${N_} gotowych`;await new Promise(r=>setTimeout(r,60))}if(!this.on)return false;for(const id of[...this.L.need])if(!this.rd.has(id))this.kick(id);if(!this.L.need.size){this.g.ui.toast('Kolega nie zdążył dołączyć');return false}this.st_=this.places();this.L.send(['st',mid,this.st_])}
     else{this.L.send(['rd',mid]);while(this.on&&this.cfg.mid===mid&&!this.st_&&performance.now()-t0<120000)await new Promise(r=>setTimeout(r,30));if(!this.on||!this.st_)return false}
     const w=g.w;w.net=this;w.props.forEach((p,i)=>p.ni=i);g.dev.list.length=0;return true}
   // pierwsze miejsca: drużyna razem, przeciwnicy na drugim końcu mapy
@@ -97,7 +98,7 @@ export class Net{
   mk(p,i){return{pid:i,name:p[0],team:this.tm(p[1]),kind:p[2],w:p[3]||0,hu:p[3]?1:0,kills:0,ass:0,deaths:0,pts:0,t:(i%12)*.12,e:null}}
   run(){this.ready=true;if(this.host)this.score()}
   // ktoś dołącza w trakcie: zajmuje miejsce bota albo dostaje nowe, a potem całą historię zniszczeń
-  addLate(id){const c=this.cfg,a=this.g.arena;if(!a||a.done)return;this.late=1;const ffa=solo(c.m),hu=c.P.filter(p=>p[3]).length,t=c.vs?hu%2:0;let i=c.P.findIndex(p=>!p[3]&&(ffa||p[1]===t));if(i<0){i=c.P.length;c.P.push([this.nameOf(id),ffa?i:t,ONLY[c.m]?.[0]||'rifle',id]);const b=this.mk(c.P[i],i);this.pf[i]=b;a.bots.push(b)}else{c.P[i][0]=this.nameOf(id);c.P[i][3]=id;const b=this.pf[i];a.md?.quit?.(b);this.bye(b.e);b.e=null;b.name=c.P[i][0];b.w=id;b.hu=1;b.kills=b.ass=b.deaths=b.pts=0}
+  addLate(id){const c=this.cfg,a=this.g.arena;if(!a||a.done)return;this.late=1;const ffa=solo(c.m),hu=c.P.filter(p=>p[3]).length,t=c.vs?hu%2:0;let i=c.P.findIndex(p=>!p[3]&&(ffa||p[1]===t));if(i<0){i=c.P.length;c.P.push([this.nameOf(id),ffa?i:t,ONLY[c.m]?.[0]||'rifle',id]);const b=this.mk(c.P[i],i);this.pf[i]=b;a.bots.push(b)}else{c.P[i][0]=this.nameOf(id);c.P[i][3]=id;const b=this.pf[i];a.md?.quit?.(b);this.bye(b.e);b.e=null;b.name=c.P[i][0];b.w=id;b.hu=1;b.dead=undefined;b.le=null;b.kills=b.ass=b.deaths=b.pts=0;b.ob=0;if(!a.bots.includes(b))a.bots.push(b)}
     this.L.add(id);this.L.need.add(id);this.rd.delete(id);this.L.send(['go',{...c,late:1}]);this.g.ui.toast(`${this.nameOf(id)} dołącza do meczu`);this.late=0}
   bye(e){if(!e)return;if(e.drop){e.drop();return}if(e.alive){e.alive=false;const w=e.w;w.rw.removeRigidBody(e.body);for(const c of[e.cH,e.cT,e.cL])w.cols.delete(c.handle)}e.s.remove(e.w);const L=this.g.ai.list,i=L.indexOf(e);if(i>=0)L.splice(i,1)}
   // cały stan mapy dla spóźnionego: ubytki ścian, meble, szyby, drzwi
@@ -136,7 +137,7 @@ export class Net{
   score(){const a=this.g.arena;if(!a)return;const r=[a.you,...a.bots].map(x=>[x.pid,x.kills,x.ass,x.deaths,x.pts,x.ob||0,x.str||0]);this.L.send(['S',Math.round(a.time*10)/10,a.team[0],a.team[1],r])}
   end(){this.score();this.L.send(['e'])}
   ev(q,e){if(!Array.isArray(e))return;const k=e[0],g=this.g;
-    if(k==='go'){if(q.id===this.hostOf&&!(this.on&&this.cfg?.mid===e[1]?.mid&&this.role==='guest'))this.follow(q,e[1]);else if(this.guest&&q.id===this.hostId&&Array.isArray(e[1]?.P))this.update(e[1].P);return}
+    if(k==='go'){if(q.id===this.hostOf&&!(this.on&&this.cfg?.mid===e[1]?.mid&&this.role==='guest'))this.follow(q,e[1]);else if(this.guest&&q.id===this.hostId&&Array.isArray(e[1]?.P)){const i=e[1].P.findIndex(p=>p?.[3]===this.L.me);if(i>=0&&i!==this.pid)this.follow(q,e[1]);else if(i>=0)this.update(e[1].P)}return}
     if(k==='rd'){if(this.role==='host'&&this.on&&e[1]===this.cfg.mid){this.rd.add(q.id);if(this.ready){this.L.send(['st',this.cfg.mid,this.places()]);this.full();this.score();const md=g.arena?.md;if(md?.duel&&md.n)this.L.send(md.pack(1))}}return}
     if(k==='st'){if(this.role==='guest'&&this.on&&q.id===this.hostId&&e[1]===this.cfg.mid&&!this.st_)this.st_=Array.isArray(e[2])?e[2]:[];return}
     if(k==='bye'){if(q.id===this.hostOf||q.id===this.hostId)this.lost('Gospodarz zakończył mecz');return}
@@ -156,7 +157,7 @@ export class Net{
   kill(h,e){const[,pid,by,fl,dx,dz,bp,vk]=e,g=this.g,a=g.arena,pr=this.pf[pid];if(!pr||!(pid===h||this.cfg.P[h][3]===this.hostId&&!pr.hu))return;const x=pr.e,b=by>=0?this.ent(by):null,me=b==='player',dir=V(dx/100||.01,.1,dz/100).normalize(),L=me&&x?.lo||{},o={...L,by:b,part:fl&1?'head':'torso',dir,boom:fl&2?num(bp,.1,1.2)||.5:0,melee:fl&4?1:0,crush:fl&8?1:0,heavy:!!(fl&16),vk:typeof vk==='string'&&/^[a-z]{2,8}$/.test(vk)?vk:undefined,from:null};
     if(me){g.ui.hit(true,!!(fl&1));g.audio.hit(true,!!(fl&1))}if(x?.alive){pr.dead=x.life;x.hp=0;x.die(o)}else a.killed({prof:pr,p:(pr.le?.p||g.pl.p).clone(),dl:null,s:{},net:1},o);pr.e=null}
   scoreIn(e){const a=this.g.arena;if(!a||a.done)return;a.time=num(e[1],0,4000);const s=[num(e[2],0,999),num(e[3],0,999)];if(!a.ffa)a.team=this.myT?[s[1],s[0]]:s;for(const r of e[4]||[]){const p=this.prof(r[0]);if(!p)continue;p.kills=num(r[1],0,999);p.ass=num(r[2],0,999);p.deaths=Math.max(p.me?p.deaths:0,num(r[3],0,999));if(!p.me){p.pts=num(r[4],0,1e5);p.str=num(r[6],0,999)}p.ob=num(r[5],0,999)}}
-  update(P){P.forEach((p,i)=>{if(i===this.pid||!Array.isArray(p)||!KIND[p[2]])return;const c=this.cfg.P[i],b=this.pf[i];p[0]=String(p[0]).slice(0,14);if(!b){this.cfg.P[i]=p;const n=this.pf[i]=this.mk(p,i);this.g.arena?.bots.push(n);return}if(c[3]!==p[3]){this.bye(b.e);b.e=null;b.dead=undefined;b.name=p[0];b.w=p[3]||0;b.hu=p[3]?1:0;this.cfg.P[i]=p}});for(const p of this.cfg.P)if(p[3]&&p[3]!==this.L.me&&!this.L.need.has(p[3]))this.L.add(p[3])}
+  update(P){for(const id of[...this.L.need])if(!P.some(p=>p?.[3]===id))this.L.need.delete(id);P.forEach((p,i)=>{if(i===this.pid||!Array.isArray(p)||!KIND[p[2]])return;const c=this.cfg.P[i],b=this.pf[i];p[0]=String(p[0]).slice(0,14);if(!b){this.cfg.P[i]=p;const n=this.pf[i]=this.mk(p,i);this.g.arena?.bots.push(n);return}if(c[3]!==p[3]){this.bye(b.e);b.e=null;b.dead=undefined;b.name=p[0];b.w=p[3]||0;b.hu=p[3]?1:0;this.cfg.P[i]=p;const a=this.g.arena;if(a&&!this.cfg.b){if(!p[3])a.bots=a.bots.filter(x=>x!==b);else if(!a.bots.includes(b))a.bots.push(b)}}});for(const p of this.cfg.P)if(p[3]&&p[3]!==this.L.me&&!this.L.need.has(p[3]))this.L.add(p[3])}
   // zaległe zdarzenia z czasu wczytywania
   drain(){const b=this.box;this.box=[];for(const[q,e]of b)this.ev(q,e)}
 
