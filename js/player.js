@@ -1,6 +1,6 @@
 // Gracz: ruch, sprint, kucanie, ślizg, skok, wychylanie, wspinanie, zdrowie i kamera.
 import * as THREE from 'three';
-import {GRP,G} from './config.js';
+import {GRP,G,para} from './config.js';
 import {clamp,damp,lerp,smooth,Spring,rnd,TAU} from './util.js';
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),QI={x:0,y:0,z:0,w:1};
 export class Player{
@@ -44,8 +44,8 @@ export class Player{
     this.jb=jp?.13:Math.max(0,(this.jb||0)-dt);
     if(this.gr&&(this.jb>0||i.jumpHeld)&&this.canStand()){if(jp&&mz>-.1&&this.mantle()){this.setCam(dt);return}this.v.y=5.7;this.gr=false;this.air=.01;this.jb=0;this.wj=0;if(sp>5){this.stam=Math.max(0,this.stam-.03);this.stW=Math.max(this.stW,.3)}if(this.slide>0){const k=Math.min(13.6,sp+1.3)/Math.max(sp,.1);this.v.x*=k;this.v.z*=k;this.slide=0;this.slCd=.25;i.uncrouch?.()}else if(sp>7&&sp<10.6&&mz>.3){const k=Math.min(10.6,sp+.45)/sp;this.v.x*=k;this.v.z*=k}this.w.audio?.step(this.p,this.surf||'concrete',.7)}
     else if(!this.gr){if(jp&&this.air>.09&&(this.wj||0)<(this.pk?.feet?3:2)){let n=null;for(const d of[r,r.clone().negate(),f,f.clone().negate()]){const h=w.ray(V(this.p.x,this.p.y+.8,this.p.z),d,.72,GRP.qSolid);if(h&&Math.abs(h.normal.y)<.3){n=h.normal;break}}if(mz>.4&&this.mantle()){this.setCam(dt);return}if(n){this.wj=(this.wj||0)+1;this.wjT=w.time;w.fx?.sparks(V(this.p.x-n.x*.3,this.p.y+.35,this.p.z-n.z*.3),n,6,3.5);this.jb=0;this.v.y=5.5;const o=this.v.x*n.x+this.v.z*n.z;this.v.x+=n.x*(5.2-Math.min(0,o));this.v.z+=n.z*(5.2-Math.min(0,o));this.tilt.v+=1.2;this.w.audio?.step(this.p,'concrete',1.1);this.w.fx?.dust(V(this.p.x-n.x*.3,this.p.y+.5,this.p.z-n.z*.3),[.6,.56,.5],2,.4)}}else if(this.air>.12&&mz>.4&&i.jumpHeld&&this.mantle()){this.setCam(dt);return}}
-    // drugie naciśnięcie skoku w powietrzu otwiera spadochron, następne go odpina
-    if(jp&&!this.gr&&this.air>.12&&this.wjT!==w.time){if(this.chute){this.chute=0;this.onChute?.(0)}else if(this.p.y-w.floorAt(this.p.x,this.p.y+.3,this.p.z,60)>2.2){this.chute=1;this.onChute?.(1)}}
+    // skok w powietrzu odpina spadochron, a gdy para() jest włączone, także go otwiera
+    if(jp&&!this.gr&&this.air>.12&&this.wjT!==w.time){if(this.chute){this.chute=0;this.onChute?.(0)}else if(para()&&this.p.y-w.floorAt(this.p.x,this.p.y+.3,this.p.z,60)>2.2){this.chute=1;this.onChute?.(1)}}
     if(this.slide>0){this.v.x=damp(this.v.x,0,.62,dt)+wish.x*3.2*dt;this.v.z=damp(this.v.z,0,.62,dt)+wish.z*3.2*dt}
     else if(this.gr){const a=(ml>0?15:14)*(this.ice?.14:1);this.v.x=damp(this.v.x,wish.x*spd*ml,a,dt);this.v.z=damp(this.v.z,wish.z*spd*ml,a,dt)}
     else if(ml>0){const c=this.v.x*wish.x+this.v.z*wish.z,k=Math.max(0,Math.min(38*dt,8.3*(this.mob||1)-c));this.v.x+=wish.x*k;this.v.z+=wish.z*k;const q=Math.hypot(this.v.x,this.v.z);if(q>.5&&mz>.2){const t=Math.min(1,dt*2.6);this.v.x=lerp(this.v.x,wish.x*q,t);this.v.z=lerp(this.v.z,wish.z*q,t)}if(q>13.8){this.v.x*=13.8/q;this.v.z*=13.8/q}}

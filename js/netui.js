@@ -2,7 +2,7 @@
 import {esc} from './util.js';
 import {MAPS,mapOf} from './maps.js';
 import {MATCH} from './modes.js';
-import {NMODE,MAXH} from './net.js';
+import {NMODE,MAXH,hasVeh} from './net.js';
 import {ffaOf} from './arena.js';
 const $=i=>document.getElementById(i),NAME={team:'Drużynowy',dom:'Dominacja',ffa:'Każdy na każdego',duel:'Arena 1v1',conq:'Podbój',snip:'Snajperki',pist:'Pistolety'};
 const INV='W claude.ai kliknij „Udostępnij” i wpisz e-mail kolegi. Potem niech otworzy grę na swoim koncie Claude.';
@@ -19,14 +19,14 @@ export function netUI(g){
     // lista ludzi
     $('nls').classList.toggle('many',P.length>3);$('nls').innerHTML=st==='on'?P.map(q=>{const n=esc(N.nameOf(q.id))+(q.mine?' <small>Twoje drugie urządzenie</small>':''),o=q.d.g,me=q.d.j?.h===L.me;return`<li class="${ho&&me||jo===q.id?'on':''}"><b>${n}</b><span>${ho?me?N.guests.has(q.id)?'gotowy':'brak miejsca':'w menu':jo===q.id?'gospodarz':o?esc(desc(o))+(o.st==='play'?', trwa':''):q.d.j?'czeka na mecz':'w menu'}</span>${!ho&&!jo&&o?`<button class="b" data-j="${esc(q.id)}">Dołącz</button>`:''}</li>`}).join(''):'';
     $('nop').hidden=!ho;const o=N.offer();
-    if(ho){const du=o.m==='duel',ffa=o.m==='ffa'||du;$('nmp').hidden=du;seg('nmo',NMODE.map(k=>[k,NAME[k]]),o.m);if(!$('nmp').children.length)$('nmp').innerHTML=Object.entries(MAPS).filter(([,m])=>!m.hid).map(([k,m])=>`<button data-v="${k}" style="--m:url(${new URL(`assets/ui/map_${k}.jpg`,document.baseURI).href})"><span>${m.t}</span></button>`).join('');for(const b of $('nmp').children)b.setAttribute('aria-pressed',b.dataset.v===o.map);$('nvs').hidden=ffa;seg('nvs',[[0,'Razem'],[1,'Przeciwko sobie']],o.vs?1:0);seg('nbo',du?[[0,'Tylko my'],[5,'10 graczy z botami']]:[[0,'Bez botów',!ffa&&!o.vs],...[5,10,15].filter(b=>b<15?b>5||ffa||o.hn<10:MAPS[o.map].big).map(b=>[b,ffa?`${ffaOf(b)} graczy`:big(o,b)])],o.b);seg('ngl',N.goals(o.m,o.b).map(k=>[k,o.m==='conq'?`${k} biletów`:'Do '+k]),o.goal);seg('ndf',[['easy','Łatwe boty'],['normal','Normalne'],['hard','Trudne']],o.df);$('ndf').hidden=!o.b}
+    if(ho){const du=o.m==='duel',ffa=o.m==='ffa'||du;$('nmp').hidden=du;seg('nmo',NMODE.map(k=>[k,NAME[k]]),o.m);if(!$('nmp').children.length)$('nmp').innerHTML=Object.entries(MAPS).filter(([,m])=>!m.hid).map(([k,m])=>`<button data-v="${k}" style="--m:url(${new URL(`assets/ui/map_${k}.jpg`,document.baseURI).href})"><span>${m.t}</span></button>`).join('');for(const b of $('nmp').children)b.setAttribute('aria-pressed',b.dataset.v===o.map);$('nvs').hidden=ffa;const hv=hasVeh(o.m,o.map);$('nvh').hidden=!hv;if(hv)seg('nvh',[[1,'Pojazdy'],[0,'Bez pojazdów']],o.vh);seg('nvs',[[0,'Razem'],[1,'Przeciwko sobie']],o.vs?1:0);seg('nbo',du?[[0,'Tylko my'],[5,'10 graczy z botami']]:[[0,'Bez botów',!ffa&&!o.vs],...[5,10,15].filter(b=>b<15?b>5||ffa||o.hn<10:MAPS[o.map].big).map(b=>[b,ffa?`${ffaOf(b)} graczy`:big(o,b)])],o.b);seg('ngl',N.goals(o.m,o.b).map(k=>[k,o.m==='conq'?`${k} biletów`:'Do '+k]),o.goal);seg('ndf',[['easy','Łatwe boty'],['normal','Normalne'],['hard','Trudne']],o.df);$('ndf').hidden=!o.b}
     const go=$('ngo');go.hidden=st!=='on'||!!jo||!!R?.busy;go.textContent=ho?'Zacznij':'Załóż mecz';go.disabled=ho&&!N.guests.size;$('nback').textContent=ho?'Zamknij mecz':jo?'Wyjdź':'Wróć'};
   const tick=f=>()=>{g.audio.start();g.audio.uiTick();N.note=null;f()};
   $('bnet').addEventListener('click',tick(()=>N.open()));$('ngo').addEventListener('click',tick(()=>N.hosting?N.startHost():N.create()));
   $('nback').addEventListener('click',tick(()=>{if(N.lobby){N.exit();N.view();return}g.ui.show('menu');g.pickUI()}));
   $('nls').addEventListener('click',e=>{const b=e.target.closest('[data-j]');if(b)tick(()=>N.joinTo(b.dataset.j))()});
   const set=(id,f)=>$(id).addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(b)tick(()=>{f(b.dataset.v);g.save();N.say()})()});
-  set('nmo',v=>s.nmode=v);set('nmp',v=>s.map=v);set('nvs',v=>{s.nvs=+v;if(!+v&&!s.nbots&&s.nmode!=='ffa'&&s.nmode!=='duel')s.nbots=5});set('nbo',v=>{s.nbots=+v;if(!+v&&s.nmode!=='ffa'&&s.nmode!=='duel')s.nvs=1});set('ngl',v=>s.ngoal=+v);set('ndf',v=>s.diff=v);
+  set('nmo',v=>s.nmode=v);set('nmp',v=>s.map=v);set('nvs',v=>{s.nvs=+v;if(!+v&&!s.nbots&&s.nmode!=='ffa'&&s.nmode!=='duel')s.nbots=5});set('nvh',v=>s.nveh=+v);set('nbo',v=>{s.nbots=+v;if(!+v&&s.nmode!=='ffa'&&s.nmode!=='duel')s.nvs=1});set('ngl',v=>s.ngoal=+v);set('ndf',v=>s.diff=v);
   $('ncp').addEventListener('click',tick(async()=>{let ok=false;try{await navigator.clipboard.writeText(link());ok=true}catch(e){const r=document.createRange();r.selectNodeContents($('nurl'));const s=getSelection();s.removeAllRanges();s.addRange(r)}$('ncp').textContent=ok?'Skopiowano':'Zaznaczone';setTimeout(()=>$('ncp').textContent='Kopiuj link',1800)}));
   const cd=$('ncode'),jc=()=>{const c=cd.value.trim();if(c.length>3)N.byCode(c.split('#').pop())};$('ncj').addEventListener('click',tick(jc));cd.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'){cd.blur();jc()}});
   // wejście z linku z kodem: od razu do meczu kolegi

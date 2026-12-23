@@ -90,3 +90,6 @@ export const GRP={world:g(G.WORLD,0xffff),glass:g(G.GLASS,G.PLAYER|G.PROP|G.DEBR
   veh:g(G.VEH,G.WORLD|G.PROP|G.VEH|G.PLAYER),man:g(G.VEH,G.RAG),
   // pojazdy zatrzymują pociski i ludzi, ale nie zasłaniają widoku botom
   qMove:g(G.PLAYER,G.WORLD|G.PROP|G.GLASS|G.ENEMY|G.VEH),qBullet:g(0xffff,G.WORLD|G.PROP|G.GLASS|G.ENEMY|G.VEH),qSight:g(G.WORLD|G.PROP|G.PLAYER|G.ENEMY,G.WORLD|G.PROP),qSolid:g(0xffff,G.WORLD|G.PROP|G.GLASS|G.VEH),qRam:g(G.WORLD|G.PROP|G.PLAYER,G.WORLD|G.PROP|G.GLASS)};
+
+// Spadochron otwierany skokiem i zrzut z nieba w Dominacji są wyłączone. Zostaje tylko przy wyskoku z lecącego śmigłowca.
+export const para=()=>!!globalThis.__PARA;
