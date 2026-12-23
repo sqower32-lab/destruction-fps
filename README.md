@@ -6,7 +6,7 @@ Zręcznościowa strzelanka w przeglądarce ze zniszczalnym otoczeniem. Nie wymag
 
 ## Gra z kolegą
 
-1. W menu wybierz „Zagraj z kolegą” i załóż pokój.
+1. W menu kliknij „Z kolegą” i załóż pokój.
 2. Wyślij koledze link z kodem.
 3. Gdy dołączy, rozpocznij mecz.
 
