@@ -28,7 +28,7 @@ export class Team{
   // prowadzący: w drużynie gracza żywy człowiek, w pozostałych pierwszy, który stoi
   lead(b){const l=this.T[b.team];if(!l)return b;let f=null;for(const x of l)if(x.alive&&!x.dn){if(x.me||x.hu)return x;f=f||x}return f||b}
   // najbliższy ranny kolega, którym nikt się jeszcze nie zajął
-  fallen(b,r=70){if(!this.on||b.dn)return null;let o=null,bd=r;for(const x of this.T[b.team])if(x!==b&&x.alive&&x.dn&&!(x.rv&&x.rv!==b&&x.rv.rvd===x&&x.rv.alive&&!x.rv.dn)){const d=D2(this.p(x),this.p(b));if(d<bd){bd=d;o=x}}return o}
+  fallen(b,r=this.ht[b.team]?130:70){if(!this.on||b.dn)return null;let o=null,bd=r;for(const x of this.T[b.team])if(x!==b&&x.alive&&x.dn&&!(x.rv&&x.rv!==b&&x.rv.rvd===x&&x.rv.alive&&!x.rv.dn)){const d=D2(this.p(x),this.p(b));if(d<bd){bd=d;o=x}}return o}
   // --- powalenie: zamiast śmierci, dopóki ktoś z drużyny stoi na nogach ---
   can(v){return this.on&&v.alive&&!v.gd&&!v.dn&&this.T[v.team].some(b=>b!==v&&b.alive&&!b.dn)}
   fall(v,by,w,head,net){if(net?!v.alive||v.dn:!this.can(v))return false;const R=this.R;v.dn=1;v.dh=100;v.dnN=(v.dnN||0)+1;v.dnBy=by&&by!==v?by:null;v.dnW=w;v.rv=v.rvd=null;v.foe=null;v.gk=null;v.path=null;v.item=v.box=null;v.bt=0;if(v.car)R.cars.out(v);v.pas=null;for(const x of this.T[v.team])if(x.rvd===v)x.rvd=null;if(by&&by!==v){by.kn=(by.kn||0)+1;by.pts+=50}
@@ -56,6 +56,8 @@ export class Team{
     for(const b of L){const e=b.e;if(!e?.alive)continue;
       if(v&&!v.dead&&ok){if(!e.veh&&e.ride!==v&&!e.see&&v.crew.some(c=>!c)&&D2(e.p,v.p)<48){e.ride=v;e.rideT=16;e.path=null;e.think=0;b.gk=null;b.bt=0;e.busy=0}}else if(e.veh?.d.civ&&!b.car)g.veh.drop(e.veh,e);else if(e.ride&&!v)e.ride=null;
       if(!me)continue;if(e.see&&e.tg&&e.tg!==pl&&e.tg.bot&&!e.tg.dn){const f=e.tg.bot;if(!this.pings.some(p=>p.e===f)){this.mark({k:'foe',p:f.p,e:f,t:4.5},b);if(this.sayT<0){this.sayT=9;const d=Math.round(f.p.distanceTo(pl.p)/5)*5;this.say(b,`${pick(['widzę wroga','wróg','kontakt'])}, ${sideOf(pl.p,f.p)}, ${d} m`)}}}
+      // ranny gracz bez opatrunków dostaje coś od kolegi
+      if((this.md_=(this.md_??0)-.35/L.length)<0&&pl.alive&&!pl.dn&&pl.hp<66&&b.med>0&&!e.see&&R.phase==='ground'&&!pl.veh&&D2(e.p,pl.p)<11&&!['bandaz','apt_s','apt_d','zestaw'].some(k=>R.bag.has(k))){this.md_=22;b.med--;const p=pl.p,l=D2(e.p,p)||1,q=V(p.x+(e.p.x-p.x)/l*1.1,p.y,p.z+(e.p.z-p.z)/l*1.1);q.y=R.loot.floor(q.x,p.y+.6,q.z);const i=R.loot.add({id:pl.hp<40?'apt_s':'bandaz',n:pl.hp<40?1:3},q,{from:V(e.p.x,e.p.y+1.2,e.p.z)});this.mark({k:'item',p:i.p,i,t:20},b);this.say(b,'masz, opatrz się',1)}
       // broń, której sam nie potrzebuje, a przyda się graczowi
       if(this.itT<0&&pl.alive&&!pl.dn&&R.phase==='ground'&&R.guns.some(x=>!x)){for(const i of R.loot.near(e.p,7))if(i.id==='gun'&&i.k!=='pistol'&&!R.why(i)&&!R.ai.val(b,i)&&!this.pings.some(p=>p.i===i)){this.itT=26;this.mark({k:'item',p:i.p,i,t:22},b);this.say(b,`tu leży ${WEAPONS[i.k].kind.toLowerCase()}`);break}}}}
   say(b,t,now){if(b.me)return;this.g.ui.sub(`${b.name}: ${t}`);if(now||Math.random()<.7)this.w.audio?.voice?.(this.p(b).clone().setY(this.p(b).y+1.6),'talk')}

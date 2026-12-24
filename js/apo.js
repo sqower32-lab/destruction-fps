@@ -35,7 +35,7 @@ export class Apo{
     this.wave=0;this.st_='break';this.bt=12;this.queue=[];this.kl=0;this.cnt={};this.stats={dev:0,sec:0,fix:0,boss:0,ev:0,ups:0,pk:0};this.perks=[];this.maxP=4;this.sale=0;this.x2=0;this.czT=0;this.free=0;this.mines=2;this.fixN=0;this.kitF=0;this.dropN=0;this.use=null;this.fix=null;this.ev=null;this.evT=0;this.lastEv='';this.order=['bur','low','kol','mat'].sort(()=>Math.random()-.5);
     // --- broń gracza ---
     const wp=g.wp;this.base={...wp.cls_.att};wp.pk=g.pl.pk={};this.keep={belt0:wp.belt0};this.guns=[];this.sel=0;for(const k in wp.inv)wp.inv[k]={mag:0,res:0};wp.hands??=new Bare(wp);wp.hands.mode='idle';wp.hands.use=null;wp.hands.set(false);wp.belt=[];wp.belt0=[];
-    this.maxHp=100;const pl=g.pl;pl.noreg=true;pl.max=100;pl.armor=0;pl.dn=0;pl.alive=true;pl.shield=(d,k)=>this.soak(d,k);pl.fatal=(k,src)=>this.fallMe(k,src);pl.boost=1;pl.mob=1;w.demo=false;const s=this.first(N_?.pid||0);pl.spawn({x:s.x,y:s.y,z:s.z,yaw:w.map.spawn.yaw});this.give('pistol',1);wp.frag=2;wp.flash=0;wp.smk=0;wp.chg=1;
+    this.maxHp=100;const pl=g.pl;pl.noreg=true;pl.max=100;pl.armor=0;pl.dn=0;pl.alive=true;pl.shield=(d,k)=>this.soak(d,k);pl.fatal=(k,src)=>this.fallMe(k,src);pl.boost=1;pl.mob=1;w.demo=false;const s=this.first(N_?.pid||0);pl.spawn({x:s.x,y:s.y,z:s.z,yaw:w.map.spawn.yaw});this.give('pistol',1);wp.frag=2;wp.flash=0;wp.smk=0;wp.chg=0;this.c4P=3500;
     this.sky0={};for(const k of['kH','kZ','kC','kD','kS','kF','kG'])this.sky0[k]=SKYU[k].value.clone();this.sun0=U.uSunC.value.clone();this.sk_=0;
     this.map=new MiniMap(g);this.ui=new ZUI(this);this.quest=this.D.q?new Quest(this,this.D.q):null;this.exit=new Exit(this);$('match').hidden=true;$('mini').hidden=false;$('streaks').hidden=true;document.body.classList.add('arena','zom');g.ui.obj([]);
     if(this.S.gn)g.pw?.cut(1e9,'','',1);g.tor?.on===false&&g.pw&&g.tor.toggle();this.mt=0;for(const b of this.bots)b.t=.1;this.H.models=this.D.models||this.H.models;
@@ -89,7 +89,10 @@ export class Apo{
   lend(q){const wp=this.g.wp;q.am={...wp.inv[q.k]};this.guns.splice(this.guns.indexOf(q),1);if(!this.guns.length)this.guns.push({k:'pistol',lv:0,el:null,tmp:1}),wp.cfg.pistol=this.cfgOf(this.guns[0]),wp.inv.pistol={mag:wp.cfg.pistol.mag,res:wp.cfg.pistol.reserve},this.look(this.guns[0]);this.belt();this.go(this.guns[0].k)}
   take(q){const t=this.guns.findIndex(x=>x.tmp);if(t>=0)this.guns.splice(t,1);this.give(q.k,0,q);this.g.ui.banner(this.gname(q),q.lv===1?'Mocniejsza, z większym magazynkiem':q.el?{prad:'Trafienia rażą prądem kolejne zombie',lod:'Trafienia zamrażają',ogien:'Trafienia podpalają',huk:'Trafienia wybuchają'}[q.el]:'')}
   upgrade(q){this.stats.ups++;if((q.lv||0)<3)q.lv=(q.lv||0)+1;if(q.lv>1){const L=Object.keys(EL).filter(k=>k!==q.el);if(!q.el||q.rr)q.el=pick(L);q.rr=q.lv>=3}}
-  refit(){const wp=this.g.wp;wp.frag=Math.max(wp.frag,3);wp.chg=Math.max(wp.chg,2);this.mines=Math.max(this.mines,3)}
+  refit(){const wp=this.g.wp;wp.frag=Math.max(wp.frag,3);this.mines=Math.max(this.mines,3)}
+  // C4 jest drogie i drożeje z każdym zakupem; skrzynka proponuje je, gdy miny i granaty są już pełne albo kupione
+  c4(){return!!this.kitF||this.g.wp.frag>=3&&this.mines>=3}
+  gotC4(t){const wp=this.g.wp;if(wp.chg>=2)return;wp.chg++;this.g.ui.toast(t)}
   // ================================================================ zastrzyki
   inject(k){this.busy=1;const T=1.9;this.work({k:'zast',n:PERK[k].t,g:A.big.fiolka,T,lock:1,ok:()=>{this.busy=0;this.addPerk(k)},no:()=>{this.busy=0;this.earn(this.S.price(k),'back')}});this.g.audio.zom?.(null,'gulp')}
   addPerk(k){if(this.perks.includes(k))return;this.perks.push(k);this.stats.pk++;this.applyPk();const c=new THREE.Color(PERK[k].c),pl=this.g.pl;if(k==='zdr')pl.hp=this.maxHp;for(let i=0;i<22;i++){const a=i/22*6.283;this.w.fx?.add(V(pl.p.x+Math.cos(a)*.7,pl.p.y+.1+i*.05,pl.p.z+Math.sin(a)*.7),V(-Math.sin(a)*2,2.2,Math.cos(a)*2),{ty:2,life:.7,s0:.02,c:[c.r*6,c.g*6,c.b*6],g:0,drag:1})}this.g.rend.flash=Math.max(this.g.rend.flash,.12);this.ui.perks(k);this.g.ui.banner(PERK[k].t,PERK[k].d)}
@@ -115,16 +118,16 @@ export class Apo{
   spawned(z){}
   killed(z,o){if(!z.zom)return this.killed_(z,o);const k=o.self?null:this.nm(o.by),y=this.you,hd=o.part==='head',w=this.w;this.nt?.died(z,o);this.kl++;this.cnt[z.kind]=(this.cnt[z.kind]||0)+1;if(k){k.kills++;if(hd)k.hs++;const p=z.boss?0:z.k.pts+(hd&&!o.trap?40:0)+(o.melee?70:0);if(k.me){this.g.stat.kills++;this.earn(o.trap?p*.5:p,'kill');if(hd)this.g.stat.heads+=0}else{k.pts+=p;k.tot+=p}}
     const guest=!!this.nt?.guest;
-    if(z.boss){this.stats.boss++;for(const b of this.all){if(b.me)this.earn(z.k.pts,'boss');else{b.pts+=z.k.pts;b.tot+=z.k.pts}}if(!guest){this.S.drop('mag',z.p);this.S.drop(pick(['x2','czacha','mlot']),V(z.p.x+1.4,z.p.y,z.p.z))}if(this.maxP<7)this.maxP++;this.free++;this.g.ui.banner(`${z.name||z.k.t} pokonany`,'Darmowe losowanie w skrzyni i miejsce na dodatkowy zastrzyk')}
+    if(z.boss){this.stats.boss++;for(const b of this.all){if(b.me)this.earn(z.k.pts,'boss');else{b.pts+=z.k.pts;b.tot+=z.k.pts}}if(!guest){this.S.drop('mag',z.p);this.S.drop(pick(['x2','czacha','mlot']),V(z.p.x+1.4,z.p.y,z.p.z))}if(this.maxP<7)this.maxP++;this.free++;this.gotC4('Boss zostawił ładunek C4');this.g.ui.banner(`${z.name||z.k.t} pokonany`,'Darmowe losowanie w skrzyni i miejsce na dodatkowy zastrzyk')}
     else if(!guest&&this.dropN<4&&!z.nod&&Math.random()<.030+(this.x2>0?-.01:0)){const L=Object.keys(POW).filter(k=>k!=='mlot'||this.S.bars.L.some(b=>b.n<4));this.dropN++;this.S.drop(pick(L),z.p)}
-    if(!guest)this.quest?.kill(z,o)}
+    if(z.kind==='czo'&&k?.me&&Math.random()<.12)this.gotC4('Olbrzym miał przy sobie ładunek C4');if(!guest)this.quest?.kill(z,o)}
   // zombie, który utknął: wraca do kolejki i wychodzi gdzie indziej
   back(z){this.queue.push(z.kind)}
   spot(z){const p=this.place('czo');return p?[p.x,p.y,p.z]:null}
   // Krzykaczka i Matka ściągają kolejne
   call(z,n){for(let i=0;i<n&&this.H.count<this.cap+6;i++){const a=rnd(6.283),r=rnd(2,5),q=this.w.nav.cell(V(z.p.x+Math.cos(a)*r,z.p.y,z.p.z+Math.sin(a)*r));if(q<0)continue;const c=this.w.nav.pos(q);this.H.later(i*.25,()=>this.spawn(this.wave>7&&Math.random()<.3?'bie':'zw',c.clone(),{rise:1,extra:1}))}}
   // ================================================================ wzmocnienia
-  apply(k){const g=this.g,H=this.H;g.audio.zom?.(null,'box2');this.ui.big(POW[k].t,k);if(k==='mag'){for(const q of this.guns)this.ammo(q.k);const wp=g.wp;wp.frag=Math.max(wp.frag,4);wp.chg=Math.max(wp.chg,2)}else if(k==='czacha')this.czT=30;else if(k==='x2')this.x2=30;else if(k==='mlot'){if(!this.nt?.guest){for(const b of this.S.bars.L)this.S.bars.set(b,63);this.nt?.bars()}this.earn(200,'gift')}else if(k==='bomba'){g.rend.flash=Math.max(g.rend.flash,.55);this.w.shake=1;g.audio.explosion?.(g.pl.p,'x');if(!this.nt?.guest)for(const z of H.L.slice())if(z.alive&&!z.boss)H.later(rnd(.1,.9),()=>{if(z.alive){z.pop=1;z.nod=1;z.die({dir:z.p.clone().sub(g.pl.p).setY(.3).normalize(),part:'head',boom:.8,gib:1,self:1})}});this.earn(400,'gift')}}
+  apply(k){const g=this.g,H=this.H;g.audio.zom?.(null,'box2');this.ui.big(POW[k].t,k);if(k==='mag'){for(const q of this.guns)this.ammo(q.k);const wp=g.wp;wp.frag=Math.max(wp.frag,4)}else if(k==='czacha')this.czT=30;else if(k==='x2')this.x2=30;else if(k==='mlot'){if(!this.nt?.guest){for(const b of this.S.bars.L)this.S.bars.set(b,63);this.nt?.bars()}this.earn(200,'gift')}else if(k==='bomba'){g.rend.flash=Math.max(g.rend.flash,.55);this.w.shake=1;g.audio.explosion?.(g.pl.p,'x');if(!this.nt?.guest)for(const z of H.L.slice())if(z.alive&&!z.boss)H.later(rnd(.1,.9),()=>{if(z.alive){z.pop=1;z.nod=1;z.die({dir:z.p.clone().sub(g.pl.p).setY(.3).normalize(),part:'head',boom:.8,gib:1,self:1})}});this.earn(400,'gift')}}
   // ================================================================ fale
   get cap(){const q=this.g.rend.q.shadow>1024?30:this.g.rend.q.shadow>512?24:20;return Math.min(q+4*(this.sq-1),6+this.wave*3+4*(this.sq-1))}
   hpK(w=this.wave){return(w<10?1+.15*(w-1):2.35*Math.pow(1.07,w-9))*(this.dfk===DIFF.easy?.85:this.dfk===DIFF.hard?1.15:1)}

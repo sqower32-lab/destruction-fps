@@ -67,12 +67,12 @@ export class Panel{
   cellAt(u,v){return this.cells[this.g.at(clamp(u,0,this.W),clamp(v,0,this.H))]}
   // obrażenia w promieniu; dir = kierunek uderzenia w świecie, side = strona trafienia
   hit(u,v,rad,amt,dir,side,pow=1){
-    this.fracture();const out=[];
-    for(const c of this.cells){if(!c.on)continue;const du=Math.max(c.u0-u,0,u-c.u1),dv=Math.max(c.v0-v,0,v-c.v1);if(du>rad||dv>rad)continue;const cd=Math.hypot(c.u-u,c.v-v),d=Math.hypot(du,dv);if(d>rad)continue;const f=rad>.3?Math.pow(1-Math.min(1,cd/(rad*1.12)),.62):(d<.004?1:.22*(1-d/rad));if(f<=0)continue;c.hp-=amt*f;const k=c.hp/c.hp0;if(k<.68&&c.hp>0&&this.disp===null){c.st=1;if(side>=0)c.sA=true;if(side<=0||rad>.5&&f>.3)c.sB=true}if(c.hp<=0){c.on=false;c.dir=dir;c.pow=pow*(.4+f*.6);out.push(c)}}
+    this.fracture();const out=[],LK=this.lock&&!this.w.c4;
+    for(const c of this.cells){if(!c.on)continue;const du=Math.max(c.u0-u,0,u-c.u1),dv=Math.max(c.v0-v,0,v-c.v1);if(du>rad||dv>rad)continue;const cd=Math.hypot(c.u-u,c.v-v),d=Math.hypot(du,dv);if(d>rad)continue;const f=rad>.3?Math.pow(1-Math.min(1,cd/(rad*1.12)),.62):(d<.004?1:.22*(1-d/rad));if(f<=0)continue;c.hp=LK?Math.max(Math.min(c.hp,c.hp0*.6),c.hp-amt*f):c.hp-amt*f;const k=c.hp/c.hp0;if(k<.68&&c.hp>0&&this.disp===null){c.st=1;if(side>=0)c.sA=true;if(side<=0||rad>.5&&f>.3)c.sB=true}if(c.hp<=0){c.on=false;c.dir=dir;c.pow=pow*(.4+f*.6);out.push(c)}}
     if(this.disp){const nu=Math.round(this.W/.25)+1,nv=Math.round(this.H/.25)+1,l=this.loc(dir,true),s=(Math.sign(l[2])||1)*Math.min(.42,(rad>.5?.34:.028)*pow),R=rad>.5?rad*1.5:.3;for(let j=0;j<nv;j++)for(let i=0;i<nu;i++){const d=Math.hypot(i*.25-u,j*.25-v)/R;if(d<1){const e=Math.min(1,Math.min(i,j,nu-1-i,nv-1-j)*.45+.25);this.disp[j*nu+i]=clamp(this.disp[j*nu+i]+s*(1-d)*(1-d)*e*(.7+.6*hash(i,j,this.id)),-.5,.5)}}}
     this.meshDirty=true;if(out.length)this.removed(out);return out;
   }
-  removed(out){this.meshDirty=true;if(this.col)this.split();const rows=new Set();for(const c of out){if(c.col){this.w.rmCol(c.col);c.col=null}else rows.add(c.band)}if(this.rows.length)rows.forEach(j=>this.rowCols(j));let a=0;for(const c of this.cells)a+=c.on?c.area:0;this.alive=a/(this.W*this.H);this.w.changed(this,out)}
+  removed(out){if(this.lock)this.w.onLock?.(this);this.meshDirty=true;if(this.col)this.split();const rows=new Set();for(const c of out){if(c.col){this.w.rmCol(c.col);c.col=null}else rows.add(c.band)}if(this.rows.length)rows.forEach(j=>this.rowCols(j));let a=0;for(const c of this.cells)a+=c.on?c.area:0;this.alive=a/(this.W*this.H);this.w.changed(this,out)}
   // --- siatka uszkodzonego panelu ---
   build(){
     this.meshDirty=false;K=0;const ax=this.ax,O=this.o,O0=O[0],O1=O[1],O2=O[2],T2=this.T/2,core=L[this.mat.core],id=this.id,D=this.disp,nu=D?Math.round(this.W/.25)+1:0,brick=this.mat.pattern==='brick';

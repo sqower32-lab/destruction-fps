@@ -37,7 +37,7 @@ export class Soldier{
   // o: speed, dir (kierunek ruchu względem frontu, + w lewo), crouch, aim 0..1, pitch, air, slide
   update(dt,o,far){
     if(this.rag){this.ragUpdate(dt);return}const C=A.soldier.clips,P=this.ps;this.t+=dt;
-    if(o.down&&!this.dead){this.downed(dt,o);return}
+    if(o.down&&!this.dead){this.downed(dt,o);return}if(o.emo&&!this.dead){this.emote(dt,o.emo.k,o.emo.t);return}this.emk=null;
     if(this.dead){const d=this.dead;d.t+=dt;P.put(d.c,d.t,1);P.from(this.old,1-smooth(d.t/.16));P.fk();this.write();return}
     this.cr=damp(this.cr,o.crouch?1:0,9,dt);this.spd=damp(this.spd,o.speed,10,dt);this.aim=damp(this.aim,o.aim,9,dt);this.pit=damp(this.pit,o.pitch||0,10,dt);this.sl=damp(this.sl,o.slide?1:0,13,dt);this.wk=damp(this.wk,o.work?1:0,8,dt);this.kick=damp(this.kick,0,13,dt);
     // lot i lądowanie

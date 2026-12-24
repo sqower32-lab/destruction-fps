@@ -80,7 +80,7 @@ export function initMaterials(){
   U.uA.value=A.arr.c;U.uN.value=A.arr.n;
   M.world=tint2(worldMat({},'world',{fn:SURF})); M.worldDS=tint2(worldMat({side:THREE.DoubleSide},'worldDS'));
   M.chunk=tint2(worldMat({},'chunk'));M.worldI=tint2(worldMat({},'world',{fn:SURF}));   // osobny materiał dla instancji, żeby three nie przełączało parametrów programu w każdej klatce
-  const chr=(n,key,p={},o={})=>patch(new THREE.MeshStandardMaterial({map:A.tex[n+'_col'],normalMap:A.tex[n+'_nrm'],roughnessMap:A.tex[n+'_orm'],metalnessMap:A.tex[n+'_orm'],metalness:1,roughness:1,normalScale:new THREE.Vector2(1,-1),...p}),{key,...o});
+  const chr=(n,key,p={},o={})=>patch(new THREE.MeshStandardMaterial({map:A.tex[n+'_col'],normalMap:A.tex[n+'_nrm'],roughnessMap:A.tex[n+'_orm'],metalnessMap:A.tex[n+'_orm'],metalness:1,roughness:1,normalScale:new THREE.Vector2(1,-1),...p}),{key,post:'gl_FragColor.a=.86;',...o});
   // kolor A: sojusznicy (kamuflaż), kolor B: wrogowie (ciemny strój); reszta map wspólna
   const TM=[{map:A.tex.soldier_col},{map:A.tex.soldier_colb,color:new THREE.Color(1.35,1.33,1.30)}];M.soldier=TM.map(p=>chr('soldier','chr',p));
   // poświata krawędzi ułatwia odróżnienie sojuszników (niebieska) od wrogów (czerwona)
@@ -197,7 +197,7 @@ export class Renderer{
       #endif
       float lu=dot(c,vec3(.2126,.7152,.0722));c=aces(c*expo);
       c=max(mix(vec3(dot(c,vec3(.3,.59,.11))),c,1.17),0.);c=pow(c,vec3(1./2.2));c=mix(c,c*c*(3.-2.*c),.22);c*=mix(vec3(.965,1.0,1.045),vec3(1.03,1.0,.955),smoothstep(.15,.75,lu));
-      vec2 q=vUv-.5;float vg=dot(q,q);c*=1.-vg*.62;c=mix(c,vec3(.42,.02,.015),clamp(hurt*(vg*2.4-.15),0.,.75));c=mix(c,vec3(dot(c,vec3(.33))),clamp(hurt*.5,0.,.6));c+=flash;gl_FragColor=vec4(c,texture2D(tC,vUv).a>.75?1.:.5);}`,
+      vec2 q=vUv-.5;float vg=dot(q,q);c*=1.-vg*.62;c=mix(c,vec3(.42,.02,.015),clamp(hurt*(vg*2.4-.15),0.,.75));c=mix(c,vec3(dot(c,vec3(.33))),clamp(hurt*.5,0.,.6));c+=flash;float oa=texture2D(tC,vUv).a;gl_FragColor=vec4(c,oa>.95?1.:oa>.75?.86:.5);}`,
       {...this.un,tC:{value:null},tAO:{value:null},tB:{value:null},tH:{value:null},pvp:{value:new THREE.Matrix4()},cvp:{value:new THREE.Matrix4()},uSunC:U.uSunC,kF:SKYU.kF,kV:SKYU.kV,mb:{value:0},foc:{value:0},focD:{value:8},hurt:{value:0},flash:{value:0},uT:U.uTime,expo:{value:1.28}});
     this.mCo.defines={MB:1,DOF:q.dof,AOV:q.ao||q.vol?1:0,BLOOM:q.bloom,FOGK:'1.'};
     // TAA: reprojekcja historii po głębi, przycinanie do sąsiedztwa, filtr Catmull-Rom
@@ -205,11 +205,11 @@ export class Renderer{
       vec3 yc(vec3 c){return vec3(dot(c,vec3(.25,.5,.25)),dot(c,vec3(.5,0.,-.5)),dot(c,vec3(-.25,.5,-.25)));}vec3 rg(vec3 c){float t=c.x-c.z;return vec3(t+c.y,c.x+c.z,t-c.y);}
       vec3 hist(vec2 u){vec2 s=1./hp,p=u*s,c=floor(p-.5)+.5,f=p-c,w0=f*(-.5+f*(1.-.5*f)),w1=1.+f*f*(-2.5+1.5*f),w2=f*(.5+f*(2.-1.5*f)),w3=f*f*(-.5+.5*f),w12=w1+w2,t0=(c-1.)*hp,t3=(c+2.)*hp,t12=(c+w2/w12)*hp;
         vec4 r=vec4(texture2D(tH,vec2(t12.x,t0.y)).rgb,1.)*(w12.x*w0.y)+vec4(texture2D(tH,vec2(t0.x,t12.y)).rgb,1.)*(w0.x*w12.y)+vec4(texture2D(tH,t12).rgb,1.)*(w12.x*w12.y)+vec4(texture2D(tH,vec2(t3.x,t12.y)).rgb,1.)*(w3.x*w12.y)+vec4(texture2D(tH,vec2(t12.x,t3.y)).rgb,1.)*(w12.x*w3.y);return max(r.rgb/r.a,0.);}
-      void main(){vec2 su=vUv-jt*px,tc=(floor(su/px)+.5)*px,ds=(su-tc)/px;vec3 bl=texture2D(tC,su).rgb,c=texture2D(tC,tc).rgb,k=yc(c),m=k,q=k*k;float z=texture2D(tD,tc).r,wt=exp(-dot(ds,ds)*2.6);vec2 b=vec2(0.);
-        for(int i=0;i<TN;i++){vec2 o=i==0?vec2(1.,0.):i==1?vec2(-1.,0.):i==2?vec2(0.,1.):i==3?vec2(0.,-1.):i==4?vec2(1.,1.):i==5?vec2(-1.,1.):i==6?vec2(1.,-1.):vec2(-1.,-1.);vec3 v=yc(texture2D(tC,tc+o*px).rgb);m+=v;q+=v*v;if(i<4){float e=texture2D(tD,tc+o*px).r;if(e<z){z=e;b=o*px;}}}
-        float n=float(TN+1);m/=n;vec3 sd=sqrt(max(q/n-m*m,0.));vec2 u=vUv;bool vm=z<.62||texture2D(tC,tc).a<.75;if(!vm){vec3 P=wpos(tc+b,z);vec4 A=cvp*vec4(P,1.),B=pvp*vec4(P,1.);u+=(B.xy/B.w-A.xy/A.w)*.5;}
+      void main(){vec2 su=vUv-jt*px,tc=(floor(su/px)+.5)*px,ds=(su-tc)/px;vec4 c0=texture2D(tC,tc);vec3 bl=texture2D(tC,su).rgb,c=c0.rgb,k=yc(c),m=k,q=k*k;float z=texture2D(tD,tc).r,oa=c0.a,wt=exp(-dot(ds,ds)*2.6);vec2 b=vec2(0.);bool mo=oa>.75&&oa<.95;
+        for(int i=0;i<TN;i++){vec2 o=i==0?vec2(1.,0.):i==1?vec2(-1.,0.):i==2?vec2(0.,1.):i==3?vec2(0.,-1.):i==4?vec2(1.,1.):i==5?vec2(-1.,1.):i==6?vec2(1.,-1.):vec2(-1.,-1.);vec4 s_=texture2D(tC,tc+o*px);vec3 v=yc(s_.rgb);if(s_.a>.75&&s_.a<.95)mo=true;m+=v;q+=v*v;if(i<4){float e=texture2D(tD,tc+o*px).r;if(e<z){z=e;b=o*px;}}}
+        float n=float(TN+1);m/=n;vec3 sd=sqrt(max(q/n-m*m,0.));vec2 u=vUv;bool vm=z<.62||oa<.75;if(vm)mo=false;if(!vm){vec3 P=wpos(tc+b,z);vec4 A=cvp*vec4(P,1.),B=pvp*vec4(P,1.);u+=(B.xy/B.w-A.xy/A.w)*.5;}
         if(vm)k=yc(bl);float a=vm?.24:.13*wt;float mv=length((u-vUv)/hp);a=mix(a,.20,clamp(mv*.03,0.,1.));if(rst>.5||any(lessThan(u,vec2(0.)))||any(greaterThan(u,vec2(1.)))){gl_FragColor=vec4(bl,1.);return;}
-        vec3 h=yc(hist(u)),r=sd*1.15+.003,d=(h-m)/r;float l=max(abs(d.x),max(abs(d.y),abs(d.z)));if(l>1.)h=m+(h-m)/l;gl_FragColor=vec4(rg(mix(h,k,a)),1.);}`,{...this.un,tC:{value:null},tH:{value:null},pvp:{value:new THREE.Matrix4()},cvp:{value:new THREE.Matrix4()},rst:{value:1},px:this.un.px,hp:{value:new THREE.Vector2()},jt:{value:new THREE.Vector2()}});this.mTa.defines={TN:q.taa>1?8:4};
+        vec3 h=yc(hist(u)),r=sd*1.15+.003,d=(h-m)/r;float l=max(abs(d.x),max(abs(d.y),abs(d.z)));if(l>1.)h=m+(h-m)/l;/* odrzucona historia: gładki obraz z bieżącej klatki zamiast schodków */float w_=mo?.24+.56*smoothstep(1.,2.2,l):vm?0.:.38*smoothstep(1.6,5.,l);if(w_>a){k=yc(bl);a=w_;}gl_FragColor=vec4(rg(mix(h,k,a)),1.);}`,{...this.un,tC:{value:null},tH:{value:null},pvp:{value:new THREE.Matrix4()},cvp:{value:new THREE.Matrix4()},rst:{value:1},px:this.un.px,hp:{value:new THREE.Vector2()},jt:{value:new THREE.Vector2()}});this.mTa.defines={TN:q.taa>1?8:4};
     // wyostrzanie zależne od kontrastu + ziarno filmowe już w rozdzielczości ekranu
     this.mFx=pass(`uniform sampler2D tC;uniform vec2 px;uniform float sh,uFr;void main(){vec3 e=texture2D(tC,vUv).rgb,b=texture2D(tC,vUv+vec2(0.,px.y)).rgb,d=texture2D(tC,vUv-vec2(px.x,0.)).rgb,f=texture2D(tC,vUv+vec2(px.x,0.)).rgb,h=texture2D(tC,vUv-vec2(0.,px.y)).rgb;vec3 mn=min(e,min(min(b,d),min(f,h))),mx=max(e,max(max(b,d),max(f,h)));vec3 A=sqrt(clamp(min(mn,1.-mx)/max(mx,1e-3),0.,1.));float w=-min(A.g,min(A.r+.1,A.b+.1))*sh;vec3 c=(e+(b+d+f+h)*w)/(1.+4.*w);
       float g=fract(52.9829189*fract(dot(gl_FragCoord.xy+uFr*7.13,vec2(.06711056,.00583715))));gl_FragColor=vec4(clamp(c,0.,1.)+(g-.5)*.020,1.);}`,{tC:{value:null},px:{value:new THREE.Vector2()},sh:{value:.17},uFr:this.un.uFr});
