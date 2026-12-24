@@ -51,7 +51,7 @@ export class Events{
     g.ai.vis=this.vis=e?.k==='dark'&&e.st==='run'?26:this.wk>.4&&this.wt!=='rain'?lerp(48,17,this.wk):this.wk>.4?30:99}
   // obrażenia od żywiołu: bez autora, nie psują serii nikomu
   harm(p,r,d,k,o={}){const g=this.g,pl=g.pl;for(const x of[...g.ai.list])if(x.alive&&!x.veh&&Math.abs(x.p.y-p.y)<(o.h||2.4)&&flat(x.p,p)<r)x.hurt(d,{dir:x.p.clone().sub(p).setY(.2).normalize(),part:'torso',point:x.eye(),st:k,tur:1,boom:o.push||0});if(pl.alive&&!pl.veh&&Math.abs(pl.p.y-p.y)<(o.h||2.4)&&flat(pl.p,p)<r){pl.kvk=k;pl.hurt(d*.75,null,'boom',null);if(pl.alive)pl.kvk=null}}
-  blast(p,t,k){const w=this.w,pl=this.g.pl;w.vk=k;pl.kvk=pl.alive&&pl.p.distanceTo(p)<9?k:null;w.explode(p,t,{team:-1});w.vk=null;w.later(.2,()=>{if(pl.alive&&pl.kvk===k)pl.kvk=null})}
+  blast(p,t,k){const w=this.w,pl=this.g.pl;if(this.g.arena?.br&&this.g.net?.guest)return;w.vk=k;pl.kvk=pl.alive&&pl.p.distanceTo(p)<9?k:null;w.explode(p,t,{team:-1});w.vk=null;w.later(.2,()=>{if(pl.alive&&pl.kvk===k)pl.kvk=null})}
   // punkt pod gołym niebem w pobliżu walczących
   open(p,r=26){const n=this.w.nav;for(let i=0;i<26;i++){const a=rnd(6.283),d=rnd(3,r),c=n.cell(V(p.x+Math.cos(a)*d,0,p.z+Math.sin(a)*d));if(c<0)continue;const q=n.pos(c).clone();if(q.y<1.2&&!this.w.map.inside(q.x,q.z))return q}return null}
   crowd(){const g=this.g,z=g.arena?.md?.z;if(z&&Math.random()<.5)return pick(z).p.clone();const L=g.ai.list.filter(e=>e.alive);if(g.pl.alive&&Math.random()<.35||!L.length)return g.pl.p.clone();return pick(L).p.clone()}

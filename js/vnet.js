@@ -2,22 +2,24 @@
 // Gospodarz rozstrzyga, kto siedzi na którym miejscu, ile zdrowia ma pojazd, kiedy wybucha i kiedy wraca. Każdy strzelec sam celuje i liczy trafienia.
 import * as THREE from 'three';
 import {clamp,angDiff,TAU} from './util.js';
-const V3=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),num=(x,a,b)=>Number.isFinite(x)?clamp(x,a,b):0,PS=160,_f=V3();
+const V3=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),num=(x,a,b)=>Number.isFinite(x)?clamp(x,a,b):0,_f=V3();
 const human=c=>c==='player'||!!c?.prof?.hu&&!!c.net;
 export class VNet{
   constructor(N,pack,open){this.N=N;this.pack=pack;this.open=open;this.reset()}
   reset(){this.rr=0;this.out=null;this.outT=0;this.sig=new Map();this.hps=new Map();this.ht=0;this.rec=0;this.ask=0}
   get V(){return this.N.g.veh}
+  // wyspa jest cztery razy większa od pozostałych map, więc ma rzadszą podziałkę
+  get ps(){return this.N.cfg?.m==='br'?62:160}
   at(i){return Number.isInteger(i)?this.V.list.find(v=>v.ni===i):null}
-  mine(v){const c=v.crew[0];return c==='player'||this.N.host&&!c?.net}
+  mine(v){const c=v.crew[0];return c==='player'||this.N.host&&(!c?.net||!!c.ghost)}
   owner(v){const c=v.crew[0];return c?.net&&c.prof.hu?c.prof.w:this.N.hostId}
   // kto obsługuje działko k
   ctl(v,k){for(let i=0;i<v.crew.length;i++)if(v.crew[i]&&this.V.guns(v,i).includes(k))return v.crew[i];return null}
   // --- wysyłanie: jadące pojazdy zawsze, stojące po jednym na migawkę, i kąty moich działek ---
   out_(){const N=this.N,V=this.V,B=[],G=[];if(!V?.list.length)return'';for(const v of V.list){if(v.gone)continue;if(this.mine(v)&&(!v.idle||v.crew[0]))B.push(v);if(!v.dead)for(let k=0;k<=v.ex.length;k++){const c=this.ctl(v,k);if(c==='player'||N.host&&c&&!c.net)G.push([v,k])}}
-    if(N.host){const L=V.list.filter(v=>!v.gone&&!B.includes(v)&&this.mine(v));if(L.length)B.push(L[this.rr++%L.length])}if(!B.length&&!G.length)return'';const q16=x=>Math.round(clamp(x,-1,1)*32767);
-    return this.pack(1+B.length*17+G.length*5,w=>{w.u8(B.length);for(const v of B){w.u8(v.ni);const p=v.root.position,u=v.root.quaternion;w.i16(p.x*PS);w.i16(p.y*PS);w.i16(p.z*PS);for(const c of['x','y','z','w'])w.i16(q16(u[c]));w.i8((v.thr||0)*100);w.i8((v.st||0)*100)}for(const[v,k]of G){const q=V.q(v,k);w.u8(v.ni);w.u8(k);w.u16(((q.gy%TAU+TAU)%TAU)/TAU*65535);w.i8(q.gp*80)}})}
-  in_(q,s,t){const N=this.N,V=this.V;if(!V?.list.length)return;const r=this.open(s);if(!r.left)return;let n=r.u8();while(n-->0&&r.left>=17){const v=this.at(r.u8()),p=V3(r.i16()/PS,r.i16()/PS,r.i16()/PS),u=new THREE.Quaternion(r.i16(),r.i16(),r.i16(),r.i16()).normalize(),th=r.i8()/100,st=r.i8()/100;if(!v||v.gone||this.mine(v)||this.owner(v)!==q.id)continue;const b=v.nb=v.nb||[],l=b[b.length-1];if(l&&t<=l.t)continue;if(l&&l.p.distanceTo(p)>7)b.length=0;b.push({t,p,u,th,st});while(b.length>24)b.shift()}
+    if(N.host){const L=V.list.filter(v=>!v.gone&&!B.includes(v)&&this.mine(v));if(L.length)B.push(L[this.rr++%L.length])}if(!B.length&&!G.length)return'';const PS=this.ps,q16=x=>Math.round(clamp(x,-1,1)*32767);
+    return this.pack(1+B.length*17+G.length*5,w=>{w.u8(B.length);for(const v of B){w.u8(v.ni);const p=v.vir?v.cp:v.root.position,u=v.vir?v.cq:v.root.quaternion;w.i16(p.x*PS);w.i16(p.y*PS);w.i16(p.z*PS);for(const c of['x','y','z','w'])w.i16(q16(u[c]));w.i8((v.thr||0)*100);w.i8((v.st||0)*100)}for(const[v,k]of G){const q=V.q(v,k);w.u8(v.ni);w.u8(k);w.u16(((q.gy%TAU+TAU)%TAU)/TAU*65535);w.i8(q.gp*80)}})}
+  in_(q,s,t){const N=this.N,V=this.V;if(!V?.list.length)return;const r=this.open(s),PS=this.ps;if(!r.left)return;let n=r.u8();while(n-->0&&r.left>=17){const v=this.at(r.u8()),p=V3(r.i16()/PS,r.i16()/PS,r.i16()/PS),u=new THREE.Quaternion(r.i16(),r.i16(),r.i16(),r.i16()).normalize(),th=r.i8()/100,st=r.i8()/100;if(!v||v.gone||this.mine(v)||this.owner(v)!==q.id)continue;const b=v.nb=v.nb||[],l=b[b.length-1];if(l&&t<=l.t)continue;if(l&&l.p.distanceTo(p)>7)b.length=0;b.push({t,p,u,th,st});while(b.length>24)b.shift()}
     while(r.left>=5){const v=this.at(r.u8()),k=r.u8(),gy=r.u16()/65535*TAU,gp=r.i8()/80;if(!v||v.gone||k>v.ex.length)continue;const c=this.ctl(v,k);if(!c||c==='player'||!c.net||(c.prof.hu?c.prof.w:N.hostId)!==q.id)continue;const g=V.q(v,k);g.ny=gy;g.np=gp;g.nt=V.t+.4}}
   // --- co klatkę ---
   frame(dt){const V=this.V,N=this.N,K=1-Math.exp(-18*dt);for(const v of V.list){if(v.gone)continue;if(N.guest)this.crew(v);this.turn(v);if(!v.nm)this.remote(v,dt);for(let k=0;k<=v.ex.length;k++){const q=V.q(v,k);if(q.nt>V.t){q.gy+=angDiff(q.gy,q.ny)*K;q.gp+=(q.np-q.gp)*K;q.hot=V.t+.3}}}if(N.host)this.lead(dt)}
@@ -50,7 +52,7 @@ export class VNet{
     else if(k==='vd'){if(!host||v.dead)return;this.rec=1;v.sit=null;try{if(e[3]){for(const c of v.crew.filter(Boolean))V.leave(v,c);v.dead=13;v.hp=0}else N.rx(()=>V.destroy(v,N.ent(e[2])||null))}finally{this.rec=0}}
     else if(k==='vs'){const s=by(e[8])?N.ent(e[8]):null;if(s&&s!=='player')V.ghost(v,V3(...e.slice(2,5).map(a=>num(a,-600,600))),V3(...e.slice(5,8).map(a=>num(a,-200,200))),s)}
     else if(!N.host)return;
-    else if(k==='ve'){if(!x?.alive||x.veh||v.dead||v.gone||v.dying||!(v.team===2||!N.g.arena.ffa&&v.team===x.team)||V.gap(v,x.p)>3.5)return;const i=V.place(v);if(i>=0)V.enter(v,x,x.team,i)}
+    else if(k==='ve'){if(!x?.alive||x.veh||v.dead||v.gone||v.dying||!(v.team===2||(!N.g.arena.ffa||N.g.arena.br)&&v.team===(x.team===2&&N.g.arena.ffa?99:x.team))||V.gap(v,x.p)>3.5)return;const i=V.place(v);if(i>=0)V.enter(v,x,x.team,i)}
     else if(k==='vl'){if(x?.veh===v)V.leave(v,x)}
     else if(k==='vw'){const i=e[2]|0;if(x?.veh===v&&i>=0&&i<v.crew.length&&!human(v.crew[i]))V.move(v,x.seat,i)}
     else if(k==='vh'&&(e[3]<0||by(e[3]))){const s=e[3]<0?null:N.ent(e[3]);V.hurt(v,num(e[2],0,4000),{by:s||undefined,raw:1,boom:e[4]&1,crash:e[4]&2})}}

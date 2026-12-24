@@ -2,7 +2,7 @@
 // Obecność to zawsze pełny, najnowszy stan, więc ważne zdarzenia czekają w kolejce z numerami, dopóki druga strona ich nie potwierdzi.
 const enc=new TextEncoder(),size=o=>enc.encode(JSON.stringify(o)).length,LIM=2500;
 import {Rtc,canRtc} from './rtc.js';
-export const NETV=5;   // wersja języka, którym mówią do siebie obie gry
+export const NETV=6;   // wersja języka, którym mówią do siebie obie gry
 export class Link{
   constructor(){this.room=null;this.st='wait';this.peers=new Map();this.me=null;this.out=[];this.seq=1;this.need=new Set();this.live=false;this.pr={};this.onEv=this.onSnap=this.onList=this.onGone=()=>{}}
   // st: wait = łączę, on = działa, off = ten widok nie potrafi się połączyć

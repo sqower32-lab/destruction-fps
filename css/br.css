@@ -55,3 +55,5 @@
 @media(max-width:820px),(max-height:520px){#menu .util #bcar{font-size:0;gap:7px;width:auto;padding:0 10px}#menu .util #bcar .ic{font-size:22px}#menu .util #bcar b{font-size:20px}#career{background:rgba(12,38,50,.95)}#carb h3{font-size:24px}.trk li{font-size:12.500px;padding:7px 2px}}
 #xp{background:var(--pan)}
 @media(max-width:560px){#menu .util{gap:5px;right:10px}#menu .util .b{width:42px;padding:0}#menu .util #bbox,#menu .util #bcar{width:auto;padding:0 9px}.fits{grid-template-columns:repeat(2,minmax(0,1fr))}.fits button{font-size:16px;gap:8px;padding:7px 8px}.fits .fsw{width:28px;height:28px}}
+/* rozmowa */
+#mic{position:absolute;left:var(--px);bottom:calc(150px + var(--sab));width:34px;height:34px;display:none;place-items:center;background:rgba(12,38,50,.66)}#mic.on,#mic.off{display:grid}#mic svg{width:22px;height:22px;fill:var(--mute)}#mic.on{background:var(--tape)}#mic.on svg{fill:var(--ontape)}.touch #mic{bottom:auto;top:calc(12px + var(--sat));left:calc(180px + var(--sal))}#brt .mi{width:14px;height:14px;fill:var(--tape);vertical-align:-2px;margin-right:4px}#nmt{margin:0;font-size:15px}
