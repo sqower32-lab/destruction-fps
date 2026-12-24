@@ -14,6 +14,14 @@ Zręcznościowa strzelanka w przeglądarce ze zniszczalnym otoczeniem. Nie wymag
 - **Wyspa żyje:** zrzuty prawdziwe i fałszywe, konwoje, trzy tajne bunkry i dwanaście wydarzeń, od trzęsienia ziemi po deszcz meteorytów. Każdy mecz ma własny scenariusz.
 - **Kariera:** poziomy, odznaczenia, statystyki, sezon i stroje. Wszystko zdobywa się graniem i nic nie daje przewagi w walce.
 
+## Rankedy
+
+Arena 1 na 1, tryby drużynowe i Battle Royale mają osobne rankingi: od Rekruta do Legendy, z meczami wstępnymi, awansami i sezonami. Boty z tabeli grają na poziomie swojej rangi, a znajomi dopisują się do niej, gdy zagracie razem. Areny liczą też wygrane pojedynki, serie i skuteczność każdej broni.
+
+## Pora dnia
+
+W menu można wybrać rano, dzień, zachód, noc albo zmienną porę, która płynnie mija w trakcie meczu. W nocy zapalają się latarnie, a boty słabiej widzą i używają latarek.
+
 Pozostałe tryby to między innymi Drużynowy, Dominacja, Bomba, Podbój, Arena 1 na 1 i Fale.
 
 ## Gra z kolegą

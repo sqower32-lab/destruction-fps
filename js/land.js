@@ -17,7 +17,7 @@ export const landLoad=(size=1024)=>TX||=(async()=>{const S=Math.min(1024,size),m
   const t=new THREE.DataArrayTexture(d,S,S,TN.length);t.format=THREE.RGBAFormat;t.colorSpace=k==='c'?THREE.SRGBColorSpace:THREE.NoColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.magFilter=THREE.LinearFilter;t.minFilter=THREE.LinearMipmapLinearFilter;t.generateMipmaps=true;t.anisotropy=S>512?8:4;t.needsUpdate=true;return t};
   return{c:await mk('c'),n:await mk('n')}})().catch(e=>{TX=null;throw e});
 // światło wyspy policzone na etapie budowania gry: trzy obrazki z sondami co 2 m
-export async function landLight(gi){const im=[];for(const k of[0,1,2]){const i=new Image();i.src=`assets/br/light${k}.png`;await i.decode();const c=document.createElement('canvas');c.width=i.width;c.height=i.height;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(i,0,0);const d=x.getImageData(0,0,c.width,c.height).data;im.push(k<2?d:(()=>{const n=d.length/4,o=new Uint8Array(n);for(let q=0;q<n;q++)o[q]=d[q*4];return o})())}gi.bake(im)}
+export async function landLight(gi){const im=[];for(const k of[0,1,2]){const i=new Image();i.src=`assets/br/lightb${k}.png`;await i.decode();const c=document.createElement('canvas');c.width=i.width;c.height=i.height;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(i,0,0);const d=x.getImageData(0,0,c.width,c.height).data;im.push(d)}gi.bake(im)}
 // --- materiał: osiem podłoży mieszanych według map wag, nachylenia i wysokości ---
 const landMat=(tx,s1,s2,B,snow)=>patch(new THREE.MeshStandardMaterial({roughness:1,metalness:0}),{key:'land',
   uniforms:{uA:U.uA,uN:U.uN,uBc:{value:tx.c},uBn:{value:tx.n},uS1:{value:s1},uS2:{value:s2},uGb:{value:new THREE.Vector4(B.x0,B.z0,1/(B.x1-B.x0),1/(B.z1-B.z0))},uSnow:{value:snow}},

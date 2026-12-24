@@ -13,7 +13,7 @@ export class Torch{
     this.eye=new THREE.InstancedMesh(new THREE.SphereGeometry(1,10,8),new THREE.MeshBasicMaterial(),N);this.eye.frustumCulled=false;this.eye.layers.set(0);this.eye.count=0;for(let i=0;i<N;i++)this.eye.setColorAt(i,_c.setRGB(1,1,1));w.scene.add(this.eye);U.uFN.value=0;U.uFB.value.set(0,0,0,0)}
   // ciemno: noc na mapie albo awaria zasilania
   get dark(){const w=this.w;return!!w.map.night||this.g.ev?.cur?.k==='dark'&&this.g.ev.cur.st==='run'}
-  get black(){return this.w.power?!this.w.power.on:this.dark}
+  get black(){return this.w.power?!this.w.power.on:this.g.ev?.cur?.k==='dark'&&this.g.ev.cur.st==='run'}
   toggle(v=!this.on){if(this.on===v)return;this.on=v;this.g.audio.mech('dry');this.g.audio.uiTick(v?1500:900);$('tor').classList.toggle('on',v);document.querySelectorAll('[data-a=torch]').forEach(b=>b.classList.toggle('sel',v))}
   // ile światła pada na punkt; latarki i błyski strzałów dolicza AI
   lum(p){const o=this.w.gi.at(p.x,p.y+1,p.z,_o);return(o[0]+o[1]+o[2])/3}
@@ -31,7 +31,7 @@ export class Torch{
       if(n<4&&d<42)this.set(n++,_a.copy(o).addScaledVector(dir,.1),dir,e.th+1.3,7*clamp((42-d)/10))}
     this.cones.count=this.eye.count=c;if(c){this.cones.instanceMatrix.needsUpdate=this.cones.instanceColor.needsUpdate=this.eye.instanceMatrix.needsUpdate=this.eye.instanceColor.needsUpdate=true}U.uFN.value=n>1||this.k>.01?n:0;
     // podpowiedź przy pierwszych zgaśnięciach
-    if(play&&this.black&&!this.on&&this.told<2&&(this.tl=(this.tl??1.6)-dt)<=0){this.told++;this.tl=14;g.ui.toast(g.in.touch?'Dotknij latarki, żeby ją włączyć':'L włącza latarkę')}}
+    if(play&&(this.black||this.g.day?.n>.9)&&!this.on&&this.told<2&&(this.tl=(this.tl??1.6)-dt)<=0){this.told++;this.tl=14;g.ui.toast(g.in.touch?'Dotknij latarki, żeby ją włączyć':'L włącza latarkę')}}
   set(i,p,d,r,k){U.uFP.value[i].set(p.x,p.y,p.z,r);U.uFD.value[i].set(d.x,d.y,d.z,CO);U.uFC.value[i].set(k,k*.97,k*.90,CI)}
   // model na broni: pod lufą albo z boku, zależnie od broni
   static mount(k,p){const m=p.muzzle,D={rifle:[-.20,-.030,.030],smg:[-.10,-.030,.024],shotgun:[-.13,-.036,.028],lmg:[-.24,-.012,.040],sniper:[-.36,-.026,.030],dmr:[-.24,-.026,.030],pistol:[-.045,-.030,0],revolver:[-.075,-.028,0],coil:[-.12,-.040,.030],bazooka:[-.30,-.055,.050],launcher:[-.10,-.040,.040]}[k]||[-.12,-.03,.03];return[m[0]+D[0],m[1]+D[1],m[2]+D[2]]}

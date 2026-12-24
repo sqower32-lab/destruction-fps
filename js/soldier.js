@@ -33,7 +33,7 @@ export class Soldier{
   recoil(k=1){this.kick=Math.min(1.6,this.kick+k)}
   // poza kierowcy liczona raz: biodra w punkcie zero, stopy przed fotelem, dłonie na kierownicy; hd = dłonie [x,y,±z]
   sit(hd=[.40,.24,.13],lg=[.50,-.24,.13]){const P=this.ps;P.begin();P.mix(A.soldier.clips.idle,0,1);P.hp.set(0,0,0);P.turn(0,Z,.10);P.turn(1,Z,-.06);P.fk();for(const[l,z]of[[LIMB.legL,-lg[2]],[LIMB.legR,lg[2]]])P.ik(l,_t.set(lg[0],lg[1],z),_q.identity(),_v.set(.32,.55,z*.6));for(const[l,z]of[[LIMB.armL,-1],[LIMB.armR,1]])P.ik(l,_t.set(hd[0],hd[1],hd[2]*z),_q.setFromAxisAngle(Z,.5),_v.set(.10,-.10,.34*z));this.write();this.gun.visible=false;this.root.visible=true}
-  stand(){this.gun.visible=true;this.root.rotation.set(0,this.root.rotation.y,0)}
+  stand(){this.gun.visible=true;this.root.scale.setScalar(1);this.root.rotation.set(0,this.root.rotation.y,0)}
   // o: speed, dir (kierunek ruchu względem frontu, + w lewo), crouch, aim 0..1, pitch, air, slide
   update(dt,o,far){
     if(this.rag){this.ragUpdate(dt);return}const C=A.soldier.clips,P=this.ps;this.t+=dt;
