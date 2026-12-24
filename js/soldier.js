@@ -37,6 +37,7 @@ export class Soldier{
   // o: speed, dir (kierunek ruchu względem frontu, + w lewo), crouch, aim 0..1, pitch, air, slide
   update(dt,o,far){
     if(this.rag){this.ragUpdate(dt);return}const C=A.soldier.clips,P=this.ps;this.t+=dt;
+    if(o.down&&!this.dead){this.downed(dt,o);return}
     if(this.dead){const d=this.dead;d.t+=dt;P.put(d.c,d.t,1);P.from(this.old,1-smooth(d.t/.16));P.fk();this.write();return}
     this.cr=damp(this.cr,o.crouch?1:0,9,dt);this.spd=damp(this.spd,o.speed,10,dt);this.aim=damp(this.aim,o.aim,9,dt);this.pit=damp(this.pit,o.pitch||0,10,dt);this.sl=damp(this.sl,o.slide?1:0,13,dt);this.wk=damp(this.wk,o.work?1:0,8,dt);this.kick=damp(this.kick,0,13,dt);
     // lot i lądowanie
@@ -61,11 +62,17 @@ export class Soldier{
     const wk=this.wk>.02?smooth(this.wk):0;if(wk){P.turn(1,Z,-.30*wk);P.turn(2,Z,-.24*wk);P.turn(ID.head,Z,-.16*wk)}
     // odrzut i dosunięcie kolby
     const wi=ID.weapon;_v.copy(X).applyQuaternion(P.q[wi]);P.wp.addScaledVector(_v,(this.sd?.02+.13*a:this.pull)-this.kick*.030);if(this.kick>.02){_q.setFromAxisAngle(Z,this.kick*.035);P.q[wi].multiply(_q)}
-    const dip=this.land*.13;P.hp.y-=dip;P.fk();
+    const dip=this.land*.13;P.hp.y-=dip;if(this.dnT!==undefined){this.old.copy(this.last);this.dnT=undefined;this.bl=.55}if(this.bl>0){this.bl-=dt;P.from(this.old,smooth(this.bl/.55))}P.fk();
     // przy bombie: dłonie pracują przy ziemi, a broń wisi na plecach
     if(wk){const T=this.t;for(const[l,z,f]of[[LIMB.armL,-1,0],[LIMB.armR,1,2.1]]){const m=Math.sin(T*(z>0?9:2.3)+f),g=_t.set(.52+.018*m*(z>0?1:.4),.30+.026*Math.max(0,m)*(z>0?1:.3),.085*z+.022*Math.sin(T*3.1+f)).lerp(P.p[l.c],1-wk);_q.copy(P.w[l.c]).slerp(z>0?WHR:WHL,wk);P.ik(l,g,_q)}}
     if(!far){if(wk<.5)this.hands();const L=[LIMB.legL,LIMB.legR],gr=this.ground&&this.air<.3&&this.sl<.3;for(const l of L){const p=P.p[l.c],dy=gr?this.ground(p):0,up=Math.max(dip+(Math.abs(dy)>.025?clamp(dy,-.3,.35):0),gr?.087+Math.max(0,dy)-p.y:-1);if(Math.abs(up)>.004){_t.copy(p);_t.y+=up;P.ik(l,_t)}}}
     this.write()}
+  // ranny: na kolanach i jednej ręce, drugą trzyma się za brzuch; w ruchu czołga się na czworakach
+  downed(dt,o){const P=this.ps,q=P.q;if(this.dnT===undefined){this.old.copy(P);this.dnT=0;this.dk=0}this.dnT+=dt;const v=o.speed||0,T=this.t,k=smooth(this.dnT/.6),m=this.dk=damp(this.dk,v>.12?1:0,5,dt);this.ph=(this.ph+v*dt/.74)%1;const a=this.ph*6.283,s=Math.sin(a),c=Math.cos(a),b=Math.sin(T*2.3)*.007;
+    P.begin();P.mix(A.soldier.clips.idle,0,1);P.hp.set(-.05+.02*m,.40-.05*m+b,.02*s*m);q[0].setFromAxisAngle(Z,-1.06-.14*m);q[1].setFromAxisAngle(Z,-.16);q[2].setFromAxisAngle(Z,-.06+b*2);q[ID.neck].setFromAxisAngle(Z,.40);q[ID.head].setFromAxisAngle(Z,.44+.10*Math.sin(T*.9)*(1-m));P.turn(0,X,.05*c*m+.09*(1-m));P.fk();
+    for(const[l,z,g]of[[LIMB.legL,-1,s],[LIMB.legR,1,-s]])P.ik(l,_t.set(-.50+.12*g*m,.075+Math.max(0,(z<0?c:-c))*.045*m,.125*z),_q.setFromAxisAngle(Z,-2.55),_v.set(.55,-1,.12*z));
+    const R=_t.set(.66-.13*s*m,.055+Math.max(0,-c)*.07*m,.19);P.ik(LIMB.armR,R,WHR,_v.set(-.5,.25,.6));_t.set(.60+.13*s,.055+Math.max(0,c)*.07,-.19);_t.lerp(_v.set(.27,.41,-.015),1-m);P.ik(LIMB.armL,_t,WHL,_v.set(-.5,.1,-.6));
+    if(k<1)P.from(this.old,1-k);P.fk();(this.last??=new Pose()).copy(P);this.write()}
   // dłonie dociśnięte do chwytu i łoża, chyba że klip właśnie je prowadzi (magazynek, granat)
   hands(){const P=this.ps,wi=ID.weapon;for(const c of['R','L']){const g=c==='R'?P.gr:P.gl;if(g<.02)continue;const l=LIMB['arm'+c],G=GRIP[c];_t.copy(G.p);if(c==='L')_t.add(this.hold);_t.applyQuaternion(P.w[wi]).add(P.p[wi]);_q.multiplyQuaternions(P.w[wi],G.q);if(g<.98){_t.lerp(P.p[l.c],1-g);_q.slerp(P.w[l.c],1-g)}P.ik(l,_t,_q)}}
   write(){const P=this.ps;for(let i=0;i<B.length;i++)this.bones[i].quaternion.copy(P.q[i]);this.bones[0].position.copy(P.hp);if(!this.dropped&&this.wk>.45){const c=ID.chest;this.gun.position.set(-.19,.06,0).applyQuaternion(P.w[c]).add(P.p[c]);this.gun.quaternion.copy(P.w[c]).multiply(SLING)}else if(!this.dropped){const w=ID.weapon;this.gun.position.copy(P.p[w]);this.gun.quaternion.copy(P.w[w])}}
@@ -75,7 +82,7 @@ export class Soldier{
   lod(d,lim){const n=d<lim;if(n!==this.nr){this.nr=n;this.mask(this.ly??2)}}
   mask(ly){this.ly=ly;const n=this.nr&&ly===2;this.hi.visible=n;this.hi.layers.set(0);this.lo.visible=ly!==5;this.lo.layers.set(n?4:ly);if(this.su){this.su.visible=ly!==5;this.su.layers.set(ly)}this.gun.layers.set(ly)}
   muzzle(o){const m=A.wpn[this.kind].pts.muzzle;return o.set(m[0],m[1],m[2]).applyQuaternion(this.gun.quaternion).add(this.gun.position).applyMatrix4(this.root.matrixWorld)}
-  dropGun(w){if(this.dropped)return;this.hi.material=this.lo.material=(this.sp?M.space:M.soldier)[this.team];this.dropped=true;this.root.updateMatrixWorld(true);const p=V(),q=Q();this.gun.getWorldPosition(p);this.gun.getWorldQuaternion(q);this.root.remove(this.gun);this.scene.add(this.gun);this.gun.position.copy(p);this.gun.quaternion.copy(q);const R=w.R;this.gb=w.rw.createRigidBody(R.RigidBodyDesc.dynamic().setTranslation(p.x,p.y,p.z).setRotation(q).setLinvel(rnd(-1,1),1,rnd(-1,1)).setAngvel({x:rnd(-4,4),y:rnd(-4,4),z:rnd(-4,4)}).setAngularDamping(1));w.rw.createCollider(R.ColliderDesc.cuboid(.42,.05,.025).setTranslation(.1,0,0).setCollisionGroups(GRP.debris).setDensity(1).setFriction(.9),this.gb)}
+  dropGun(w){if(this.dropped)return;if(!this.fit)this.hi.material=this.lo.material=(this.sp?M.space:M.soldier)[this.team];this.dropped=true;this.root.updateMatrixWorld(true);const p=V(),q=Q();this.gun.getWorldPosition(p);this.gun.getWorldQuaternion(q);this.root.remove(this.gun);this.scene.add(this.gun);this.gun.position.copy(p);this.gun.quaternion.copy(q);const R=w.R;this.gb=w.rw.createRigidBody(R.RigidBodyDesc.dynamic().setTranslation(p.x,p.y,p.z).setRotation(q).setLinvel(rnd(-1,1),1,rnd(-1,1)).setAngvel({x:rnd(-4,4),y:rnd(-4,4),z:rnd(-4,4)}).setAngularDamping(1));w.rw.createCollider(R.ColliderDesc.cuboid(.42,.05,.025).setTranslation(.1,0,0).setCollisionGroups(GRP.debris).setDensity(1).setFriction(.9),this.gb)}
   die(w,clip){this.old.copy(this.ps);this.dead={c:A.soldier.clips[clip],t:0};this.dropGun(w)}
   // ragdoll Rapier: 10 brył, przeguby kuliste i zawiasowe z limitami
   ragdoll(w,imp,at){this.dropGun(w);this.root.updateMatrixWorld(true);const R=w.R,rq=Q(),rp=V();this.root.getWorldQuaternion(rq);this.root.getWorldPosition(rp);const D=[['hips','neck',.15,.24,.19,2.2,'chest'],['head',null,.09,.11,.09,.8],['armL','foreL',.05],['foreL','handL',.045],['armR','foreR',.05],['foreR','handR',.045],['thighL','shinL',.08],['shinL','footL',.06],['thighR','shinR',.08],['shinR','footR',.06]];this.rb={};

@@ -83,6 +83,10 @@ export function initMaterials(){
   const TM=[{map:A.tex.soldier_col},{map:A.tex.soldier_colb,color:new THREE.Color(1.35,1.33,1.30)}];M.soldier=TM.map(p=>chr('soldier','chr',p));
   // poświata krawędzi ułatwia odróżnienie sojuszników (niebieska) od wrogów (czerwona)
   M.team=[[.05,.28,.75],[.85,.10,.04]].map((c,i)=>chr('soldier','chrR',TM[i],{uniforms:{uRim:{value:new THREE.Vector3(...c)},uEx:U.uEx},fpars:'uniform vec3 uRim;uniform float uEx;\n',end:'float rd_=length(vViewPosition);outgoingLight+=uRim*pow(1.-abs(dot(normal,normalize(vViewPosition))),2.4)*mix(.07,.55,smoothstep(3.,20.,rd_))*min(1.,1.5/uEx);'}));
+  // strój z trzech kolorów: maska tkaniny to różnica między mundurami obu drużyn, a jasność i plamy pochodzą z oryginału
+  M.outfit=(c,i)=>{const m=chr('soldier','chrF',{map:A.tex.soldier_col},{uniforms:{uB:{value:A.tex.soldier_colb},uC:{value:c.map(v=>new THREE.Vector3(...v))},uRim:{value:new THREE.Vector3(...[[.05,.28,.75],[.85,.10,.04]][i])},uEx:U.uEx},fpars:'uniform sampler2D uB;uniform vec3 uC[3],uRim;uniform float uEx;\n',
+    fn:'{vec3 a_=diffuseColor.rgb,b_=texture2D(uB,vMapUv).rgb;float l_=dot(a_,vec3(.3,.55,.15)),m_=smoothstep(.012,.034,length(a_-b_)),w_=a_.r-a_.g,q_=smoothstep(.015,.17,l_);vec3 o_=mix(uC[0],uC[1],q_);o_=mix(o_,uC[2]*(.45+q_*1.1),smoothstep(.004,.022,w_-.10*l_));o_*=.62+.62*smoothstep(.0,.16,l_);o_=mix(vec3(dot(o_,vec3(.3,.59,.11))),o_,.80);if(a_.b>a_.r*1.25)o_=a_;diffuseColor.rgb=mix(a_,o_,m_);}',
+    end:'float rd_=length(vViewPosition);outgoingLight+=uRim*pow(1.-abs(dot(normal,normalize(vViewPosition))),2.4)*mix(.05,.55,smoothstep(3.,20.,rd_))*min(1.,1.5/uEx);'});return m};
   // skafandry: tkanina przemalowana na biel albo pomarańcz, fałdy i brud zostają z oryginału
   const WH_='{float l_=dot(diffuseColor.rgb,vec3(.3,.55,.15));diffuseColor.rgb=uSuit*(.26+.74*smoothstep(.004,.13,l_));metalnessFactor*=.35;roughnessFactor=max(roughnessFactor,.55);}',SU=[[.74,.76,.79],[.80,.27,.07]];
   M.space=TM.map((p,i)=>chr('soldier','chrS',p,{uniforms:{uSuit:{value:new THREE.Vector3(...SU[i])}},fpars:'uniform vec3 uSuit;\n',fn:WH_}));

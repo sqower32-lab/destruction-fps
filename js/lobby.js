@@ -5,15 +5,16 @@ import {M} from './render.js';
 import {Soldier} from './soldier.js';
 import {damp} from './util.js';
 import {ONLY} from './modes.js';
+import {wear} from './career.js';
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),LOOK=['face','cap','heavy','face','mask'];
 export class Lobby{
   constructor(g){this.g=g;this.t=0;this.mx=this.my=0;this.px=this.py=0;addEventListener('pointermove',e=>{if(e.pointerType==='mouse'){this.mx=e.clientX/innerWidth-.5;this.my=e.clientY/innerHeight-.5}})}
   // najlepszy gracz meczu: bot ze swoją bronią albo postać gracza z klasą i skinem
-  vip(m){this.on=true;this.star=m;this.key='';if(m.me)this.refresh();else{if(this.s)this.s.remove(this.g.w);const s=this.s=new Soldier(this.g.rend.scene,m.kind,this.g.pm==='ffa'?1:m.team);s.lod(0,9);this.place(s)}this.party=4}
+  vip(m){this.on=true;this.star=m;this.key='';if(m.me)this.refresh();else{if(this.s)this.s.remove(this.g.w);const s=this.s=new Soldier(this.g.rend.scene,m.kind,this.g.pm==='ffa'?1:m.team);if(m.fit)wear(s,m.fit);s.lod(0,9);this.place(s)}this.party=4}
   open(){this.star=null;this.on=true;this.key='';this.refresh()}
   close(){this.on=false;this.star=null;this.key='';if(this.s){this.s.remove(this.g.w);this.s=null}this.g.rend.focus=0}
-  refresh(){if(!this.on||this.star&&!this.star.me)return;const g=this.g,c=g.set.cls[g.set.ci],w=this.star&&ONLY[g.pm]?.[0]||c.p,a=c.att[w];g.lo.dress();g.wp.paintAtt(w);const key=[g.set.ci,w,...Object.values(a)].join();if(key===this.key)return;this.key=key;A.gun(w);if(this.s)this.s.remove(g.w);
-    const s=this.s=new Soldier(g.rend.scene,w,0,LOOK[g.set.ci]);s.lod(0,9);
+  refresh(){if(!this.on||this.star&&!this.star.me)return;const g=this.g,c=g.set.cls[g.set.ci],w=this.star&&ONLY[g.pm]?.[0]||c.p,a=c.att[w];g.lo.dress();g.wp.paintAtt(w);const key=[g.set.ci,w,g.car?.v.on,...Object.values(a)].join();if(key===this.key)return;this.key=key;A.gun(w);if(this.s)this.s.remove(g.w);
+    const s=this.s=new Soldier(g.rend.scene,w,0,LOOK[g.set.ci]);if(g.car)wear(s,g.car.v.on);s.lod(0,9);
     // pełny model broni zamiast uproszczonego, z dodatkami z klasy
     const q=A.wpn[w],m=s.gun;m.geometry=q.geo.body;m.material=M.show[w];const sg=g.wp.models[w].nodes.sight;for(const n of['mag','bolt','trig','sight'])if(q.geo[n]&&!(n==='mag'&&w==='shotgun')&&(n!=='sight'||sg?.visible)){const x=new THREE.Mesh(q.geo[n],M.show[w]);x.layers.set(2);m.add(x);if(n==='mag'&&g.wp.models[w].nodes.mag){x.scale.copy(g.wp.models[w].nodes.mag.scale);for(const q of g.wp.models[w].nodes.mag.children){const y=new THREE.Mesh(q.geometry,M.world);y.position.copy(q.position);y.scale.copy(q.scale);y.layers.set(2);x.add(y)}}}for(const x of g.wp.models[w].att.children){const y=new THREE.Mesh(x.geometry,x.userData.mod?M.world:M.show.att);y.position.copy(x.position);y.rotation.copy(x.rotation);y.scale.copy(x.scale);y.layers.set(2);m.add(y)}
     this.place(s)}
