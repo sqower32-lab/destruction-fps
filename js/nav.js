@@ -10,7 +10,7 @@ export class Nav{
   X(i){return B.x0+(i%N%NX)*.5}Z(i){return B.z0+((i%N)/NX|0)*.5}
   id(x,z,l){const i=Math.round((x-B.x0)*2),k=Math.round((z-B.z0)*2);return i<0||k<0||i>=NX||k>=NZ?-1:i+k*NX+l*N}
   init(){
-    this.h.fill(0,0,N);
+    this.h.fill(0,0,N);if(this.land){const f=this.land;for(let k=0,i=0;k<NZ;k++)for(let j=0;j<NX;j++,i++){const y=f(B.x0+j*.5,B.z0+k*.5);this.h[i]=y;if(y<-1.75)this.st[i]=1}}
     for(const[x0,y0,z0,x1,y1,z1]of this.boxes){for(const l of[0,1]){const b=l*3.5;if(y1>=b-.05&&y1<=b+.32)this.each(x0,z0,x1,z1,0,i=>{const q=i+l*N;this.h[q]=Number.isNaN(this.h[q])?y1:Math.max(this.h[q],y1)})}}
     for(const[x0,z0,x1,z1,ax,h0,h1]of this.ramps)this.each(x0,z0,x1,z1,0,i=>{const x=this.X(i),z=this.Z(i),t=ax==='x'?(x-x0)/(x1-x0):ax==='-x'?(x1-x)/(x1-x0):ax==='z'?(z-z0)/(z1-z0):ax==='-z'?(z1-z)/(z1-z0):0;this.h[i]=h0+(h1-h0)*clamp(t);if(this.h[i+N]>3.4&&h1<3.4)this.h[i+N]=NaN});
     for(const[x0,z0,x1,z1,fn]of this.terr)this.each(x0,z0,x1,z1,-.2,i=>{const y=fn(this.X(i),this.Z(i));if(y>.02)this.h[i]=Math.max(this.h[i],y)});

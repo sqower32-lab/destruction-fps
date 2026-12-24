@@ -6,6 +6,7 @@
 <meta name="claude:search" content="Gra FPS 3D w przeglądarce z destrukcją otoczenia: dynamiczne, zręcznościowe walki, w których gracz wybija dziury w ścianach, wysadza fragmenty budynków i przechodzi przez wyrwy. Cztery mapy: kompleks, pustynna kopalnia, port o zmierzchu i zimowe osiedle. Pojazdy: łazik z karabinem, spychacz i czołg, które taranują ściany. Szybkie mecze z botami: drużynowy i każdy na każdego, z seriami zabójstw, ślizgami i odradzaniem. Stropy i dach zapadają się po podcięciu ścian. Menu uzbrojenia z klasami, dodatkami do broni, perkami i nagrodami za serie. Monety za granie, a za nie skrzynki ze skinami na broń i rękawice, z jawnymi szansami i kolekcją. Punkty za triki takie jak 360, noscope i kolateral oraz efekty zabójstw do wyboru. Są też fale i poligon. Można grać z kolegą zaproszonym przez udostępnienie strony: razem przeciw botom albo przeciwko sobie. Realistyczna, ciemna oprawa, sterowanie myszą i klawiaturą lub dotykiem. Strzelanka, pierwszoosobowa, Three.js, fizyka.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/br.css">
 <script type="importmap">{"imports":{"three":"./js/lib/three.module.min.js","rapier":"./js/lib/rapier.es.js"}}</script>
 </head>
 <body class="menu">
@@ -58,7 +59,7 @@
 
 <section class="scr" id="menu" hidden><div class="col">
   <h1>Destruction FPS</h1>
-  <div class="modes" role="group" aria-label="Tryb gry"><button data-mode="team">Drużynowy</button><button data-mode="dom">Dominacja</button><button data-mode="bomb">Bomba</button><button data-mode="tags">Nieśmiertelniki</button><button data-mode="ffa">Każdy na każdego</button><button data-mode="snip">Snajperki</button><button data-mode="pist">Pistolety</button><button data-mode="duel">Arena 1v1</button><button data-mode="conq">Podbój</button><button data-mode="waves">Fale</button><button data-mode="sandbox">Poligon</button></div>
+  <div class="modes" role="group" aria-label="Tryb gry"><button data-mode="br" class="new">Battle Royale</button><button data-mode="team">Drużynowy</button><button data-mode="dom">Dominacja</button><button data-mode="bomb">Bomba</button><button data-mode="tags">Nieśmiertelniki</button><button data-mode="ffa">Każdy na każdego</button><button data-mode="snip">Snajperki</button><button data-mode="pist">Pistolety</button><button data-mode="duel">Arena 1v1</button><button data-mode="conq">Podbój</button><button data-mode="waves">Fale</button><button data-mode="sandbox">Poligon</button></div>
   <p id="mdesc"></p>
   <div class="maps" id="maps" role="group" aria-label="Mapa"></div><p id="mapd"></p>
   <div class="duo"><div class="seg" id="diffs" role="group" aria-label="Poziom trudności"><button data-diff="easy">Łatwy</button><button data-diff="normal">Normalny</button><button data-diff="hard">Trudny</button></div><div class="seg" id="vehs"><button data-veh="1">Pojazdy: tak</button><button data-veh="0">Pojazdy: nie</button></div><div class="seg" id="grs" hidden><button></button></div><div class="seg" id="ups" hidden><button></button></div><div class="seg"><button id="evs"></button></div></div>
