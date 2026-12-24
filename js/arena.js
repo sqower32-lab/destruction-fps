@@ -17,7 +17,7 @@ export const BSIZE=[2,5,6],SIZES=[5,10,15,20,30],capOf=m=>m.big?30:10,sizeOf=(v,
 const FFA={5:8,10:14,15:20,20:26,30:36};export const ffaOf=n=>FFA[n];
 // te nagrody działają od razu i nie blokują innych
 const INST=new Set(['radar','armor','supply']);
-const WHY={jet:'Silnik samolotu',launch:'Start rakiety',laser:'Laser',meteor:'Meteoryt',tornado:'Tornado',bolt:'Piorun',shell:'Ostrzał artyleryjski',fire:'Ogień',quake:'Trzęsienie ziemi',mortar:'Moździerz',sam:'Wyrzutnia rakiet',dzwig:'Ładunek z dźwigu',train:'Metro',lawina:'Lawina',fala:'Olbrzymia fala',zbior:'Wybuch zbiornika',gaz:'Wybuch gazu'};
+const WHY={jet:'Silnik samolotu',launch:'Start rakiety',laser:'Laser',meteor:'Meteoryt',tornado:'Tornado',bolt:'Piorun',shell:'Ostrzał artyleryjski',fire:'Ogień',quake:'Trzęsienie ziemi',mortar:'Moździerz',wieza:'Zawalony wieżowiec',sam:'Wyrzutnia rakiet',dzwig:'Ładunek z dźwigu',train:'Metro',lawina:'Lawina',fala:'Olbrzymia fala',zbior:'Wybuch zbiornika',gaz:'Wybuch gazu'};
 const CIV={hatch:'auto',sedan:'auto',suv:'auto',van:'auto',pickup:'auto',teren:'auto',jeep:'auto',moto:'moto',truck:'truck',eks:'auto'};
 const CAR=new Set(['apc','selene','tytan','meteor','buggy','dozer','tank','lift','laser','launch','jet','heli','tornado','bolt','shell','fire','mortar','sam','dzwig','train','lawina','fala','zbior','gaz']);
 export class Arena{

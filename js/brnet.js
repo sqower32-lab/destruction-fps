@@ -55,7 +55,7 @@ export class BrNet{
   // --- odbiór ---
   on_(k,e,h,host){const R=this.R,N=this.N,g=this.g,L=R.loot,T=R.tm,P=i=>this.prof(i),x=this.prof(h);
     if(k==='Bi'){if(x&&FITS[e[1]]){x.fit=e[1];if(x.e)R.dress(x.e.s,x)}return}
-    if(k==='Bs'){if(!x||!['plane','exit','fall','chute','ground'].includes(e[1]))return;x.ph=e[1];x.pt=R.t;if(e[1]==='exit')R.plane&&!R.plane.gone&&R.plane.jumped();x.st=e[1]==='ground'?'ground':e[1]==='plane'||e[1]==='exit'?'plane':'air';return}
+    if(k==='Bs'){if(!x||!['wait','plane','exit','fall','chute','ground'].includes(e[1]))return;x.ph=e[1];x.pt=R.t;if(e[1]==='exit')R.plane&&!R.plane.gone&&R.plane.jumped();x.st=e[1]==='ground'?'ground':e[1]==='plane'||e[1]==='exit'||e[1]==='wait'?'plane':'air';return}
     if(k==='BW'){if(x)this.cam[h]={p:V(num(e[1],-60,600),2,num(e[2],-60,600)),t:this.w.time};return}
     if(k==='BV'){const v=g.veh.list.find(v=>v.ni===e[1]);if(!v||v===g.pl.veh)return;v.fuel=num(e[2],0,100);for(let i=0;i<4;i++)if(e[3]>>i&1)v.flat[i]=1;if(!e[4]&&v.gl_)R.cars.smash(v);return}
     if(k==='Bm'){if(!x||x.team!==0&&!this.host)return;if(!e[1]){T.pings=T.pings.filter(p=>p.by!==x||p.k==='foe');if(this.host)T.ords[x.team]=null;return}if(!['go','foe','item','car'].includes(e[1]))return;const p=V(num(e[2],-60,600),num(e[3],-20,220),num(e[4],-60,600));if(e[1]==='go'&&this.host)T.order(x,p);if(x.team!==0)return;const q={k:e[1],p,t:num(e[7],1,90),n:typeof e[6]==='string'?e[6].slice(0,40):''};if(q.k==='foe'){const f=P(e[5])?.e;if(f?.alive){q.e=f;q.p=f.p}else q.t=Math.min(q.t,3)}else if(q.k==='item'&&e[5]>0){q.i=L.by.get(e[5]);if(!q.i&&!q.n)return}T.mark(q,x);return}
@@ -65,6 +65,9 @@ export class BrNet{
     if(k==='Bh'){const v=P(e[1]);if(!v||v.dn!==1)return;const b=P(e[2]);v.hx=e[3]?this.w.time+8:0;v.hT=this.w.time;v.rv=e[3]?b:null;return}
     if(k==='Kl'||k==='Ku')return;
     if(k==='Bb'){R.bunk.net(e,x,host);return}
+    if(k==='BE'){R.emo.net(x,e[1]);return}
+    if(k==='Bw'){if(host)R.wt?.sync(num(e[1],0,30));return}
+    if(k==='BX'){R.tall.net(e,host);return}
     if(this.host){
       if(k==='Bt'){const i=L.by.get(e[1]);if(!i||i.gone||!x?.alive)return;const n=num(e[2],1,999)|0;if(i.n>n&&IT[i.id]){i.n-=n;L.dirty=1;this.send('Bc',i.nid,i.n);this.send('Bg',h,enc({...i,n}))}else{const a=enc(i);if(L.del(i))this.send('Bg',h,a)}}
       else if(k==='Bk'){const i=L.by.get(e[1]);if(i&&!i.gone&&i.id==='kanister')L.del(i)}

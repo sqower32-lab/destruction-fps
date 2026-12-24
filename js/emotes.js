@@ -28,3 +28,23 @@ const POSE={
     for(const g of[1,-1]){const q=g>0?s:-s,x=.30+.06*q,y=1.16+.13*q,z=(.17+.05*q)*g+.03*s,X2=.10+.05*q,Y2=1.80+.07*Math.sin(B*2+(g>0?0:1.2)),Z2=(.26+.02*q)*g+.14*s;arm(P,g,x+(X2-x)*u,y+(Y2-y)*u,z+(Z2-z)*u,[.75*(1-u)+.1,.55*(1-u)+u,-.45*g*(1-u)-.1*g*u+.35*s*u],[0,.7*(1-u),-.3*g*(1-u)-1*g*u],-.7*(1-u),-.5,1*g)}},
   pompki(P,t){const w=clamp(.5-.5*Math.cos(Math.max(0,t-.55)*TAU/1.5)),k=1-w*.96,th=.075+.275*k,S=Math.sin(th),C=Math.cos(th),hy=.085+.885*S;P.hp.set(.30,hy,0);P.q[0].setFromAxisAngle(Z,-(Math.PI/2-th)-.02);for(const i of[1,2])P.q[i].identity();P.q[ID.neck].setFromAxisAngle(Z,.30);P.q[ID.head].setFromAxisAngle(Z,.34);P.fk();for(const g of[1,-1]){leg(P,g,.30-.875*C,.115,.085*g,-1.05);arm(P,g,.30+.475*C+.03,.075,.255*g,[1,0,.10*g],[0,.05,-1*g],-.75,.35,.8*g)}}};
 Soldier.prototype.emote=function(dt,k,t){const P=this.ps,D=EMO.find(e=>e.k===k),F=POSE[k];if(!F)return;this.t+=dt;if(this.emk!==k){this.old.copy(P);this.emk=k;this.emt=0}this.emt+=dt;P.begin();P.mix(A.soldier.clips.idle,this.t,1);F(P,t,D.T);if(this.emt<.38){P.from(this.old,1-smooth(this.emt/.38));P.fk()}(this.last??=P.clone?.()??new P.constructor()).copy(P);this.dnT=0;this.write()};
+// ---------------------------------------------------------------- wybór i odgrywanie
+const icon=e=>`<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${e.i}</svg>`;
+export const EMI=icon(EMO[1]);
+export class Emotes{
+  constructor(R){this.R=R;this.g=R.g;this.w=R.w;this.on=false;this.cur=null;this.d=3;const e=this.e=document.createElement('div');e.id='emo';e.hidden=true;e.innerHTML='<h4>Emotki</h4><ul>'+EMO.map((q,i)=>`<li><button data-e="${i}"><kbd>${i+1}</kbd>${icon(q)}<b>${q.t}</b></button></li>`).join('')+'</ul>';e.addEventListener('pointerdown',v=>{const b=v.target.closest('[data-e]');if(b){v.preventDefault();v.stopPropagation();this.play(+b.dataset.e)}});$('br').append(e)}
+  can(){const p=this.g.pl,R=this.R;return p.alive&&!p.dn&&!p.veh&&p.gr&&!R.use&&(R.phase==='wait'||R.phase==='ground')}
+  open(v){if(v===this.on)return;this.on=v;this.e.hidden=!v}
+  // klawisze: J otwiera pasek, 1-4 wybiera; ruch, strzał albo skok przerywa
+  pre(i){if(i.hit('emo')){i.now.delete('emo');if(this.cur)this.stop();else if(this.on)this.open(false);else if(this.can())this.open(true)}if(this.on){if(!this.can()){this.open(false);return}EMO.forEach((_,k)=>{const a='w'+(k+1);if(i.hit(a)){i.now.delete(a);this.play(k)}});if(i.hit('fire')||i.hit('jump'))this.open(false)}
+    if(this.cur){if(Math.hypot(i.mx,i.mz)>.35||i.fire||i.ads||['fire','jump','grenade','bash','reload','w1','w2','crouch','charge'].some(a=>i.hit(a))||!this.can()||this.g.pl.hp<this.hp-1)this.stop();else{i.mx=i.mz=0;i.jumpHeld=false}}}
+  play(k){const D=EMO[k],g=this.g,pl=g.pl;if(!D||!this.can())return;this.open(false);if(this.cur)this.stop(1);const R=this.R;R.ui.toggle?.(false);if(!this.s){this.s=new Soldier(this.w.scene,'pistol',0);R.dress(this.s,R.you)}this.s.root.visible=true;this.s.gun.visible=false;this.cur={k:D.k,T:D.T,t:0,yaw:pl.yaw+Math.PI/2};this.hp=pl.hp;this.d=.4;R.nt?.send('BE',k);document.body.classList.add('emo');R.wt?.saw?.(D.k)}
+  stop(q){if(!this.cur)return;this.cur=null;if(this.s)this.s.root.visible=false;this.g.wp.root.visible=true;document.body.classList.remove('emo');if(!q)this.R.nt?.send('BE',-1)}
+  // co chwilę: własna postać i kamera zza pleców, a u innych licznik czasu emotki
+  update(dt){for(const b of this.R.bots){const e=b.emo;if(e){e.t+=dt;const v=b.e?.v;if(e.T&&e.t>e.T||v&&Math.hypot(v.x,v.z)>.8)b.emo=null}}const c=this.cur;if(!c)return;const g=this.g,pl=g.pl;c.t+=dt;if(c.T&&c.t>=c.T||!pl.alive){this.stop();return}
+    const s=this.s;s.root.position.copy(pl.p);s.root.rotation.set(0,c.yaw,0);s.update(dt,{emo:c});s.lod(0,99);s.gun.visible=false;g.wp.root.visible=false;
+    const C=g.rend.cam,f=V(-Math.sin(pl.yaw)*Math.cos(pl.pitch),Math.sin(pl.pitch),-Math.cos(pl.yaw)*Math.cos(pl.pitch)),T=V(pl.p.x,pl.p.y+1.25,pl.p.z),b=f.clone().negate(),h=this.w.ray(T,b,3.5,GRP.qSolid);this.d=damp(this.d,Math.min(3.3,h?h.t-.22:3.3),h?18:5,dt);C.position.copy(T).addScaledVector(b,Math.max(.35,this.d));C.position.y=Math.max(C.position.y,pl.p.y+.25);C.quaternion.setFromEuler(new THREE.Euler(pl.pitch,pl.yaw,0,'YXZ'));C.updateMatrixWorld()}
+  // emotka kolegi z sieci
+  net(x,k){if(!x)return;const D=EMO[k];x.emo=D?{k:D.k,T:D.T,t:0}:null}
+  end(){this.stop(1);document.body.classList.remove('emo');this.s?.remove(this.w);this.s=null;this.e.remove()}
+}
