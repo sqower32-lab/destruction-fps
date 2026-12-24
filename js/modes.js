@@ -16,7 +16,7 @@ export const MATCH={
   snip:{t:'Tylko snajperki',g:[25,50,100],d:25,u:'zabójstw'},pist:{t:'Tylko pistolety',g:[25,50,100,200],d:50,u:'zabójstw'},
   team:{t:'Drużynowy',g:[25,50,100,200,500],d:50,u:'zabójstw'},ffa:{t:'Każdy na każdego',g:[25,50,100],d:50,u:'zabójstw'},
   tags:{t:'Nieśmiertelniki',g:[25,50,100,200,500],d:50,u:'punktów',col:'Zeb.'},dom:{t:'Dominacja',g:[100,200,500],d:200,u:'punktów',col:'Przej.'},conq:{t:'Podbój',g:[100,200,500],d:200,u:'biletów',col:'Przej.'},bomb:{t:'Bomba',g:[10],d:10,u:'wygranych rund',col:'Bomba'},
-  obr:{t:'Fale',g:[5,10,15],d:10,u:'fal'},duel:{t:'Arena 1 na 1',g:[15,30,50],d:30,u:'punktów',col:'Areny'},br:{t:'Battle Royale',g:[50],d:50,u:'graczy'}};
+  obr:{t:'Fale',g:[5,10,15],d:10,u:'fal'},duel:{t:'Arena 1 na 1',g:[15,30,50],d:30,u:'punktów',col:'Areny'},br:{t:'Battle Royale',g:[50],d:50,u:'graczy'},zom:{t:'Zombie',g:[20],d:20,u:'fal'}};
 // tryb z własną mapą
 export const OWNMAP={duel:'arenki',br:'wyspa'};
 export const isMatch=m=>m in MATCH;

@@ -226,7 +226,7 @@ export class Renderer{
     if(all){this.sun.layers.mask=10;r.setRenderTarget(this.shS);r.render(s,this.sun);this.shDirty=false}
     if(this.shNew){r.setRenderTarget(this.shRT);r.clear();this.shNew=false}
     r.setRenderTarget(this.shRT);gl.bindFramebuffer(gl.READ_FRAMEBUFFER,p.get(this.shS).__webglFramebuffer);gl.blitFramebuffer(0,0,S,S,0,0,S,S,gl.DEPTH_BUFFER_BIT,gl.NEAREST);gl.bindFramebuffer(gl.READ_FRAMEBUFFER,p.get(this.shRT).__webglFramebuffer);
-    this.sun.layers.mask=20;r.autoClear=false;r.render(s,this.sun);r.autoClear=true;s.overrideMaterial=o}
+    this.sun.layers.mask=20;r.autoClear=false;r.render(s,this.sun);this.zsh?.(this.sun);r.autoClear=true;s.overrideMaterial=o}
   render(dt,moving){
     this.size();this.fr++;U.tick=(U.tick||0)+1;const r=this.r,q=this.q,c=this.cam,u=this.un;r.info.reset();U.uTime.value+=dt;
     this.scene.updateMatrixWorld();c.updateMatrixWorld();if(this.winR){const p=_v3.setFromMatrixPosition(c.matrixWorld);p.y=Math.min(p.y,60);if(this.farDirty&&this.fr!==2)this.farShadow();if(!this.winC||p.distanceTo(this.winC)>this.winR*.2){this.shWin(p);this.shadow(true);this.shT=U.tick;this.shSoon=this.shMove=false}}const ago=U.tick-(this.shT||-99);if(this.shNew||this.fr<3&&this.shDirty||this.shDirty&&ago>=q.shFull||(this.shSoon||this.shMove)&&ago>=10){this.shadow(true);this.shT=U.tick;this.shSoon=this.shMove=false}else if(moving&&this.fr%(this.shE||q.shadowEvery)===0)this.shadow(false);

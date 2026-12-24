@@ -7,6 +7,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <link rel="stylesheet" href="css/style.css">
 <link rel="stylesheet" href="css/br.css">
+<link rel="stylesheet" href="css/zom.css">
 <script type="importmap">{"imports":{"three":"./js/lib/three.module.min.js","rapier":"./js/lib/rapier.es.js"}}</script>
 </head>
 <body class="menu">
@@ -59,14 +60,15 @@
 
 <section class="scr" id="menu" hidden><div class="col">
   <h1>Destruction FPS</h1>
-  <div class="modes" role="group" aria-label="Tryb gry"><button data-mode="br" class="new">Battle Royale</button><button data-mode="team">Drużynowy</button><button data-mode="dom">Dominacja</button><button data-mode="bomb">Bomba</button><button data-mode="tags">Nieśmiertelniki</button><button data-mode="ffa">Każdy na każdego</button><button data-mode="snip">Snajperki</button><button data-mode="pist">Pistolety</button><button data-mode="duel">Arena 1v1</button><button data-mode="conq">Podbój</button><button data-mode="waves">Fale</button><button data-mode="sandbox">Poligon</button></div>
+  <div class="modes" role="group" aria-label="Tryb gry"><button data-mode="zom" class="new">Zombie</button><button data-mode="br">Battle Royale</button><button data-mode="team">Drużynowy</button><button data-mode="dom">Dominacja</button><button data-mode="bomb">Bomba</button><button data-mode="tags">Nieśmiertelniki</button><button data-mode="ffa">Każdy na każdego</button><button data-mode="snip">Snajperki</button><button data-mode="pist">Pistolety</button><button data-mode="duel">Arena 1v1</button><button data-mode="conq">Podbój</button><button data-mode="waves">Fale</button><button data-mode="sandbox">Poligon</button></div>
   <p id="mdesc"></p>
   <div class="seg" id="rks" role="group" aria-label="Rodzaj meczu" hidden></div>
-  <div class="maps" id="maps" role="group" aria-label="Mapa"></div><p id="mapd"></p>
+  <div class="maps" id="maps" role="group" aria-label="Mapa"></div><p id="mapd"></p><div class="maps" id="zmaps" role="group" aria-label="Mapa Zombie" hidden></div><p id="zmapd" hidden></p>
   <div class="duo"><div class="seg" id="diffs" role="group" aria-label="Poziom trudności"><button data-diff="easy">Łatwy</button><button data-diff="normal">Normalny</button><button data-diff="hard">Trudny</button></div><div class="seg" id="vehs"><button data-veh="1">Pojazdy: tak</button><button data-veh="0">Pojazdy: nie</button></div><div class="seg" id="grs" hidden><button></button></div><div class="seg" id="ups" hidden><button></button></div><div class="seg"><button id="evs"></button></div></div>
   <div class="seg" id="tods" role="group" aria-label="Pora dnia"><button data-tod="zmiana">Zmienna</button><button data-tod="rano">Rano</button><button data-tod="dzien">Dzień</button><button data-tod="zachod">Zachód</button><button data-tod="noc">Noc</button></div>
   <div class="seg" id="bsizes" role="group" aria-label="Wielkość drużyn w Bombie"><button data-bsize="2">2 na 2</button><button data-bsize="5">5 na 5</button><button data-bsize="6">6 na 6</button></div>
   <div class="seg" id="brts" role="group" aria-label="Wielkość drużyn w Battle Royale" hidden><button data-brt="1">Solo</button><button data-brt="2">Duo</button><button data-brt="3">Trio</button><button data-brt="4">Czwórki</button><button data-brt="5">Piątki</button></div>
+  <div class="seg" id="zsqs" role="group" aria-label="Wielkość drużyny w Zombie" hidden><button data-zsq="1">Solo</button><button data-zsq="2">Duo</button><button data-zsq="3">Trio</button><button data-zsq="4">Czwórka</button></div>
   <div class="opts" id="opts"><div class="seg" id="sizes" role="group" aria-label="Wielkość drużyn"><button data-size="5"></button><button data-size="10"></button><button data-size="15"></button><button data-size="20"></button><button data-size="30"></button></div><div class="seg" id="goals" role="group" aria-label="Punkty do wygranej"><button data-goal="15">Do 15</button><button data-goal="25">Do 25</button><button data-goal="30">Do 30</button><button data-goal="50">Do 50</button><button data-goal="100">Do 100</button><button data-goal="200">Do 200</button><button data-goal="500">Do 500</button></div></div>
   <div class="seg gfx" role="group" aria-label="Grafika"><span>Grafika</span><button data-gfx="perf">Wydajność</button><button data-gfx="bal">Normalna</button><button data-gfx="max">Maksymalna</button></div><p id="gfxn" hidden></p>
   <div class="stick two"><button class="b go" id="start">Graj</button><button class="b" id="bnet">Z kolegą</button></div></div>

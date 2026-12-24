@@ -14,9 +14,11 @@ export class Structure{
     for(const p of W)if(p.o[1]>1&&!p.below.length&&!statics.length){p.under=W.filter(q=>q!==p&&q.ax===p.ax&&Math.abs(q.o[1]+q.H-p.o[1])<.06&&Math.abs((p.ax==='x'?q.o[2]-p.o[2]:q.o[0]-p.o[0]))<.1&&(p.ax==='x'?q.o[0]<p.o[0]+p.W-.05&&q.o[0]+q.W>p.o[0]+.05:q.o[2]<p.o[2]+p.W-.05&&q.o[2]+q.W>p.o[2]+.05));for(const q of p.under)(q.over=q.over||[]).push(p)}
     // belki i wieniec obwodowy są niezniszczalne: trzymają szkielet budynku
     for(const f of F)for(const s of statics)if(Math.abs(s[4]-f.bot)<.4)f.st+=over(f,s)*(s[5]||1);
+    // w Zombie na piętrach stoją automaty i radiostacja, więc stropy nie zapadają się całymi płytami
+    const zo=!!w.map?.zom;if(zo)for(const f of F)f.st+=99;
     for(const f of F)for(const g of F)if(f!==g&&Math.abs(f.o[1]-g.o[1])<.3){const dx=Math.min(f.x1,g.x1)-Math.max(f.x0,g.x0),dz=Math.min(f.z1,g.z1)-Math.max(f.z0,g.z0);if(dx>-.02&&dz>-.02&&Math.max(dx,dz)>.4)f.nb.push({p:g,w:Math.max(dx,dz)*.14})}
     // domy: bryły pełnej wysokości na parterze niosą resztę; gdy zostanie ich za mało, wali się cały budynek
-    this.houses=(w.houses||[]).filter(h=>!h[5]).map(([x0,z0,x1,z1,n])=>{const e=.35,inn=p=>{const s=p.floor?[(p.x0+p.x1)/2,(p.z0+p.z1)/2]:p.ax==='x'?[p.o[0]+p.W/2,p.o[2]]:[p.o[0],p.o[2]+p.W/2];return s[0]>x0-e&&s[0]<x1+e&&s[1]>z0-e&&s[1]<z1+e},all=w.panels.filter(p=>!p.group&&inn(p)),h={x0,z0,x1,z1,n,all,low:all.filter(p=>!p.floor&&p.o[1]<.5&&p.H>3).map(p=>({p,w:p.column?1.5:p.outer?p.W:p.W*.4,r:[0,p.W]})),fl:all.filter(p=>p.floor)};for(const p of all)p.house=h;h.S0=h.low.reduce((a,q)=>a+q.w,0)||1;return h});
+    this.houses=(w.houses||[]).filter(h=>!h[5]&&!zo).map(([x0,z0,x1,z1,n])=>{const e=.35,inn=p=>{const s=p.floor?[(p.x0+p.x1)/2,(p.z0+p.z1)/2]:p.ax==='x'?[p.o[0]+p.W/2,p.o[2]]:[p.o[0],p.o[2]+p.W/2];return s[0]>x0-e&&s[0]<x1+e&&s[1]>z0-e&&s[1]<z1+e},all=w.panels.filter(p=>!p.group&&inn(p)),h={x0,z0,x1,z1,n,all,low:all.filter(p=>!p.floor&&p.o[1]<.5&&p.H>3).map(p=>({p,w:p.column?1.5:p.outer?p.W:p.W*.4,r:[0,p.W]})),fl:all.filter(p=>p.floor)};for(const p of all)p.house=h;h.S0=h.low.reduce((a,q)=>a+q.w,0)||1;return h});
     for(const f of F)f.S0=this.load(f)||1}
   // nośność ściany liczona lokalnie: tylko fragment pod tą płytą; mocno podziurawiony nie niesie nic
   // liczy się tylko mur ciągły od podłogi do stropu, a nadproże niesie tyle, ile ściany po jego bokach: resztki wiszące u sufitu nie trzymają nic

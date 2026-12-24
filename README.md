@@ -4,6 +4,10 @@ Zręcznościowa strzelanka w przeglądarce ze zniszczalnym otoczeniem. Nie wymag
 
 **Zagraj:** https://sqower32-lab.github.io/destruction-fps/
 
+## Zombie
+
+Fale zombie bez końca na pięciu mapach: miasto, baza wojskowa, szpital, obóz w lesie i reaktor. Osiem rodzajów zombie i czterech bossów, okna do zabijania deskami, broń ze ścian i ze skrzyni, zastrzyki, kuźnia do ulepszania broni, pułapki, wydarzenia, tajna misja na każdej mapie i ewakuacja śmigłowcem.
+
 ## Battle Royale
 
 50 graczy skacze z samolotu na wyspę 512 na 512 metrów i zaczyna z pustymi rękami. Można grać solo, w duecie, trio, czwórkach albo piątkach, samemu z botami lub ze znajomymi.

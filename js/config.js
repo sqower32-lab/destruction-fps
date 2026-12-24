@@ -77,6 +77,8 @@ export const EXPLOSIONS={
   c4:     {r:13,dmg:460,struct:2300,sr:2.6,force:18},
   crush:  {r:4.4,dmg:330,struct:1700,sr:1.6,force:14},
   mortar: {r:4.6,dmg:165,struct:1050,sr:1.35,force:13},
+  zom:    {r:3.9,dmg:95,struct:420,sr:1.05,force:9},
+  zrock:  {r:3.2,dmg:62,struct:900,sr:1.0,force:9},
   barrel: {r:5.4,dmg:140,struct:600,sr:1.7,force:12},
 };
 export const DIFF={
@@ -86,11 +88,11 @@ export const DIFF={
 };
 // Grupy kolizji Rapier: (członkostwo<<16)|filtr
 const g=(m,f)=>((m<<16)|f)>>>0;
-export const G={WORLD:1,DEBRIS:2,PLAYER:4,ENEMY:8,PROP:16,GLASS:32,RAG:64,VEH:128};
-export const GRP={world:g(G.WORLD,0xffff),glass:g(G.GLASS,G.PLAYER|G.PROP|G.DEBRIS),debris:g(G.DEBRIS,G.WORLD|G.PROP),slab:g(G.PROP,0xffff),fall:g(G.PROP,0),prop:g(G.PROP,0xffff),player:g(G.PLAYER,G.WORLD|G.PROP|G.GLASS|G.ENEMY),enemy:g(G.ENEMY,G.PLAYER),rag:g(G.RAG,G.WORLD|G.PROP),
+export const G={WORLD:1,DEBRIS:2,PLAYER:4,ENEMY:8,PROP:16,GLASS:32,RAG:64,VEH:128,ZBAR:256};
+export const GRP={world:g(G.WORLD,0xffff),glass:g(G.GLASS,G.PLAYER|G.PROP|G.DEBRIS),debris:g(G.DEBRIS,G.WORLD|G.PROP),slab:g(G.PROP,0xffff),fall:g(G.PROP,0),prop:g(G.PROP,0xffff),zbar:g(G.ZBAR,G.PLAYER),player:g(G.PLAYER,G.WORLD|G.PROP|G.GLASS|G.ENEMY|G.ZBAR),enemy:g(G.ENEMY,G.PLAYER),rag:g(G.RAG,G.WORLD|G.PROP),
   veh:g(G.VEH,G.WORLD|G.PROP|G.VEH|G.PLAYER),man:g(G.VEH,G.RAG),
   // pojazdy zatrzymują pociski i ludzi, ale nie zasłaniają widoku botom
-  qMove:g(G.PLAYER,G.WORLD|G.PROP|G.GLASS|G.ENEMY|G.VEH),qBullet:g(0xffff,G.WORLD|G.PROP|G.GLASS|G.ENEMY|G.VEH),qSight:g(G.WORLD|G.PROP|G.PLAYER|G.ENEMY,G.WORLD|G.PROP),qSolid:g(0xffff,G.WORLD|G.PROP|G.GLASS|G.VEH),qRam:g(G.WORLD|G.PROP|G.PLAYER,G.WORLD|G.PROP|G.GLASS)};
+  qMove:g(G.PLAYER,G.WORLD|G.PROP|G.GLASS|G.ENEMY|G.VEH|G.ZBAR),qBullet:g(0xffff,G.WORLD|G.PROP|G.GLASS|G.ENEMY|G.VEH),qSight:g(G.WORLD|G.PROP|G.PLAYER|G.ENEMY,G.WORLD|G.PROP),qSolid:g(0xffff,G.WORLD|G.PROP|G.GLASS|G.VEH),qRam:g(G.WORLD|G.PROP|G.PLAYER,G.WORLD|G.PROP|G.GLASS)};
 
 // Spadochron otwierany skokiem i zrzut z nieba w Dominacji są wyłączone. Zostaje tylko przy wyskoku z lecącego śmigłowca.
 export const para=()=>!!globalThis.__PARA;

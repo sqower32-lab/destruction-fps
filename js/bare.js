@@ -27,9 +27,13 @@ export class Bare{
       else{P[s].set(g*(.165-.02*run)+cb*.008*b,-.215-sb*.012*b+Math.sin(t*1.6)*.003-.03*run,-.44);R[s].copy(FIST[s]);if(run>.01){_v.set(g*.20,-.20+ph*.02*g*-1+sb*.02,-.34-ph*.13);P[s].lerp(_v,run);R[s].slerp(RUN[s],run)}pose[s]='fist'}}
     if(this.hit){const h=this.hit,s=h.s,g=s?-1:1;h.t+=dt;const k=keys(h.t,[[0,0],[.05,-.25],[.13,1],[.20,.95],[.40,0]]);_v.set(g*.03,-.075,-.70);if(k>=0){P[s].lerp(_v,k);R[s].slerp(PUNCH[s],k)}else P[s].z-=k*.10;if(!h.d&&h.t>.11){h.d=1;this.strike()}if(h.t>.42)this.hit=null}
     if(this.reach>0){const k=smooth(clamp(Math.sin(this.reach*Math.PI)));P[0].lerp(_v.set(.07,-.20,-.70),k);R[0].slerp(REACH[0],k);pose[0]=k>.3?'open':'fist'}
-    if(m==='use'&&this.use){const u=this.use,v=u.v,k=smooth(clamp(Math.min(v*7,(1-v)*7))),it=this.it,G=A.br?.[IT[u.k].m];if(G){it.geometry=G;it.visible=k>.02}
+    if(m==='use'&&this.use){const u=this.use,v=u.v,k=smooth(clamp(Math.min(v*7,(1-v)*7))),it=this.it,G=u.g||A.br?.[IT[u.k]?.m];if(G){it.geometry=G;it.visible=k>.02}
       if(u.k==='bandaz'){ // rolka krąży wokół lewego przedramienia
         const a=v*6.283*4.5;P[1].set(-.10,-.13,-.40);R[1].copy(QF);pose[1]='fist';_v.set(-.02+Math.cos(a)*.085,-.115+Math.sin(a)*.080,-.33+Math.sin(a*.5)*.03);P[0].copy(_v).add(_w.set(.055,-.035,.045));R[0].copy(PRESS[0]);pose[0]='mag';it.position.copy(_v);it.scale.setScalar(.62);it.rotation.set(0,0,a)}
+      else if(u.k==='zast'){ // zastrzyk: prawa dłoń unosi ampułkę, wbija ją w lewe przedramię i wciska
+        const a=smooth(clamp((v-.22)/.22)),b=clamp((v-.5)/.3),tr=Math.sin(t*22)*.0025*(v>.5&&v<.85?1:0);P[1].set(-.09,-.150,-.42);R[1].copy(QF);pose[1]=v>.5?'fist':'open';P[0].set(lerp(.12,.02,a)+tr,lerp(-.06,-.075,a)-.012*b,lerp(-.46,-.33,a));R[0].copy(PRESS[0]);pose[0]='mag';it.position.set(P[0].x-.045,P[0].y-.02-.055*a,P[0].z+.01);it.scale.setScalar(.55);it.rotation.set(0,0,lerp(.2,-.55,a))}
+      else if(u.k==='praca'){ // obie dłonie przy maszynie
+        const a=Math.sin(t*9);P[0].set(.10+.03*a,-.13+.02*Math.cos(t*9),-.50);P[1].set(-.10,-.16-.012*a,-.50);R[0].copy(HOLDQ[0]);R[1].copy(HOLDQ[1]);pose=['pinch','mag'];it.position.set(.02,-.20,-.54);it.scale.setScalar(.5);it.rotation.set(.5,a*.2,0)}
       else if(u.k==='plyta'){ // płyta uniesiona przed oczami, potem wsunięta do kieszeni kamizelki
         const e=smooth(clamp((v-.42)/.40)),y=lerp(-.10,-.50,e),z=lerp(-.46,-.24,e);it.position.set(.0,y-.13,z);it.scale.setScalar(.82);it.rotation.set(lerp(-.12,.5,e),lerp(.25,0,e),0);P[0].set(.125,y-.03,z+.03);P[1].set(-.125,y-.05,z+.03);R[0].copy(HOLDQ[0]);R[1].copy(HOLDQ[1]);pose=['mag','mag'];const h=keys(v,[[.80,0],[.86,1],[.93,0]]);P[0].y+=.05*h;P[0].z-=.05*h}
       else{ // apteczka na lewej dłoni, prawa wyjmuje opatrunki i dociska je do ramienia
