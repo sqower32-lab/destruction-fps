@@ -5,7 +5,7 @@ import {SLOT,allow,lab,tune} from './loadout.js';
 import {ID} from './skel.js';
 import {clamp,rnd,pick} from './util.js';
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z);
-export const BOON={wampir:['Wampir','Trafienia leczą'],boom:['Wybuchowe pociski','Każdy strzał kończy się małym wybuchem'],rykoszet:['Rykoszety','Pociski odbijają się od ścian'],lod:['Lodowe pociski','Trafiony biegnie o połowę wolniej'],ogien:['Płonące pociski','Trafiony pali się przez chwilę'],dwa:['Podwójne obrażenia','Każde trafienie boli dwa razy bardziej'],krucho:['Kruche życie','Każdy ma tylko 30 HP'],tank:['Pancerniacy','Każdy ma 75 pancerza'],szal:['Szalona szybkostrzelność','Każda broń strzela seriami'],dno:['Magazynek bez dna','Nie trzeba przeładowywać'],turbo:['Turbo','Wszyscy biegają o 40% szybciej'],luna:['Słaba grawitacja','Skaczesz wysoko i wolno spadasz'],glowy:['Wielkie głowy','Dużo łatwiej o strzał w głowę'],mgla:['Mgła','Dym na środku areny'],grad:['Deszcz granatów','Każdy ma pięć granatów'],punkt:['Zero odrzutu','Broń nie podskakuje i trafia w punkt']};
+export const BOON={wampir:['Wampir','Trafienia leczą'],boom:['Wybuchowe pociski','Każdy strzał kończy się małym wybuchem'],rykoszet:['Rykoszety','Pociski odbijają się od ścian'],lod:['Lodowe pociski','Trafiony biegnie o połowę wolniej'],ogien:['Płonące pociski','Trafiony pali się przez chwilę'],dwa:['Podwójne obrażenia','Każde trafienie boli dwa razy bardziej'],krucho:['Kruche życie','Każdy ma tylko 30 HP'],tank:['Pancerniacy','Każdy ma 75 pancerza'],szal:['Szalona szybkostrzelność','Każda broń strzela seriami'],dno:['Magazynek bez dna','Nie trzeba przeładowywać'],turbo:['Turbo','Wszyscy biegają o 40% szybciej'],luna:['Słaba grawitacja','Skaczesz wysoko i wolno spadasz'],glowy:['Wielkie głowy','Dużo łatwiej o strzał w głowę'],mgla:['Mgła','Dym na środku areny'],grad:['Deszcz granatów','Każdy ma pięć granatów'],bhop:['Królicze skoki','Trzymaj skok: skaczesz seriami i nabierasz prędkości'],punkt:['Zero odrzutu','Broń nie podskakuje i trafia w punkt']};
 // pary, które się wykluczają albo nic nie dają razem
 const NO=[['krucho','tank'],['krucho','wampir'],['dwa','krucho'],['boom','krucho']];
 // off: zasady wyłączone przez gracza
@@ -24,10 +24,12 @@ export class Boons{
   armBot(e,gun,att){const b=WEAPONS[gun],q=tune(gun,{...att},{}),k=e.k={...e.k};k.dmg*=clamp(q.dmg/b.dmg,.7,1.6);k.rpm*=clamp(q.rpm/b.rpm,.75,1.3);k.spread*=clamp((q.adsSpread/b.adsSpread||1)*.5+.5,.7,1.4);if(this.has('dwa'))k.dmg*=2;if(this.has('szal')){k.rpm*=1.6;k.burst=k.burst.map(v=>v+3)}if(this.has('punkt'))k.spread*=.6;if(this.has('dno')){k.mag=999;e.mag=999}if(this.has('grad'))e.gren=5;
     if(this.has('tank')){e.hp+=75;e.max=e.hp}if(this.has('krucho')){e.hp=e.max=e.base=30}if(this.has('glowy')){e.s.bones[ID.head].scale.setScalar(1.9);e.cH.setRadius?.(.25)}e.pace0=e.pace}
   me(){const p=this.g.pl,s=this.g.wp;if(this.has('tank'))p.armor=75;if(this.has('krucho')){p.hp=30;p.armor=0}if(this.has('grad')){s.frag=5;s.nk='frag'}}
-  start(l){this.stop();this.on=new Set(l);if(this.has('luna')){this.w.grav=.36;this.w.rw.gravity={x:0,y:-9.81*1.35*.36,z:0}}}
+  start(l){this.stop();this.on=new Set(l);this.hop(1);if(this.has('luna')){this.w.grav=.36;this.w.rw.gravity={x:0,y:-9.81*1.35*.36,z:0}}}
   live(){if(this.has('mgla'))for(const d of this.w.map.duels)this.g.gr.smk(V(d.cx,.1,d.cz))}
   stop(){this.on.clear();this.fires=[];this.cold=0;this.bt.clear();if(this.w.grav!==this.g0){this.w.grav=this.g0;this.w.rw.gravity={x:0,y:-9.81*1.35*this.g0,z:0}}this.g.pl.boost=1;this.g.pl.bighead=0}
-  end(){this.stop();this.restore()}
+  end(){this.stop();this.restore();this.g.pl.nohop=this.g.pl.bhop=0}
+  // przytrzymany skok powtarza się tylko z dodatkiem; bez niego każdy skok trzeba nacisnąć
+  hop(){const p=this.g.pl,b=this.has('bhop');p.nohop=b?0:1;p.bhop=b?1:0}
   // ktoś kogoś trafił: by i v to 'player' albo bot
   dealt(by,v,d,dot){if(dot||!by||by===v)return;if(this.has('wampir')){const h=Math.min(d,60)*.5,p=this.g.pl;if(by==='player'){if(p.alive)p.hp=Math.min(100,p.hp+h)}else if(by.alive)by.hp=Math.min(by.max,by.hp+h)}if(this.has('lod')){if(v==='player')this.cold=1.5;else v.cold=1.5}if(this.has('ogien')){const f=this.fires.find(f=>f.v===v);f?(f.t=2.4):this.fires.push({v,by,t:2.4,c:.4})}}
   // we wspólnej grze: strzelec leczy się u siebie i sam podpala cudze boty; spowolnienie i ogień na człowieku liczy trafiony

@@ -14,7 +14,7 @@ function buildRafineria(w,nav){
   const K=kit(w,nav,{seed:307,lc:[1,.92,.76]}),{f,S,P,fl,house,ramp,beam,steps,lamp,cable,cliff,terr,pickups,goals,big,coll,glow,devs,strip,NOI,R}=K;w.statics=[];w.feat=[];w.gatesX=[];
   const SA=[1.02,.95,.84],cc=f('concrete',[1.08,1.0,.88]),ci=f('plaster',[1.06,1.0,.88]),ad=f('plaster',[1.18,.96,.68]),ad2=f('plaster',[1.05,.82,.58]),co=f('corrugated',[1.05,.95,.80]),bl=f('corrugated',[.62,.86,1.10]),lm=f('lamperia'),RK={lay:'rock',top:'sand',t:[1.10,.92,.74]};
   S(0,-.6,0,136,0,92,'sand',{nonav:1,t:SA});S(-170,-.5,-170,306,-.08,262,'sand',{nocol:1,novox:1,nonav:1,t:SA});
-  cliff('n',0,136,3,9,RK);cliff('w',0,92,3,8,RK);cliff('e',0,92,133,8,RK);for(const c of[[[68,14,91.8],[70,16,.4]],[[68,14,1],[70,16,.4]],[[1,14,46],[.4,16,48]],[[135,14,46],[.4,16,48]]])w.addCol(c,{t:'s',lay:'rock'});S(3,0,90.6,133,2.6,91,'concrete',{t:[1.0,.92,.8]});
+  cliff('n',0,136,3,9,RK);cliff('w',0,92,3,8,RK);cliff('e',0,92,133,8,RK);for(const c of[[[68,14,91.8],[70,16,.4]],[[68,14,1],[70,16,.4]],[[1,14,46],[.4,16,48]],[[135,14,46],[.4,16,48]]])w.limit(c);S(3,0,90.6,133,2.6,91,'concrete',{t:[1.0,.92,.8]});
   // droga przez całą mapę i płyta zakładu
   fl(3,66,133,73,'asphalt',[1.5,1.32,1.05],.002);fl(40,24,102,64,'concrete',[1.02,.94,.82],.001);fl(3,40,40,46,'asphalt',[1.5,1.32,1.05],.0015);
   // --- kanion na północy: wąwóz za skalnym grzbietem ---
@@ -57,7 +57,7 @@ function buildLodowiec(w,nav){
   const K=kit(w,nav,{seed:331,lc:[1,.86,.62]}),{f,S,P,fl,house,ramp,beam,steps,lamp,cable,cliff,terr,pickups,goals,big,coll,glow,devs,strip,NOI,R}=K;w.statics=[];w.feat=[];
   const SN=[1.02,1.04,1.10],lg=f('planks',[1.0,.72,.48]),lg2=f('planks',[.72,.52,.38]),ci=f('planks',[1.35,1.15,.9]),cc=f('concrete',[.95,1.0,1.06]),pi=f('plaster',[1.0,1.03,1.06]),bl=f('corrugated',[.50,.74,.92]),wh=f('corrugated',[1.15,1.2,1.26]),RK={lay:'rock',top:'snow',t:[.44,.88,1.95]},ICE=[.62,1.02,1.26];
   S(0,-.6,0,136,0,92,'snow',{nonav:1,t:SN});S(-170,-.5,-170,306,-.08,262,'snow',{nocol:1,novox:1,nonav:1,t:SN});
-  cliff('n',0,136,3,12,RK);cliff('w',0,92,3,8,RK);cliff('e',0,92,133,8,RK);cliff('s',0,136,89,6,RK);for(const c of[[[68,14,91.8],[70,16,.4]],[[68,14,1],[70,16,.4]],[[1,14,46],[.4,16,48]],[[135,14,46],[.4,16,48]]])w.addCol(c,{t:'s',lay:'rock'});
+  cliff('n',0,136,3,12,RK);cliff('w',0,92,3,8,RK);cliff('e',0,92,133,8,RK);cliff('s',0,136,89,6,RK);for(const c of[[[68,14,91.8],[70,16,.4]],[[68,14,1],[70,16,.4]],[[1,14,46],[.4,16,48]],[[135,14,46],[.4,16,48]]])w.limit(c);
   // szczyty w tle, z których schodzi lawina
   for(const[x0,x1,z,h,s]of[[-60,60,-22,30,3],[40,190,-30,38,5],[-40,190,-58,52,8]]){const p=[],n=26;for(let j=0;j<=6;j++){const r=[];for(let i=0;i<=n;i++){const u=x0+(x1-x0)*i/n,k=j/6,e=Math.sqrt(Math.max(0,Math.sin(Math.PI*i/n)));r.push([u+NOI(i*.7,j,s)*3,h*e*k*(.55+.7*NOI(u*.045,0,s))-.5,z+14-k*16+NOI(u*.09,j*.6,s+2)*7])}p.push(r)}K.sheet(p,'snow',q=>{const k=NOI(q[0]*.10,q[1]*.16,s)>.56&&q[1]>5?.42:.98;return[k,k*1.03,k*1.10]},q=>[q[0]/6,q[1]/6],false)}
   w.av={x0:34,x1:100,z0:5,z1:35};

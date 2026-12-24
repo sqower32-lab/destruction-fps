@@ -10,7 +10,7 @@ function buildKsiezyc(w,nav){
   const wh=f('steel',[1.22,1.23,1.26]),gr=f('steel',[.82,.85,.91]),inn=f('steel',[1.32,1.33,1.35]),in2=f('steel',[.92,1.04,1.20]),or=f('steel',[1.30,.52,.13]),T=[1.12,1.12,1.14],D=[.30,.31,.34];
   S(0,-.6,0,84,0,66,'moon',{nonav:1,t:T});S(-190,-.5,-190,274,-.08,256,'moon',{nocol:1,novox:1,nonav:1,t:[.98,.98,1.0]});
   for(const[s,a,b,c]of[['n',0,84,3],['s',0,84,63],['w',0,66,3],['e',0,66,81]])cliff(s,a,b,c,7.5,{lay:'moon',top:'moon',t:[1.05,1.05,1.07]});
-  for(const c of[[[42,20,-1],[46,24,1]],[[42,20,67],[46,24,1]],[[-1,20,33],[1,24,36]],[[85,20,33],[1,24,36]],[[42,38,33],[46,.5,37]]])w.addCol(c,{t:'s',lay:'rock'});
+  for(const c of[[[42,20,-1],[46,24,1]],[[42,20,67],[46,24,1]],[[-1,20,33],[1,24,36]],[[85,20,33],[1,24,36]],[[42,38,33],[46,.5,37]]])w.limit(c);
   const M={m:'metal',out:wh,inn,uo:wh,ui:inn,skin:['steel','steel',[1.15,1.16,1.2]],roof:'concrete',rt:'steel',floor:'steel',ft:[.72,.74,.78],up:'steel',ceil:'steel',gc:[1.16,1.18,1.22],step:4.2,ww:1.4};
   const strip=(a,b,c,d,y=3.18)=>K.strip(a,b,c,d,y,[1.30,.52,.13]);
   // --- moduł mieszkalny ---

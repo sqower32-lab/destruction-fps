@@ -7,7 +7,7 @@ export const P2=Math.PI/2,PI=Math.PI,N1={nocol:1,novox:1,nonav:1},NC={novox:1,no
 export const RY={s:0,n:PI,e:P2,w:-P2};
 export function zkit(w,nav,o,size){const K=kit(w,nav,o),{S,P,house,wall,f,big,coll,glow,lamp}=K,Z=w.zom={bars:w.zb=[],doors:[],guns:[],box:[],perks:[],gens:[],traps:[],ammo:[],spawn:[],vents:[],plates:[],q:null,ev:null},[X,Zz]=size;w.statics=[];w.feat=[];w.street=[];w.signs=[];
   // mur dookoła: niezniszczalny, wyższy niż skok
-  K.edge=(t,lay='concrete',h=4.2)=>{for(const[a,b,c,d]of[[.2,.2,X-.2,.7],[.2,Zz-.7,X-.2,Zz-.2],[.2,.2,.7,Zz-.2],[X-.7,.2,X-.2,Zz-.2]])S(a,0,b,c,h,d,lay,{t});for(const c of[[[X/2,14,.2],[X/2+1,16,.4]],[[X/2,14,Zz-.2],[X/2+1,16,.4]],[[.2,14,Zz/2],[.4,16,Zz/2+1]],[[X-.2,14,Zz/2],[.4,16,Zz/2+1]]])w.addCol(c,{t:'s',lay:'concrete'})};
+  K.edge=(t,lay='concrete',h=4.2)=>{for(const[a,b,c,d]of[[.2,.2,X-.2,.7],[.2,Zz-.7,X-.2,Zz-.2],[.2,.2,.7,Zz-.2],[X-.7,.2,X-.2,Zz-.2]])S(a,0,b,c,h,d,lay,{t});for(const c of[[[X/2,14,.2],[X/2+1,16,.4]],[[X/2,14,Zz-.2],[X/2+1,16,.4]],[[.2,14,Zz/2],[.4,16,Zz/2+1]],[[X-.2,14,Zz/2],[.4,16,Zz/2+1]]])w.limit(c)};
   // płot albo mur pod gołym niebem, z oknami na deski: ax, linia, od, do, [miejsca okien], strona graczy (+1 = większa współrzędna)
   K.wal=(ax,at,a,b,bw,side,m='brick',fa=f('brick'),fb=fa,h=WH,op=[])=>{for(const p of bw)Z.bars.push({x:ax==='x'?p:at,z:ax==='x'?at:p,y:1.6,y0:0,ax,w:1.6,h:1.4,in:ax==='x'?[p,at+side]:[at+side,p]});wall(ax,at,a,b,0,m,fa,fb,{h,open:[...bw.map(p=>({k:'win',p,w:1.7,y0:.9,h:1.4,glass:0})),...op]})};
   // przejście za punkty: roleta, zapora ze złomu

@@ -62,7 +62,7 @@ function buildPort(w,nav){
   const K=kit(w,nav,{seed:47}),{f,S,P,fl,house,ramp,beam,steps,col,lamp,pickups,goals,R,cable}=K;w.statics=[];
   const bk=f('brick',[.95,.88,.86]),cc=f('concrete',[.95,.97,1]),co=f('corrugated',[.95,1.05,1.15]),lm=f('lamperia'),pw=f('plaster',[1.04,1.05,1.02]);
   S(-4,-3,-4,84,0,52,['concrete','concrete','asphalt','concrete','concrete','concrete'],{nonav:1,t:[1.9,1.9,1.95]});fl(-4,46.4,84,52,'concrete',[.85,.86,.88],.001);fl(33,16.4,82,18,'concrete',[.9,.9,.9],.001);S(-4,0,51.55,84,.28,52,'concrete',{t:[1.6,1.35,.3],nonav:1});nav.boxes.push([-4,.5,51,84,6,60]);
-  for(const c of[[[40,8,52.6],[46,9,.5]],[[40,8,-3.4],[46,9,.6]],[[-3.4,8,24],[.6,9,30]],[[83.4,8,24],[.6,9,30]]])w.addCol(c,{t:'s',lay:'concrete'});
+  for(const c of[[[40,8,52.6],[46,9,.5]],[[40,8,-3.4],[46,9,.6]],[[-3.4,8,24],[.6,9,30]],[[83.4,8,24],[.6,9,30]]])w.limit(c);
   // ogrodzenie z betonu z trzech stron
   for(const[a,b,c,d]of[[-3,-3,83,-2.7],[-3,-3,-2.7,52],[82.7,-3,83,52]])S(a,0,b,c,3,d,'concrete',{t:[.75,.77,.8]});
   // woda i statek
@@ -98,7 +98,7 @@ function buildOsiedle(w,nav){
   const bk=f('brick'),bk2=f('brick',[1.2,1.0,.86]),pl=f('plaster',[1.05,1.02,.94]),bl=f('plaster',[.74,.88,1.02]),ye=f('plaster',[1.22,1.02,.66]),pk=f('plaster',[1.12,.82,.74]),wp=f('wallpaper'),wg=f('wallpaper',[.82,1.0,.98]),lm=f('lamperia'),wd=f('planks',[1.1,1,.92]);
   S(-4,-.6,-4,84,0,64,'snow',{nonav:1});fl(-4,26,84,34,'asphalt',[1.2,1.22,1.28],.001);fl(36,-4,44,64,'asphalt',[1.2,1.22,1.28],.002);for(const[a,b,c,d]of[[-4,24,36,26],[44,24,84,26],[-4,34,36,36],[44,34,84,36],[34,-4,36,24],[44,-4,46,24],[34,36,36,64],[44,36,46,64]])S(a,0,b,c,.12,d,'concrete',{t:[1.05,1.08,1.12]});for(let i=0;i<13;i++){if(i>4&&i<8)continue;fl(-2+i*6.6,29.9,1+i*6.6,30.1,'gypsum',[1.2,1.2,1.2],.004)}
   // mury i ośnieżone zaspy na skraju
-  for(const[a,b,c,d]of[[-3.2,-3.2,83.2,-2.9],[-3.2,62.9,83.2,63.2],[-3.2,-3.2,-2.9,63.2],[82.9,-3.2,83.2,63.2]])S(a,0,b,c,2.7,d,'brick',{t:[.95,.92,.92]});for(const c of[[[40,8,-3.6],[46,9,.6]],[[40,8,63.6],[46,9,.6]],[[-3.6,8,30],[.6,9,36]],[[83.6,8,30],[.6,9,36]]])w.addCol(c,{t:'s',lay:'brick'});
+  for(const[a,b,c,d]of[[-3.2,-3.2,83.2,-2.9],[-3.2,62.9,83.2,63.2],[-3.2,-3.2,-2.9,63.2],[82.9,-3.2,83.2,63.2]])S(a,0,b,c,2.7,d,'brick',{t:[.95,.92,.92]});for(const c of[[[40,8,-3.6],[46,9,.6]],[[40,8,63.6],[46,9,.6]],[[-3.6,8,30],[.6,9,36]],[[83.6,8,30],[.6,9,36]]])w.limit(c);
   for(const[a,b,c,d]of[[-3.3,-3.3,83.3,-2.8],[-3.3,62.8,83.3,63.3],[-3.3,-3.3,-2.8,63.3],[82.8,-3.3,83.3,63.3]])S(a,2.7,b,c,2.82,d,'snow',{nonav:1,novox:1,nocol:1});
   // --- kamienice i sklep ---
   house({x0:6,z0:6,x1:18,z1:18,n:2,out:bk,inn:wp,ui:wg,up:'planks',rt:'snow',floor:'planks',st:[7,8,8.4,14,'z'],d:[['s',12,1.2],['e',9,1],['n',15,1]],rooms:[['x',12,9,18,0,[[13.5]],'drywall',wp,wg],['z',12.5,6,18,1,[[9],[15.5]],'drywall',wg,wp]],lamps:[[13,9],[13,15],[10,15.6,1],[15.5,12,1]]});

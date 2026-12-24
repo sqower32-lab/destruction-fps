@@ -199,7 +199,7 @@ export class Vehicles{
       if(q.t==='heli'){w.hitHeli?.(q.h,dmg*.55,{by,point:h.point});break}
       if(q.t==='glass'){w.breakGlass(q.g,h.point,n);p=h.point.clone().addScaledVector(n,.04);left-=h.t;continue}
       const mat=q.t==='p'?q.p.mat.snd:q.t==='prop'?q.o.mat:q.t==='slab'?q.s.p.mat.snd:'stone';if(q.t==='prop')q.o.by=by;w.impact(h,q.t==='p'||q.t==='slab'?st:dmg,n);w.fx?.impact(h,mat,n);if(Math.random()<.5)w.audio?.hitMat(h.point,mat);if(q.t==='p'&&q.p.mat.pen>.5&&k<2){p=h.point.clone().addScaledVector(n,q.p.T+.05);left-=h.t+1;dmg*=.7;continue}break}
-    if(end){w.fx?.tracer(o,end,1.2);this.N?.shot(by,end)}if(me)w.nearMiss?.(o,n)}
+    if(end){w.jerry?.shot(o,end,by);w.fx?.tracer(o,end,1.2);this.N?.shot(by,end)}if(me)w.nearMiss?.(o,n)}
   // cudzy pocisk z armaty: leci tylko dla oka, a wybuch przychodzi osobno
   ghost(v,p,s,by){const n=s.clone().normalize(),w=this.w;v.rec=1;this.shell(p,s,by,v);this.shells[this.shells.length-1].gh=1;w.fx?.muzzle(p,n,3.4);w.fx?.dust(p,[.62,.58,.52],6,1.2);w.fx?.light(p,60,.12,16);w.audio?.shot({snd:{body:46,crack:1.25,len:.75,tail:2.3,punch:2.2}},p)}
   shellOff(p){const s=this.shells.filter(s=>s.gh).sort((a,b)=>a.p.distanceTo(p)-b.p.distanceTo(p))[0];if(s&&s.p.distanceTo(p)<14){this.shells.splice(this.shells.indexOf(s),1);this.w.scene.remove(s.m)}}

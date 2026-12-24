@@ -28,7 +28,7 @@ export class ZUI{
     // boss
     const B=Z.boss.list,bs=$('zbs');this.set('bn',B.map(z=>z.id+':'+z.fz).join(),()=>{bs.hidden=!B.length;bs.innerHTML=B.map(z=>`<div><b>${esc(z.name)}</b><i></i></div>`).join('')});B.forEach((z,i)=>{const e=bs.children[i]?.lastChild,v=(clamp(z.hp/z.max)*100).toFixed(1);if(e&&e.dataset.v!==v){e.dataset.v=v;e.style.setProperty('--v',v+'%')}});
     // zajęte ręce
-    const u=Z.use,ue=$('zus');if(ue.hidden!==!u)ue.hidden=!u;if(u){ue.firstChild.lastChild.style.strokeDashoffset=100-u.v*100;this.set('un',u.n||'',v=>ue.lastChild.textContent=v)}
+    const u=Z.use||Z.lift(),ue=$('zus');if(ue.hidden!==!u)ue.hidden=!u;if(u){ue.firstChild.lastChild.style.strokeDashoffset=100-u.v*100;ue.classList.toggle('lift',!!u.pas);if(u.pas)ue.style.setProperty('--v',(u.v*100).toFixed(1)+'%');this.set('un',u.n||'',v=>ue.lastChild.textContent=v)}
     if(Z.quest?.known&&Z.quest.s?.k==='gens')this.set('qg',Z.S.gens,()=>this.quest(Z.quest));
     if((this.tt=(this.tt||0)-1)<=0){this.tt=9;if(Z.sq>1){const h=Z.all.map(b=>{const hp=b.me?pl.hp/Z.maxHp:b.e?.alive?b.e.hp/b.e.max:0;return`<div class="${b.alive?b.dn?'d':'':'x'}"><span>${esc(b.name)}</span><small>${b.pts}</small><i style="--v:${b.alive?b.dn?(b.bl/45*100).toFixed(0):(clamp(hp)*100).toFixed(0):0}%"></i></div>`}).join('');this.set('tm',h,v=>this.tm.innerHTML=v)}}
     // znaczniki: koledzy, ranni, lądowisko, ostatnie zombie, wzmocnienia, cel misji

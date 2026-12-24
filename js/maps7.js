@@ -13,7 +13,7 @@ function build(w,nav){
   // mury: od zewnątrz i między placami, nie do zburzenia
   for(let i=0;i<=5;i++){const a=i===0?-1:i*(AW+GAP)-GAP,b=i===5?X1+1:a+GAP,L=TH[Math.max(0,i-1)],R=TH[Math.min(4,i)];S(a,0,-1,b,H,AD+1,[R[2],L[2],'concrete',null,'concrete','concrete'],{t:[1,1,1].map((_,k)=>(L[3][k]+R[3][k])/2)});S(a-.08,H,-1.08,b+.08,H+.16,AD+1.08,'concrete',{t:[.55,.57,.6],nonav:1})}
   // niewidzialne ściany nad murami i sufit: z areny nie da się wyskoczyć
-  for(let i=0;i<=5;i++){const a=i===0?-1:i*(AW+GAP)-GAP;w.addCol([[a+.5,H+17,AD/2],[.52,17,AD/2+1.2]],{t:'s',lay:'concrete'})}for(const z of[-.5,AD+.5])w.addCol([[X1/2,H+17,z],[X1/2+1.2,17,.52]],{t:'s',lay:'concrete'});w.addCol([[X1/2,H+15,AD/2],[X1/2+1.2,.3,AD/2+1.2]],{t:'s',lay:'concrete'});
+  for(let i=0;i<=5;i++){const a=i===0?-1:i*(AW+GAP)-GAP;w.limit([[a+.5,H+17,AD/2],[.52,17,AD/2+1.2]])}for(const z of[-.5,AD+.5])w.limit([[X1/2,H+17,z],[X1/2+1.2,17,.52]]);w.limit([[X1/2,H+15,AD/2],[X1/2+1.2,.3,AD/2+1.2]]);
   DUEL.forEach((d,i)=>{const[fl_,ft,wl,wt,st]=TH[i],x0=d.cx-d.hw,x1=d.cx+d.hw;S(x0,-.4,0,x1,0,AD,['concrete','concrete',fl_,'concrete','concrete','concrete'],{nonav:1,t:ft});
     S(x0,0,-1,x1,H,0,wl,{t:wt});S(x0,0,AD,x1,H,AD+1,wl,{t:wt});for(const z of[[-1.08,.0],[AD,AD+1.08]])S(x0,H,z[0],x1,H+.16,z[1],'concrete',{t:[.55,.57,.6],nonav:1});
     // kolorowy pas i linie startu

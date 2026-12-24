@@ -62,11 +62,12 @@ export class BrNet{
     if(k==='Bf'){const v=P(e[1]);if(!v||!v.alive||v.dn||!(e[1]===h||host&&!v.hu))return;T.fall(v,P(e[2]),e[3]||'fall',!!e[4],1);if(v.e)v.e.dn=1;if(this.host||v.team===0)T.wipe(v.team);return}
     if(k==='Br'){const v=P(e[1]);if(v&&(e[1]===h||host&&!v.hu)&&!v.me)T.raise(v,P(e[2]),1);return}
     if(k==='BR'){const v=P(e[1]);if(v&&this.own(v)&&(P(e[2])===x||host))T.raise(v,P(e[2]));return}
-    if(k==='Bh'){const v=P(e[1]);if(!v||v.dn!==1)return;const b=P(e[2]);v.hx=e[3]?this.w.time+8:0;v.rv=e[3]?b:null;return}
+    if(k==='Bh'){const v=P(e[1]);if(!v||v.dn!==1)return;const b=P(e[2]);v.hx=e[3]?this.w.time+8:0;v.hT=this.w.time;v.rv=e[3]?b:null;return}
     if(k==='Kl'||k==='Ku')return;
     if(k==='Bb'){R.bunk.net(e,x,host);return}
     if(this.host){
       if(k==='Bt'){const i=L.by.get(e[1]);if(!i||i.gone||!x?.alive)return;const n=num(e[2],1,999)|0;if(i.n>n&&IT[i.id]){i.n-=n;L.dirty=1;this.send('Bc',i.nid,i.n);this.send('Bg',h,enc({...i,n}))}else{const a=enc(i);if(L.del(i))this.send('Bg',h,a)}}
+      else if(k==='Bk'){const i=L.by.get(e[1]);if(i&&!i.gone&&i.id==='kanister')L.del(i)}
       else if(k==='Bp'){const a=e[1],o=dec(a);if(!o||!x)return;const q=pos(a),f=a[13];this.pby=h;L.add(o,q,f?{from:V(num(f[0],-60,600),num(f[1],-20,220),num(f[2],-60,600))}:{});this.pby=-1}
       else if(k==='BO'){const c=L.chests.find(c=>c.i===e[1]);if(c&&!c.open&&!c.gone&&x?.e&&Math.hypot(x.e.p.x-c.p.x,x.e.p.z-c.p.z)<6){if(c.lock>this.w.time)return;L.open(c)}}
       else if(k==='BH'){for(let i=0,l=L.c.flat();i<l.length;i+=24)this.send('BL',i?0:1,l.slice(i,i+24).map(i=>enc(i)))}

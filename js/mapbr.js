@@ -66,7 +66,7 @@ export function buildBR(w,nav){
   // woda: rzeka, jezioro i morze to jedna tafla
   w.feat.push({k:'water',r:[-3000,-3000,3512,3512],hz:[.66,.72,.77],y:WY,c:[.045,.125,.135],kk:.84,sp:.42,fl:[0,.35],slow:1.5});
   // niewidzialna granica w morzu
-  for(const c of[[[256,30,2],[256,40,1]],[[256,30,510],[256,40,1]],[[2,30,256],[1,40,256]],[[510,30,256],[1,40,256]]])w.addCol(c,{t:'s',lay:'concrete'});
+  for(const c of[[[256,30,2],[256,40,1]],[[256,30,510],[256,40,1]],[[2,30,256],[1,40,256]],[[510,30,256],[1,40,256]]])w.limit(c);
   // --- wzory budynków w układzie lokalnym (0..W, 0..D), obracane co 90 stopni ---
   const cc=f('concrete',[1,1,1.02]),ci=f('plaster',[1.02,1,.96]),pl=f('plaster'),lm=f('lamperia'),wp=f('wallpaper'),wg=f('wallpaper',[.86,1.02,.98]),wd=f('planks',[1.1,1.02,.92]),wd2=f('planks',[.72,.60,.50]),co=f('corrugated',[.82,.88,.96]),co2=f('corrugated',[1,.96,.86]),wh=f('steel',[1.12,1.14,1.18]);
   const RT=r=>({n:['n','e','s','w'],e:['e','s','w','n'],s:['s','w','n','e'],w:['w','n','e','s']});const TT=RT();

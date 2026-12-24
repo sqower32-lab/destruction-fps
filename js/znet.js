@@ -86,7 +86,7 @@ export class ZNet{
     if(k==='Zl'){const b=P(e[1]);if(!b||b.me||!(e[1]===h||host&&!b.hu))return;const s=e[2],was=b.dn;b.dn=s===2?1:0;if(s===1){b.alive=1;if(was)g.audio.chime?.(1)}else if(s===2){b.alive=1;b.bl=45;b.rise=num(e[3],0,20);if(!was){g.ui.toast(`${b.name} powalony`);g.audio.chime?.(0)}}else b.alive=0;if(this.host)Z.check();return}
     if(k==='Zy'){if(x&&!x.me){x.kills=num(e[1],0,1e5);x.hs=num(e[2],0,1e5);x.res=num(e[3],0,1e4);x.tot=num(e[4],0,1e9)}return}
     if(k==='Zr'){const b=P(e[1]);if(b&&this.own(b)&&b.dn&&b.alive)Z.raise(b,P(e[2]),1);return}
-    if(k==='Zv'){const b=P(e[1]);if(b)b.hx=Z.t+.9;return}
+    if(k==='Zv'){const b=P(e[1]);if(b){if(!(b.hx>Z.t))b.hT=Z.t;b.hx=Z.t+.9}return}
     if(k==='Zo'){const o=S.doors[e[1]];if(o)S.openDoor(o,1);return}
     if(k==='Zg'){const o=this.gens()[e[1]];if(o&&!o.on)S.genOn(o);return}
     if(k==='ZT'){const t=S.traps[e[1]];if(t&&!(t.on>0)){t.by=this.src(x);S.trapOn(t)}return}

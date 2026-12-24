@@ -41,6 +41,13 @@ export class World{
   }
   // --- kolidery ---
   addCol([c,h],data,body,grp){const d=this.R.ColliderDesc.cuboid(Math.max(.005,h[0]),Math.max(.005,h[1]),Math.max(.005,h[2])).setTranslation(c[0],c[1],c[2]).setCollisionGroups(grp||GRP.world).setFriction(.8);const k=this.rw.createCollider(d,body||undefined);this.cols.set(k.handle,data);if(this.cc&&!body)this.cc.add(k);return k}
+  // kolizja o dokładnym kształcie modelu; wierzchołki liczone raz na model, a przy macierzy od razu w świecie
+  tri(g){const c=this.trg||=new Map();let r=c.get(g);if(!r&&g===A.big?.zbiornik)c.set(g,r=tank(g));if(!r){const p=g.attributes.position,V_=new Float32Array(p.count*3),I=new Uint32Array(g.index?g.index.count:p.count);for(let i=0;i<p.count;i++){V_[i*3]=p.getX(i);V_[i*3+1]=p.getY(i);V_[i*3+2]=p.getZ(i)}for(let i=0;i<I.length;i++)I[i]=g.index?g.index.getX(i):i;c.set(g,r=[V_,I])}return r}
+  addTri(g,m,data,body,grp){let[P,I]=g.isBufferGeometry?this.tri(g):g;if(m){const Q=new Float32Array(P.length),v=V();for(let i=0;i<P.length;i+=3){v.set(P[i],P[i+1],P[i+2]).applyMatrix4(m);Q[i]=v.x;Q[i+1]=v.y;Q[i+2]=v.z}P=Q}const k=this.rw.createCollider(this.R.ColliderDesc.trimesh(P,I).setCollisionGroups(grp||GRP.world).setFriction(.8),body||undefined);this.cols.set(k.handle,data);return k}
+  // duże modele: pudełka kolizyjne z opisu mapy zostają tylko dla botów i światła, a pociski i gracz trafiają w prawdziwy kształt
+  exact(){const L=this.colls||[],bb=new THREE.Box3();for(const b of this.bigs||[]){if(NOEX.has(b.n))continue;const g=A.big[b.n];if(!g)continue;if(!g.boundingBox)g.computeBoundingBox();bb.copy(g.boundingBox).applyMatrix4(b.m);const q=L.filter(c=>c.k&&!c.used&&c.b[0]>bb.min.x-.9&&c.b[3]<bb.max.x+.9&&c.b[2]>bb.min.z-.9&&c.b[5]<bb.max.z+.9&&c.b[1]<bb.max.y&&c.b[4]>bb.min.y);if(!q.length)continue;for(const c of q){c.used=1;this.rmCol(c.k)}b.col=this.addTri(g,b.m,{t:'s',lay:q[0].lay||'metal'})}}
+  // niewidzialna granica mapy: zatrzymuje graczy i pojazdy, a pociski i wzrok przez nią przechodzą
+  limit(c){return this.addCol(c,{t:'s',lay:'concrete',lim:1},null,GRP.limit)}
   rmCol(c){if(!c)return;this.cc?.del(c);this.cols.delete(c.handle);this.rw.removeCollider(c,false)}
   // --- budowa ---
   solid(x0,y0,z0,x1,y1,z1,lay,o={}){const st_=this.batch.i.length;let col_=null;this.batch.box(x0,y0,z0,x1,y1,z1,Array.isArray(lay)?lay.map(l=>l===null?-1:L[l]):L[lay],o.t||[1,1,1],o.y00||0);if(!o.nocol)col_=this.addCol([[(x0+x1)/2,(y0+y1)/2,(z0+z1)/2],[(x1-x0)/2,(y1-y0)/2,(z1-z0)/2]],{t:'s',lay:Array.isArray(lay)?lay[2]||lay[0]:lay});if(!o.novox)fillBox(x0,y0,z0,x1,y1,z1,1,ALBL[Array.isArray(lay)?lay[2]||lay[0]:lay]??1);if(!o.nonav)this.navBox?.(x0,y0,z0,x1,y1,z1);const s={range:[st_,this.batch.i.length-st_],col:col_,b:[x0,y0,z0,x1,y1,z1],lay:Array.isArray(lay)?lay[2]||lay[0]:lay,ly:Array.isArray(lay)?lay.map(l=>l===null?-1:L[l]):L[lay],t:o.t||[1,1,1],y00:o.y00||0,nonav:o.nonav};(this.sol=this.sol||[]).push(s);if(!o.nocol&&!o.nonav&&y0<.1&&y1>3&&y1<4&&(x1-x0)*(z1-z0)<6)(this.posts=this.posts||[]).push(s);return s}
@@ -48,7 +55,7 @@ export class World{
     if(!o.group){const a=p.tf(0,0,-T),b=p.tf(c,h,T),lo=a.map((x,i)=>Math.min(x,b[i])),hi=a.map((x,i)=>Math.max(x,b[i])),core=o.edge??L[p.mat.core],f=[core,core,core,core,core,core];if(p.ax==='x'){f[4]=o.fa.l;f[5]=o.fb.l}else if(p.ax==='z'){f[1]=o.fa.l;f[0]=o.fb.l}else{f[3]=o.fa.l;f[2]=o.fb.l}
       const st=this.batch.i.length;const t=k=>k;const ta=o.fa.c,tb=o.fb.c;const g=f.slice();const put=(ix,t)=>{const m=[-1,-1,-1,-1,-1,-1];ix.forEach(i=>m[i]=g[i]);this.batch.box(...lo,...hi,m,t,o.y0||0)};const ia=p.ax==='x'?4:p.ax==='z'?1:3,ib=p.ax==='x'?5:p.ax==='z'?0:2;put([ia],ta);put([ib],tb);put([0,1,2,3,4,5].filter(i=>i!==ia&&i!==ib),[.9,.9,.9]);p.range=[st,this.batch.i.length-st];p.alb=ALBL[o.alb]??(o.m==='brick'?2:o.m==='wood'?3:o.m==='metal'?4:1);p.vox(true)}
     return p}
-  finish(){new Structure(this,this.statics||[]);this.hinges();this.clearDoors();
+  finish(){this.exact();new Structure(this,this.statics||[]);this.hinges();this.clearDoors();
     // elementy przypięte do płyt: znikają, gdy płyta runie
     for(const l of this.loose||[]){const fl=this.struct.floors.filter(f=>Math.abs((l.hang?f.bot:f.top)-l.y)<.3&&l.x1>f.x0-.2&&l.x0<f.x1+.2&&l.z1>f.z0-.2&&l.z0<f.z1+.2);if(!fl.length)continue;const d={range:l.range,links:fl,pos:V(l.x,l.y+(l.hang?-.2:.6),l.z),wood:false,col:l.col};fl.forEach(f=>(f.deco=f.deco||[]).push(d))}
     for(const g of this.panes)for(const q of g.links)(q.glass=q.glass||[]).push(g);this.frail=new Solids(this);{const b=this.map.b;this.scene.add(this.batch.chunks(M.world,b.ck||Math.max(14,Math.round(Math.max(b.x1-b.x0,b.z1-b.z0)/5)),b))}   // kwadraty rysowane od najbliższego: to, co zasłonięte, nie liczy się drugi raz
@@ -130,7 +137,7 @@ export class World{
   // --- rekwizyty ---
   addProp(type,x,y,z,ry=0,o={}){const d=A.props.props[type],q=new THREE.Quaternion().setFromAxisAngle(UP,ry),p={type,d,x,y,z,q,home:V(x,y,z),alive:true,hp:o.hp??PHP[type]?.[0]??60,mat:PHP[type]?.[1]||'wood',o,i:0,awake:false,s:o.s||1};
     const dyn=!o.fixed&&(PHP[type]?.[2]??1),bd=(dyn?this.R.RigidBodyDesc.dynamic():this.R.RigidBodyDesc.fixed()).setTranslation(x,y,z).setRotation(q).setLinearDamping(.1).setAngularDamping(.5);p.body=this.rw.createRigidBody(bd);p.dyn=dyn;if(dyn)p.body.sleep();
-    if(!o.ghost)for(const c of SHELL[type]||(d.cols.length?d.cols:SHAPE[type]||[[...d.c,...d.h]]))this.pcol(p,c);this.props.push(p);
+    if(!o.ghost){if(!dyn&&TRI.has(type)&&!this.map?.br&&(!d.cols.length||type==='truck')&&d.geo)(p.cols=p.cols||[]).push(this.addTri(d.geo,null,{t:'prop',o:p},p.body,GRP.prop));else for(const c of SHELL[type]||(d.cols.length?d.cols:SHAPE[type]||[[...d.c,...d.h]]))this.pcol(p,c)}this.props.push(p);
     if(!dyn&&!o.lamp&&!o.novox&&d.h[1]>.4){const c=V(...d.c).applyQuaternion(q),h=V(...d.h).applyQuaternion(q),b=[x+c.x-Math.abs(h.x),y,z+c.z-Math.abs(h.z),x+c.x+Math.abs(h.x),y+d.c[1]+d.h[1],z+c.z+Math.abs(h.z)];if(PHP[type]?.[3]){p.voxb=b;if(SHELL[type])for(const[a,y0,y1,c]of shell(p))fillBox(a-.25,y0,c-.25,a+.25,y1,c+.25,1,4);else fillBox(...b,1,4)}}return p}
   pcol(p,c){const k=this.rw.createCollider(this.R.ColliderDesc.cuboid(Math.max(.01,c[3]),Math.max(.01,c[4]),Math.max(.01,c[5])).setTranslation(c[0],c[1],c[2]).setCollisionGroups(GRP.prop).setDensity(PHP[p.type]?.[4]??.25).setFriction(.7),p.body);this.cols.set(k.handle,{t:'prop',o:p});(p.cols=p.cols||[]).push(k)}
   // Rekwizyty: osobna siatka cieni (LOD, wszystkie sztuki) i dwie siatki widoku (pełna i LOD) z odrzucaniem niewidocznych
@@ -177,7 +184,7 @@ export class World{
   useDoor(d,from,force){if(d.broken)return;const open=Math.abs(d.to)>.2;if(open&&!force){d.to=0;d.shut=this.time+.7}else if(!open){const s=d.ax==='x'?Math.sign(from.z-d.z)||1:-(Math.sign(from.x-d.x)||1);d.to=s*1.75}else return;this.net?.door(d);this.audio?.door(V(d.x,d.y+1,d.z),d.mat,open);this.doorVox(d);this.noise?.(V(d.x,d.y+1,d.z),7,'door')}
   // --- eksplozja ---
   // wybuch drugiego gracza: sam obraz, dźwięk i wstrząs, bo ubytki i obrażenia przychodzą osobno
-  explodeRx(pos,type,by){const e=EXPLOSIONS[type];this.lastBy=by;this.lastK=this.lastSt=null;this.fx?.explosion(pos,e);this.audio?.explosion(pos,type);this.boom.push({pos:pos.clone(),e,t:this.time});for(const s of[...this.slabs]){const t=s.body.translation();if(Math.hypot(t.x-pos.x,t.y-pos.y,t.z-pos.z)<e.sr*1.3)this.shatter(s)}this.frail.blast(pos,e.sr*1.2);this.debris.blast(pos,e);const c=this.ai?.pl.p;if(c)this.shake=Math.max(this.shake,clamp(1.5-c.distanceTo(pos)/(e.r*4.2)));this.rend.shDirty=true}
+  explodeRx(pos,type,by){const e=EXPLOSIONS[type];if(type==='kan')this.jerry?.burn(pos);this.lastBy=by;this.lastK=this.lastSt=null;this.fx?.explosion(pos,e);this.audio?.explosion(pos,type);this.boom.push({pos:pos.clone(),e,t:this.time});for(const s of[...this.slabs]){const t=s.body.translation();if(Math.hypot(t.x-pos.x,t.y-pos.y,t.z-pos.z)<e.sr*1.3)this.shatter(s)}this.frail.blast(pos,e.sr*1.2);this.debris.blast(pos,e);const c=this.ai?.pl.p;if(c)this.shake=Math.max(this.shake,clamp(1.5-c.distanceTo(pos)/(e.r*4.2)));this.rend.shDirty=true}
   explode(pos,type,by){
     const N_=this.net;if(N_){if(N_.rx_){this.explodeRx(pos,type,by);return}N_.boom(pos,type,by)}
     let e=EXPLOSIONS[type];const T=this.time;if(this.demo&&by==='player')e={...e,struct:e.struct*1.9,sr:e.sr*1.2};this.lastBy=by;this.lastK=this.xw&&!this.xw.nade?this.xw.k:null;this.lastSt=by==='player'&&this.xw?.st||null;this.fx?.explosion(pos,e);this.audio?.explosion(pos,type);this.noise?.(pos,75,'boom');this.boom.push({pos:pos.clone(),e,t:T});
@@ -188,7 +195,7 @@ export class World{
     for(const p of[...this.props]){if(!p.alive)continue;const c=V(...p.d.c).applyQuaternion(_q.copy(p.body.rotation())).add(p.body.translation()),r=Math.max(...p.d.h),d=Math.max(0,c.distanceTo(pos)-r*.6);if(d>e.r)continue;const f=1-d/e.r,dir=c.clone().sub(pos).normalize();dir.y+=.35;const vis=this.sees(pos,c.clone().addScaledVector(dir,-r))?1:.35;p.by=by;this.hurtProp(p,e.struct*.55*f*f*vis,c,dir);if(p.alive&&!p.dyn&&TOPPLE.has(p.type)&&f*vis>.22){this.makeDyn(p);const m=p.body.mass(),h=V(dir.x,.1,dir.z).normalize().multiplyScalar(m*Math.min(5,e.force*f*.42));p.body.applyImpulseAtPoint(h,{x:c.x,y:c.y+p.d.h[1]*.8,z:c.z},true)}if(p.alive&&p.dyn)p.body.applyImpulse(dir.multiplyScalar(e.force*f*Math.min(6,p.body.mass())*1.1),true)}
     for(const s of[...this.slabs]){const t=s.body.translation(),d=Math.hypot(t.x-pos.x,t.y-pos.y,t.z-pos.z);if(d<e.sr*1.3)this.shatter(s);else if(d<e.r)s.body.applyImpulse({x:(t.x-pos.x)/d*s.body.mass()*2,y:s.body.mass()*2,z:(t.z-pos.z)/d*s.body.mass()*2},true)}
     for(const l of this.lamps)if(l.on&&Math.hypot(l.x-pos.x,l.y-pos.y,l.z-pos.z)<e.r*.85)this.lampOff(l);
-    this.frail.blast(pos,e.sr*1.2);this.frail.boom(pos,e,by);this.debris.blast(pos,e);this.onExplode?.(pos,e,by);this.rend.shDirty=true}
+    this.frail.blast(pos,e.sr*1.2);this.frail.boom(pos,e,by);this.debris.blast(pos,e);if(type==='kan')this.jerry?.burn(pos);this.jerry?.boom(pos,e,by);this.onExplode?.(pos,e,by);this.rend.shDirty=true}
   // --- krok ---
   update(dt){
     this.time+=dt;for(let i=this.tasks.length-1;i>=0;i--)if(this.tasks[i][0]<=this.time){const f=this.tasks[i][1];this.tasks.splice(i,1);f()}
@@ -213,9 +220,14 @@ export const SHELL={container:[[0,1.31,1.19,3.03,1.31,.05],[0,1.31,-1.19,3.03,1.
 // rzeczy, których prostopadłościan byłby w większości powietrzem: słup z wysięgnikiem, drzewo, auto [środek, połowa wymiarów];
 // w THIN pierwszy kawałek to pień albo słup i tylko on zajmuje miejsce na siatce chodzenia
 const CAR=[[0,.45,0,2.13,.44,.83],[.30,1.13,0,1.12,.26,.72]];
+// nieruchome rzeczy o nieregularnym kształcie: kolizja prosto z modelu
+const TRI=new Set(['rock_a','rock_b','rock_c','rock_s','rock_ma','rock_mb','rock_mc','cactus','pine','bus','cistern','truck','car','car_b','pompa','armatka','tyres','sandbags','jersey','cont_b','cont_g','cont_y','cont_w','hydro','dish','tug','kiosk','trafo','dystryb','gas','counter','pipe','xray','checkin','bomby','glowica','solar']),NOEX=new Set(['liner']);
+// zbiornik: płaszcz z modelu, a kręcone schody jako gładka pochylnia tuż nad stopniami, bez poręczy, o którą by się zaczepiało
+const tank=g=>{const p=g.attributes.position,I=[],V_=[],far=i=>Math.hypot(p.getX(i),p.getZ(i))>4.66&&p.getY(i)<9.6;for(let i=0;i<p.count;i++)V_.push(p.getX(i),p.getY(i),p.getZ(i));for(let i=0;i<g.index.count;i+=3){const a=g.index.getX(i),b=g.index.getX(i+1),c=g.index.getX(i+2);if(!(far(a)&&far(b)&&far(c)))I.push(a,b,c)}
+  const N=42,a0=-4.6,a1=-164,k=V_.length/3;for(let i=0;i<=N;i++){const a=a0+(a1-a0)*i/N,y=Math.min(7.80,.02+(a0-a)*.2566/4.84),c=Math.cos(a*Math.PI/180),s=Math.sin(a*Math.PI/180);V_.push(4.5*c,y,4.5*s,5.5*c,y,5.5*s)}for(let i=0;i<N;i++){const q=k+i*2;I.push(q,q+1,q+2,q+1,q+3,q+2)}return[new Float32Array(V_),new Uint32Array(I)]};
 export const THIN=new Set(['streetlamp','lampa_p','tree','lampa_op','kroplowka','cactus']);
-export const SHAPE={streetlamp:[[0,2.5,0,.065,2.5,.065],[0,.16,0,.12,.16,.13],[.70,4.99,0,.66,.045,.05],[1.26,4.93,0,.26,.09,.11]],lampa_p:[[0,1.7,0,.06,1.7,.06],[0,.35,0,.16,.35,.16],[0,3.30,0,.22,.38,.22]],
-  tree:[[.02,1.35,-.03,.17,1.36,.17],[.25,3.0,-.4,.5,.3,.5]],pine:[[0,.75,0,.70,.75,.70],[0,2.1,0,.50,.65,.50],[0,3.4,0,.22,.75,.22]],cactus:[[0,1.2,0,.17,1.2,.17],[.03,1.4,0,.56,.32,.16]],
+export const SHAPE={streetlamp:[[0,2.5,0,.055,2.5,.055],[0,.16,0,.12,.16,.13],[.70,4.99,0,.66,.045,.05],[1.26,4.93,0,.26,.09,.11]],lampa_p:[[0,1.7,0,.06,1.7,.06],[0,.35,0,.16,.35,.16],[0,3.30,0,.22,.38,.22]],
+  tree:[[.02,1.35,-.03,.16,1.36,.16]],pine:[[0,.75,0,.70,.75,.70],[0,2.1,0,.50,.65,.50],[0,3.4,0,.22,.75,.22]],cactus:[[0,1.2,0,.17,1.2,.17],[.03,1.4,0,.56,.32,.16]],
   lampa_op:[[.62,2.33,0,.34,.23,.34],[.2,2.65,0,.18,.08,.05],[0,2.9,0,.05,.30,.05]],kroplowka:[[0,1.0,0,.03,.92,.03],[0,.12,0,.21,.07,.21],[.02,1.72,0,.16,.16,.03]],
   namiot:[[0,.28,0,1.08,.28,1.40],[0,.80,0,.70,.24,1.40],[0,1.28,0,.33,.24,1.40]],car:CAR,car_b:CAR};
 // punkty ścian co ćwierć metra: [x, od y, do y, z]; bez podłogi

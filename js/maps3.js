@@ -4,7 +4,7 @@ import {kit,F1,WH,RF} from './mapkit.js';
 const P2=Math.PI/2,PI=Math.PI;
 export const fit=(P,[x0,z0,x1,z1],lv,l)=>{for(const[t,dx,dz,r=0,y=0]of l)P(t,dx<0?x1+dx:x0+dx,lv*F1+y,dz<0?z1+dz:z0+dz,r,y?{nonav:1}:undefined)};
 // mur wokół mapy i niewidoczna ściana nad nim
-export const fence=(w,S,W,H,t,lay='concrete',h=3)=>{for(const[a,b,c,d]of[[.4,.4,W-.4,.8],[.4,H-.8,W-.4,H-.4],[.4,.4,.8,H-.4],[W-.8,.4,W-.4,H-.4]])S(a,0,b,c,h,d,lay,{t});for(const c of[[[W/2,14,.2],[W/2+1,16,.4]],[[W/2,14,H-.2],[W/2+1,16,.4]],[[.2,14,H/2],[.4,16,H/2+1]],[[W-.2,14,H/2],[.4,16,H/2+1]]])w.addCol(c,{t:'s',lay:'concrete'})};
+export const fence=(w,S,W,H,t,lay='concrete',h=3)=>{for(const[a,b,c,d]of[[.4,.4,W-.4,.8],[.4,H-.8,W-.4,H-.4],[.4,.4,.8,H-.4],[W-.8,.4,W-.4,H-.4]])S(a,0,b,c,h,d,lay,{t});for(const c of[[[W/2,14,.2],[W/2+1,16,.4]],[[W/2,14,H-.2],[W/2+1,16,.4]],[[.2,14,H/2],[.4,16,H/2+1]],[[W-.2,14,H/2],[.4,16,H/2+1]]])w.limit(c)};
 
 // ---------------------------------------------------------------- Kosmodrom: stanowisko startowe pośrodku, hala montażowa, centrum kontroli
 function buildKosmodrom(w,nav){

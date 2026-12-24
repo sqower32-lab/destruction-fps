@@ -58,6 +58,6 @@ export class Extras{
   train(){return this.list.find(o=>o.k==='train')}
   update(dt,play){if(!dt)return;for(const o of this.list)this['u_'+o.k]?.(o,dt,play);if(this.gates.length)this.u_gates(dt);this.slip()}
   // --- zbiornik, który może wybuchnąć ---
-  m_tank(o){o.r=o.r||4.6;o.m=this.mesh('zbiornik',o.p,o.ry||0);const[x,,z]=o.p,q=o.r*.72;o.c=[[q,o.r*.98],[o.r*.98,q]].map(([a,b])=>this.w.addCol([[x,3.9,z],[a,3.9,b]],{t:'s',lay:'metal'}))}
+  m_tank(o){o.r=o.r||4.6;o.m=this.mesh('zbiornik',o.p,o.ry||0);const[x,,z]=o.p,q=o.r*.72;o.m.updateMatrixWorld(true);o.c=[this.w.addTri(o.m.geometry,o.m.matrixWorld,{t:'s',lay:'metal'})]}
   burst(o){o.dead=1;for(const c of o.c)this.w.rmCol(c);const[x,,z]=o.p;o.m.scale.set(1.04,.30,1.04);o.m.traverse(m=>{const c=m.geometry?.attributes.color;if(c&&!m.userData.b){m.geometry=m.geometry.clone();const k=m.geometry.attributes.color;for(let i=0;i<k.count*3;i++)k.array[i]*=.16;m.userData.b=1}});o.c=[this.w.addCol([[x,1.15,z],[o.r*.86,1.15,o.r*.86]],{t:'s',lay:'metal'})];this.w.rend.shDirty=true}
 }

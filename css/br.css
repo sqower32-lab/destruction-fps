@@ -76,3 +76,7 @@
 #rkp .cst{grid-template-columns:repeat(4,minmax(0,1fr))}@media(max-width:560px){#rkp .cst{grid-template-columns:1fr 1fr}}
 /* po śmierci: podgląd kolegi zamiast własnych leków i kamizelki */
 .spec #brq,.spec #brv,.spec #brl,.spec #tq,.spec #slots{display:none!important}
+
+#brcode{margin-top:6px;width:184px;display:grid;grid-template-columns:24px 1fr;gap:1px 7px;align-items:center;background:linear-gradient(90deg,rgba(12,38,50,.8),rgba(12,38,50,.36));border-left:3px solid var(--tape);padding:5px 8px 5px 6px}#brcode[hidden]{display:none}#brcode .ic{grid-row:1/3;width:22px;height:22px;fill:var(--tape)}#brcode b{font:800 24px/1 var(--d);letter-spacing:.12em}#brcode span{font-size:13px;font-weight:700;color:var(--mute)}.touch #brcode{width:118px}.touch #brcode b{font-size:18px}.touch #brcode span{font-size:12px}#brinv .kod{display:grid;grid-template-columns:26px auto 1fr;gap:10px;align-items:center;margin:10px 0 0;padding:8px 10px;background:rgba(6,20,27,.5);border-left:3px solid var(--tape)}#brinv .kod .ic{width:24px;height:24px;fill:var(--tape)}#brinv .kod b{font:800 26px/1 var(--d);letter-spacing:.12em}#brinv .kod span{font-size:14px}
+
+:is(#bru,#zus).lift svg{display:none}:is(#bru,#zus).lift::after{content:'';display:block;width:260px;height:14px;margin-top:7px;background:linear-gradient(90deg,var(--tape) var(--v,0%),rgba(6,20,27,.72) var(--v,0%));box-shadow:0 0 0 2px rgba(6,20,27,.5)}.touch :is(#bru,#zus).lift::after{width:190px;height:12px}
