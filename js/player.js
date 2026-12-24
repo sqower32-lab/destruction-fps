@@ -50,10 +50,10 @@ export class Player{
     if(this.slide>0){this.v.x=damp(this.v.x,0,.62,dt)+wish.x*3.2*dt;this.v.z=damp(this.v.z,0,.62,dt)+wish.z*3.2*dt}
     else if(this.gr){const a=(ml>0?15:14)*(this.ice?.14:1);this.v.x=damp(this.v.x,wish.x*spd*ml,a,dt);this.v.z=damp(this.v.z,wish.z*spd*ml,a,dt)}
     else if(ml>0){const c=this.v.x*wish.x+this.v.z*wish.z,k=Math.max(0,Math.min(38*dt,8.3*(this.mob||1)-c));this.v.x+=wish.x*k;this.v.z+=wish.z*k;const q=Math.hypot(this.v.x,this.v.z);if(q>.5&&mz>.2){const t=Math.min(1,dt*2.6);this.v.x=lerp(this.v.x,wish.x*q,t);this.v.z=lerp(this.v.z,wish.z*q,t)}if(q>13.8){this.v.x*=13.8/q;this.v.z*=13.8/q}}
-    this.v.y-=15.6*w.grav*dt;if(this.chute){if(this.gr)this.chute=0;else if(this.v.y<-4.2)this.v.y=damp(Math.min(-4.2,this.v.y+15.6*w.grav*dt),-4.2,9,dt)}if(this.gr&&this.v.y<-2)this.v.y=-2;
+    this.v.y-=15.6*w.grav*(this.gk||1)*dt;if(this.chute){if(this.gr)this.chute=0;else if(this.v.y<-4.2)this.v.y=damp(Math.min(-4.2,this.v.y+15.6*w.grav*dt),-4.2,9,dt)}if(this.gr&&this.v.y<-2)this.v.y=-2;
     this.doors(wish,ml);const mv={x:this.v.x*dt,y:this.v.y*dt,z:this.v.z*dt};this.kc.computeColliderMovement(this.col,mv,undefined,GRP.qMove,c=>c.handle!==this.col.handle&&!this.ally?.(c.handle)&&!this.open(c.handle));const m=this.kc.computedMovement(),gr=this.kc.computedGrounded()&&this.v.y<=0;
     const bx=Math.abs(m.x-mv.x)>.004,bz=Math.abs(m.z-mv.z)>.004;this.p.x+=m.x;this.p.y+=m.y;this.p.z+=m.z;const vy=this.v.y;if(bx)this.v.x=damp(this.v.x,m.x/dt,20,dt);if(bz)this.v.z=damp(this.v.z,m.z/dt,20,dt);if(this.v.y>0&&m.y<mv.y*.4)this.v.y=0;
-    if(gr&&!this.gr){this.land.v-=clamp(-vy*.075,0,.8);if(vy<-5.2)w.fx?.land(this.p,clamp((-vy-5)/9));if(vy<-3)this.w.audio?.step(this.p,this.surf||'concrete',.8+clamp(-vy/12));if(vy<-17)this.hurt((-vy-17)*9,null,'fall')}if(gr){this.air=0;if(vy<0)this.v.y=-1}else this.air+=dt;this.gr=gr;this.unstick(dt);
+    if(gr&&!this.gr){this.land.v-=clamp(-vy*.075,0,.8);if(vy<-5.2)w.fx?.land(this.p,clamp((-vy-5)/9));if(vy<-3)this.w.audio?.step(this.p,this.surf||'concrete',.8+clamp(-vy/12));if(vy<-17&&!(this.gk<1))this.hurt((-vy-17)*9,null,'fall')}if(gr){this.air=0;if(vy<0)this.v.y=-1}else this.air+=dt;this.gr=gr;this.unstick(dt);
     // wbieganie w osłabione resztki ściany wybija je barkiem
     if((bx||bz)&&(this.sprint||this.slide>0)&&ml>.4)this.shoulder(f);
     this.sync();

@@ -46,7 +46,7 @@ diffuseColor.rgb=lc_;}`,
 export class Land{
   // o = {B, step, h(x,z), water, holes:[{x0,z0,x1,z1,y}]}; holes = korytarze pod górą: ziemia na poziomie 0, a nad nimi osobny płat skały
   constructor(w,o){this.w=w;w.land=this;const B=this.B=o.B,s=this.s=o.step||2,nx=this.nx=Math.round((B.x1-B.x0)/s)+1,nz=this.nz=Math.round((B.z1-B.z0)/s)+1,H=this.H=new Float32Array(nx*nz);for(let k=0;k<nz;k++)for(let i=0;i<nx;i++)H[i+k*nx]=o.h(B.x0+i*s,B.z0+k*s);
-    this.top=H.slice();this.holes=o.holes||[];for(const q of this.holes)for(let k=0;k<nz;k++)for(let i=0;i<nx;i++){const x=B.x0+i*s,z=B.z0+k*s;if(x>q.x0-.1&&x<q.x1+.1&&z>q.z0-.1&&z<q.z1+.1)H[i+k*nx]=q.y||0}}
+    this.top=H.slice();this.holes=o.holes||[];for(const q of this.holes)for(let k=0;k<nz;k++)for(let i=0;i<nx;i++){const x=B.x0+i*s,z=B.z0+k*s;if(x>q.x0-.1&&x<q.x1+.1&&z>q.z0-.1&&z<q.z1+.1){H[i+k*nx]=q.y||0;if(!q.open)this.top[i+k*nx]=Math.max(this.top[i+k*nx],(q.ceil||6.2)+.9)}}}
   // ta sama zasada podziału kwadratu na trójkąty co w siatce i w fizyce
   at(x,z,H=this.H){const s=this.s,B=this.B,fx=clamp((x-B.x0)/s,0,this.nx-1.001),fz=clamp((z-B.z0)/s,0,this.nz-1.001),i=fx|0,k=fz|0,u=fx-i,v=fz-k,p=i+k*this.nx,a=H[p],b=H[p+1],c=H[p+this.nx],d=H[p+this.nx+1];return u+v<=1?a+(b-a)*u+(c-a)*v:d+(c-d)*(1-u)+(b-d)*(1-v)}
   slope(x,z){const e=1;return Math.hypot(this.at(x+e,z)-this.at(x-e,z),this.at(x,z+e)-this.at(x,z-e))/(2*e)}

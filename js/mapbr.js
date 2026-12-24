@@ -28,6 +28,8 @@ export function heightBR(x,z){
   const mt=(cx,cz,rx,rz,H,s)=>{const d=Math.hypot((x-cx)/rx,(z-cz)/rz)*(1+.35*(NOI(x*.035,z*.035,s)-.5));if(d>=1)return 0;const k=smooth(1-d),r=1-Math.abs(2*FBM(x*.028,z*.028,s+3,4)-1);return H*k*(.55+.62*r*k)+H*.20*Math.min(1,k*2.4)*(.62-Math.abs(2*FBM(x*.085,z*.085,s+7,3)-1)*1.9)*smooth(H/14-.5)};
   const M=mt(264,147,62,31,46,11)*smooth((Math.abs(x-262)>11||z>126&&z<170?road2(x,z)-2:0)/9);h=Math.max(h,M);if(z>125&&z<171)h=Math.max(h,7.5*smooth((10-Math.abs(x-262))/2.4));
   h=Math.max(h,mt(426,157,58,25,24,21)*smooth((Math.min(road,fl)-1)/8));h=Math.max(h,mt(66,147,22,16,11,31)*smooth((Math.min(road,fl)-1)/6));h=Math.max(h,mt(100,346,40,22,15,41)*smooth((Math.min(road,fl)-1)/8),mt(464,440,20,34,13,51)*smooth((fl-1)/8),mt(470,344,16,34,14,55)*smooth((Math.min(road,fl)-1)/8));
+  // podejścia do ukrytych bunkrów: wąskie wąwozy w zboczach
+  for(const[x0,z0,x1,z1]of[[77,144.4,92,149.6],[422.4,167,427.6,184]]){const d=Math.hypot(Math.max(x0-x,0,x-x1),Math.max(z0-z,0,z-z1));if(d<4.4)h*=smooth((d-.6)/3.8)}
   // rzeka i jezioro
   const rv=pathD(RIVER,x,z)+(NOI(x*.05,z*.05,71)-.5)*3,lk=(Math.hypot((x-LAKE[0])/LAKE[2],(z-LAKE[1])/LAKE[3])-1)*21,wt=Math.min(rv-4.6,lk);
   if(z>166||x<214){if(wt<11)h=h*smooth((wt-1)/9);if(wt<3.4)h=Math.min(h,-1.55*smooth((3.4-wt)/4.2))}
@@ -151,6 +153,7 @@ export function buildBR(w,nav){
     for(let z=Z0+5;z<Z1;z+=9){lamp(X0+.9,5.4,z,{p:2.4,c:[1,.78,.5]});glow(X0+.1,4.4,z,.1,.12,1.4,[5,3.6,1.8])}P('car',259.4,0,134,P2);P('jersey',264,0,160,.6);P('barrel_red',265.8,0,150,0);w.tunnel=[X0,Z0,X1,Z1]}
   // --- tajne bunkry: środek jest gotowy, wejścia zamykają drzwi ---
   w.bunkers=[];const bunk=(n,x0,z0,x1,z1,door,wl)=>{const t={t:[.80,.84,.82]};fl(x0,z0,x1,z1,'concrete',[.7,.72,.72]);S(x0,3.6,z0,x1,4.4,z1,'concrete',{...t,nonav:1});const W=(a,b,c,d)=>S(a,0,b,c,3.6,d,'concrete',t);const[ds,dc]=door;for(const[s,a,b,c,d]of[['n',x0,z0,x1,z0+.5],['s',x0,z1-.5,x1,z1],['w',x0,z0,x0+.5,z1],['e',x1-.5,z0,x1,z1]]){if(s!==ds){W(a,b,c,d);continue}if(s==='n'||s==='s'){W(a,b,dc-1.1,d);W(dc+1.1,b,c,d);S(dc-1.1,2.5,b,dc+1.1,3.6,d,'concrete',t)}else{W(a,b,c,dc-1.1);W(a,dc+1.1,c,d);S(a,2.5,dc-1.1,c,3.6,dc+1.1,'concrete',t)}}for(const q of wl)W(...q);w.bunkers.push({n,x0,z0,x1,z1,ds,dc});for(const[x,z]of[[x0+(x1-x0)*.25,(z0+z1)/2],[x0+(x1-x0)*.75,(z0+z1)/2]])lamp(x,3.6,z,{p:2.2,c:[.8,1,.9]})};
+  for(const[x,z,k]of[[78.4,143.2,'krzak'],[78.8,151,'krzak'],[79.6,142.4,'paproc'],[77.8,144.6,'paproc_b'],[78.2,149.8,'paproc'],[80.6,151.8,'krzak'],[421.2,167.6,'krzak'],[429.4,168.2,'krzak'],[420.6,169.4,'krzak'],[430.2,170,'krzak'],[422.0,166.9,'paproc'],[428.4,167.1,'paproc_b']])P(k,x,H(x,z)-.1,z,x*7%6,{ghost:k[0]==='r'?0:1,nonav:1});
   bunk('Kruk',269,137,297,157,['w',144],[[279,137.5,279.4,150],[279,153,279.4,156.5],[288,144,296.5,144.4]]);bunk('Wzgórza',415,149,435,165.5,['s',425],[[421,149.5,421.4,160]]);bunk('Las',61,141,76.2,153,['e',147],[[68,141.5,68.4,149]]);
   S(267.6,0,142.9,269,.02,145.1,'concrete',{nonav:1});S(267.6,2.5,142.9,269,3.6,145.1,'concrete',{nonav:1});for(const z of[142.4,145])S(267.6,0,z,269,3.6,z+.6,'concrete');
   // --- las, krzewy i skały ---

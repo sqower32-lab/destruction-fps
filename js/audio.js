@@ -104,6 +104,7 @@ export class Audio{
   hiss(p){if(this.on)this.cue('hiss',1,2.8,(r,o)=>{r.n(o,{type:'bandpass',f:5200,q:.7,d:2.6,g:.5,a:.04});r.n(o,{f:900,d:.5,g:.5})},this.src(p,9,true))}
   pop(p){if(this.on)this.cue('fl',2,.7,(r,o)=>{r.n(o,{type:'highpass',f:2400,d:.05,g:1.5});r.n(o,{f:6000,f2:300,d:.35,g:1.3});r.t(o,{f:240,f2:60,d:.16,g:1.2})},this.src(p,16,true))}
   ring(k){if(!this.on)return;this.t(this.ui,{type:'sine',f:3150,d:1.1+1.5*k,g:.075*k});this.t(this.ui,{type:'sine',f:4210,d:.8+k,g:.03*k})}
+  radio(){if(this.on)this.cue('radio',2,.9,(r,o)=>{r.n(o,{type:'bandpass',f:1700,q:1.4,d:.75,g:.16,a:.02});r.t(o,{type:'square',f:1180,d:.05,g:.06});r.t(o,{type:'square',f:1480,d:.05,g:.05,at:.08});r.n(o,{type:'highpass',f:3000,d:.10,g:.14,at:.70})},this.ui)}
   pump(p){if(this.on)this.cue('pump',2,1.2,(r,o)=>{r.t(o,{type:'sawtooth',f:62,f2:58,d:1.1,g:.10,a:.08});r.n(o,{type:'bandpass',f:380,q:1.2,d:1.1,g:.22,a:.1})},this.src(p,7,false),{rate:1})}
   beep(p,f=1900){if(this.on)this.cue('be'+f,1,.12,(r,o)=>r.t(o,{type:'square',f,d:.06,g:.16}),this.src(p,6,false),{rate:1})}
   uiTick(f=700){if(!this.on)return;this.t(this.ui,{type:'triangle',f,d:.05,g:.12})}

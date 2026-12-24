@@ -17,7 +17,7 @@ const FFA={5:8,10:14,15:20,20:26,30:36};export const ffaOf=n=>FFA[n];
 // te nagrody działają od razu i nie blokują innych
 const INST=new Set(['radar','armor','supply']);
 const WHY={jet:'Silnik samolotu',launch:'Start rakiety',laser:'Laser',meteor:'Meteoryt',tornado:'Tornado',bolt:'Piorun',shell:'Ostrzał artyleryjski',fire:'Ogień',quake:'Trzęsienie ziemi',mortar:'Moździerz',sam:'Wyrzutnia rakiet',dzwig:'Ładunek z dźwigu',train:'Metro',lawina:'Lawina',fala:'Olbrzymia fala',zbior:'Wybuch zbiornika',gaz:'Wybuch gazu'};
-const CIV={hatch:'auto',sedan:'auto',suv:'auto',van:'auto',pickup:'auto',teren:'auto',jeep:'auto',moto:'moto',truck:'truck'};
+const CIV={hatch:'auto',sedan:'auto',suv:'auto',van:'auto',pickup:'auto',teren:'auto',jeep:'auto',moto:'moto',truck:'truck',eks:'auto'};
 const CAR=new Set(['apc','selene','tytan','meteor','buggy','dozer','tank','lift','laser','launch','jet','heli','tornado','bolt','shell','fire','mortar','sam','dzwig','train','lawina','fala','zbior','gaz']);
 export class Arena{
   constructor(g,mode){this.g=g;const NT=this.nt=g.net?.on?g.net:null,nc=NT?.cfg;this.mode=mode;this.only=ONLY[mode];this.ffa=mode==='ffa'||mode==='duel';const n=this.size=nc?nc.n:mode==='duel'?5:mode==='bomb'?BSIZE.includes(g.set.bsize)?g.set.bsize:5:sizeOf(g.set.size,g.w.map);this.goal=nc?nc.goal:goalOf(g.set.goal,mode,n);this.time=nc?nc.time:Math.round((mode==='conq'?this.goal*2.6+240:mode==='dom'?this.goal*2.2+90:this.goal*(this.ffa?11:(mode==='tags'?9:7.2)*Math.sqrt(5/n))+60)/30)*30;this.team=[0,0];this.you={name:'Ty',team:0,me:1,kills:0,ass:0,deaths:0,pts:0};this.streak=0;this.best=0;this.held=[];this.got=new Set();this.st=new Streaks(this);airLoad();this.picks();this.feed=[];this.mt=0;this.over=0;
