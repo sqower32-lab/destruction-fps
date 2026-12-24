@@ -67,6 +67,7 @@ export class BrNet{
     if(k==='Bb'){R.bunk.net(e,x,host);return}
     if(k==='BE'){R.emo.net(x,e[1]);return}
     if(k==='Bw'){if(host)R.wt?.sync(num(e[1],0,30));return}
+    if(k==='BJ'){R.tg.net(e,x,host);return}
     if(k==='BX'){R.tall.net(e,host);return}
     if(this.host){
       if(k==='Bt'){const i=L.by.get(e[1]);if(!i||i.gone||!x?.alive)return;const n=num(e[2],1,999)|0;if(i.n>n&&IT[i.id]){i.n-=n;L.dirty=1;this.send('Bc',i.nid,i.n);this.send('Bg',h,enc({...i,n}))}else{const a=enc(i);if(L.del(i))this.send('Bg',h,a)}}
