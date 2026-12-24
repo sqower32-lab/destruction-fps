@@ -11,3 +11,6 @@ export const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 
 // elementy interfejsu pamiętane po pierwszym odczycie
 const EL={};export const el=i=>{const e=EL[i];return e&&e.isConnected?e:EL[i]=document.getElementById(i)};
+
+// telefon albo tablet, także wtedy, gdy przeglądarka udaje komputer albo źle opisuje ekran dotykowy
+export const onPhone=()=>{const n=navigator,m=q=>matchMedia(q).matches;if(/Android|iPhone|iPad|iPod/i.test(n.userAgent)||n.userAgentData?.mobile)return true;if(!(n.maxTouchPoints>0))return false;return m('(pointer:coarse)')&&!m('(any-pointer:fine)')||Math.min(screen.width,screen.height)<=620};
