@@ -44,7 +44,7 @@ p{margin:0;color:var(--mute);max-width:52ch}
 
 /* menu główne */
 .modes{display:grid;grid-template-columns:repeat(12,minmax(0,1fr))!important;gap:5px}
-.modes button{grid-column:span 4;font:800 clamp(24px,3.100vh,31px)/1 var(--d);padding:.36em 12px .4em;background:var(--soft);color:var(--paper)}.modes button:nth-child(4),.modes button:nth-child(5){grid-column:span 6}
+.modes button{grid-column:span 4;font:800 clamp(24px,3.100vh,31px)/1 var(--d);padding:.36em 12px .4em;background:var(--soft);color:var(--paper)}.modes button:nth-child(-n+2),.modes button:nth-child(n+12){grid-column:span 6}
 .modes button:hover{background:var(--soft)}.modes button[aria-pressed=true]{background:var(--tape);color:var(--ontape)}
 #mdesc{min-height:2.800em}
 .util{position:absolute;right:max(var(--gx),4.5vw);top:calc(30px + var(--sat));display:flex;gap:8px}.util .b{background:var(--pan)}.util .b:hover{background:var(--petrol)}

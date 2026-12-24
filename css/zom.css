@@ -24,3 +24,7 @@
 .touch #zpt{left:calc(var(--px) + 178px)}.touch #zlf{left:112px;top:28px}.touch #ztm{width:104px;gap:2px}.touch #ztm>div{padding:2px 6px 3px}.touch #ztm i{height:3px}
 #zmaps{grid-template-columns:repeat(5,minmax(0,1fr))}
 #nzm span{white-space:normal;line-height:1.05;font-size:12.5px;overflow:hidden}
+/* przełącznik języka: na komputerze obok ustawień, na telefonie na dole menu */
+#langs button{min-width:36px}#langm{display:none}
+@media(max-height:520px),(max-width:700px){#menu .util #langs{display:none}#langm{display:grid}}
+@media(max-width:560px){html[lang=pl] .modes button[data-mode=tags]{font-size:18.5px;padding-inline:8px}}

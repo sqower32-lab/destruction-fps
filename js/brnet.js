@@ -89,6 +89,6 @@ export class BrNet{
     else if(k==='Bv'){const[,ni,q,X,Z,yaw,c,fuel,tag]=e;if(!g.veh.list.some(v=>v.ni===ni))R.cars.take_(ni,q,num(X,-60,600),num(Z,-60,600),num(yaw,-9,9),{c:c||undefined,fuel:num(fuel,0,100),tag})}
     else if(k==='BD')R.drops.netCall(e);else if(k==='BS'){const c=L.chests.find(c=>c.i===e[1]);if(c)R.drops.show(c,e[2],e[3])}
     else if(k==='Bj')R.drops.netConv(e);
-    else if(k==='Be')R.ev.netStart(e);else if(k==='BM')R.ev.netFall(e);else if(k==='BT')R.ev.netMove(e);else if(k==='BK')R.ev.crack(num(e[1],0,R.cars.net.P.length-1)|0,num(e[2],0,1e9));else if(k==='Bu')R.ev.say(String(e[1]).slice(0,220));
+    else if(k==='Be')R.ev.netStart(e);else if(k==='BM')R.ev.netFall(e);else if(k==='BT')R.ev.netMove(e);else if(k==='BK')R.ev.crack(num(e[1],0,R.cars.net.P.length-1)|0,num(e[2],0,1e9));else if(k==='Bu')R.ev.say(R.ev.arc.L[e[1]]?.[1]);
     else if(k==='Bz'){const t=e[1]<0?-1:N.tm(e[1]);R.close(t===0)}}
 }

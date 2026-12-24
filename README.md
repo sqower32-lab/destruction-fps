@@ -4,6 +4,8 @@ Zręcznościowa strzelanka w przeglądarce ze zniszczalnym otoczeniem. Nie wymag
 
 **Zagraj:** https://sqower32-lab.github.io/destruction-fps/
 
+Gra jest po polsku i po angielsku. Język przełącza się w menu (PL / EN), a za pierwszym razem dobiera się do przeglądarki.
+
 ## Zombie
 
 Fale zombie bez końca na pięciu mapach: miasto, baza wojskowa, szpital, obóz w lesie i reaktor. Osiem rodzajów zombie i czterech bossów, okna do zabijania deskami, broń ze ścian i ze skrzyni, zastrzyki, kuźnia do ulepszania broni, pułapki, wydarzenia, tajna misja na każdej mapie i ewakuacja śmigłowcem. Można grać samemu, z botami albo ze znajomymi, do 4 osób.
@@ -39,3 +41,13 @@ Gracze łączą się bezpośrednio ze sobą, a gospodarz prowadzi boty i wynik, 
 ## Biblioteki
 
 Three.js (MIT), Rapier (Apache 2.0), PeerJS (MIT), kroje Big Shoulders i Sofia Sans (OFL).
+
+## English
+
+An arcade shooter that runs in the browser, with destructible maps. No install, no account. The game is available in English: use the PL / EN switch in the menu.
+
+- **Zombies:** endless waves on five maps, four bosses, secret missions and a helicopter evacuation, for up to 4 players.
+- **Battle Royale:** 50 players on a 512 by 512 meter island, solo or in teams.
+- **More modes:** Team battle, Domination, Bomb, Conquest, Arena 1v1, Waves and others, with bots or friends.
+
+To play with friends, click “With friends”, create a match and send them the link.

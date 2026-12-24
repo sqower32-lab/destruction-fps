@@ -51,7 +51,7 @@ export class ZNet{
   pool(p,r,t,dmg){if(this.host)this.send('Zp',r2(p.x),r2(p.y),r2(p.z),r,t,dmg)}
   toss(b){if(this.host)this.send('Zt',r2(b.p.x),r2(b.p.y),r2(b.p.z),r2(b.v.x),r2(b.v.y),r2(b.v.z),b.g,b.k,b.s)}
   skill(z,k){if(this.host)this.send('Zu',z.id,k)}
-  boss(z){if(this.host)this.send('ZN',z.id,z.name)}
+  boss(z){if(this.host)this.send('ZN',z.id,z.nq??-1)}
   bar(b,k){if(this.host)this.send('Za',b.i,this.Z.S.bars.mask(b),k||0)}
   bars(){if(this.host)this.send('ZA',this.Z.S.bars.L.map(b=>this.Z.S.bars.mask(b)))}
   fix(b){this.send('Zf',b.i)}
@@ -110,7 +110,7 @@ export class ZNet{
     else if(k==='Zp')H.pool(at(e,1),num(e[4],0,8),num(e[5],0,30),num(e[6],0,60));
     else if(k==='Zt'){if(e[8]==='spit'||e[8]==='rock')H.proj.push({p:at(e,1),v:V(num(e[4],-60,60),num(e[5],-60,60),num(e[6],-60,60)),g:num(e[7],1,30),k:e[8],s:num(e[9],.1,2),z:null,t:0,r:Math.random()*6})}
     else if(k==='Zu'){const z=this.Z_.get(e[1]);if(z)Z.boss.show(z,String(e[2]))}
-    else if(k==='ZN'){const n=String(e[2]).slice(0,24),z=this.Z_.get(e[1]);this.nm.set(e[1],n);if(z){z.name=n;Z.ui.c.bn=null}}
+    else if(k==='ZN'){const n=e[2]>=0?Z.quest?.boss(e[2]|0):null,z=this.Z_.get(e[1]);if(n)this.nm.set(e[1],n);if(z&&n){z.name=n;Z.ui.c.bn=null}}
     else if(k==='Za'){const b=S.bars.L[e[1]];if(b)S.bars.sync(b,e[2]&63,e[3])}
     else if(k==='ZA'){S.bars.L.forEach((b,i)=>S.bars.set(b,(e[1]?.[i]??63)&63))}
     else if(k==='ZG'){const o=this.gens()[e[1]];if(o?.on)S.genStop(o)}

@@ -1,0 +1,104 @@
+// Animacje z oczu gracza: bezwładność broni, chód, sprint, ślizg, wspinaczka, dobycie, przeładowania, granat, uderzenie, oglądanie broni.
+// Lewa dłoń ma cel w układzie broni albo kamery; przy zmianie celu różnica zanika (mieszanie bezwładnościowe), więc nic nie przeskakuje.
+import * as THREE from 'three';
+import {M,U} from './render.js';
+import {A} from './assets.js';
+import {Lcd} from './charms.js';
+import {GRP} from './config.js';
+import {clamp,damp,lerp,smooth,Spring,keys} from './util.js';
+const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),Q=()=>new THREE.Quaternion();
+export const QX=(x,y)=>{const a=V(...x).normalize(),z=V().crossVectors(a,V(...y)).normalize(),b=V().crossVectors(z,a);return Q().setFromRotationMatrix(new THREE.Matrix4().makeBasis(a,b,z))};
+const QYH=Q().setFromAxisAngle(V(0,1,0),Math.PI/2),HR=QX([1,-.10,-.04],[.05,.10,1]),I4=Q();
+// chwyty lewej dłoni na broni: poza palców, obrót (palce, grzbiet), nadgarstek względem punktu chwytu (x do przodu, y w górę, z w prawo)
+const HOLD={cup:['cup',QX([.28,.16,.94],[.05,-1,.2]),[-.022,-.030,-.070]],vert:['vert',QX([.55,.05,.80],[-.5,-.05,.55]),[-.050,-.004,-.052]],pis:['cup',QX([.35,.55,.75],[-.25,-.75,.6]),[-.034,-.058,-.050]],mag:['mag',QX([.85,.38,.25],[.15,.10,-.97]),[-.050,-.022,-.055]],shell:['pinch',QX([.62,.45,.62],[-.35,-.70,.60]),[-.072,-.050,-.050]],bolt:['pinch',QX([.30,.45,.84],[.15,.80,-.55]),[-.026,-.013,-.104]],slap:['rest',QX([.55,.70,.45],[-.25,.10,-.96]),[-.038,-.040,-.047]]};
+const DIST={dmr:.155,revolver:.40,coil:.215,rifle:.215,shotgun:.27,smg:.225,pistol:.40,launcher:.25,bazooka:.235,lmg:.215,sniper:.15};
+// po wsunięciu do pustej broni: zamek przeciągany lewą dłonią, a w karabinku uderzenie w zatrzask
+const BOLT={pistol:[-.045,.036,0],smg:[.115,.020,-.034],lmg:[.110,.018,-.046],dmr:[.080,.014,-.034],coil:[-.010,.039,.034],rifle:[.020,-.014,-.024]};
+const back=(t,s=1.4)=>{t=clamp(t)-1;return t*t*((s+1)*t+s)+1};
+export class ViewAnim{
+  constructor(w){this.w=w;this.ix=new Spring(120,13);this.iy=new Spring(120,13);this.vx=new Spring(95,12);this.vy=new Spring(110,11);this.sl=this.mn=this.ins=this.air=this.fg=this.wk=0;this.p=V();this.q=Q();this.op=V();this.oq=Q();this.mode='';this.t=0}
+  inspect(){if(this.ins<.05&&this.w.st==='idle')this.insT=0,this.insOn=true}
+  update(dt,s,d){
+    const w=this.w,pl=w.pl,i=w.in,cur=w.cur,m=w.models[cur],n=m.nodes,p=w.pt,cam=w.rend.cam,T=w.stT,st=w.st,L=w.L,R=w.R,t=this.t+=dt,hip=1-s,pis=cur==='pistol'||cur==='revolver',gl=p.gripL[0];
+    w.scoped=!!d.scope&&s>(d.bolt?.8:.9)&&pl.alive;w.scT=w.scoped?(w.scT||0)+dt:0;w.root.visible=pl.alive&&!w.scoped;
+    // sprężyny: spóźnienie za wzrokiem, przechył przy ruchu w bok, bezwładność w pionie
+    const lk=1/Math.max(dt,.004),sx=this.ix.step(dt,clamp(-i.lx*lk*.020,-.060,.060)),sy=this.iy.step(dt,clamp(i.ly*lk*.020,-.055,.055)),vl=_v.copy(pl.v).applyQuaternion(_q.copy(cam.quaternion).invert()),lat=this.vx.step(dt,clamp(vl.x*.0060,-.045,.045)),ver=this.vy.step(dt,pl.gr?0:clamp(-pl.v.y*.0065,-.045,.045));
+    const kz=w.kz.step(dt),kx=w.kx.step(dt),ky=w.ky.step(dt),kr=w.kr.step(dt),h=d.hold,sg=p.sight,sp=w.spr*(1-this.mn),b=pl.bobA*(1-s*.88)*(1-sp*.75),bp=pl.bob,br=Math.sin(t*1.5)*.0022*(1-s*.75),cb=Math.cos(bp),sb=Math.abs(Math.sin(bp)),s2=Math.sin(bp*2+.5);
+    this.air=damp(this.air,pl.gr?0:1,pl.gr?14:7,dt);this.sl=damp(this.sl,pl.slide>0?1:0,11,dt);this.mn=damp(this.mn,pl.mant?1:0,pl.mant?24:9,dt);const arc=Math.sin(Math.PI*s);
+    let x=lerp(h[0]+cb*.0115*b,-sg[2],s)+sx*.36*(1-s*.8)-lat*hip,y=lerp(h[1]-(sb*.013+sb*sb*.003)*b+br+pl.land.x*.28,-sg[1],s)+sy*.32*(1-s*.8)+ver*lerp(1,.25,s)-pl.cr*.012*hip-arc*.010,z=lerp(h[2],-(p.dist||DIST[cur])+sg[0],s)+kz*.10+Math.abs(sx)*.10*hip;
+    let rx=kx*.16+sy*.95*(1-s*.75)+br*1.4+s2*.007*b-ver*.9*hip+pl.land.x*.35*hip,ry=ky*.08+sx*1.15*(1-s*.75)+cb*.010*b,rz=kr*.05+sx*1.9*hip+cb*.015*b-pl.lean*.07*hip-lat*1.6*hip+arc*.055;
+    // sprint: broń w poprzek ciała, praca ramion
+    if(sp>.002){const e=smooth(sp),r=pis?[-.02,-.020,.02,-.42,.26,.10]:[-.075,-.050,.035,.10,.80,.38];x+=e*(r[0]+cb*.030);y+=e*(r[1]-sb*.032);z+=e*(r[2]+Math.sin(bp)*.016);rx+=e*(r[3]+s2*.045);ry+=e*(r[4]+cb*.070);rz+=e*(r[5]-cb*.060)}
+    if(this.sl>.004){const k=this.sl*hip;x-=.030*k;y-=.012*k;rz+=.40*k+Math.sin(t*31)*.006*k;rx+=.06*k;ry+=.10*k}
+    if(this.mn>.004){const k=this.mn;y-=.15*k;x+=.03*k;rx-=.45*k;rz-=.40*k;ry+=.35*k}
+    // stany
+    let mode=!d?'cup':p.vert||cur==='smg'||cur==='launcher'||cur==='bazooka'?'vert':pis?'pis':'cup',lh=null,held=null,rh=null,rp=0,pose=null;
+    if(st==='down'){const k=T/(d.switchT*.42),e=k*k;y-=.30*e;x+=.03*e;rx-=.85*e;rz+=.35*e}
+    else if(st==='up'){const k=1-back(T/(d.switchT*.6));y-=.30*k;x-=.02*k;rx-=.95*k;ry+=.25*k;rz-=.55*k}
+    else if(st==='bash'){const k=keys(T,[[0,0],[.09,-.45],[.16,1],[.23,.88],[.42,0]]);z-=.17*k;x-=.13*k;y+=.05*k;ry+=.80*k;rz+=.75*k;rx+=.18*k}
+    else if(st==='throw'){const k=keys(T,[[0,0],[.13,1],[.58,1],[.80,0]]);x+=.05*k;y-=.09*k;rz-=.38*k;ry-=.28*k;rx-=.05*k;held={k:'grenade',p:keys(T,[[0,[-.30,-.42,-.25]],[.16,[-.13,-.17,-.34]],[.34,[-.25,-.05,-.20]],[.46,[-.11,.05,-.50]],[.56,[-.01,-.15,-.60]],[.72,[-.16,-.44,-.40]]]),q:keys(T,[[.16,[.15,.75,-.6]],[.34,[.10,.95,.25]],[.46,[.12,.45,-.9]],[.56,[.35,-.35,-.9]]]),u:keys(T,[[.16,[-.9,.20,.40]],[.34,[-.75,-.05,.65]],[.46,[-.5,.75,.40]],[.56,[-.3,.9,-.3]]]),on:w.ev<2};pose=w.ev<2?'mag':'open'}
+    else if(st==='charge'){const k=keys(T,[[0,0],[.18,1],[.5,1],[.7,0]]);x+=.07*k;y-=.12*k;rz-=.3*k;held={k:'charge',p:keys(T,[[0,[-.28,-.45,-.25]],[.2,[-.12,-.14,-.36]],[.38,[-.05,-.04,-.60]],[.46,[-.05,-.04,-.62]],[.7,[-.24,-.42,-.35]]]),q:[.12,.90,-.38],u:[-.25,.36,.90],on:!w.ev};pose='open'}
+    // oglądanie broni: jedna strona, druga, powrót
+    if(this.insOn){this.insT+=dt;if(st!=='idle'||s>.02||i.fire||w.spr>.1||this.insT>3.1)this.insOn=false}this.ins=damp(this.ins,this.insOn?1:0,this.insOn?9:13,dt);
+    if(this.ins>.003){const q=this.insT,k=this.ins,a=keys(q,[[0,0],[.45,1],[1.25,1.08],[1.75,-1],[2.55,-1.08],[3.0,0]]),c=Math.max(0,a),e=Math.max(0,-a);x+=k*(-.085*c-.10*e);y+=k*(.055*c+.045*e);z+=k*(-.03);rx+=k*(.20*c+.16*e);ry+=k*(-.55*c+.95*e);rz+=k*(-.55*c+.50*e)}
+    // ryglowanie snajperki prawą dłonią
+    if(d.bolt&&n.bolt){const P=st==='pump'||st==='reload'&&w.empty&&(w.rt||0)>.62,T=st==='pump'?w.stT:clamp(((w.rt||0)-.62)/.36)*.76,r=P?keys(T,[[.10,0],[.18,1],[.55,1],[.66,0]]):0,bk=P?keys(T,[[.19,0],[.32,1],[.40,1],[.54,0]]):0,hh=P?keys(T,[[0,0],[.12,1],[.60,1],[.76,0]]):0,a=r*1.05,c=Math.cos(a),q=Math.sin(a);n.bolt.rotation.x=-a;n.bolt.position.x=-.075*bk;const g=p.gripR[0];rh=[lerp(g[0],-.05-.075*bk,hh),lerp(g[1],.012-.03*c+.064*q-.02,hh),lerp(g[2],.03*q+.064*c,hh)];rp=hh;rz-=.10*r;ry+=.05*r;x-=.006*bk;rx+=.02*bk}
+    // bomba w rękach: broń schodzi poza kadr
+    if(w.work)this.W=w.work;this.wk=damp(this.wk,w.work?1:0,w.work?9:12,dt);const wk=this.wk>.004?smooth(this.wk):0;if(wk){y-=.46*wk;x+=.07*wk;rx-=.75*wk;rz-=.25*wk}
+    const mg=n.mag;if(st==='reload'){
+      if(d.rtype==='mag'){const r=w.rt||0,e=w.empty,q=e?.50:.60,end=e?.80:.70;
+        // broń przechylona gniazdem do gracza, podbicie przy wsunięciu, szarpnięcie zamka
+        const k=keys(r,[[0,0],[.12,1],[q+.06,1],[end,.62],[1,0]]),hit=keys(r,[[q-.03,0],[q+.012,1],[q+.09,0]]),pul=e?keys(r,[[q+.13,0],[.755,1],[.80,-.4],[.88,0]]):0,out=keys(r,[[.13,0],[.19,1],[.27,0]]);
+        rx+=.17*k+.055*hit-.05*pul+Math.sin(t*2.6)*.006*k;rz-=(pis?.34:.54)*k-.06*out+.05*pul;ry+=.17*k-.04*out;x-=.055*k;y+=(pis?.03:.075)*k+.014*hit-.010*out;z+=-.02*k+.020*pul;
+        const c=p.magc,off=keys(r,[[0,[0,0,0]],[.15,[0,0,0]],[.205,[-.012,-.075,-.008]],[.28,[-.09,-.40,-.10]],[.33,[-.10,-.42,-.12]],[q-.07,[-.030,-.115,-.018]],[q-.03,[-.005,-.030,0]],[q-.015,[-.003,-.026,0]],[q,[0,0,0]]]);
+        // przy pustym magazynek wypada sam (fizyka), dłoń sięga po nowy
+        mg.visible=!(e&&r>.16&&r<.31);mg.position.set(...off);mg.rotation.z=keys(r,[[.15,0],[.27,.42],[.33,.30],[q-.05,.06],[q,0]]);const g=gl,mp=[c[0]+off[0],c[1]+off[1]-.02,c[2]+off[2]];
+        if(e&&BOLT[cur]){const bo=BOLT[cur],slap=cur==='rifle',bz=(x,z)=>[bo[0]+x,bo[1],bo[2]+z];lh=keys(r,[[0,g],[.10,mp],[q+.03,mp],[q+.13,slap?bz(-.01,-.055):bo],[.755,slap?bz(0,0):bz(-.048,0)],[.80,slap?bz(-.02,-.05):bz(-.060,-.035)],[.94,g]]);if(r>.05&&r<q+.05)mode='mag';else if(r>=q+.05&&r<.84)mode=slap?'slap':'bolt'}else{lh=keys(r,[[0,g],[.10,mp],[q+.03,mp],[q+.075,[mp[0],mp[1]-.02,mp[2]]],[.86,g]]);if(r>.04&&r<q+.09)mode='mag'}
+        if(pul>0&&n.bolt&&!d.bolt&&cur!=='rifle')w.boltO=Math.max(w.boltO,clamp(pul)*1.05)}
+      else if(d.rtype==='rocket'){ // rura opuszczona wylotem do środka ekranu, lewa dłoń wsuwa nową rakietę od przodu
+        const r=w.rt||0,k=keys(r,[[0,0],[.16,1],[.74,1],[1,0]]),hit=keys(r,[[.58,0],[.64,1],[.76,0]]),off=keys(r,[[.16,[.02,-.62,-.30]],[.38,[.26,-.17,-.075]],[.47,[.215,-.012,-.004]],[.52,[.20,0,0]],[.64,[0,0,0]]]);
+        rx+=.20*k-.03*hit;ry+=.52*k;rz+=.16*k;x-=.055*k;y+=.012*k-.006*hit;z+=-.03*k+.018*hit;mg.visible=r>.16;mg.position.set(...off);mg.rotation.z=keys(r,[[.16,.7],[.38,.22],[.47,0]]);mg.rotation.y=keys(r,[[.16,-.3],[.42,0]]);
+        const c=_c.set(p.magc[0]-.025,p.magc[1]-.040,p.magc[2]-.012).applyEuler(mg.rotation).add(mg.position),hp=[c.x,c.y,c.z];lh=keys(r,[[0,gl],[.16,[.24,-.50,-.28]],[.24,hp]]);if(r>.24)lh=r<.68?hp:keys(r,[[.68,hp],[.74,[hp[0]+.03,hp[1]-.05,hp[2]-.06]],[.94,gl]]);mode=r>.10&&r<.74?'shell':'vert'}
+      else{const cy=d.rtype==='cyl',k=w.phase==='start'?smooth(T/.32):w.phase==='end'?1-smooth(T/.36):1,r=w.phase==='load'?w.rt:1,push=w.phase==='load'?keys(r,[[.50,0],[.62,1],[.74,0]]):0;
+        if(cy){w.cylO=k;rx+=(pis?.10:.22)*k;rz-=(pis?.20:.34)*k;x-=(pis?.075:.05)*k;y+=(pis?.045:.065)*k}else{rx+=.24*k;rz-=.78*k;ry+=.14*k;x-=.045*k;y+=.095*k}y+=.006*push;rx+=.03*push;rz+=.03*push;const c=p.magc,far=cy?[-.14,-.34,-.12]:[-.16,-.30,-.10],q=cy?pis?keys(r,[[0,[-.12,-.22,-.10]],[.45,[-.075,.002,-.044]],[.62,[-.020,.004,-.042]],[.72,[-.07,-.02,-.055]],[1,[-.12,-.22,-.10]]]):keys(r,[[0,far],[.45,[-.10,-.03,-.10]],[.62,[-.03,0,-.095]],[.72,[-.08,-.03,-.11]],[1,far]]):keys(r,[[0,far],[.42,[c[0]-.07,c[1]-.035,c[2]]],[.62,[c[0]+.03,c[1]+.005,c[2]]],[.72,[c[0],c[1]-.03,c[2]]],[1,far]]);mode='shell';
+        if(w.phase==='load'){mg.visible=r<.62;mg.position.set(...q);lh=q}else{mg.visible=false;const f=w.phase==='start'?T/.32:1-T/.36;if(f<.35)mode=cy?'vert':'cup';lh=keys(f,[[0,gl],[1,far]])}}
+    }else{w.cylO=damp(w.cylO||0,0,12,dt);if(mg&&!w.magOn())mg.visible=false;else if(mg){mg.visible=true;mg.rotation.y=0;mg.position.set(0,0,0);mg.rotation.z=0}}
+    // zamek, czółenko, bęben
+    w.boltO=Math.max(0,w.boltO-dt*(pis?13:17));if(n.bolt){if(cur==='shotgun'){const k=st==='pump'?keys(T,[[.1,0],[.22,1],[.28,1],[.42,0]]):st==='reload'&&w.phase==='end'&&w.empty?keys(T,[[.02,0],[.14,1],[.28,0]]):0;n.bolt.position.set(-.088*k,0,0);n.bolt.rotation.x=0;if(!lh)lh=[gl[0]-.088*k,gl[1],gl[2]];rx+=.055*k;z+=.018*k;rz+=.05*k}else if(d.rtype==='cyl'&&(cur==='revolver'||cur==='launcher')){const e=pis?.55:1;w.cylA=damp(w.cylA||0,w.cylT||0,16,dt);n.bolt.position.set(0,-.012*(w.cylO||0)*e,-.075*(w.cylO||0)*e);n.bolt.rotation.x=w.cylA}else if(!d.bolt){n.bolt.position.set(-(pis?.032:.045)*clamp(w.a.mag===0&&pis&&!(st==='reload'&&w.ev>=3)?1:w.boltO),0,0);n.bolt.rotation.x=0}}
+    if(n.trig)n.trig.rotation.z=i.fire?-.22:0;
+    const gun=w.gun;gun.position.set(x,y,z);gun.rotation.set(rx,ry,rz,'YXZ');gun.updateMatrix();
+    const vf=lerp(56,pis?46:42,s);U.uVM.value=Math.tan(cam.fov*Math.PI/360)/Math.tan(vf*Math.PI/360)*(cam.aspect<1?clamp(cam.aspect*1.25+.12,.6,1):1);
+    // soczewka: kropka kolimatora leży na osi lufy
+    if(p.lens){w.lens.position.set(p.sight[2],p.sight[1],-p.sight[0]);w.lens.material.uniforms.f.value.set(0,0,-1).applyQuaternion(gun.quaternion)}
+    // --- dłonie ---
+    const gq=_gq.copy(gun.quaternion).multiply(QYH),at=(a,o)=>_c.set(a[2]+(o?o[2]:0),a[1]+(o?o[1]:0),-(a[0]+(o?o[0]:0))).applyMatrix4(gun.matrix),k=1-Math.exp(-dt*22);
+    const gr=rh||p.gripR[0];at([gr[0]-.072,gr[1]+(pis?-.020:.008),gr[2]+.028]);this.fg=damp(this.fg,i.fire||w.cd>-.06?1:s>.5||w.cd>-.5?.55:0,i.fire?40:9,dt);R.pose(rp>.4?'fist':'grip',k,'trig',rp>.4?0:this.fg);R.set(_c,_q.multiplyQuaternions(gq,HR),_e.set(.30,-.46,.10+z*.2));
+    const hold=HOLD[mode];let wl=_w,wq=_wq,fast=k;const free=this.mn>.35||pis&&w.spr>.5&&st==='idle';
+    if(w.grab>0)w.grab=Math.max(0,w.grab-dt*2.4);
+    if(w.grab>.02&&!held&&!lh){mode='reach';const k=Math.sin(w.grab*Math.PI);wl.set(-.10,-.30+.10*k,-.36-.34*k);wq.copy(SWING).slerp(LEDGE,k);pose='open'}else if(held){wl.set(...held.p);wq.copy(QX(held.q,held.u));mode=held.k;const hm=w.models[held.k];for(const c of['grenade','charge'])w.models[c].visible=c===held.k&&held.on;hm.position.copy(_c.copy(wl).add(_v.set(...(held.k==='charge'?[.075,-.045,0]:[.088,-.034,-.004])).applyQuaternion(wq))).sub(gun.position).applyQuaternion(_q.copy(gun.quaternion).invert());hm.quaternion.copy(_q).multiply(wq).multiply(HM)}
+    else{w.models.grenade.visible=w.models.charge.visible=false;if(free){if(this.mn>.35){mode='ledge';wl.set(-.15,-.13+.10*Math.sin((pl.mant?.t||1)*2.6),-.40);wq.copy(LEDGE);pose='open'}else{mode='swing';wl.set(-.20-cb*.02,-.24+sb*.02,-.30-cb*.10);wq.copy(SWING);pose='fist'}}else{wl.copy(at(lh||gl,hold[2]));wq.multiplyQuaternions(gq,hold[1])}}
+    if(wk>.02&&A.mode?.bomb){mode='work';pose=this.job(dt,wk,R,wl,wq)}else if(this.bm)this.bm.visible=false;
+    // zmiana celu: zapamiętana różnica gaśnie w ok. 0,15 s
+    if(mode!==this.mode){if(this.mode){this.op.copy(this.p).sub(wl);this.oq.copy(this.q).multiply(_q.copy(wq).invert());if(this.op.length()>.6)this.op.set(0,0,0)}this.mode=mode}const f=Math.exp(-dt*15);this.op.multiplyScalar(f);this.oq.slerp(I4,1-f);this.p.copy(wl).add(this.op);this.q.copy(this.oq).multiply(wq);
+    L.visible=true;L.pose(pose||hold?.[0]||'open',fast);L.set(this.p,this.q,_e.set(-.34,-.50,-.06+z*.2))}
+}
+// Podkładanie i rozbrajanie bomby. Układ kamery: x w prawo, y w górę, z do oczu. Układ bomby: klawiatura na wierzchu (y), dół klawiatury od strony gracza (z).
+const KEY=[[1,1],[3,0],[1,2],[2,1],[3,2],[1,0],[2,2],[3,1]],WIRE=[[.176,.245,-.055],[.182,.250,.040],[-.165,.30,-.075]],TIP=V(.100,-.034,0),TIPP=V(.142,-.040,0),TIPK=V(.098,-.076,.010);
+const TYP=QX([-.46,-.10,-.88],[-.16,.98,-.03]),CUT=QX([-.62,-.36,-.70],[.10,.86,-.50]),SID=QX([.42,.16,-.90],[-.86,-.36,-.36]),TOPL=QX([.52,-.34,-.78],[-.16,.88,-.44]);
+ViewAnim.prototype.job=function(dt,k,R,wl,wq){const w=this.w,W=this.W,v=W.v,def=W.k==='defuse';
+  if(!this.bm){const mk=g=>{const m=new THREE.Mesh(g,M.charm);m.frustumCulled=false;m.renderOrder=-10;return m},b=this.bm=mk(A.mode.bomb);this.lcd=new Lcd();const s=this.ls=new THREE.Mesh(new THREE.PlaneGeometry(.160,.050),w.scr.material.clone());s.material.uniforms={...w.scr.material.uniforms,t:{value:this.lcd.t}};s.frustumCulled=false;s.renderOrder=-9;s.position.set(-.03,.2452,-.05);s.rotation.x=-Math.PI/2;b.add(s);this.pa=mk(A.mode.plier);this.pb=mk(A.mode.plier);w.root.add(b,this.pa,this.pb)}
+  const b=this.bm,t=this.t,put=def?0:smooth(clamp((v-.86)/.13)),e=1-k;b.visible=true;b.scale.setScalar(def?.80:.74);b.position.set((def?-.035:-.02)+Math.sin(t*1.3)*.002,(def?-.335:-.265)-.45*e-.20*put+Math.sin(t*1.9)*.0025,(def?-.60:-.545)-.10*put);b.rotation.set((def?.74:.80)-.35*put,(def?.10:.06),0,'YXZ');
+  const at=(a,o)=>o.set(a[0],a[1],a[2]).multiplyScalar(b.scale.x).applyQuaternion(b.quaternion).add(b.position);
+  if(def){ // trzy przewody po kolei: dojście, zacisk, szarpnięcie
+    const n=Math.min(2,Math.floor(v*3)),f=v*3-n,q=keys(f,[[0,0],[.45,1],[.92,1],[1,.4]]),sh=keys(f,[[0,1],[.50,1],[.88,.15],[.93,0],[1,.8]]),a=at(WIRE[Math.max(0,n-1)],_w1),c=at(WIRE[n],_w2);a.lerp(c,q);a.x+=.035*(1-Math.abs(q*2-1))+Math.sin(t*23)*.0012*q;a.y+=.045*(1-q)+.012*Math.max(0,f-.93)*14;a.z+=.03*(1-q);
+    _wr.copy(CUT);const kit=!!W.kit,tp=_w3.copy(kit?TIPP:TIP).applyQuaternion(_wr);this.rp_=a.clone().sub(tp);this.rq_=(this.rq_||Q()).copy(_wr);this.rm=kit?'pinch':'pinch';this.pa.visible=this.pb.visible=kit;
+    if(kit){const o=.05+.26*sh,g=_w3.set(.118,-.036,0).applyQuaternion(_wr).add(this.rp_);for(const[m,s]of[[this.pa,1],[this.pb,-1]]){m.position.copy(g);m.quaternion.copy(_wr).multiply(_wt.setFromAxisAngle(X_,s>0?0:Math.PI)).multiply(_wt.setFromAxisAngle(Y_,o))}}
+    this.lcd.set(Math.max(0,Math.round((W.t||0)*100)));at([-.215,.17,.03],wl);wq.copy(TOPL);wl.add(_w3.set(-.055,.030,.050));if(k<.999)this.mixR(R,k);else R.set(this.rp_,this.rq_,_e.set(.34,-.50,.02));R.pose(this.rm,1-Math.exp(-dt*20));return'rest'}
+  this.pa.visible=this.pb.visible=false;const q=v*8,n=Math.floor(q)%8,f=q-Math.floor(q),dn=keys(f,[[0,1],[.22,.0],[.72,.0],[1,1]]),A_=KEY[n],B_=KEY[(n+1)%8],m=smooth(clamp((f-.15)/.6)),kx=lerp(A_[0],B_[0],m),kz=lerp(A_[1],B_[1],m),a=at([-.085+kx*.038,.250+.040*(1-dn),.015+kz*.030],_w1);
+  a.x+=.10*put;a.y+=.10*put;a.z+=.12*put;_wr.copy(TYP);this.rp_=a.clone().sub(_w3.copy(TIPK).applyQuaternion(_wr));this.rq_=(this.rq_||Q()).copy(_wr);this.lcd.set(n?+'738194'.slice(0,Math.min(6,n)):0);
+  if(k<.999)this.mixR(R,k);else R.set(this.rp_,this.rq_,_e.set(.34,-.50,.02));R.pose('pinch',1-Math.exp(-dt*20));at([-.215,.06,.03],wl);wq.copy(SID);wl.add(_w3.set(-.030,-.020,.080));return'cup'};
+// prawa dłoń płynnie puszcza chwyt broni i wraca do niego
+ViewAnim.prototype.mixR=function(R,k){R.set(_w2.copy(R.p).lerp(this.rp_,k),_wt.copy(R.r).slerp(this.rq_,k),_e.set(.34,-.50,.02))};
+const X_=V(1,0,0),Y_=V(0,1,0),_w1=V(),_w2=V(),_w3=V(),_wr=Q(),_wt=Q();
+const HM=Q().setFromAxisAngle(V(1,0,0),Math.PI/2),LEDGE=QX([.18,.12,-1],[0,1,.12]),SWING=QX([.25,.75,-.6],[-.9,.1,-.3]);
+const _v=V(),_c=V(),_e=V(),_w=V(),_q=Q(),_gq=Q(),_wq=Q();
