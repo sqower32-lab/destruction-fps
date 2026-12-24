@@ -1,7 +1,7 @@
 /* Battle Royale */
 #br{position:absolute;inset:0}#br>*,#brmap{position:absolute}#br b,#brinv b,#brinv h4{font-family:var(--d);font-weight:800}
 .bi{display:block;width:var(--z,38px);height:var(--z,38px);background:url(../assets/br/ikony.png) calc(var(--i)*-1*var(--z,38px)) calc(var(--j)*-1*var(--z,38px))/calc(8*var(--z,38px)) auto}
-.br #wal,.br #match,.br #streaks,.br #eq #eqc,.br #obj,.br #pts,.br #hint:not(.v),.br #act.warn{display:none}
+.br #wal,.br #match,.br #streaks,.br #obj,.br #pts,.br #hint:not(.v),.br #act.warn{display:none}
 #brz{right:var(--pr);top:calc(18px + var(--sat));display:flex;align-items:baseline;gap:6px;background:var(--pan);clip-path:var(--cut);padding:6px 16px 7px;line-height:1}#brz b{font-size:34px}#brz small{font-size:16px;color:var(--mute);margin-right:8px}#brz small:last-child{margin:0}#brk{color:var(--tape)}
 .br #feed{top:calc(76px + var(--sat))}
 #brs{color:var(--paper);left:50%;top:calc(52px + var(--sat));transform:translateX(-50%);text-align:center;line-height:1.15;white-space:nowrap}#brs b{display:block;color:var(--paper);font-size:26px;line-height:1}#brs span{font-size:16px;font-weight:700;color:var(--paper);opacity:.9}#brs.mv b{color:#b9a8ff}#brs.out b,#brs.out span{color:#ff8a78}
