@@ -41,7 +41,7 @@ export class Nav{
   // a lekko zawyżona odległość do celu prowadzi szukanie prosto: na mapie 20 na 20 trasa kosztuje ułamek milisekundy zamiast kilkudziesięciu
   // kara liczona raz na kwadrat 2 na 2 komórki, bo każda to promień przez mapę
   path(a,b,cost,maxN=cost?5000:N>16000?15000:9000){
-    const s=this.cell(a),e=this.cell(b);if(s<0||e<0)return null;if(s===e)return[this.pos(e)];const run=++this.run,g=this.g,fr=this.from,st=this.stamp,cl=this.cl,H=this.hq,F=this.hf,cs=this.cs,cv=this.cv,h=this.h,S=this.st,P=this.pb,R=this.pr;
+    const s=this.cell(a),e=this.cell(b);if(s<0||e<0)return null;if(s===e)return[this.pos(e)];if(this.shut(e,s))return null;const run=++this.run,g=this.g,fr=this.from,st=this.stamp,cl=this.cl,H=this.hq,F=this.hf,cs=this.cs,cv=this.cv,h=this.h,S=this.st,P=this.pb,R=this.pr;
     const ei=e%N,ex=ei%NX,ez=ei/NX|0,eh=h[e],CAP=H.length-9,ok=q=>h[q]===h[q]&&!(S[q]|P[q]|R[q]),hz=(q,x,z)=>{const dx=Math.abs(x-ex),dz=Math.abs(z-ez);return((dx>dz?dx+.414*dz:dz+.414*dx)+Math.abs(h[q]-eh)*2.2)};
     let n=0,sz=1;{const i=s%N;H[0]=s;F[0]=hz(s,i%NX,i/NX|0)}g[s]=0;st[s]=run;fr[s]=-1;let best=s,bh=F[0];
     while(sz>0&&n<maxN){
@@ -52,6 +52,9 @@ export class Nav{
           if(d>3){const l0=l*N,A=X+z*NX,C=x+Z*NX;if(!ok(A+l0)&&!ok(A+L)||!ok(C+l0)&&!ok(C+L))continue}
           let w=1;if(cost){const u=(X>>1)+(Z>>1)*NX+L;if(cs[u]!==run){cs[u]=run;cv[u]=cost(m)}w=cv[u]}const v=gq+(d>3?1.414:1)*w;if(st[m]!==run||v<g[m]){st[m]=run;g[m]=v;fr[m]=q;if(sz<CAP){const f=v+hz(m,X,Z)*1.18;let i=sz++;while(i){const p=i-1>>1;if(F[p]<=f)break;H[i]=H[p];F[i]=F[p];i=p}H[i]=m;F[i]=f}}}}}
     if(best!==e&&bh>5)return null;const o=[];for(let q=best;q>=0;q=fr[q])o.push(q);o.reverse();return this.smooth(o)}
+  // cel w zamkniętym miejscu: krótkie rozlanie od celu kończy się, zanim wyjdzie na zewnątrz, więc nie ma po co przeszukiwać całej mapy
+  shut(q,s,max=420){const nd=this.nd,run=++this.nr,h=this.h,Q=this.sq||=new Int32Array(1024);let n=1;Q[0]=q;nd[q]=run;for(let u=0;u<n;u++){const c=Q[u];if(c===s)return false;const i=c%N,x=i%NX,z=i/NX|0,l=c>=N?1:0,hq=h[c];
+      for(let d=0;d<4;d++){const X=x+DX[d],Z=z+DZ[d];if(X<0||Z<0||X>=NX||Z>=NZ)continue;for(let k=0;k<2;k++){const m=X+Z*NX+(k?1-l:l)*N;if(nd[m]===run||!this.ok(m)||Math.abs(h[m]-hq)>.48)continue;nd[m]=run;if(n>=max)return false;Q[n++]=m}}}return true}
   line(a,b){const x0=this.X(a),z0=this.Z(a),x1=this.X(b),z1=this.Z(b),l=Math.hypot(x1-x0,z1-z0),n=Math.ceil(l*4);let L=a/N|0,h=this.h[a];for(let i=1;i<=n;i++){const x=x0+(x1-x0)*i/n,z=z0+(z1-z0)*i/n;let q=this.id(x,z,L);if(!this.ok(q)||Math.abs(this.h[q]-h)>.5){q=this.id(x,z,1-L);if(!this.ok(q)||Math.abs(this.h[q]-h)>.5)return false;L=1-L}h=this.h[q]}return Math.abs(h-this.h[b])<.5}
   smooth(c){const o=[c[0]];let i=0;while(i<c.length-1){let j=Math.min(c.length-1,i+26);while(j>i+1&&!(this.line(c[i],c[j])&&Math.abs(this.h[c[j]]-this.h[c[i]])<.05))j--;o.push(c[j]);i=j}return o.map(q=>this.pos(q))}
   // szybka wysokość podłogi pod punktem (dla okruchów)

@@ -98,5 +98,5 @@ export class ColCells{
   edge(o,d){let t=0;for(;t<400;t+=6)if(!this.live(o.x+d.x*t,o.z+d.z*t))return Math.max(0,t-6);return 400}
   // now = od razu, bez budżetu (start meczu i lądowanie)
   update(p,now){if(p.distanceToSquared(this.p)>16||now){this.p.copy(p);this.q=[];for(let k=0;k<this.nz;k++)for(let i=0;i<this.nx;i++){const x=this.B.x0+(i+.5)*this.S,z=this.B.z0+(k+.5)*this.S,d=Math.max(Math.abs(x-p.x),Math.abs(z-p.z))-this.S/2,q=i+k*this.nx,want=d<this.R?1:d<this.R+10?this.on[q]:0;if(want!==this.on[q])this.q.push([want?d:900-d,q,want])}this.q.sort((a,b)=>b[0]-a[0])}
-    let n=now?1e9:260;while(this.q.length&&n>0){const[,q,want]=this.q.pop();this.on[q]=want;for(const k of this.c[q]){if(k.isValid()&&k.isEnabled()!==!!want)k.setEnabled(!!want);n--}}}
+    let n=now?1e9:260;if(this.q.length)this.w.qd=1;while(this.q.length&&n>0){const[,q,want]=this.q.pop();this.on[q]=want;for(const k of this.c[q]){if(k.isValid()&&k.isEnabled()!==!!want)k.setEnabled(!!want);n--}}}
 }

@@ -23,6 +23,8 @@ float sunSoft(vec3 p,vec3 n){float nl=dot(n,uSun);vec3 q=p+n*(.035+.06*(1.-clamp
  return shEdge((texture(uSh,vec3(c.xy+d,c.z))+texture(uSh,vec3(c.xy-d*.75,c.z))+texture(uSh,vec3(c.xy+e*.5,c.z))+texture(uSh,vec3(c.xy-e*.28,c.z)))*.25,c.xy,q);}
 `;
 export {COMMON};
+// światło wystrzałów i wybuchów przez większość czasu nie świeci: wtedy żaden piksel go nie liczy
+{const C=THREE.ShaderChunk,k='lights_fragment_begin',a='RE_Direct( directLight',s=C[k];if(s.includes(a))C[k]=s.replace(a,'if(directLight.visible)'+a)}
 const VPARS=`varying vec3 vWP;\n`, VMAIN=`
 {vec4 wp_=vec4(transformed,1.);
 #ifdef USE_BATCHING
@@ -98,22 +100,30 @@ export function initMaterials(){
   M.vm={};M.gun={};M.show={};M.paint={};for(const w of['rifle','shotgun','smg','pistol','launcher','bazooka','lmg','sniper','dmr','revolver','coil','att','turret','grenade','charge','arms']){const u=M.paint[w]=skinU(),o={uniforms:{...u,uTime:U.uTime,uEx:U.uEx},fpars:SKP,fn:SKF};M.vm[w]=chr(w,'vm',{},{...o,vpars:SKV+'uniform float uVM;\n',pv:VMAIN+VM,vmain:SKM});M.show[w]=chr(w,'show',{},{...o,vpars:SKV,vmain:SKM});M.gun[w]=chr(w,'chr')}
   // breloczki i moduł licznika wiszą na broni, więc liczą się tak jak ona
   M.charm=tint2(worldMat({},'charm',{vpars:'uniform float uVM;\n',pv:VMAIN+VM,fn:'roughnessFactor=clamp(roughnessFactor*.62,.10,1.);metalnessFactor*=.92;'}));
-  M.glass=patch(new THREE.MeshStandardMaterial({color:0x6f8f8a,roughness:.12,metalness:.0,transparent:true,opacity:.30,side:THREE.DoubleSide,depthWrite:false}),{key:'glass',vpars:'varying vec2 vG;\n',vmain:'vG=vWP.xy+vWP.zy;',fpars:'varying vec2 vG;\n',end:'{float d_=sin(vG.x*3.1+sin(vG.y*2.3)*1.7)*sin(vG.y*4.7+vG.x)*.5+.5;diffuseColor.a=mix(.16,.42,d_*d_)+pow(1.-abs(dot(normalize(vViewPosition),normal)),3.)*.35;outgoingLight+=diffuseColor.rgb*.02;}'});
+  M.glass=patch(new THREE.MeshStandardMaterial({color:0x6f8f8a,roughness:.12,metalness:.0,transparent:true,opacity:.30,side:THREE.DoubleSide,depthWrite:false,forceSinglePass:true}),{key:'glass',vpars:'varying vec2 vG;\n',vmain:'vG=vWP.xy+vWP.zy;',fpars:'varying vec2 vG;\n',end:'{float d_=sin(vG.x*3.1+sin(vG.y*2.3)*1.7)*sin(vG.y*4.7+vG.x)*.5+.5;diffuseColor.a=mix(.16,.42,d_*d_)+pow(1.-abs(dot(normalize(vViewPosition),normal)),3.)*.35;outgoingLight+=diffuseColor.rgb*.02;}'});
   M.depth=new THREE.MeshBasicMaterial({colorWrite:false,side:THREE.DoubleSide});
 }
+// Jeden materiał na zwykłych bryłach, instancjach i postaciach kazałby three co klatkę wybierać program od nowa (dziesiątki KB śmieci i czas procesora).
+// Każdy rodzaj obiektu dostaje więc własny wariant materiału: te same ustawienia, osobny program.
+let VID=1e6;const kind=(m,o,g)=>{const a=g.attributes,c=a.color;return(o.isInstancedMesh?o.instanceColor?3:1:o.isSkinnedMesh?4:o.isBatchedMesh?8:0)+(m.vertexColors===true&&c&&c.itemSize===4?16:0)+(a.tangent&&m.normalMap?32:0)};
+const variant=(m,k)=>{if(m.vk_===undefined){m.vk_=k;m.vs_=null}if(m.vk_===k)return m;const L=m.vs_||(m.vs_=[]);let v=L[k];if(!v){v=L[k]=Object.create(m);Object.defineProperty(v,'id',{value:VID++});v._listeners=undefined;m.addEventListener('dispose',()=>{for(const x of m.vs_||[])x?.dispose();m.vs_=null})}return v};
+// Spis wszystkiego, co trafiło do pamięci karty. Przy budowaniu mapy od nowa idzie do zwolnienia, a to, co nadal potrzebne, three wysyła ponownie samo;
+// bez tego po każdym meczu zostawało kilkadziesiąt siatek i tekstur po starym świecie
+const LIVE=new Set();for(const[C,ok]of[[THREE.BufferGeometry],[THREE.InstancedMesh],[THREE.Texture,t=>t.isCanvasTexture]]){const P=C.prototype,a=P.addEventListener,d=P.dispose;P.addEventListener=function(k,f){if(k==='dispose'&&(!ok||ok(this)))LIVE.add(this);return a.call(this,k,f)};P.dispose=function(){LIVE.delete(this);return d.call(this)}}
+export const sweepGPU=()=>{const l=[...LIVE];LIVE.clear();for(const x of l)x.dispose()};
 const _v1=new THREE.Vector3(),_v2=new THREE.Vector3(),_v3=new THREE.Vector3();
 const FS=`varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}`;
 const pass=(f,u)=>new THREE.ShaderMaterial({vertexShader:FS,fragmentShader:'varying vec2 vUv;\n'+f,uniforms:u,depthTest:false,depthWrite:false});
 export class Renderer{
   constructor(canvas,q){
-    this.r=new THREE.WebGLRenderer({canvas,antialias:false,powerPreference:'high-performance',stencil:false,depth:true});this.r.toneMapping=THREE.NoToneMapping;this.r.outputColorSpace=THREE.LinearSRGBColorSpace;this.r.autoClear=true;this.r.info.autoReset=false;this.r.debug.checkShaderErrors=!!window.__SHDBG;
+    this.r=new THREE.WebGLRenderer({canvas,antialias:false,powerPreference:'high-performance',stencil:false,depth:true});this.r.toneMapping=THREE.NoToneMapping;this.r.outputColorSpace=THREE.LinearSRGBColorSpace;this.r.autoClear=true;this.r.info.autoReset=false;this.r.debug.checkShaderErrors=!!window.__SHDBG;{const r=this.r,f=r.renderBufferDirect;r.renderBufferDirect=(c,s,g,m,o,h)=>f(c,s,g,m.isShaderMaterial?m:variant(m,kind(m,o,g)),o,h)}
     this.scene=new THREE.Scene();this.scene.matrixWorldAutoUpdate=false;this.cam=new THREE.PerspectiveCamera(72,1,.05,220);this.cam.layers.enable(1);this.cam.layers.enable(2);this.scene.add(this.cam);
     this.q=QUALITY[q];this.dyn=1;this.fxs={mb:1,dof:1};this.focus=0;this.focusD=8;this.hurt=0;this.flash=0;this.prevVP=new THREE.Matrix4();this.curVP=new THREE.Matrix4();this.fr=0;this.shDirty=true;this.ft=16;
     this.tri=new THREE.Mesh(new THREE.BufferGeometry().setAttribute('position',new THREE.BufferAttribute(new Float32Array([-1,-1,0,3,-1,0,-1,3,0]),3)).setAttribute('uv',new THREE.BufferAttribute(new Float32Array([0,0,2,0,0,2]),2)));this.tri.frustumCulled=false;this.fs=new THREE.Scene();this.fs.add(this.tri);this.oc=new THREE.OrthographicCamera(-1,1,1,-1,0,1);
     // słońce: jedna mapa cieni obejmująca cały teren. Nieruchome bryły mają własną kopię mapy, rysowaną tylko po zmianach,
     // a co klatkę dochodzą do niej same ruchome. Warstwy: 0 tylko widok, 1 widok i cień stały, 3 cień stały, 2 widok i cień ruchomy, 4 cień ruchomy, 5 nic
     this.sun=new THREE.OrthographicCamera(-43,43,27,-31,1,130);
-    this.lights=[0,1].map(()=>{const l=new THREE.PointLight(0xffb066,0,14,1.8);l.position.set(0,-50,0);this.scene.add(l);return l});
+    this.lights=[0,1].map(()=>{const l=new THREE.PointLight(0xffb066,0,14,1.8);l.position.set(0,-50,0);l.layers.enableAll();this.scene.add(l);return l});   // widoczne też dla kamery cieni: inaczej liczba świateł skacze i three co klatkę wybiera programy od nowa
     const sk=new THREE.Mesh(new THREE.SphereGeometry(200,24,16),new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,uniforms:{uSun:U.uSun,uTime:U.uTime,kH:SKYU.kH,kZ:SKYU.kZ,kG:SKYU.kG,kC:SKYU.kC,kD:SKYU.kD,kS:SKYU.kS,kP:SKYU.kP,kE:SKYU.kE,kR:SKYU.kR},vertexShader:`varying vec3 d;void main(){d=position;vec4 p=projectionMatrix*mat4(mat3(viewMatrix))*vec4(position,1.);gl_Position=p.xyww;}`,fragmentShader:`varying vec3 d;uniform vec3 uSun,kH,kZ,kG,kC,kD,kS;uniform vec4 kP,kE;uniform float uTime,kR;
       float h(vec2 p){return fract(sin(dot(p,vec2(41.3,289.1)))*43758.5);}float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}float fb(vec2 p){float a=.5,s=0.;for(int i=0;i<5;i++){s+=a*n(p);p=p*2.03+7.;a*=.5;}return s;}
       vec3 earth(vec3 v,vec3 c){float ca=dot(v,kE.xyz);vec3 q=(v-kE.xyz*ca)/kE.w;float r=length(q);if(ca<0.||r>1.6)return c;c+=vec3(.10,.26,.70)*exp(-max(0.,r-1.)*13.)*step(1.,r)*max(dot(q,uSun)+.35,0.);float z=sqrt(max(0.,1.-r*r));vec3 n_=normalize(q-kE.xyz*z);float l=max(dot(n_,uSun),0.);vec3 m=n_*1.7+vec3(3.,5.,1.);float a=fb(m.xy*1.25+m.z*.8),cl=smoothstep(.50,.74,fb(vec2(m.x*1.6+m.z,m.y*3.4)+uTime*.0015));vec3 e=mix(vec3(.012,.060,.20),mix(vec3(.07,.15,.05),vec3(.34,.26,.13),smoothstep(.50,.62,fb(m.zy*3.))),smoothstep(.50,.55,a));e=mix(e,vec3(.80),smoothstep(.80,.92,abs(n_.y)));e=mix(e,vec3(.92),cl*.88);e=e*(l*2.6+.004)+vec3(.16,.42,1.1)*pow(1.-z,2.6)*l*1.5;return mix(c,e,smoothstep(1.,.985,r));}
@@ -220,6 +230,15 @@ export class Renderer{
     // przy którym karta ostatnio nie nadążała. Po każdej nieudanej próbie następna czeka dwa razy dłużej.
     this.tt=(this.tt||0)+dt;if(this.calm)this.calmT=this.tt;const rest=this.tt-(this.calmT??-9)>2.5;
     if(!on)return;this.at=(this.at||0)+dt;if(this.at<1)return;this.at=0;const o=this.dyn,slow=this.ft>21,cpu=this.cpu>this.ft*.62;if(slow){if(!cpu||this.ft>40){if(this.tt-(this.upT??-99)<20)this.wait=Math.min(300,(this.wait||30)*2);this.cap=this.dyn-.05;this.capT=this.tt+(this.wait||30)}if(cpu&&(this.eco||0)<2)this.eco=(this.eco||0)+1;else if(!cpu||this.ft>40)this.dyn=clamp(this.dyn-(this.ft>33?.2:.1),.5,1);this.up=0}else if(rest&&this.ft<17.8&&(this.up=(this.up||0)+1)>4){if(this.dyn<1&&(this.dyn+.1<=(this.cap??1)+1e-6||this.tt>(this.capT||0))){this.dyn=clamp(this.dyn+.1,.5,1);this.upT=this.tt;this.up=0}else if(this.eco&&this.up>10){this.eco--;this.up=0}}if(o!==this.dyn)this.size()}
+  // wszystkie programy pod ekranem ładowania: scena, cienie każdego rodzaju brył i przebiegi obrazu; potem jedna klatka ściśnięta do kilku pikseli, żeby sterownik miał też gotowe tekstury i bufory
+  async warm(ex=[]){const r=this.r,s=this.scene,c=this.cam,X=new THREE.Group(),Y=new THREE.Group(),g=new THREE.BufferGeometry().setAttribute('position',new THREE.BufferAttribute(new Float32Array(9),3)),
+      h=g.clone().setAttribute('color',new THREE.BufferAttribute(new Float32Array(12),4)),add=(m,k)=>{const n=k&15,G=k&16?h:g,o=n===4?new THREE.SkinnedMesh(G,m):n?new THREE.InstancedMesh(G,m,1):new THREE.Mesh(G,m);if(n===3)o.setColorAt(0,new THREE.Color());X.add(o)};
+    for(const k of[0,1,3,4])add(variant(M.depth,k),k);if(M.zdepth){add(M.zdepth,1);add(M.zom,1)}const vh=this.vh_||=vehMat();for(const[m,...L]of[[M.world,0,1,16],[M.chunk,3,17],[vh,0,16],...ex])for(const k of L)add(variant(m,k),k);for(const m of[this.mAO,this.mBl,this.mDn,this.mUp,this.mCo,this.mTa,this.mFx])if(m)Y.add(new THREE.Mesh(this.tri.geometry,m));
+    r.setRenderTarget(this.main);const par=r.getContext().getExtension('KHR_parallel_shader_compile'),go=(a,t)=>par?r.compileAsync(a,c,t):r.compile(a,c,t);
+    await Promise.race([Promise.all([go(s,null),go(X,s),go(Y,this.fs)]),new Promise(f=>setTimeout(f,9000))]);
+    const V=[],t=this.main,sh=this.shS,vp=[t.viewport.clone(),sh.viewport.clone()],om=s.overrideMaterial,lm=c.layers.mask,sm=this.sun.layers.mask;s.traverse(o=>{if(!o.isLight&&(!o.visible||o.frustumCulled)){V.push(o,o.visible,o.frustumCulled);o.visible=true;o.frustumCulled=false}});
+    try{for(const q of[this.shS,this.shRT]){r.setRenderTarget(q);r.clear()}c.layers.mask=-1;s.updateMatrixWorld();t.viewport.set(0,0,4,4);sh.viewport.set(0,0,4,4);r.setRenderTarget(t);r.render(s,c);s.overrideMaterial=M.depth;this.sun.layers.mask=30;r.setRenderTarget(sh);r.render(s,this.sun)}
+    finally{t.viewport.copy(vp[0]);sh.viewport.copy(vp[1]);this.shDirty=true;s.overrideMaterial=om;c.layers.mask=lm;this.sun.layers.mask=sm;for(let i=0;i<V.length;i+=3){V[i].visible=V[i+1];V[i].frustumCulled=V[i+2]}r.setRenderTarget(null);X.traverse(o=>o.dispose?.());g.dispose();h.dispose()}}
   q2(m,t){this.tri.material=m;this.r.setRenderTarget(t);this.r.render(this.fs,this.oc)}
   // all = przerysuj też nieruchome bryły; potem kopia głębi i na nią ruchome
   shadow(all){const s=this.scene,r=this.r,p=r.properties,gl=r.getContext(),S=this.q.shadow,o=s.overrideMaterial;s.overrideMaterial=M.depth;

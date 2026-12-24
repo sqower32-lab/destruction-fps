@@ -46,7 +46,7 @@ const COL=[[.30,.85,2],[2,.42,.26],[1.4,1.5,1.5]],CSS=['al','en','neu'];
 // modele z przemalowanym kolorem wierzchołków: 127 = kolor bez zmian
 const TINT={};
 function tinted(n,k,c){const id=n+k;if(TINT[id])return TINT[id];const g=A.mode[n].clone(),a=g.attributes.color.array,o=new Uint8Array(a.length);for(let i=0;i<a.length;i+=4){for(let j=0;j<3;j++)o[i+j]=Math.min(255,a[i+j]*c[j]);o[i+3]=a[i+3]}g.setAttribute('color',new THREE.BufferAttribute(o,4,true));return TINT[id]=g}
-const glow=(c,o=1)=>new THREE.MeshBasicMaterial({color:new THREE.Color(...c),transparent:true,opacity:o,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide});
+const glow=(c,o=1)=>new THREE.MeshBasicMaterial({color:new THREE.Color(...c),transparent:true,opacity:o,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide,forceSinglePass:true});
 
 export class Mode{
   constructor(a){this.a=a;this.g=a.g;this.w=a.g.w;this.ms=[];this.mk=[];modeLoad();$('zm').innerHTML='';$('zm').hidden=false;$('pts').hidden=true;$('cap').hidden=true;document.body.classList.add('md')}

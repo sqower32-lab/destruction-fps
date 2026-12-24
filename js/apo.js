@@ -39,7 +39,7 @@ export class Apo{
     this.sky0={};for(const k of['kH','kZ','kC','kD','kS','kF','kG'])this.sky0[k]=SKYU[k].value.clone();this.sun0=U.uSunC.value.clone();this.sk_=0;
     this.map=new MiniMap(g);this.ui=new ZUI(this);this.quest=this.D.q?new Quest(this,this.D.q):null;this.exit=new Exit(this);$('match').hidden=true;$('mini').hidden=false;$('streaks').hidden=true;document.body.classList.add('arena','zom');g.ui.obj([]);
     if(this.S.gn)g.pw?.cut(1e9,'','',1);g.tor?.on===false&&g.pw&&g.tor.toggle();this.mt=0;for(const b of this.bots)b.t=.1;this.H.models=this.D.models||this.H.models;
-    this.fires=(this.D.fires||[]).map(q=>V(q[0],q[1],q[2]));for(const q of this.fires)w.addProp?.('barrel',q.x,q.y,q.z,rnd(6),{fixed:1});
+    this.fires=(this.D.fires||[]).map(q=>V(q[0],q[1],q[2]));for(const q of this.fires)w.addProp?.('barrel',q.x,q.y,q.z,rnd(6),{fixed:1});if(this.fires.length)w.lateProps('barrel');
     g.ui.banner(w.map.t,this.solo?'Przetrwaj jak najdłużej. Pierwsza fala za chwilę':`${ZSQ[sq]}. Trzymajcie się razem`)}
   // miejsca startowe obok siebie
   first(i){const w=this.w,n=w.nav,s=w.map.spawn,c=n.cell(V(s.x,s.y,s.z));if(!i||c<0)return s;const L=n.near(c,5,120).map(q=>n.pos(q)).filter(q=>Math.abs(q.y-s.y)<.5&&!w.ray(V(s.x,s.y+1,s.z),q.clone().setY(q.y+1).sub(V(s.x,s.y+1,s.z)).normalize(),Math.hypot(q.x-s.x,q.z-s.z))),o=[V(s.x,s.y,s.z)];for(const q of L){if(o.length>i)break;if(o.every(p=>p.distanceTo(q)>1.3))o.push(q)}return o[i]||s}

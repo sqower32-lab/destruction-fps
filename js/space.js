@@ -23,7 +23,7 @@ export class Space{
       // światło pozycyjne
       if((s.b-=dt)<=0&&this.w.fx){s.b=1.5;this.w.fx.add(s.m.position.clone().add(this.grp.position),V(),{ty:4,life:.22,s0:2.4,c:[9,.8,.5],drag:0,sp:0})}}}
   // --- meteoryty ---
-  ring(r){const m=new THREE.Mesh(this.rg||=new THREE.RingGeometry(.93,1,56).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:new THREE.Color(9,2.6,.6),transparent:true,opacity:.0,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));m.scale.setScalar(r);m.renderOrder=20;this.w.scene.add(m);return m}
+  ring(r){const m=new THREE.Mesh(this.rg||=new THREE.RingGeometry(.93,1,56).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:new THREE.Color(9,2.6,.6),transparent:true,opacity:.0,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide,forceSinglePass:true}));m.scale.setScalar(r);m.renderOrder=20;this.w.scene.add(m);return m}
   // miejsce: przeważnie okolica walki, czasem środek budynku; nigdy dokładnie w gracza
   spot(){const g=this.g,w=this.w,n=w.nav,F=w.struct.floors.filter(f=>f.o[1]>5&&f.alive>.6);if(F.length&&Math.random()<.4){const f=F[Math.random()*F.length|0];return V(rnd(f.x0+1,f.x1-1),0,rnd(f.z0+1,f.z1-1))}
     const L=g.ai.list.filter(e=>e.alive).map(e=>e.p);if(g.pl.alive){L.push(g.pl.p,g.pl.p)}for(let i=0;i<14&&L.length;i++){const p=L[Math.random()*L.length|0],a=rnd(6.283),r=rnd(5,17),c=n.cell(V(p.x+Math.cos(a)*r,0,p.z+Math.sin(a)*r));if(c<0)continue;const q=n.pos(c);if(!g.pl.alive||Math.hypot(q.x-g.pl.p.x,q.z-g.pl.p.z)>4.5)return V(q.x,0,q.z)}return null}

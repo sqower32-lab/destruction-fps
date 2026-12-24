@@ -4,4 +4,4 @@ const T=s=>{const k=s.replace(/\s+/g,' ').trim(),e=D[k];return e===undefined?s:s
 const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);for(let n;n=w.nextNode();)if(n.data.trim()&&n.parentNode.nodeName!=='SCRIPT'){const e=T(n.data);if(e!==n.data)n.data=e}
 for(const e of document.querySelectorAll('[aria-label],[placeholder],[title]'))for(const a of['aria-label','placeholder','title'])if(e.hasAttribute(a))e.setAttribute(a,T(e.getAttribute(a)));
 document.documentElement.classList.remove('trw');
-import('./main.js').catch(e=>window.fail(e));
+import('./main.js'+(window.VER?.en||'')).catch(e=>window.fail(e));

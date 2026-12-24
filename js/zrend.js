@@ -52,7 +52,7 @@ export class ZRend{
       _e.set(z.rx||0,z.yaw,z.rz||0,'YXZ');_q.setFromEuler(_e);_s.setScalar(s);_m.compose(_b.center.set(z.p.x,z.p.y+z.up,z.p.z),_q,_s);if(v){const h=d<(B.b?LB:L1);(h?B.hi:B.lo).put(z,_m);tr+=h?Z.T[z.model].hi.t:Z.T[z.model].lo.t}if(o){B.sh.put(z,_m);sh++}}
     for(const t in this.B){const B=this.B[t];B.hi.end();B.lo.end();B.sh.end()}this.tr=tr;this.sh=sh}
   shadow(sun){if(!this.sh)return;const s=this.sc,o=s.overrideMaterial;s.overrideMaterial=M.zdepth;sun.layers.mask=1<<SHL;this.r.r.render(s,sun);s.overrideMaterial=o}
-  // jedna sztuka każdego rodzaju na chwilę przed kamerą, żeby shadery skompilowały się pod ekranem ładowania
-  warm(ts){for(const t of ts){const B=this.get(t);for(const b of[B.hi,B.sh]){b.m.count=1;b.m.visible=true;b.m.instanceMatrix.array.set(_m.makeTranslation(0,-60,0).elements)}}}
+  // jedna sztuka każdego rodzaju głęboko pod mapą, żeby geometria i shadery trafiły do karty pod ekranem ładowania
+  warm(ts=Z.types){for(const t of ts){const B=this.get(t);for(const b of[B.hi,B.lo,B.sh]){b.m.count=1;b.m.visible=true;b.m.instanceMatrix.array.set(_m.makeTranslation(0,-60,0).elements)}}}
   end(){for(const t in this.B)for(const k of['hi','lo','sh'])this.B[t][k].free();this.B={};this.r.zsh=null;this.sh=0}
 }
