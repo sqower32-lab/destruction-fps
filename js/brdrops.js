@@ -45,7 +45,7 @@ export class Drops{
     // jazda
     for(const v of K.cars){if(!live(v))continue;const dr=v.crew[0],d=D2(v.p,p);if((K.st!=='drive'||K.solo)&&v===J){v.path=null;v.thr=0;v.hb=true}if(!dr){v.path=null;if(v.vir)C.real(v,v.vf);continue}
       if(v.path&&v.pi>v.path.length-5&&K.st!=='end'){const q=v.path.at(-1).q;let nx=K.next?.get(q);if(!nx){nx=this.leg(K,q);(K.next=K.next||new Map()).set(q,nx)}if(nx)v.path=v.path.slice(Math.max(0,v.pi-1)).concat(nx.slice(1)),v.pi=Math.min(1,v.pi)}
-      if(v.vir&&d<60&&!dr.ghost)C.real(v,v.vf);else if(!v.vir&&d>74&&v.path&&!v.off){C.virt(v);v.yv=v.yaw}
+      if(v.vir&&d<60&&!dr.ghost)C.real(v,v.vf);else if(!v.vir&&d>74&&v.path&&!v.eoff){C.virt(v);v.yv=v.yaw}
       if(v.vir&&v.path){let sp=v.cruise;if(K.st==='drive'&&!K.solo){const g=D2(J.p,T.p);if(v===T)sp*=clamp((g-7)/7,0,1.25);else if(g>24)sp*=.6}v.fs=damp(v.fs||0,sp,1,dt);C.slide(v,dt,v.fs)}else if(!v.vir&&K.st==='drive'&&!K.solo&&v===J)v.cruise=D2(J.p,T.p)>24?6:10.5;v.fuel=100}
     if(K.st==='fight'){K.ft+=dt;const stop=Math.abs(T.vf)<1.2;K.sl=stop?(K.sl||0)+dt:0;
       // ochrona wyskakuje z jeepa, a kierowca ciężarówki próbuje uciec

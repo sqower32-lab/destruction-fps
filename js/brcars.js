@@ -81,8 +81,8 @@ export class Cars{
       // obraz: pełny model, uproszczony albo nic
       const full=d<(v.lodN?52:46)||v===pl.veh,vis=d<340||full;if(full!==v.lodN){v.lodN=full;v.nr.visible=full;v.fm.visible=!full}if(v.root.visible!==vis)v.root.visible=vis;for(const m of v.men)if(m)m.root.visible=full&&!(pl.veh===v&&m===this.vh.me&&v.hood>.6);
       if(v.dead)continue;
-      if(!v.drv){v.off=0;if(v.vir)this.real(v);continue}
-      const th=Math.abs(v.thr);if(!v.vir&&(v.inT>0&&v.inI===0||v.fuel<=0||v.wet>1.2)){v.off=1}else v.off=0;
+      if(!v.drv){v.eoff=0;if(v.vir)this.real(v);continue}
+      const th=Math.abs(v.thr);if(!v.vir&&(v.inT>0&&v.inI===0||v.fuel<=0||v.wet>1.2)){v.eoff=1}else v.eoff=0;
       if(!v.vir||(i+this.fr)%20===0){const k=v.vir?dt*20:dt;v.fuel=Math.max(0,v.fuel-(.045+.30*th*(v.vir?.6:1)+.05*Math.abs(v.vf)/v.d.vmax)*v.d.fc*k)}
       if(v.fuel<=0&&!v.dry){v.dry=1;if(v.drv==='player'){g.ui.toast('Skończyło się paliwo');g.audio.ignite?.(v.p)}}else if(v.fuel>0)v.dry=0;if(v.drv==='player'&&v.fuel<15&&!v.lowT){v.lowT=1;g.ui.toast('Mało paliwa. Stacje są na mapie jako żółte punkty')}else if(v.fuel>25)v.lowT=0;
       if(v.vir)continue;
