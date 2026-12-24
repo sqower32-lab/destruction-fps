@@ -11,13 +11,13 @@ export const FITS={
   las:{t:'Leśny',c:null,sw:['#3d4630','#7a7552','#6b4f38']},
   pustynia:{t:'Pustynny',c:['#4a3a26','#c9a873','#8c5f38'],lvl:3},
   noc:{t:'Nocny',c:['#0b0f18','#2c3a55','#141a28'],lvl:6},
-  miasto:{t:'Miejski',c:['#2a2d30','#c4c8ca','#6d7478'],lvl:9},
+  miasto:{t:'Miejski',sw:['#2a2d30','#8d9396','#55595c'],c:['#141617','#4c5051','#2c3032'],lvl:9},
   ratownik:{t:'Ratownik',c:['#3a1c08','#f07a1e','#20242a'],lvl:12,bad:'medyk'},
   lawenda:{t:'Lawendowy',c:['#2a1a44','#a586d8','#5a3a86'],lvl:16},
   morski:{t:'Morski',c:['#06302f','#3db7a4','#0f5a5c'],lvl:20},
   karmin:{t:'Karminowy',c:['#2c0508','#c22a30','#5c0f16'],bad:'setka'},
   mistrz:{t:'Mistrz wyspy',c:['#17130a','#e0b13a','#5a4212'],bad:'mistrz'},
-  zima:{t:'Zimowy',c:['#7d8b96','#f2f6f8','#b4c4cf'],sea:0},
+  zima:{t:'Zimowy',sw:['#4b575f','#aab6bd','#77868f'],c:['#23292d','#646c70','#3d464b'],sea:0},
   wiosna:{t:'Wiosenny',c:['#2f4a1e','#a9cf5c','#d98fb0'],sea:1},
   lato:{t:'Letni',c:['#7a2c3a','#ffb35c','#e0564a'],sea:2},
   jesien:{t:'Jesienny',c:['#3c1f0e','#c8742a','#7c3512'],sea:3}
@@ -68,7 +68,7 @@ export class Career{
     for(const k of v.b)if(!B0.includes(k))got.push([ic(BADGE[k][0]),'Odznaczenie: '+BADGE[k][1],BADGE[k][2]]);for(const k in FITS)if(!had.includes(k)&&this.has(k)&&!FITS[k].c===false&&!got.some(q=>q[2]==='Strój: '+FITS[k].t))got.push([this.sw(k),'Nowy strój',FITS[k].t]);g.save();return{L,n,lv0,got,...this.at()}}
   ri(r){return r.c?ic('coin'):r.b!==undefined?ic(BI[r.b]):this.sw(r.f)}
   rt(r){return r.c?`${r.c} monet`:r.b!==undefined?BT[r.b]:'Strój: '+FITS[r.f].t}
-  sw(k){const F=FITS[k],c=F.c||F.sw;return`<i class="fsw" style="--a:${c[0]};--b:${c[1]};--c:${c[2]}"></i>`}
+  sw(k){const F=FITS[k],c=F.sw||F.c;return`<i class="fsw" style="--a:${c[0]};--b:${c[1]};--c:${c[2]}"></i>`}
   // zestawienie na ekranie końcowym
   html(r){return`<h3>Poziom konta ${r.n}</h3><div class="cxb"><i style="--v:${clamp(r.x/r.need)*100}%"></i><span>${I(r.x)} z ${I(r.need)} pkt</span></div><div class="xpl">${r.L.map(([t,n])=>`<span>${t}<b>+${n}</b></span>`).join('')}</div>${r.got.length?`<ul class="xpg">${r.got.map(([i,t,d])=>`<li>${i}<span><b>${esc(t)}</b>${esc(d)}</span></li>`).join('')}</ul>`:''}`}
   open(){this.draw();this.g.ui.show('career')}
