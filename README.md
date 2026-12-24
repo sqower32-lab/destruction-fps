@@ -6,7 +6,7 @@ Zręcznościowa strzelanka w przeglądarce ze zniszczalnym otoczeniem. Nie wymag
 
 ## Zombie
 
-Fale zombie bez końca na pięciu mapach: miasto, baza wojskowa, szpital, obóz w lesie i reaktor. Osiem rodzajów zombie i czterech bossów, okna do zabijania deskami, broń ze ścian i ze skrzyni, zastrzyki, kuźnia do ulepszania broni, pułapki, wydarzenia, tajna misja na każdej mapie i ewakuacja śmigłowcem.
+Fale zombie bez końca na pięciu mapach: miasto, baza wojskowa, szpital, obóz w lesie i reaktor. Osiem rodzajów zombie i czterech bossów, okna do zabijania deskami, broń ze ścian i ze skrzyni, zastrzyki, kuźnia do ulepszania broni, pułapki, wydarzenia, tajna misja na każdej mapie i ewakuacja śmigłowcem. Można grać samemu, z botami albo ze znajomymi, do 4 osób.
 
 ## Battle Royale
 

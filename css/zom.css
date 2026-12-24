@@ -23,3 +23,4 @@
 .zom.nomap #mini{filter:none}
 .touch #zpt{left:calc(var(--px) + 178px)}.touch #zlf{left:112px;top:28px}.touch #ztm{width:104px;gap:2px}.touch #ztm>div{padding:2px 6px 3px}.touch #ztm i{height:3px}
 #zmaps{grid-template-columns:repeat(5,minmax(0,1fr))}
+#nzm span{white-space:normal;line-height:1.05;font-size:12.5px;overflow:hidden}
