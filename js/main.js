@@ -67,7 +67,7 @@ class Game{
   save(){try{localStorage.setItem(KEY,JSON.stringify(this.bak?{...this.set,...this.bak}:this.set))}catch(e){}}
   async init(){
     const bar=$('bar'),msg=$('lmsg'),S=QUALITY[this.set.q].tex,total=(S>512?window.SIZES.hi:window.SIZES.lo);const prog=(f,t)=>{bar.style.width=(f*100).toFixed(1)+'%';msg.textContent=t};
-    prog(.01,'Wczytuję modele i materiały');await Promise.all([RAPIER.init(),loadAll(n=>prog(.02+.68*Math.min(1,n/total),`Wczytuję modele i materiały: ${(n/1e6).toFixed(1)} z ${(total/1e6).toFixed(1)} MB`),S)]);
+    prog(.01,'Wczytuję modele i materiały');await Promise.all([RAPIER.init(),loadAll(n=>prog(.02+.68*Math.min(1,n/total),`Wczytuję modele i materiały: ${(Math.min(n,total)/1e6).toFixed(1)} z ${(total/1e6).toFixed(1)} MB`),S)]);
     this.tex0=S;this.rend=new Renderer($('gl'),this.set.q);initMaterials();initSoldier();this.in=new Input($('gl'),this.set);this.in.onPause=()=>this.pause();if(this.in.touch)document.body.classList.add('touch');this.ui=new UI(this);SK.hi=S>512;this.vault=new Vault(this);this.lev=new Levels(this);this.car=new Career(this);this.phone_=mobile;this.rk=new Ranked(this);this.lo=new Loadout(this);this.cr=new Crates(this);this.tricks=new Tricks(this);this.rep=new Replay(this);buildSettings(this);keysUI(this);$('s_ctl').addEventListener('click',()=>{this.audio.uiTick();this.keysDraw();this.ui.show('controls')});
     await this.build(f=>prog(.72+.27*f,'Buduję mapę i liczę oświetlenie'));this.applySettings();this.bind();this.toMenu();this.last=performance.now();if(!window.__TEST)requestAnimationFrame(t=>this.loop(t))}
   // arenki mają własną mapę, której nie ma na liście
