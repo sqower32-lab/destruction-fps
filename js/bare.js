@@ -17,7 +17,7 @@ export class Bare{
   punch(){if(this.cd>0||this.use)return;this.hit={t:0,s:this.side,d:0};this.side=1-this.side;this.cd=.42;this.wp.w.audio?.swing?.()}
   strike(){const wp=this.wp,w=wp.w,pl=wp.pl;for(const[a,b]of[[0,0],[.16,0],[-.16,0],[0,-.28],[0,.16]]){const d=V(a,b,-1).applyQuaternion(wp.rend.cam.quaternion).normalize(),h=w.ray(pl.eye,d,1.95,GRP.qBullet);if(!h)continue;w.audio?.bash();if(h.data.t==='enemy'){if(h.data.e.team===pl.team)continue;const k=h.data.e.hurt(26,{part:h.data.part,dir:d,point:h.point,from:pl.p,melee:1,by:'player'});wp.g.onHit(k,false);w.fx?.blood(h.point,d);return}if(h.data.t==='glass'){w.breakGlass(h.data.g,h.point,d);return}if(h.data.t==='p'){const p=h.data.p,l=p.loc(h.point),k={wood:34,drywall:46,brick:0,concrete:0,metal:4}[p.m];if(p.door&&!p.door.broken&&Math.abs(p.door.to)<.2)w.useDoor(p.door,pl.p,true);const o=k?p.hit(l[0],l[1],.24,k,d,Math.sign(l[2])||1,.7):[];if(o.length)w.spawnCells(p,o,.6)}else w.impact(h,16,d,{by:'player'});w.fx?.puff(h.point,h.normal,[.6,.57,.52],.6);return}}
   // m = 'idle' | 'fall' | 'chute' | 'use' | 'down'; o = {k: rodzaj, v: postęp 0-1}
-  update(dt){const w=this.wp,pl=w.pl,i=w.in,cam=w.rend.cam,t=this.t+=dt,m=this.mode,P=[_a,_b],R=[_qa,_qb];w.t+=dt;w.stT+=dt;this.cd-=dt;w.root.visible=pl.alive;w.pl.aiming=false;w.spr=0;
+  update(dt,sp){const w=this.wp,pl=w.pl,i=w.in,cam=w.rend.cam,t=this.t+=dt,m=this.mode,P=[_a,_b],R=[_qa,_qb];w.t+=dt;w.stT+=dt;this.cd-=dt;w.root.visible=pl.alive;w.pl.aiming=false;w.spr=0;
     const run=damp(this.run||0,pl.sprint&&Math.hypot(pl.v.x,pl.v.z)>5&&m==='idle'?1:0,8,dt);this.run=run;const bp=pl.bob,b=pl.bobA,cb=Math.cos(bp),sb=Math.abs(Math.sin(bp)),lk=1/Math.max(dt,.004);this.sw.x=damp(this.sw.x,clamp(-i.lx*lk*.014,-.05,.05),10,dt);this.sw.y=damp(this.sw.y,clamp(i.ly*lk*.014,-.05,.05),10,dt);let pose=['fist','fist'];
     this.it.visible=false;if(this.reach>0)this.reach=Math.max(0,this.reach-dt*2.4);
     for(const s of[0,1]){const g=s?-1:1,ph=s?-cb:cb;
@@ -41,7 +41,7 @@ export class Bare{
       if(k<1){for(const s of[0,1]){P[s].y-=.32*(1-k)}it.position.y-=.34*(1-k)}}
     const f=this.first?1:1-Math.exp(-dt*(this.hit?46:m==='use'?22:15));this.first=0;const land=pl.land.x*.35;U.uVM.value=Math.tan(cam.fov*Math.PI/360)/Math.tan(56*Math.PI/360)*(cam.aspect<1?clamp(cam.aspect*1.25+.12,.6,1):1);
     for(const s of[0,1]){const a=s?w.L:w.R,g=s?-1:1;P[s].x+=this.sw.x*.5;P[s].y+=this.sw.y*.5+land;this.p[s].lerp(P[s],f);this.q[s].slerp(R[s],f);a.visible=true;a.pose(pose[s],1-Math.exp(-dt*18));a.set(this.p[s],this.q[s],m==='chute'?_e.set(g*.30,-.30,-.12):m==='fall'?_e.set(g*.55,-.36,-.06):_e.set(g*.32,-.50,-.02))}
-    pl.adsK=0;pl.adsFov=pl.baseFov=w.g.fov;const fv=(w.g.fov+(this.fovA||0))*(cam.aspect<1?1.12:1)+clamp((Math.hypot(pl.v.x,pl.v.z)-6)/7)*8*(m==='idle'?1:0);if(Math.abs(cam.fov-fv)>.02){cam.fov=damp(cam.fov,fv,8,dt);cam.updateProjectionMatrix()}w.rend.focus=0;
+    if(sp)return;pl.adsK=0;pl.adsFov=pl.baseFov=w.g.fov;const fv=(w.g.fov+(this.fovA||0))*(cam.aspect<1?1.12:1)+clamp((Math.hypot(pl.v.x,pl.v.z)-6)/7)*8*(m==='idle'?1:0);if(Math.abs(cam.fov-fv)>.02){cam.fov=damp(cam.fov,fv,8,dt);cam.updateProjectionMatrix()}w.rend.focus=0;
     if(m==='idle'&&pl.alive&&!this.use){pl.noSprint=!!this.hit;if(i.hit('fire')||i.fire&&this.cd<-.02||i.hit('bash')&&!w.g.arena?.busyF)this.punch();if(i.hit('grenade'))this.nade?.()}}
 }
 const _a=V(),_b=V(),_v=V(),_w=V(),_e=V(),_qa=Q(),_qb=Q(),QF=QX([.92,.22,-.30],[.0,.90,.42]);

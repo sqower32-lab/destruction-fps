@@ -74,3 +74,5 @@
 #menu .stick .b:not(.go){background:#1e3c48}#menu .stick .b:not(.go):hover{background:var(--petrol)}
 @media(max-width:560px){#menu .util{gap:4px;right:14px}#menu .util .b{width:40px}#menu .util :is(#bbox,#bcar){width:auto;padding:0 8px}#menu .util #bbox .i{display:none}#menu .util #brk{width:40px}}
 #rkp .cst{grid-template-columns:repeat(4,minmax(0,1fr))}@media(max-width:560px){#rkp .cst{grid-template-columns:1fr 1fr}}
+/* po śmierci: podgląd kolegi zamiast własnych leków i kamizelki */
+.spec #brq,.spec #brv,.spec #brl,.spec #tq,.spec #slots{display:none!important}

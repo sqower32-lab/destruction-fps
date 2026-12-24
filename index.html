@@ -11,7 +11,7 @@
 <meta name="claude:search" content="Gra FPS 3D w przeglądarce z destrukcją otoczenia: dynamiczne, zręcznościowe walki, w których gracz wybija dziury w ścianach, wysadza fragmenty budynków i przechodzi przez wyrwy. Cztery mapy: kompleks, pustynna kopalnia, port o zmierzchu i zimowe osiedle. Pojazdy: łazik z karabinem, spychacz i czołg, które taranują ściany. Szybkie mecze z botami: drużynowy i każdy na każdego, z seriami zabójstw, ślizgami i odradzaniem. Stropy i dach zapadają się po podcięciu ścian. Menu uzbrojenia z klasami, dodatkami do broni, perkami i nagrodami za serie. Monety za granie, a za nie skrzynki ze skinami na broń i rękawice, z jawnymi szansami i kolekcją. Punkty za triki takie jak 360, noscope i kolateral oraz efekty zabójstw do wyboru. Są też fale i poligon. Można grać z kolegą zaproszonym przez udostępnienie strony: razem przeciw botom albo przeciwko sobie. Realistyczna, ciemna oprawa, sterowanie myszą i klawiaturą lub dotykiem. Strzelanka, pierwszoosobowa, Three.js, fizyka.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <link rel="stylesheet" href="css/style.css?v=861bdec3d4c1">
-<link rel="stylesheet" href="css/br.css?v=ff41e174e814">
+<link rel="stylesheet" href="css/br.css?v=857474e23790">
 <link rel="stylesheet" href="css/zom.css?v=fec0daed7570">
 <script type="importmap">{"imports":{"three":"./js/lib/three.module.min.js?v=08fd7545d13d","rapier":"./js/lib/rapier.es.js?v=b9f252644ebf"}}</script>
 <link rel="modulepreload" href="./js/lib/three.module.min.js?v=08fd7545d13d">
@@ -134,7 +134,7 @@ addEventListener('error',e=>{if(e.target&&e.target.tagName==='SCRIPT')window.fai
 </script>
 <script type="module">
 /* VER wpisuje tools/ver.py przy wgrywaniu na stronę: skróty treści plików i wersja pamięci podręcznej (sw.js). Bez niej gra ładuje się zwyczajnie. */
-const V=window.VER=/*VER*/{"sw":"5cd6d809dc1e","pl":"?v=a7e8509d74b0","en":"?v=807a876079ca","boot":"?v=5604136a4105"}/*END*/,en=window.LANG==='en';
+const V=window.VER=/*VER*/{"sw":"ca829b8a80c1","pl":"?v=cfb5dd85d072","en":"?v=4c8370b6d148","boot":"?v=5604136a4105"}/*END*/,en=window.LANG==='en';
 /* przy drugiej wizycie wszystko, co się nie zmieniło, przychodzi z pamięci urządzenia */
 const keep=async()=>{const S=navigator.serviceWorker;if(!V?.sw||!S)return;const u='sw.js?v='+V.sw,ok=()=>S.controller?.scriptURL.endsWith(u);if(ok())return;const r=await S.register(u);if(ok()||r.active?.scriptURL.endsWith(u))return;await Promise.race([new Promise(f=>S.addEventListener('controllerchange',()=>ok()&&f())),new Promise(f=>setTimeout(f,3000))])};
 keep().catch(()=>{}).then(()=>import(en?'./js/en/boot.js'+(V?.boot||''):window.__TEST!==undefined&&!window.__PAK?'./js/main.js':'./js/pl/main.js'+(V?.pl||''))).catch(e=>{document.documentElement.classList.remove('trw');window.fail(e)});
