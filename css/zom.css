@@ -28,3 +28,4 @@
 #langs button{min-width:36px}#langm{display:none}
 @media(max-height:520px),(max-width:700px){#menu .util #langs{display:none}#langm{display:grid}}
 @media(max-width:560px){html[lang=pl] .modes button[data-mode=tags]{font-size:18.5px;padding-inline:8px}}
+.zinf :is(#zpt,#zmn,#zpk,#zpw,#amo){display:none}.zinf #zh::before{content:'';position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 50%,transparent 46%,rgba(74,110,22,.42) 100%)}.zinf_ #zwv span{white-space:nowrap}

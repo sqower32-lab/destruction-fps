@@ -21,17 +21,23 @@ export class ZNet{
   src(b){return b?.e||(b?{prof:b,team:0}:null)}
   begin(){this.on=1;this.me()}
   // cudza postać: ugryzienia idą do jej właściciela
-  pup(e){e.T.hurt=(d,from,kind)=>{if(this.host&&d>0)this.send('Zd',e.prof.pid,r2(d),typeof kind==='string'?kind:'zom',from?r2(from.x):0,from?r2(from.z):0)}}
+  pup(e){e.T.hurt=(d,from,kind,src)=>{if(this.host&&d>0)this.send('Zd',e.prof.pid,r2(d),typeof kind==='string'?kind:'zom',from?r2(from.x):0,from?r2(from.z):0,this.id(src?.who||src?.prof||null))}}
+  // ================= Zarażenie: kto zmienił stronę, kto kogo dopadł, czas rundy =================
+  sick(b,f){if(this.host)this.send('ZI',this.id(b),f||0)}
+  info(t){if(this.host)this.send('ZJ',this.Z.on?1:0,r2(t))}
+  last(b){if(this.host)this.send('ZL',this.id(b))}
+  tag(z,b){if(this.host)this.send('ZO',z.id,this.id(b))}
+  got(k,v){this.send('ZC',this.id(k),this.id(v))}
   knock(e,x,y,z){if(this.host)this.send('Zn',e.prof.pid,r2(x),r2(y),r2(z))}
   // ================= migawka hordy =================
-  out_(pack){const Z=this.Z,L=Z.H.L.filter(z=>z.alive),o=[pack(L.length*12,w=>{for(const z of L){w.u16(z.id);w.i16(z.p.x*S1);w.i16((z.p.y+z.up)*S1);w.i16(z.p.z*S1);w.u8(((z.yaw%TAU+TAU)%TAU)/TAU*256);w.u8(CI[z.cl]??0);w.u8(KIDS.indexOf(z.kind)|(z.cut&1?16:0)|(z.cut&2?32:0)|(z.cut&4?64:0)|(z.cut&24?128:0));w.u8((z.crawl?1:0)|(z.hid?2:0)|(z.frz>0?4:0)|(z.brn>0?8:0)|(z.shk>0?16:0)|(z.open?32:0))}})];
+  out_(pack){const Z=this.Z,L=Z.H.L.filter(z=>z.alive&&!z.mir),o=[pack(L.length*12,w=>{for(const z of L){w.u16(z.id);w.i16(z.p.x*S1);w.i16((z.p.y+z.up)*S1);w.i16(z.p.z*S1);w.u8(((z.yaw%TAU+TAU)%TAU)/TAU*256);w.u8(CI[z.cl]??0);w.u8(KIDS.indexOf(z.kind)|(z.cut&1?16:0)|(z.cut&2?32:0)|(z.cut&4?64:0)|(z.cut&24?128:0));w.u8((z.crawl?1:0)|(z.hid?2:0)|(z.frz>0?4:0)|(z.brn>0?8:0)|(z.shk>0?16:0)|(z.open?32:0))}})];
     if((this.tk=(this.tk+1)%6)===0){const Q=Z.quest,X=Z.exit;o.push([Z.wave,Z.st_==='run'?1:0,Z.left||0,Math.round(Math.max(0,Z.bt)*10),Z.boss.list.map(z=>[z.id,Math.max(1,Math.round(z.hp/z.max*1000)),z.fz||1,z.wh.reduce((a,x,i)=>a|(x>0)<<i,0)]),Q?[Q.i,Q.c]:0,X.on?[X.st,Math.round(X.t*10)]:0])}return o}
   in_(s,t,open){if(!Array.isArray(s))return;const Z=this.Z,H=Z.H;if(typeof s[0]==='string'){const r=open(s[0]),T=this.w.time;while(r.left>=12){const id=r.u16(),p=r.v(),yaw=r.u8()/256*TAU,c=r.u8(),kc=r.u8(),f=r.u8();let z=this.Z_.get(id);if(z&&(!z.alive||z.id!==id)){this.Z_.delete(id);z=null}if(!z){if(this.dead.get(id)>T)continue;z=this.make(id,KIDS[kc&15],p,yaw);if(!z)continue}z.seen_=t;const b=z.buf;if(b.length&&b[b.length-1].t>=t)continue;b.push({t,x:p.x,y:p.y,z:p.z,yaw,c,f,cut:(kc&16?1:0)|(kc&32?2:0)|(kc&64?4:0)|(kc&128?24:0)});if(b.length>12)b.shift()}
       // kogo nie ma w migawkach przez ponad sekundę, ten zniknął po cichu: utknął i wyszedł gdzie indziej
       for(const[id,z]of this.Z_)if(!z.alive)this.Z_.delete(id);else if(t-z.seen_>1300){z.gone=1;this.Z_.delete(id)}
       if(this.dead.size>200)for(const[id,u]of this.dead)if(u<T)this.dead.delete(id)}
     if(Array.isArray(s[1]))this.state(s[1])}
-  make(id,kind,p,yaw){const Z=this.Z;if(!ZK[kind]||Z.H.L.length>70)return null;const z=Z.H.spawn(kind,p,{id,rem:1,yaw,hp:Z.hpOf(kind)});z.buf=[];z.up=0;this.Z_.set(id,z);if(z.boss){z.max=1000;z.hp=1000;z.fz=1;z.name=this.nm.get(id)||BN[kind][0];Z.boss.list.push(z);this.g.ui.banner(z.name,BN[kind][1]);this.w.shake=Math.max(this.w.shake,.6)}return z}
+  make(id,kind,p,yaw){const Z=this.Z;if(!ZK[kind]||Z.H.L.length>70)return null;const z=Z.H.spawn(kind,p,{id,rem:1,yaw,hp:Z.hpOf(kind)});z.buf=[];z.up=0;this.Z_.set(id,z);{const b=Z.nme?.get(id);if(b){z.who=b;z.name=b.name}}if(z.boss){z.max=1000;z.hp=1000;z.fz=1;z.name=this.nm.get(id)||BN[kind][0];Z.boss.list.push(z);this.g.ui.banner(z.name,BN[kind][1]);this.w.shake=Math.max(this.w.shake,.6)}return z}
   state(a){const Z=this.Z;Z.left=num(a[2],0,999)|0;if(Z.st_==='break'&&!a[1])Z.bt=num(a[3],0,600)/10;
     // zgubiony początek albo koniec fali wyrównuje się po chwili
     if(a[0]!==Z.wave||!!a[1]!==(Z.st_==='run')&&!Z.exit.on){if((this.wx=(this.wx||0)+1)>6){this.wx=0;if(a[1])Z.begW(num(a[0],0,999)|0,0,'');else{Z.wave=num(a[0],0,999)|0;Z.st_='break'}}}else this.wx=0;
@@ -84,6 +90,7 @@ export class ZNet{
   // ================= odbiór =================
   on_(k,e,h,host){const Z=this.Z,S=Z.S,H=Z.H,g=this.g,x=this.prof(h),P=i=>this.prof(i);
     if(k==='Zl'){const b=P(e[1]);if(!b||b.me||!(e[1]===h||host&&!b.hu))return;const s=e[2],was=b.dn;b.dn=s===2?1:0;if(s===1){b.alive=1;if(was)g.audio.chime?.(1)}else if(s===2){b.alive=1;b.bl=45;b.rise=num(e[3],0,20);if(!was){g.ui.toast(`${b.name} powalony`);g.audio.chime?.(0)}}else b.alive=0;if(this.host)Z.check();return}
+    if(Z.inf&&['ZI','ZJ','ZL','ZO','ZC'].includes(k)){if(k==='ZC'){const v=P(e[2]);if(v&&(e[2]===h||host&&!v.hu))Z.fell(P(e[1]),v);return}if(!host)return;if(k==='ZI'){const b=P(e[1]);if(b)Z.infect(b,num(e[2],0,2),1)}else if(k==='ZJ'){const t=num(e[2],0,900);if(e[1]&&!Z.on)Z.start_(t);else if(e[1]){if(Math.abs(Z.tl_-t)>.6)Z.tl_=t}else Z.t0=t}else if(k==='ZL'){const b=P(e[1]);if(b)Z.last(b)}else{const z=this.Z_.get(e[1]),b=P(e[2]);if(b)Z.nme.set(e[1],b);if(z&&b){z.who=b;z.name=b.name}}return}
     if(k==='Zy'){if(x&&!x.me){x.kills=num(e[1],0,1e5);x.hs=num(e[2],0,1e5);x.res=num(e[3],0,1e4);x.tot=num(e[4],0,1e9)}return}
     if(k==='Zr'){const b=P(e[1]);if(b&&this.own(b)&&b.dn&&b.alive)Z.raise(b,P(e[2]),1);return}
     if(k==='Zv'){const b=P(e[1]);if(b){if(!(b.hx>Z.t))b.hT=Z.t;b.hx=Z.t+.9}return}
@@ -105,7 +112,7 @@ export class ZNet{
     if(k==='Zk'){const z=this.Z_.get(e[1]),fl=e[3],b=P(e[2]),kind=KIDS[e[7]];this.dead.set(e[1],this.w.time+4);if(!ZK[kind])return;const o={by:b?b.me?'player':this.src(b):null,part:fl&1?'head':'torso',boom:fl&2?.8:0,heavy:!!(fl&4),melee:fl&8?1:0,trap:fl&16?1:0,gib:fl&32?1:0,self:fl&64?1:0,dir:V(num(e[4],-100,100)/100||.01,.1,num(e[5],-100,100)/100).normalize()};if(b?.me&&!(fl&80)){g.ui.hit(true,!!(fl&1));g.audio.hit(true,!!(fl&1))}
       if(z?.alive){this.Z_.delete(e[1]);z.cut|=e[6]&31;z.pop=z.pop||fl&64&&z.kind==='wyb'?1:0;z.die(o)}else Z.killed({zom:1,k:ZK[kind],kind,boss:ZK[kind].boss,name:ZK[kind].t,p:V(),nod:1},o)}
     else if(k==='Zx'){const z=this.Z_.get(e[1])||H.L.find(z=>z.id===e[1]);if(z&&!z.pop){this.Z_.delete(e[1]);this.dead.set(e[1],this.w.time+4);z.pop=1;z.hid=true;const p=z.p.clone();p.y+=.9;H.burst(p,2.2,[.55,.85,.10]);z.gone=1}}
-    else if(k==='Zd'){if(e[1]!==this.N.pid||!g.pl.alive||g.pl.dn)return;g.pl.hurt(num(e[2],0,400),e[4]||e[5]?V(num(e[4],-600,600),g.pl.p.y,num(e[5],-600,600)):null,['zom','acid','fire','elec','blade'].includes(e[3])?e[3]:'zom',null)}
+    else if(k==='Zd'){if(e[1]!==this.N.pid||!g.pl.alive||g.pl.dn)return;g.pl.hurt(num(e[2],0,400),e[4]||e[5]?V(num(e[4],-600,600),g.pl.p.y,num(e[5],-600,600)):null,['zom','acid','fire','elec','blade'].includes(e[3])?e[3]:'zom',this.src(P(e[6])))}
     else if(k==='Zn'){if(e[1]===this.N.pid&&g.pl.alive&&!g.pl.dn){const v=g.pl.v;v.x+=num(e[2],-20,20);v.y+=num(e[3],0,8);v.z+=num(e[4],-20,20);g.pl.gr=false}}
     else if(k==='Zp')H.pool(at(e,1),num(e[4],0,8),num(e[5],0,30),num(e[6],0,60));
     else if(k==='Zt'){if(e[8]==='spit'||e[8]==='rock')H.proj.push({p:at(e,1),v:V(num(e[4],-60,60),num(e[5],-60,60),num(e[6],-60,60)),g:num(e[7],1,30),k:e[8],s:num(e[9],.1,2),z:null,t:0,r:Math.random()*6})}

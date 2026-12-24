@@ -83,7 +83,7 @@ export class Zombie{
   // --- krok ---
   update(dt){if(this.gone){return}const H=this.H,n=H.nav,k=this.k,s=this.sc;
     if(!this.alive){this.dead+=dt;this.anim(dt);if(this.vz||this.up>0){this.vz-=11*this.w.grav*dt;this.up+=this.vz*dt;this.yaw+=this.spin*dt;if(this.up<=0){this.up=0;this.vz=0}}const m=Math.hypot(this.v.x,this.v.z);if(m>.05){this.step_(this.v.x*dt,this.v.z*dt);this.v.multiplyScalar(Math.max(0,1-(this.up>0?.6:4.5)*dt))}if(!this.vz&&(this.fc=(this.fc||0)-dt)<=0){this.fc=.3;const f=this.w.floorAt(this.p.x,this.p.y+.5,this.p.z);if(f<this.p.y-.05)this.p.y=Math.max(f,this.p.y-1.2)}const T=k.boss?7:4.2;if(this.dead>T){this.up-=dt*.35*s;if(this.dead>T+2.2)this.gone=1}return}
-    if(this.rem){this.nup(dt);return}
+    if(this.mir)return;if(this.rem){this.nup(dt);return}
     this.glow=this.frz>0?-1:this.inh>0?1+this.inh:.5;this.inh=Math.max(0,this.inh-dt*5);this.hcd-=dt;this.cd-=dt;this.buff-=dt;
     if(this.brn>0){this.brn-=dt;this.bt=(this.bt||0)-dt;if(Math.random()<dt*22)this.w.fx?.fire(this.at(pick(['chest','hips','head']),0,pick([1.1,1.4,1.0]),0,_u));if(this.bt<=0){this.bt=.5;this.hurt(this.max*(k.boss?.004:.09)+8,{dir:V(0,1,0),part:'torso',dot:1,by:this.brnBy,st:'fire'});if(!this.alive)return}}
     if(this.frz>0){this.frz-=dt;if(!k.boss){this.place();return}}
@@ -100,6 +100,8 @@ export class Zombie{
     this.glow=this.frz?-1:this.open?2:this.cl==='swell'?1+this.ct*2.2:.5;if(f&8&&Math.random()<dt*22)this.w.fx?.fire(this.at(pick(['chest','hips','head']),0,pick([1.1,1.4,1.0]),0,_u));if(f&16&&Math.random()<dt*14)this.w.fx?.sparks(this.at('chest',0,1.2,0,_u),V(0,1,0),2,3);
     if(this.cl==='rise'&&this.ct<1.2&&Math.random()<dt*16)this.w.fx?.dust(p,[.34,.28,.22],1,.5);if(this.cl==='charge'&&(this.fc=(this.fc||0)-dt)<=0){this.fc=.24;H.stomp(this)}if((this.vo-=dt)<=0){this.vo=rnd(3,9);if(H.snT<=0)H.snd(this.boss?'bidle':this.gait==='run'?'growl':'groan',this)}
     if(!this.frz){const C=Z.clip[this.cl];this.anim(dt,C.v>0&&this.cl!=='climb'?clamp(this.nv/(C.v*s),.35,2.6):1)}this.place()}
+  // obraz cudzej postaci: miejsce, obrót i chód bierze z niej
+  mirror(dt,p,yaw,v,hit){this.p.copy(p);this.base=p.y;this.yaw+=angDiff(this.yaw,yaw)*Math.min(1,16*dt);this.v.set(0,0,0);this.nv=damp(this.nv||0,v,10,dt);if(hit&&this.nv<3){if(this.cl!=='atka'||this.ct>Z.clip.atka.T)this.play('atka',.1)}else this.play(this.nv<.3?'idle':this.nv>3.7?'run':this.nv>1.75?'jog':'walk',.18);const C=Z.clip[this.cl];this.anim(dt,C.v>0?clamp(this.nv/(C.v*this.sc),.35,2.6):1);this.place()}
   sfx(c){const H=this.H,go=(t,f)=>H.later(t,()=>{if(this.alive&&this.cl===c)f()});if(c==='atka'||c==='atkb'||c==='crawlk'){if(Math.random()<.6)H.snd('att',this)}else if(c==='slam')go(.88,()=>H.quake(this,this.k.big===2?4.2:2.8));else if(c==='scream')go(.55,()=>{H.snd('scream',this);const e=this.eye(V());for(let i=0;i<3;i++)H.later(i*.18,()=>this.w.fx?.ring?.(e,3+i*2))});else if(c==='roar')go(.1,()=>H.snd('roar',this));else if(c==='leap')H.snd('leap',this);else if(c==='swell')H.snd('swell',this)}
   // przesunięcie po siatce ze ślizganiem wzdłuż przeszkód
   step_(dx,dz){const n=this.H.nav,p=this.p,ok=(x,z)=>{for(const l of[0,1]){const q=n.id(x,z,l);if(q>=0&&Math.abs(n.h[q]-this.base)<.75&&(n.ok(q)||n.pr[q]&&!n.st[q]&&!n.pb[q]&&this.H.pen(q,this.k.fl)<INF)){this.nb=n.h[q];return true}}return false},go=()=>{this.base=this.nb};if(ok(p.x+dx,p.z+dz)){p.x+=dx;p.z+=dz;go();return 3}if(ok(p.x+dx,p.z)){p.x+=dx;go();return 1}if(ok(p.x,p.z+dz)){p.z+=dz;go();return 2}return 0}
@@ -193,11 +195,11 @@ export class Horde{
   top(q){const n=this.nav,c=this.tops.get(q),v=n.pr[q];if(c&&c[0]===v)return c[1];const h=this.w.ray(_a.set(n.X(q),n.h[q]+3.3,n.Z(q)),DN,3.4,GRP.qSight),y=h?Math.max(n.h[q],h.point.y):n.h[q];this.tops.set(q,[v,y]);return y}
   // prosta droga po siatce bez przeszkód
   free(a,b,z){const n=this.nav,dx=b.x-a.x,dz=b.z-a.z,l=Math.hypot(dx,dz),k=Math.ceil(l/.3);let y=z?z.base:a.y;for(let i=1;i<=k;i++){const x=a.x+dx*i/k,zz=a.z+dz*i/k;let f=0;for(const l of[0,1]){const q=n.id(x,zz,l);if(q>=0&&Math.abs(n.h[q]-y)<.5&&n.ok(q)&&!this.dc.has(q)){y=n.h[q];f=1;break}}if(!f)return false}return Math.abs(y-b.y)<1.2}
-  foes(){const o=[this.g.pl];for(const e of this.g.ai.list)if(e.team===0&&e.alive)o.push(e.T);return o}
+  foes(){const o=this.g.pl.team===0?[this.g.pl]:[];for(const e of this.g.ai.list)if(e.team===0&&e.alive)o.push(e.T);return o}
   target(z){let b=null,bs=1e9;for(const t of this.tl||(this.tl=this.foes())){if(!t.alive||t.dn||t.zsafe)continue;const d=t.p.distanceTo(z.p)+Math.abs(t.p.y-z.p.y)*3-(z.kind==='low'?this.alone(t)*1.6:0)-(t===z.tg?2:0);if(d<bs){bs=d;b=t}}if(this.lure&&this.lure.t>0&&!z.boss){const d=this.lure.p.distanceTo(z.p);if(d<this.lure.r)return this.lure}return b}
   alone(t){let d=20;for(const o of this.tl)if(o!==t&&o.alive)d=Math.min(d,o.p.distanceTo(t.p));return d}
   // --- pula ---
-  spawn(kind,p,o){const z=this.free_.pop()||new Zombie(this);z.gone=0;z.top=0;z.hid=false;z.pop=0;z.open=0;z.keep=0;z.blk=null;z.over=null;z.dl=null;z.byBoom=null;z.fall=0;z.slow=0;z.spin=0;z.flinch=0;z.bT=0;z.lv=0;z.spawn(kind,p,o);this.L.push(z);this.g.ai.list.push(z);this.md?.spawned?.(z);return z}
+  spawn(kind,p,o){const z=this.free_.pop()||new Zombie(this);z.gone=0;z.mir=0;z.who=null;z.top=0;z.hid=false;z.pop=0;z.open=0;z.keep=0;z.blk=null;z.over=null;z.dl=null;z.byBoom=null;z.fall=0;z.slow=0;z.spin=0;z.flinch=0;z.bT=0;z.lv=0;z.spawn(kind,p,o);this.L.push(z);this.g.ai.list.push(z);this.md?.spawned?.(z);return z}
   drop(z){const i=this.g.ai.list.indexOf(z);if(i>=0)this.g.ai.list.splice(i,1);const j=this.L.indexOf(z);if(j>=0)this.L.splice(j,1);z.on_(false);z.body.setTranslation({x:0,y:-40,z:0},true);z.alive=false;this.free_.push(z)}
   recycle(z){if(z.boss){const s=this.md?.spot?.(z);if(s){z.p.set(...s);z.base=s[1];z.q=-1;z.stuck=0;z.link=null}return}this.md?.back?.(z);z.gone=1}
   died(z,o){const i=this.g.ai.list.indexOf(z);if(i>=0)this.g.ai.list.splice(i,1);this.md?.killed(z,o);if(z.boss)this.boss?.dead(z)}

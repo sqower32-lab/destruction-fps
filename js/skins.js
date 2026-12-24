@@ -28,7 +28,7 @@ export const GLOVES={
   none:{t:'Fabryczne',r:-1},
   g_noc:S('Nocne',0,null,1,['#202327'],{r4:X(.8),w:0}),g_oliw:S('Oliwkowe',0,null,1,['#5a6238'],{r4:X(.85),w:0}),g_rob:S('Robocze',1,'hazard',9,['#1a1c1e','#f7c51c','#1a1c1e','#1a1c1e'],{r4:X(.7),w:0,chip:1}),g_tyg:S('Tygrysie',1,'tiger',9,['#e8862a','#17130f','#f4d9a8','#d86a1c'],{r4:X(.7),w:0}),g_mor:S('Morskie',1,'splinter',11,['#12363c','#1fa39a','#f06a3c','#f2e6cf'],{r4:X(.7),w:0}),g_luski:S('Łuskowe',2,'scales',15,['#10251d','#1f8f5c','#e2c15a','#0c1712'],{m:[.2,.3,1,.2],r4:X(.34),w:0}),g_wis:S('Wiśniowe',2,'sakura',11,['#1c2730','#f7c7d2','#e0577f','#fff0c0'],{r4:X(.6),w:0}),g_kin:S('Kintsugi',2,'crack',9,['#141518','#1f2025','#2b2013','#ffc14a'],{m:[0,0,.3,1],r4:[.4,.4,.4,.26],w:0}),g_lawa:S('Magmowe',3,'crack',10,['#140e0c','#2a1a14','#e0370a','#ffb02a'],{r4:X(.85),fx:4,g:3,w:0})};
 // biały skafander: tylko na mapach, na których nosi go gracz
-const HID={g_kosm:S('Skafander',-1,null,1,['#dfe2e4'],{r4:X(.8),w:0,all:1})};
+const HID={g_zara:S('Zarażone',-1,'crack',5,['#5e7040','#7d8c58','#3c1a14','#8a3a22'],{r4:X(.72),w:0,all:1}),g_kosm:S('Skafander',-1,null,1,['#dfe2e4'],{r4:X(.8),w:0,all:1})};
 export const BASE=['none','night','sand','ember','ice','gold'];
 export const skin=id=>SKINS[id]||GLOVES[id]||HID[id]||CHARMS[id]||SKINS.none,isGlove=id=>id in GLOVES&&id!=='none';
 export const POOL=[0,1,2,3].map(r=>[...Object.keys(SKINS),...Object.keys(GLOVES)].filter(k=>skin(k).r===r)),TOTAL=POOL.reduce((a,l)=>a+l.length,0);
