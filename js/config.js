@@ -60,6 +60,7 @@ export const WEAPONS={
     kick:.020,side:.003,push:.09,rise:.07,recover:6,ads:.17,fov:50,reload:1.9,reloadEmpty:2.2,rtype:'mag',switchT:.30,loud:40,head:2,snd:{body:300,crack:.35,len:.42,tail:1.5,punch:1.1},hold:[.120,-.150,-.31],beam:1,ap:1,sprint:.97},
 };
 export const EXPLOSIONS={
+  mina:   {r:5.4,dmg:130,struct:420,sr:1.2,force:11},
   mini:   {r:1.8,dmg:24,struct:90,sr:.45,force:3},
   frag:   {r:5.6,dmg:135,struct:260,sr:1.15,force:9},
   grenade:{r:4.8,dmg:120,struct:460,sr:1.28,force:10},

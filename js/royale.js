@@ -13,12 +13,14 @@ import {Loot,Bag,IT,AMMO,GUNA,GUNS,VEST,PACK,CHEST,RAR,kitOf,itemT,itemLoad} fro
 import {Zone,LEN} from './brzone.js';
 import {BrBots,Vest} from './brbots.js';
 import {Bare} from './bare.js';
+import {Cars,carsLoad} from './brcars.js';
+import {Drops} from './brdrops.js';
 import {BrUI,QUICK} from './brui.js';
 import {clamp,damp,lerp,smooth,rnd,pick,rng,esc} from './util.js';
-const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),$=i=>document.getElementById(i),UP=V(0,1,0);
+const D2=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z),V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),$=i=>document.getElementById(i),UP=V(0,1,0);
 export const SIZE=50,ALT=195,PV=33;
 // zasoby trybu dociągane razem z wyspą
-export const brLoad=()=>Promise.all([itemLoad(),airLoad()]);
+export const brLoad=()=>Promise.all([itemLoad(),airLoad(),carsLoad()]);
 class Plane{
   constructor(R,seed){this.R=R;const r=rng(seed^0x51ab),B=R.w.map.b,a=r()*6.283,o=(r()-.5)*150,cx=(B.x0+B.x1)/2,cz=(B.z0+B.z1)/2,d=this.d=V(Math.cos(a),0,Math.sin(a)),n=V(-d.z,0,d.x),h=330;this.a=V(cx+n.x*o-d.x*h,ALT,cz+n.z*o-d.z*h);this.b=V(cx+n.x*o+d.x*h,ALT,cz+n.z*o+d.z*h);this.len=h*2;this.v=PV;this.y=ALT;this.T=this.len/this.v;this.yaw=Math.atan2(-d.z,d.x);this.open=2.6;
     const s=R.w.scene;this.g=new THREE.Group();this.in=new THREE.Mesh(A.br.ladownia,M.world);this.out=new THREE.Mesh(A.air.cargo.geo.body,M.world);this.out.position.set(-1,-1.4,0);for(const m of[this.in,this.out]){m.layers.set(2);this.g.add(m)}this.pr=[1,-1].map(z=>{const m=new THREE.Mesh(A.air.cargo.geo.prop,M.world);m.layers.set(2);m.position.set(2.72,.95,4.2*z);this.g.add(m);return m});this.g.rotation.y=this.yaw;s.add(this.g);
@@ -39,7 +41,7 @@ export class Royale{
   constructor(g,o={}){this.g=g;const w=this.w=g.w;this.br=1;this.mode='br';this.ffa=true;this.md=this;this.nt=null;this.size=0;this.goal=0;this.team=[0,0];this.held=[];this.sk=[];this.got=new Set();this.streak=this.best=0;this.feed=[];this.t=0;this.lt=0;this.ph=0;this.phase='plane';this.high=ALT;this.seed=o.seed??(Math.random()*1e9|0);
     const prof=(name,team,x={})=>({name,team,kills:0,ass:0,deaths:0,pts:0,alive:1,dmg:0,...x});this.you=prof('Ty',0,{me:1});const N=this.names(SIZE-1);this.bots=N.map((n,i)=>prof(n,i+1,{i,p:V(),hp:100,vest:null,gun:null,am:0,med:0,pl:0,nade:0,pack:0,seen:new Set(),st:'plane',kind:'pistol'}));
     g.ai.arc=true;g.pl.team=0;this.st=new Streaks(this);this.bag=new Bag();this.guns=[null,null];this.sel=-1;this.vest=null;this.use=null;this.map=0;this.ping=null;this.marks=[];
-    this.loot=new Loot(g);this.loot.fill(this.seed);this.zone=new Zone(g,this.seed^0x77,(x,z)=>{const q=w.nav.id(x,z,0);return q>=0&&w.reach.has(q)&&w.nav.h[q]>-.3});this.plane=new Plane(this,this.seed);this.ai=new BrBots(this);this.ai.plan(this.plane);
+    this.loot=new Loot(g);this.loot.fill(this.seed);this.zone=new Zone(g,this.seed^0x77,(x,z)=>{const q=w.nav.id(x,z,0);return q>=0&&w.reach.has(q)&&w.nav.h[q]>-.3});this.plane=new Plane(this,this.seed);this.ai=new BrBots(this);this.ai.plan(this.plane);this.cars=new Cars(this);this.drops=new Drops(this);this.loot.trap=c=>this.drops.spring(c,0);
     // broń i granaty gracza czerpią prosto z plecaka
     const wp=g.wp;wp.pk=g.pl.pk={};w.demo=false;this.keep={belt0:wp.belt0};for(const k of ORDER){const a=GUNA[k],b=this.bag;wp.inv[k]={mag:0,get res(){return b.has(a)},set res(v){const d=v-b.has(a);if(d<0)b.take(a,-d);else b.add(a,d)}}}
     for(const[p,id]of[['frag','frag'],['flash','flash'],['smk','smk']])Object.defineProperty(wp,p,{configurable:true,get:()=>this.bag.has(id),set:v=>{const d=v-this.bag.has(id);if(d<0)this.bag.take(id,-d)}});wp.chg=0;wp.belt=[];wp.nk='frag';wp.hands??=new Bare(wp);wp.hands.mode='idle';wp.hands.set(true);g.ui.slots([]);for(const k of GUNS)A.gun(k);
@@ -53,9 +55,9 @@ export class Royale{
   nm(x){return x==='player'?this.you:x?.prof||null}
   alive(){let n=this.you.alive?1:0;for(const b of this.bots)if(b.alive)n++;return n}
   humans(){const p=this.g.pl;return[{p:p.p,zoom:!!this.g.wp.scoped}]}
-  chase(e,K){const b=e.prof;return!e.fist&&b.hp>34&&e.p.distanceTo(K)<48&&!this.ai.urgent(b)}
-  calm(e){return this.ai.calm(e)}
-  hold(){return null}stand(){return 0}want(e){return this.ai.want(e)}task(e){return this.ai.task(e)}
+  chase(e,K){const b=e.prof;if(b.gd)return D2(K,b.v.p)<34;return!e.fist&&b.hp>34&&e.p.distanceTo(K)<48&&!this.ai.urgent(b)}
+  calm(e){return e.prof.gd?false:this.ai.calm(e)}
+  hold(){return null}stand(){return 0}want(e){const b=e.prof;if(b.gd){const p=b.K.p||b.v.p;if(D2(e.p,p)<13)return null;const q=this.w.nav.cell(V(p.x+rnd(-7,7),p.y,p.z+rnd(-7,7)));return q>=0?{p:this.w.nav.pos(q).clone(),t:2}:null}return this.ai.want(e)}task(e){return e.prof.gd?false:this.ai.task(e)}
   dealt(src,v,d){const k=this.nm(src);if(k&&v!==src)k.dmg+=d}
   drawStreaks(){}grow(){}map_(){}use_(){}
   heard(p,r){for(const b of this.bots){const e=b.e;if(e&&e.alive&&!e.see&&e.lost>3&&!e.fist&&e.p.distanceTo(p)<r&&Math.random()<.28){e.know=V(p.x+rnd(-4,4),p.y,p.z+rnd(-4,4));e.lost=1.2}}}
@@ -83,7 +85,7 @@ export class Royale{
     this.g.audio.mech('sw')}
   // --- leczenie i płyty: zajmują obie ręce, spowalniają i można je przerwać ---
   start(id){const T=IT[id],pl=this.g.pl,wp=this.g.wp;if(this.use||this.phase!=='ground'||!pl.alive||pl.veh||!this.bag.has(id))return;const no=T.pl?!this.vest?'Najpierw znajdź kamizelkę':this.vest.d>=this.vest.max?'Kamizelka jest cała':'':pl.hp>=T.cap?id==='bandaz'?'Bandaż leczy tylko do 75 zdrowia':'Masz pełne zdrowie':'';if(no){this.g.ui.toast(no);return}if(wp.st==='throw')return;this.ui.toggle(false);this.use={k:id,t:0,v:0,T:T.use};this.back=this.sel;const H=wp.hands;H.set(true);H.use=this.use;H.mode='use';this.g.audio.mech(T.pl?'in':'sw')}
-  stop(ok){const u=this.use;if(!u)return;const pl=this.g.pl,T=IT[u.k],H=this.g.wp.hands;this.use=H.use=null;H.mode='idle';pl.mob=1.03;if(ok&&this.bag.take(u.k)){if(T.hp){pl.hp=Math.min(T.cap,pl.hp+T.hp);if(T.reg)this.reg=T.reg}if(T.pl)this.vest.d=Math.min(this.vest.max,this.vest.d+T.pl);this.g.audio.mech('in')}if(this.back>=0&&this.guns[this.back]){const b=this.back;this.sel=-2;this.arm(b)}}
+  stop(ok){const u=this.use;if(!u)return;const pl=this.g.pl,T=IT[u.k],H=this.g.wp.hands;this.use=H.use=null;H.mode='idle';pl.mob=1.03;if(u.car)this.cars.poured(u,ok);else if(ok&&this.bag.take(u.k)){if(T.hp){pl.hp=Math.min(T.cap,pl.hp+T.hp);if(T.reg)this.reg=T.reg}if(T.pl)this.vest.d=Math.min(this.vest.max,this.vest.d+T.pl);this.g.audio.mech('in')}if(this.back>=0&&this.guns[this.back]){const b=this.back;this.sel=-2;this.arm(b)}}
   soak(d,k,head){const v=this.vest;if(this.use&&k!=='zone')d*=1.15;if(!v||v.d<=0||k==='fall'||k==='zone'||k==='crush')return d;const a=v.d,r=v.soak(d,head);if(a>0&&v.d<=0){this.g.audio.mech('dry');this.g.ui.toast('Płyty kamizelki zniszczone')}return r}
   // --- samolot, swobodny lot i spadochron ---
   look(dt){const i=this.g.in,pl=this.g.pl;pl.yaw-=i.lx;pl.pitch=clamp(pl.pitch-i.ly,-1.53,1.53)}
@@ -101,9 +103,9 @@ export class Royale{
   drift(dt){const pl=this.g.pl,w=this.w;pl.setH(1.78);const fl=w.floorAt(pl.p.x,pl.p.y+.4,pl.p.z,ALT+40);this.high=pl.p.y-fl;this.landed=0;if(this.high>42){pl.p.addScaledVector(pl.v,dt)}else{const mv={x:pl.v.x*dt,y:pl.v.y*dt,z:pl.v.z*dt};pl.kc.computeColliderMovement(pl.col,mv,undefined,GRP.qMove,c=>c.handle!==pl.col.handle);const m=pl.kc.computedMovement();pl.p.x+=m.x;pl.p.y+=m.y;pl.p.z+=m.z;if(pl.kc.computedGrounded()||m.y>mv.y*.25&&this.high<1)this.landed=1}const B=BD;pl.p.x=clamp(pl.p.x,B.x0+4,B.x1-4);pl.p.z=clamp(pl.p.z,B.z0+4,B.z1-4);pl.sync()}
   touchdown(){const g=this.g,pl=g.pl,H=g.wp.hands;this.phase='ground';pl.chute=0;pl.gr=true;pl.land.v-=1.5;pl.v.multiplyScalar(.5);pl.v.y=0;pl.safeP=null;pl.safe=this.w.time+1.2;H.mode='idle';H.fovA=0;H.reach=0;this.w.fx?.land(pl.p,.8);g.audio.step(pl.p,'ground',1.6);this.w.shake=.35;g.ui.banner('Jesteś na ziemi','Nie masz nic. Znajdź broń, amunicję i pancerz')}
   // --- eliminacje ---
-  elim(v,k,w,head){if(!v.alive)return;v.alive=0;v.place=this.alive()+1;v.deaths=1;if(k&&k!==v){k.kills++;k.pts+=100}const how={zone:'burza'}[w];if(!v.me&&!v.e)this.loot.corpse(v.p,this.ai.drop(v));this.addFeed(k,v,head,how,w==='zone'?'bolt':w==='fist'?'fist':w==='fall'?'fall':w);if(k?.me)this.praise();this.check()}
+  elim(v,k,w,head){if(!v.alive)return;if(v.gd){v.alive=0;if(k&&k!==v)k.pts+=50;this.drops.dead(v,k);return}v.alive=0;v.place=this.alive()+1;v.deaths=1;if(k&&k!==v){k.kills++;k.pts+=100}const how={zone:'burza'}[w];if(!v.me&&!v.e)this.loot.corpse(v.p,this.ai.drop(v));this.addFeed(k,v,head,how,w==='zone'?'bolt':w==='fist'?'fist':w==='fall'?'fall':w);if(k?.me)this.praise();this.check()}
   praise(){const n=this.alive();if(n===10||n===5||n===3)this.g.ui.toast(`Zostało ${n} graczy`)}
-  killed(e,o){const v=e.prof;if(!v||!v.alive)return;const k=this.nm(o.by),head=o.part==='head';this.loot.corpse(e.p.clone(),this.ai.drop(v));v.e=null;v.p.copy(e.p);const w=o.st==='zone'?'zone':typeof o.vk==='string'?o.vk:o.boom?'boom':o.melee||o.by?.fist?'fist':k?.me?this.g.wp.cur:o.by?.kind;if(k?.me){const r=this.g.tricks.score(e,o,this.bots.every(b=>b.alive||b===v)&&!this.you.kills);this.you.pts+=r?.pts||100;}this.elim(v,k===v?null:k,w,head)}
+  killed(e,o){const v=e.prof;if(!v||!v.alive)return;if(v.gd){v.alive=0;v.e=null;this.loot.corpse(e.p.clone(),this.ai.drop(v));this.drops.dead(v,this.nm(o.by));return}if(v.car){v.car.res=v.car.bot=null;v.car.path=null;v.car=null}const k=this.nm(o.by),head=o.part==='head';this.loot.corpse(e.p.clone(),this.ai.drop(v));v.e=null;v.p.copy(e.p);const w=o.st==='zone'?'zone':typeof o.vk==='string'?o.vk:o.boom?'boom':o.melee||o.by?.fist?'fist':k?.me?this.g.wp.cur:o.by?.kind;if(k?.me){const r=this.g.tricks.score(e,o,this.bots.every(b=>b.alive||b===v)&&!this.you.kills);this.you.pts+=r?.pts||100;}this.elim(v,k===v?null:k,w,head)}
   died(kind){const g=this.g,pl=g.pl;if(!this.you.alive)return;const k=this.nm(pl.killer);this.stop();this.ui.toggle(false);this.map=0;const L=[];for(const s of this.guns)if(s)L.push({id:'gun',k:s.k,r:s.r,n:1,mag:this.magOf(s)});for(const s of this.bag.slots())L.push({id:s.id,n:s.n});if(this.vest)L.push({id:'vest',l:this.vest.l,d:Math.round(this.vest.d),n:1});if(this.bag.l)L.push({id:'pack',l:this.bag.l,n:1});this.loot.corpse(pl.p.clone(),L);this.lastK=k;this.why_=kind;this.elim(this.you,k&&!k.me?k:null,kind==='zone'?'zone':kind==='boom'?'boom':pl.killer?.fist?'fist':pl.killer?.kind||'fall');pl.kvk=null;g.wp.root.visible=false;this.finish(false)}
   check(){if(this.fin)return;if(this.you.alive&&this.alive()===1)this.finish(true)}
   finish(win){if(this.fin)return;this.fin=1;if(win)this.you.place=1;const g=this.g;g.res=win?'win':'lose';g.over=win?4.5:3.6;g.slow=win?.45:.5;g.ui.banner(win?'Zwycięstwo!':`${this.you.place}. miejsce`,win?`Ostatni z ${SIZE}. Zabójstwa: ${this.you.kills}`:this.lastK&&!this.lastK.me?`Wyeliminował Cię ${this.lastK.name}`:this.why_==='zone'?'Zabrała Cię burza':'Koniec gry');g.audio.chime(win?1:0)}
@@ -119,28 +121,30 @@ export class Royale{
   pre(dt){const g=this.g,i=g.in,pl=g.pl,H=g.wp.hands;this.busyF=false;if(!pl.alive||this.fin){for(const a of['w1','w2','w3','fire'])i.now.delete(a);return}
     if(i.hit('mark')||i.hit('bigmap')){this.map=this.map?0:1;if(this.map)this.ui.toggle(false)}if((i.hit('shop')||i.board&&!this.wb)&&this.phase==='ground'&&!pl.veh){this.ui.toggle();if(this.ui.on)this.map=0}this.wb=i.board;i.board=false;
     if(this.ui.on){this.ui.input(i);for(const a of['reload','grenade','w1','w2','quick','next','fire'])i.now.delete(a)}
-    i.now.delete('streak');i.now.delete('charge');if(i.hit('w1')){i.now.delete('w1');this.guns[0]&&!this.use&&this.arm(0)}if(i.hit('w2')){i.now.delete('w2');this.guns[1]&&!this.use&&this.arm(1)}for(const[,id,a]of QUICK)if(i.hit(a)){i.now.delete(a);if(this.use?.k===id)this.stop();else this.start(id)}
+    i.now.delete('streak');if(i.hit('charge')){i.now.delete('charge');if(!pl.veh&&!this.ui.on)if(this.use?.car)this.stop();else this.cars.fill()}if(i.hit('w1')){i.now.delete('w1');this.guns[0]&&!this.use&&this.arm(0)}if(i.hit('w2')){i.now.delete('w2');this.guns[1]&&!this.use&&this.arm(1)}for(const[,id,a]of QUICK)if(i.hit(a)){i.now.delete(a);if(this.use?.k===id)this.stop();else this.start(id)}
     if((i.wheel||i.hit('quick')||i.hit('next'))&&!this.use){i.wheel=0;i.now.delete('quick');i.now.delete('next');const S=[0,1].filter(k=>this.guns[k]);if(S.length)this.arm(this.sel<0?S[0]:S[(S.indexOf(this.sel)+1)%S.length])}
     if(this.use){pl.mob=.55;pl.noSprint=true;i.jumpHeld=false;i.now.delete('jump');i.now.delete('grenade');if(i.hit('fire')||i.hit('bash')){i.now.delete('bash');this.stop()}}}
   // F: najpierw skrzynia, potem przedmiot, na końcu drzwi i reszta
-  grab(){const g=this.g,i=g.in;if(this.phase!=='ground'||!g.pl.alive||g.pl.veh)return true;if(!i.hit('bash')||this.ui.on)return false;const[b]=this.aimed(),c=this.loot.chestNear(g.pl.p);if(c&&(!b||this.facing(c.p))){this.loot.open(c);this.nt?.opened?.(c.i);if(g.wp.hands.on)g.wp.hands.reach=1;this.busyF=true;return true}if(b&&this.facing(b.p,.72)){this.take(b);this.busyF=true;return true}return false}
+  grab(){const g=this.g,i=g.in;if(g.pl.veh)return false;if(this.phase!=='ground'||!g.pl.alive)return true;if(!i.hit('bash')||this.ui.on)return false;const[b]=this.aimed(),c=this.loot.chestNear(g.pl.p);if(c&&(!b||this.facing(c.p))){this.loot.open(c);this.nt?.opened?.(c.i);if(g.wp.hands.on)g.wp.hands.reach=1;this.busyF=true;return true}if(b&&this.facing(b.p,.72)){this.take(b);this.busyF=true;return true}return false}
   facing(p,k=.35){const pl=this.g.pl,d=V(p.x,p.y+.2,p.z).sub(pl.eye);return d.normalize().dot(pl.fwd)>k}
-  hint(){return null}hud(){}map(){}impact(){}
+  hint(){return this.use||this.phase!=='ground'?{t:''}:this.cars.hint()}hud(){}map(){}impact(){}
+  // nazwa broni w liście eliminacji
+  w3(by){return by==='player'?this.g.pl.veh?.k||this.g.wp.cur:by?.veh?.k||by?.kind||'boom'}
   use(){}
   update(dt){const g=this.g,pl=g.pl,w=this.w;this.t+=dt;const inside=this.phase==='plane'||this.phase==='exit';if(this.you.alive)this.lt+=dt;
     if(this.plane){for(const b of this.bots)if(b.st==='plane'&&this.t>=b.jt&&!b.sat){b.sat=1;if(inside)this.plane.jumped()}this.plane.update(dt,this.t,inside);if(this.t>this.plane.T+16){this.plane.end();this.plane.gone=1}}
-    this.ai.update(dt);if(!this.zone.on&&this.t>this.plane.T+22)this.zone.start();const ev=this.zone.update(dt);if(ev==='warn')g.ui.banner('Burza zaraz ruszy','Sprawdź mapę i wejdź do białego kręgu');else if(ev==='move'){g.ui.banner('Burza się zamyka');g.audio.siren?.()}else if(ev==='stage'&&this.zone.i<6)g.ui.banner('Nowy bezpieczny krąg','Zaznaczony na mapie białą linią');
+    this.ai.update(dt);this.cars.drivers(dt);this.drops.update(dt);this.cars.update(dt);if(!this.zone.on&&this.t>this.plane.T+22)this.zone.start();const ev=this.zone.update(dt);if(ev==='warn')g.ui.banner('Burza zaraz ruszy','Sprawdź mapę i wejdź do białego kręgu');else if(ev==='move'){g.ui.banner('Burza się zamyka');g.audio.siren?.()}else if(ev==='stage'&&this.zone.i<6)g.ui.banner('Nowy bezpieczny krąg','Zaznaczony na mapie białą linią');
     const e=g.rend.cam.position,dp=this.zone.depth(e);this.zone.haze(dt,this.zone.on&&this.phase==='ground'?dp:-1);
     if(pl.alive&&this.phase==='ground'&&this.zone.out(pl.p)){this.zd=(this.zd||0)+dt;if(this.zd>.5){pl.killer=null;pl.hurt(this.zone.dmg*this.zd,null,'zone');this.zd=0}if(Math.random()<dt*1.4)w.fx?.light(V(e.x+rnd(-14,14),e.y+rnd(4,10),e.z+rnd(-14,14)),rnd(30,80),.14,26,0x9c8cff);if(Math.random()<dt*12)w.fx?.add(V(e.x+rnd(-5,5),e.y+rnd(-1,2),e.z+rnd(-5,5)),V(rnd(-3,3),rnd(-1,1),rnd(-3,3)),{ty:4,life:rnd(.2,.5),s0:rnd(.02,.05),c:[3,2.6,7],drag:1,sp:0})}
     if(this.reg>0){this.reg-=dt;if(pl.alive)pl.hp=Math.min(100,pl.hp+1.1*dt)}
-    if(this.use){const u=this.use;u.t+=dt;u.v=clamp(u.t/u.T);if(!pl.alive||pl.veh)this.stop();else if(u.v>=1)this.stop(true)}
+    if(this.use){const u=this.use;u.t+=dt;u.v=clamp(u.t/u.T);if(!pl.alive||pl.veh||u.car&&!this.cars.pour(u,dt))this.stop();else if(u.v>=1)this.stop(true)}
     this.st.update(dt);this.loot.update(dt,e);
     // naboje do noszonej broni wpadają do plecaka same
     if(this.phase==='ground'&&pl.alive&&(this.pt=(this.pt||0)-dt)<=0){this.pt=.2;const want=new Set(this.guns.filter(Boolean).map(x=>GUNA[x.k]));for(const i of this.loot.near(pl.p,1.05))if(want.has(i.id)&&!(i.mine>w.time)&&this.bag.free>=IT[i.id].w*Math.min(i.n,5)){const n=i.n,t=itemT(i);if(this.take(i)){g.ui.toast(`+${n} ${t.toLowerCase()}`);break}}const c=this.loot.chestNear(pl.p),[b,L]=this.aimed(),L2=L.slice(0,5);if(c&&!L2.includes(c))L2.unshift(c);this.ui.list(this.phase==='ground'&&!pl.veh?L2.slice(0,5):[],c||b)}
     // szum powietrza podczas lotu i wycie burzy
     const wk=inside?.35:this.phase==='fall'||this.phase==='chute'?this.wind||.5:clamp((dp+18)/22)*.5*(this.zone.on?1:0);if(Math.abs(wk-(this.wk||0))>.02||wk&&!this.wk){this.wk=wk;g.audio.weather?.(wk,'wind')}
     this.ui.frame(dt)}
-  end(){const g=this.g,wp=g.wp,pl=g.pl;this.stop();this.st.end();this.ai.end();if(!this.plane.gone)this.plane.end();this.zone.end();this.loot.clear();this.ui.end();for(const p of['frag','flash','smk']){delete wp[p];wp[p]=0}for(const k of ORDER)wp.inv[k]={mag:0,res:0};wp.hands.use=null;wp.hands.mode='idle';wp.hands.set(false);wp.belt0=this.keep.belt0;wp.belt=wp.belt0;wp.pk=perkBack(g);pl.noreg=false;pl.shield=null;pl.chute=0;pl.mob=1;pl.safe=0;g.ai.arc=false;g.audio.weather?.(0,'wind');document.body.classList.remove('arena');for(const i of['match','mini','streaks','resp','board'])$(i).hidden=true;$('feed').innerHTML='';$('pops').innerHTML=''}
+  end(){const g=this.g,wp=g.wp,pl=g.pl;this.stop();this.st.end();this.ai.end();this.drops.end();this.cars.end();if(!this.plane.gone)this.plane.end();this.zone.end();this.loot.clear();this.ui.end();for(const p of['frag','flash','smk']){delete wp[p];wp[p]=0}for(const k of ORDER)wp.inv[k]={mag:0,res:0};wp.hands.use=null;wp.hands.mode='idle';wp.hands.set(false);wp.belt0=this.keep.belt0;wp.belt=wp.belt0;wp.pk=perkBack(g);pl.noreg=false;pl.shield=null;pl.chute=0;pl.mob=1;pl.safe=0;g.ai.arc=false;g.audio.weather?.(0,'wind');document.body.classList.remove('arena');for(const i of['match','mini','streaks','resp','board'])$(i).hidden=true;$('feed').innerHTML='';$('pops').innerHTML=''}
 }
 const perkBack=g=>g.pl.pk||{};
 Royale.prototype.addFeed=Arena.prototype.addFeed;
