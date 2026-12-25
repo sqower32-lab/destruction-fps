@@ -13,12 +13,12 @@ export const INFN=12,TWAIT=12,TROUND=210,MONEY=2000;
 export const SHOPS={zmiasto:[[41.5,0,37.88,2],[50.12,0,18,1],[59,0,35.97,2],[32.5,0,16.06,0]],zbaza:[[49.5,0,28.12,0],[27.5,0,41.88,2],[61.5,0,41.96,2],[33.96,0,17,3]],zszpital:[[25.88,3.5,26.5,3],[53.88,0,17.5,3],[37.5,0,8.12,0],[35.5,0,51.88,2]],zoboz:[[44,0,27.88,2],[28,0,26.12,0],[55.88,0,48,3],[45.5,0,8.04,0]],zreaktor:[[57.88,0,30.5,3],[43.5,0,19.88,2],[37.5,0,48.52,0],[26.12,0,33,1]]};
 const GUN=['rifle','smg','shotgun','rifle','dmr','smg','lmg','rifle','shotgun','smg','rifle'];
 export class Infect extends Apo{
-  constructor(g,o={}){super(g,{...o,sq:INFN});const w=this.w,S=this.S,y=this.you,wp=g.wp;this.inf=1;this.nme=new Map();this.tl_=TROUND;this.t0=TWAIT;this.on=0;this.side='';this.lcd=0;this.wave=2;this.st_='run';this.lt0=0;for(const b of this.all)Object.assign(b,{inf:0,zar:0,zt:0,z:null,tz:0,pts:MONEY,tot:0,ti:b.ti});this.bots.forEach((b,i)=>{if(!b.hu)b.kind=GUN[i%GUN.length]});
+  constructor(g,o={}){super(g,{...o,sq:INFN,inf:1});const w=this.w,S=this.S,y=this.you,wp=g.wp;this.inf=1;this.nme=new Map();this.tl_=TROUND;this.t0=TWAIT;this.on=0;this.side='';this.lcd=0;this.wave=2;this.st_='run';this.lt0=0;for(const b of this.all)Object.assign(b,{inf:0,zar:0,zt:0,z:null,tz:0,pts:MONEY,tot:0,ti:b.ti});this.bots.forEach((b,i)=>{if(!b.hu)b.kind=GUN[i%GUN.length]});
     this.quest?.end();this.quest=null;this.exit.ok=false;for(const q of S.L)if(q.k==='radio'||q.k==='quest')q.off=1;
     for(const[x,y,z,s]of SHOPS[w.map.id]||[]){const r=s*Math.PI/2;S.supply({x:x+Math.sin(r)*.28,y,z:z+Math.cos(r)*.28,r})}
     // cała mapa jest otwarta, prąd działa, a okna nie są zabite deskami
     const au=w.audio,nt=this.nt,ui=this.g.ui;w.audio=null;ui.toast=()=>{};if(nt)nt.mute=1;for(const d of S.doors)S.openDoor(d,1);for(const q of S.L.filter(q=>q.k==='gen'))S.genOn(q);if(nt)nt.mute=0;w.audio=au;delete ui.toast;for(const b of S.bars.L)S.bars.set(b,0);
-    const k=wp.cls_.p;this.give(WEAPONS[k]&&!['launcher','bazooka','coil'].includes(k)?k:'rifle',1);y.pts=MONEY;y.tot=0;this.ui.tm.hidden=true;$('zwv').children[0].textContent='Ocaleni';document.body.classList.add('zinf_');this.camps();if(this.nt)g.pl.safe=0;g.ui.banner('Zarażenie','Za chwilę dwie osoby zmienią się w zombie. Zdrowie samo nie wraca, a zapasy kupisz przy regałach')}
+    const k=wp.cls_.p;this.give(WEAPONS[k]&&!['launcher','bazooka','coil'].includes(k)?k:'rifle',1);y.pts=MONEY;y.tot=0;this.ui.tm.hidden=true;$('zwv').children[0].textContent='Ocaleni';document.body.classList.add('zinf_');this.camps();if(this.nt)g.pl.safe=0;g.ui.banner('Zarażenie','Zaraz dwie osoby zmienią się w zombie. Kup zapasy i się schowaj')}
   // --- kto jest po której stronie ---
   p(b){return b.me?this.g.pl.p:b.e?.p||b.z?.p||b.lp||this.g.pl.p}
   surv(){return this.all.filter(b=>!b.inf&&b.alive)}
@@ -31,7 +31,7 @@ export class Infect extends Apo{
   lead(e){const b=e?.prof,pl=this.g.pl;if(b?.fol&&pl.alive&&!this.you.inf)return pl.p;if(b?.camp)return b.camp;return pl.p}
   hold(e){const L=this.lead(e);return L?{p:L,r:e.prof?.fol?6:5}:null}
   // ugryzienie zabiera człowiekowi mniej niż botowi, żeby był czas uciec
-  soak(d,k){if(this.you.inf)return d*(k==='fall'?0:.6);if(k==='zom')d*=.42;return super.soak(d,k)}
+  soak(d,k){if(this.you.inf)return d*(k==='fall'?0:.6);if(k==='zom')d*=.42;if(!this.tip&&!this.perks.includes('reg')){this.tip=1;this.g.ui.toast('Zdrowie samo nie wraca. Pomoże napój z automatu albo apteczka')}return super.soak(d,k)}
   task(){return false}
   mates(dt){const w=this.w;for(const b of this.bots){if(b.hu)continue;if(b.inf){if(!b.z&&b.zt>0&&(b.zt-=dt)<=0)this.rise(b);continue}
       if(!b.e&&b.alive&&(b.t-=dt)<=0){const s=this.first(b.ti||1),q=w.nav.cell(V(s.x+rnd(-1,1),s.y,s.z+rnd(-1,1)));if(q>=0)this.mate(b,w.nav.pos(q).clone())}const e=b.e;if(!e?.alive)continue;b.lp=(b.lp||V()).copy(e.p);if(e.hp<e.max*.6&&w.time-(e.hT||0)>5&&w.time>(b.med||0)){b.med=w.time+28;e.hp=Math.min(e.max,e.hp+e.max*.5)}if((b.ct-=dt)<=0){b.ct=rnd(40,75);if(this.cmp.length)b.camp=pick(this.cmp);if(Math.random()<.25)b.fol=!b.fol}}}
@@ -39,6 +39,8 @@ export class Infect extends Apo{
   waves(dt){if(!this.on){this.t0-=dt;if(this.t0<=0)this.begin_();return}this.tl_-=dt;const n=this.surv().length;if(!n)return this.over_('z');if(this.tl_<=0)return this.over_('s');this.H.rage=1+.22*clamp(1-this.tl_/TROUND)+(n<4?.08:0)}
   begin_(){const L=this.all.filter(b=>b.alive&&!b.inf).sort(()=>Math.random()-.5),k=this.all.length>7?2:1,o=[];for(const b of L){if(o.length>=k)break;if(b.me&&this.g.linf&&L.length>k+1&&Math.random()<.75)continue;o.push(b)}this.start_(TROUND);this.g.linf=o.includes(this.you)?1:0;this.nt?.info?.(this.tl_);for(const b of o)this.infect(b,1)}
   start_(t){this.on=1;this.tl_=t;this.g.audio.zom?.(null,'wave');if(!this.you.inf)this.ui.big('Zarażenie się zaczęło','czacha')}
+  // każdy napój od razu stawia na nogi, a Regeneracja działa aż do zarażenia
+  addPerk(k){super.addPerk(k);const pl=this.g.pl;if(!this.you.inf&&pl.alive)pl.hp=this.maxHp}
   power(){const n=this.surv().length/Math.max(1,this.all.length);return .75+.6*n}
   // wyrównanie: liczba ocalałych ma spadać powoli przez całą rundę, więc za silna strona słabnie, a za słaba się wzmacnia
   adj(){const u=clamp(1-this.tl_/TROUND),want=(this.you.inf?1.2:1.9)+(this.all.length-(this.you.inf?2.2:2.9))*Math.pow(1-u,.9);return clamp(1+(this.surv().length-want)*.17,.45,2)}

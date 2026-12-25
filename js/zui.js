@@ -8,7 +8,7 @@ const PIC={mag:'M4 5h4v14H4zM10 5h4v14h-4zM16 5h4v14h-4z',czacha:'M12 2a9 9 0 0 
 const roman=n=>n;
 export class ZUI{
   constructor(Z){this.Z=Z;this.g=Z.g;this.c={};const e=this.e=document.createElement('div');e.id='zh';e.innerHTML=`<div id="zwv"><small>Fala</small><b>0</b><span></span></div><div id="zbs" hidden></div><div id="zpt"><b>0</b><i></i></div><ul id="zpk"></ul><ul id="zpw"></ul><div id="zbg"><span></span><b></b><p></p></div><div id="zus" hidden><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="20"/><circle cx="24" cy="24" r="20" pathLength="100"/></svg><span></span></div><div id="zwr"></div><div id="zmn">${svg(PIC.mina)}<b>0</b><small>Miny${this.g.in.touch?'':' ('+this.g.in.keys.nm('KeyT')+')'}</small></div>`;$('hud').append(e);this.wv=$('zwv');this.pt=$('zpt').firstChild;this.pl=$('zpt').lastChild;
-    const l=this.l=document.createElement('div');l.id='zlf';l.innerHTML='<div id="ztm"></div><div id="zqs" hidden></div>';$('left').append(l);this.tm=l.firstChild;this.qs=l.lastChild;const m=this.m=document.createElement('div');m.id='zmk';m.innerHTML=Array.from({length:10},()=>'<div><i></i><span></span></div>').join('');$('hud').prepend(m);this.mk=[...m.children];this.perks();
+    const l=this.l=document.createElement('div');l.id='zlf';l.innerHTML='<div id="ztm"></div><div id="zqs" hidden></div>';$('left').append(l);this.tm=l.firstChild;this.qs=l.lastChild;const m=this.m=document.createElement('div');m.id='zmk';m.innerHTML=Array.from({length:14},()=>'<div><i></i><span></span></div>').join('');$('hud').prepend(m);this.mk=[...m.children];this.perks();
     document.querySelectorAll('#touch [data-a=streak]').forEach(b=>{b.hidden=false;b.innerHTML=svg(PIC.mina)});if(Z.sq<2)this.tm.hidden=true}
   end(){this.e.remove();this.l.remove();this.m.remove()}
   // przyrost punktów wyskakuje obok licznika
@@ -32,12 +32,15 @@ export class ZUI{
     if(Z.quest?.known&&Z.quest.s?.k==='gens')this.set('qg',Z.S.gens,()=>this.quest(Z.quest));
     if(!Z.inf&&(this.tt=(this.tt||0)-1)<=0){this.tt=9;if(Z.sq>1){const h=Z.all.map(b=>{const hp=b.me?pl.hp/Z.maxHp:b.e?.alive?b.e.hp/b.e.max:0;return`<div class="${b.alive?b.dn?'d':'':'x'}"><span>${esc(b.name)}</span><small>${b.pts}</small><i style="--v:${b.alive?b.dn?(b.bl/45*100).toFixed(0):(clamp(hp)*100).toFixed(0):0}%"></i></div>`}).join('');this.set('tm',h,v=>this.tm.innerHTML=v)}}
     // znaczniki: koledzy, ranni, lądowisko, ostatnie zombie, wzmocnienia, cel misji
-    let i=0;const DN='M9 3h6v6h6v6h-6v6H9v-6H3V9h6z',PT='M12 20L4 6h16z',FL='M5 2h2v20H5zM8 3h12l-4 5 4 5H8z';const EN=Z.inf&&Z.you.inf;for(const b of Z.bots)if(b.e?.alive&&i<10){if(Z.inf&&!!b.inf!==!!EN||EN&&b.inf){if(!EN||b.inf)continue;_p.set(b.e.p.x,b.e.p.y+2.15,b.e.p.z);const l=_p.distanceTo(pl.eye);if(l<70)i=this.mark(i,_p,PIC.czacha,'#ff8a6a',Math.round(l)+' m',.85);continue}_p.set(b.e.p.x,b.e.p.y+(b.dn?1.1:2.15),b.e.p.z);const d=_p.distanceTo(pl.eye);if(b.dn)i=this.mark(i,_p,DN,'#ff5a45',`${b.name} ${Math.round(d)} m`);else if(d<40)i=this.mark(i,_p,PT,'#5bb8ff',d<14?b.name:'',.85)}
-    if(X.on&&X.st!=='go'){_p.copy(X.lz);_p.y+=2.4;i=this.mark(i,_p,FL,'#5dffa8',Math.round(_p.distanceTo(pl.eye))+' m')}
+    let i=0;
     // w Zarażeniu zawsze widać najbliższy regał z zaopatrzeniem
-    if(Z.inf&&!Z.you.inf&&pl.alive){let q=null,bd=70;for(const o of Z.S.L)if(o.k==='shop'){const l=o.p.distanceTo(pl.eye);if(l<bd){bd=l;q=o}}if(q&&bd>3.5&&i<9){_p.copy(q.p);_p.y+=1.35;i=this.mark(i,_p,PIC.mag,'#8dff9a',Math.round(bd)+' m',.8)}}
-    for(const d of Z.S.drops)if(i<9){_p.copy(d.g.position);_p.y+=.7;const l=_p.distanceTo(pl.eye);if(l>4)i=this.mark(i,_p,PIC[d.k],'#8dff9a',Math.round(l)+' m')}
-    if(Z.st_==='run'&&!X.on&&Z.left>0&&Z.left<=2)for(const z of Z.H.L)if(z.alive&&i<9){_p.set(z.p.x,z.p.y+2.1*z.sc,z.p.z);const l=_p.distanceTo(pl.eye);if(l>9)i=this.mark(i,_p,PIC.czacha,'#ff8a6a',Math.round(l)+' m',.8)}
-    const Q=Z.quest;if(Q?.known&&Q.s&&(Q.s.k==='use'||Q.s.k==='soul')){const a=Q.s.at;_p.set(a[0],a[1]+(Q.s.k==='soul'?2.2:.7),a[2]);const l=_p.distanceTo(pl.eye);if(l>5&&i<10)i=this.mark(i,_p,'M12 2l3 7 7 3-7 3-3 7-3-7-7-3 7-3z','#d6a2ff',Math.round(l)+' m',.8)}
-    for(;i<10;i++)if(this.mk[i].style.opacity!=='0')this.mk[i].style.opacity=0}
+    if(Z.inf&&!Z.you.inf&&pl.alive){let q=null,bd=70;for(const o of Z.S.L)if(o.k==='shop'){const l=o.p.distanceTo(pl.eye);if(l<bd){bd=l;q=o}}if(q&&bd>3.5&&i<14){_p.copy(q.p);_p.y+=1.35;i=this.mark(i,_p,PIC.mag,'#8dff9a',Math.round(bd)+' m',.8)}}
+    // rannemu ocalałemu ekran pokazuje automat z Regeneracją
+    if(Z.inf&&!Z.you.inf&&pl.alive&&pl.hp<Z.maxHp*.7&&!Z.perks.includes('reg')&&i<14){const o=Z.S.L.find(o=>o.id==='reg');if(o){const l=o.p.distanceTo(pl.eye);if(l>3.5){_p.copy(o.p);_p.y+=1.1;i=this.mark(i,_p,PERK.reg.ic,PERK.reg.c,Math.round(l)+' m',.85)}}}
+    const DN='M9 3h6v6h6v6h-6v6H9v-6H3V9h6z',PT='M12 20L4 6h16z',FL='M5 2h2v20H5zM8 3h12l-4 5 4 5H8z';const EN=Z.inf&&Z.you.inf;for(const b of Z.bots)if(b.e?.alive&&i<12){if(Z.inf&&!!b.inf!==!!EN||EN&&b.inf){if(!EN||b.inf)continue;_p.set(b.e.p.x,b.e.p.y+2.15,b.e.p.z);const l=_p.distanceTo(pl.eye);if(l<70)i=this.mark(i,_p,PIC.czacha,'#ff8a6a',Math.round(l)+' m',.85);continue}_p.set(b.e.p.x,b.e.p.y+(b.dn?1.1:2.15),b.e.p.z);const d=_p.distanceTo(pl.eye);if(b.dn)i=this.mark(i,_p,DN,'#ff5a45',`${b.name} ${Math.round(d)} m`);else if(d<40)i=this.mark(i,_p,PT,'#5bb8ff',d<14?b.name:'',.85)}
+    if(X.on&&X.st!=='go'){_p.copy(X.lz);_p.y+=2.4;i=this.mark(i,_p,FL,'#5dffa8',Math.round(_p.distanceTo(pl.eye))+' m')}
+    for(const d of Z.S.drops)if(i<14){_p.copy(d.g.position);_p.y+=.7;const l=_p.distanceTo(pl.eye);if(l>4)i=this.mark(i,_p,PIC[d.k],'#8dff9a',Math.round(l)+' m')}
+    if(Z.st_==='run'&&!X.on&&Z.left>0&&Z.left<=2)for(const z of Z.H.L)if(z.alive&&i<14){_p.set(z.p.x,z.p.y+2.1*z.sc,z.p.z);const l=_p.distanceTo(pl.eye);if(l>9)i=this.mark(i,_p,PIC.czacha,'#ff8a6a',Math.round(l)+' m',.8)}
+    const Q=Z.quest;if(Q?.known&&Q.s&&(Q.s.k==='use'||Q.s.k==='soul')){const a=Q.s.at;_p.set(a[0],a[1]+(Q.s.k==='soul'?2.2:.7),a[2]);const l=_p.distanceTo(pl.eye);if(l>5&&i<14)i=this.mark(i,_p,'M12 2l3 7 7 3-7 3-3 7-3-7-7-3 7-3z','#d6a2ff',Math.round(l)+' m',.8)}
+    for(;i<14;i++)if(this.mk[i].style.opacity!=='0')this.mk[i].style.opacity=0}
 }

@@ -30,3 +30,4 @@
 @media(max-width:560px){html[lang=pl] .modes button[data-mode=tags]{font-size:18.5px;padding-inline:8px}}
 .zinf :is(#zpt,#zmn,#zpk,#zpw,#amo){display:none}.zinf #zh::before{content:'';position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 50%,transparent 46%,rgba(74,110,22,.42) 100%)}.zinf_ #zwv span{white-space:nowrap}
 .zinf #touch :is([data-a=reload],[data-a=grenade],[data-a=charge],[data-a=nsel],[data-a=next],[data-a=breath],[data-a=ll],[data-a=lr],[data-a=ammo]){display:none!important}.zinf #touch [data-a=ads]{border-color:var(--tape);background:rgba(255,212,59,.28);color:var(--tape)}
+@media(orientation:landscape){.touch.zom #ban span{display:block;max-width:46vw;margin-inline:auto;text-wrap:balance}}
