@@ -24,7 +24,7 @@ export class ZUI{
   frame(){const Z=this.Z,g=this.g,y=Z.you,pl=g.pl,X=Z.exit;this.set('w',Z.wvn??Z.wave,v=>{this.wv.children[1].textContent=v||'–'});
     const s=Z.wvs?Z.wvs():X.on?X.st==='call'?`Śmigłowiec za ${Math.ceil(X.t)} s`:X.st==='land'?`W kręgu ${X.inn||0} z ${X.of||1}, odlot za ${Math.max(0,Math.ceil(X.t))} s`:'Odlot':Z.st_==='break'?`Następna za ${Math.max(0,Math.ceil(Z.bt))} s`:Z.left?`Zostało ${Z.left}`:'';this.set('s',s,v=>this.wv.children[2].textContent=v);this.set('br',X.on?'ex':Z.st_,v=>this.wv.className=v);
     this.set('p',y.pts,v=>this.pt.textContent=v);this.set('mn',Z.mines,v=>{$('zmn').querySelector('b').textContent=v;$('zmn').classList.toggle('z',!v)});
-    const pw=[['x2',Z.x2],['czacha',Z.czT]].filter(q=>q[1]>0).map(q=>[q[0],Math.ceil(q[1])]);this.set('pw',pw.join(),()=>{$('zpw').innerHTML=pw.map(([k,t])=>`<li class="${t<6?'end':''}">${svg(PIC[k])}<b>${t}</b></li>`).join('')});
+    const pw=[['x2',Z.x2],['czacha',Z.czT],...(Z.pots?.()||[])].filter(q=>q[1]>0).map(q=>[q[0],Math.ceil(q[1]),q[2],q[3]]);this.set('pw',pw.map(q=>q[0]+q[1]).join(),()=>{$('zpw').innerHTML=pw.map(([k,t,d,c])=>`<li class="${t<6?'end':''}"${c?` style="color:${c}"`:''}>${svg(d||PIC[k],c)}<b>${t}</b></li>`).join('')});
     // boss
     const B=Z.boss.list,bs=$('zbs');this.set('bn',B.map(z=>z.id+':'+z.fz).join(),()=>{bs.hidden=!B.length;bs.innerHTML=B.map(z=>`<div><b>${esc(z.name)}</b><i></i></div>`).join('')});B.forEach((z,i)=>{const e=bs.children[i]?.lastChild,v=(clamp(z.hp/z.max)*100).toFixed(1);if(e&&e.dataset.v!==v){e.dataset.v=v;e.style.setProperty('--v',v+'%')}});
     // zajęte ręce

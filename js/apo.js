@@ -119,7 +119,7 @@ export class Apo{
   killed(z,o){if(!z.zom)return this.killed_(z,o);const k=o.self?null:this.nm(o.by),y=this.you,hd=o.part==='head',w=this.w;this.nt?.died(z,o);this.kl++;this.cnt[z.kind]=(this.cnt[z.kind]||0)+1;if(k){k.kills++;if(hd)k.hs++;const p=z.boss?0:z.k.pts+(hd&&!o.trap?40:0)+(o.melee?70:0);if(k.me){this.g.stat.kills++;this.g.ka?.ev('zk');this.earn(o.trap?p*.5:p,'kill');if(hd)this.g.stat.heads+=0}else{k.pts+=p;k.tot+=p}}
     const guest=!!this.nt?.guest;
     if(z.boss){this.stats.boss++;this.g.ka?.ev('boss');for(const b of this.all){if(b.me)this.earn(z.k.pts,'boss');else{b.pts+=z.k.pts;b.tot+=z.k.pts}}if(!guest){this.S.drop('mag',z.p);this.S.drop(pick(['x2','czacha','mlot']),V(z.p.x+1.4,z.p.y,z.p.z))}if(this.maxP<7)this.maxP++;this.free++;this.gotC4('Boss zostawił ładunek C4');this.g.ui.banner(`${z.name||z.k.t} pokonany`,'Darmowe losowanie w skrzyni i miejsce na dodatkowy zastrzyk')}
-    else if(!guest&&this.dropN<4&&!z.nod&&Math.random()<.030+(this.x2>0?-.01:0)){const L=Object.keys(POW).filter(k=>k!=='mlot'||this.S.bars.L.some(b=>b.n<4));this.dropN++;this.S.drop(pick(L),z.p)}
+    else if(!guest&&this.dropN<4&&!z.nod&&Math.random()<.030+(this.x2>0?-.01:0)){const L=Object.keys(POW).filter(k=>this.inf?k!=='czacha'&&k!=='bomba'&&k!=='mlot':k!=='mlot'||this.S.bars.L.some(b=>b.n<4));this.dropN++;this.S.drop(pick(L),z.p)}
     if(z.kind==='czo'&&k?.me&&Math.random()<.12)this.gotC4('Olbrzym miał przy sobie ładunek C4');if(!guest)this.quest?.kill(z,o)}
   // zombie, który utknął: wraca do kolejki i wychodzi gdzie indziej
   back(z){this.queue.push(z.kind)}
