@@ -11,7 +11,7 @@
 <meta name="claude:search" content="Gra FPS 3D w przeglądarce z destrukcją otoczenia: dynamiczne, zręcznościowe walki, w których gracz wybija dziury w ścianach, wysadza fragmenty budynków i przechodzi przez wyrwy. Cztery mapy: kompleks, pustynna kopalnia, port o zmierzchu i zimowe osiedle. Pojazdy: łazik z karabinem, spychacz i czołg, które taranują ściany. Szybkie mecze z botami: drużynowy i każdy na każdego, z seriami zabójstw, ślizgami i odradzaniem. Stropy i dach zapadają się po podcięciu ścian. Menu uzbrojenia z klasami, dodatkami do broni, perkami i nagrodami za serie. Monety za granie, a za nie skrzynki ze skinami na broń i rękawice, z jawnymi szansami i kolekcją. Punkty za triki takie jak 360, noscope i kolateral oraz efekty zabójstw do wyboru. Są też fale i poligon. Można grać z kolegą zaproszonym przez udostępnienie strony: razem przeciw botom albo przeciwko sobie. Realistyczna, ciemna oprawa, sterowanie myszą i klawiaturą lub dotykiem. Strzelanka, pierwszoosobowa, Three.js, fizyka.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <link rel="stylesheet" href="css/style.css?v=f10b1df8d37e">
-<link rel="stylesheet" href="css/br.css?v=0c5b4b6da911">
+<link rel="stylesheet" href="css/br.css?v=e47c0553d444">
 <link rel="stylesheet" href="css/zom.css?v=92ff8e491af1"><link rel="stylesheet" href="css/karnet.css">
 <script type="importmap">{"imports":{"three":"./js/lib/three.module.min.js?v=08fd7545d13d","rapier":"./js/lib/rapier.es.js?v=b9f252644ebf"}}</script>
 <link rel="modulepreload" href="./js/lib/three.module.min.js?v=08fd7545d13d">
@@ -40,6 +40,7 @@
 
 <div id="rep" hidden><p><b>Najlepsza akcja</b><span id="rpn"></span></p><strong id="rps"></strong><ul id="rpk"></ul><button class="b" id="rpx">Pomiń <kbd>Spacja</kbd></button><i id="rpb"></i></div>
 
+<div id="cht" hidden><ul id="chp"></ul><ol id="chl" aria-live="polite" aria-label="Czat"></ol><div id="chw"><button id="chs" title="Do kogo piszesz"></button><input id="chin" maxlength="120" aria-label="Wiadomość" autocomplete="off" enterkeyhint="send"><button class="b" id="chg">Wyślij</button></div></div>
 <div id="shop" hidden></div><i id="shcur" hidden></i>
 <div id="tbar" hidden><p>Przeciągnij przycisk w wygodne miejsce. Dotknij go, żeby zmienić rozmiar.</p><label><span id="tnm">Rozmiar</span><input type="range" id="tsz" min=".7" max="1.6" step=".05" value="1" disabled></label><div><button class="b" id="trst">Domyślny układ</button><button class="b go" id="tok">Gotowe</button></div></div><div id="touch">
   <div id="stick"><i></i></div>
@@ -60,6 +61,8 @@
   <button data-a="emo" aria-label="Emotki" hidden><svg viewBox="0 0 24 24"><circle cx="10" cy="7" r="3"/><path d="M6 22v-9h8v9M14 14l4-4V3M20 3l2-1M21 7h2"/></svg></button>
   <button data-a="ll" aria-label="Wychyl w lewo"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
   <button data-a="lr" aria-label="Wychyl w prawo"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+  <button data-a="chat" aria-label="Czat pisany" hidden><svg viewBox="0 0 24 24"><path d="M4 5h16v11h-9l-4 4v-4H4zM8 9h8M8 12.500h5"/></svg></button>
+  <button data-a="mic" aria-label="Mikrofon" hidden><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.500 11a6.500 6.500 0 0 0 13 0M12 17.500V21"/><path class="no" d="M4 3l16 18"/></svg></button>
   <button data-a="pause" aria-label="Pauza"><svg viewBox="0 0 24 24"><path d="M9 5v14M15 5v14"/></svg></button>
 </div>
 
@@ -139,7 +142,7 @@ addEventListener('error',e=>{if(e.target&&e.target.tagName==='SCRIPT')window.fai
 </script>
 <script type="module">
 /* VER wpisuje tools/ver.py przy wgrywaniu na stronę: skróty treści plików i wersja pamięci podręcznej (sw.js). Bez niej gra ładuje się zwyczajnie. */
-const V=window.VER=/*VER*/{"sw":"0f3cc79f4b15","pl":"?v=2c1fe1b019cc","en":"?v=336c723d3d6c","boot":"?v=9d7f80480f93"}/*END*/,en=window.LANG==='en';
+const V=window.VER=/*VER*/{"sw":"e929d7b15d15","pl":"?v=d8068649fe96","en":"?v=cfd7e5b11389","boot":"?v=03d18084caef"}/*END*/,en=window.LANG==='en';
 /* przy drugiej wizycie wszystko, co się nie zmieniło, przychodzi z pamięci urządzenia */
 const keep=async()=>{const S=navigator.serviceWorker;if(!V?.sw||!S)return;const u='sw.js?v='+V.sw,ok=()=>S.controller?.scriptURL.endsWith(u);if(ok())return;const r=await S.register(u);if(ok()||r.active?.scriptURL.endsWith(u))return;await Promise.race([new Promise(f=>S.addEventListener('controllerchange',()=>ok()&&f())),new Promise(f=>setTimeout(f,3000))])};
 keep().catch(()=>{}).then(()=>import(en?'./js/en/boot.js'+(V?.boot||''):window.__TEST!==undefined&&!window.__PAK?'./js/main.js':'./js/pl/main.js'+(V?.pl||''))).catch(e=>{document.documentElement.classList.remove('trw');window.fail(e)});

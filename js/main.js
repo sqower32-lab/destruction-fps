@@ -64,7 +64,7 @@ const $=el,V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),KEY='destruction-fps-v1';
 const mobile=onPhone()||matchMedia('(pointer:coarse)').matches;
 class Game{
   constructor(){
-    this.set={q:mobile?'low':'high',fov:74,mb:true,dof:true,adapt:true,cap:'auto',fps:false,master:.8,fx:1,amb:.6,sens:1,invert:false,toggleAds:false,holdCrouch:false,assist:true,auto:false,cross:true,marks:false,bobbing:true,shake:true,autosprint:false,nums:true,replay:true,music:.4,kfx:'spark',horn:true,mode:'team',map:'kompleks',diff:'normal'};
+    this.set={q:mobile?'low':'high',fov:74,mb:true,dof:true,adapt:true,cap:'auto',fps:false,master:.8,fx:1,amb:.6,sens:1,invert:false,toggleAds:false,holdCrouch:false,assist:true,auto:false,cross:true,marks:false,bobbing:true,shake:true,autosprint:false,nums:true,replay:true,music:.4,kfx:'spark',horn:true,vm:0,vdev:'',vg:.25,vw:0,vi:true,vv:.9,vduck:true,chat:2,mode:'team',map:'kompleks',diff:'normal'};
     try{Object.assign(this.set,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}if(!this.set.run2){this.set.run2=1;this.set.autosprint=false}if(this.set.mode==='mission')this.set.mode='team';if(!QUALITY[this.set.q])this.set.q='medium';if(mobile&&!this.set.touched)this.set.q=(navigator.hardwareConcurrency||4)>=8?'medium':'low';
     this.audio=new Audio();Object.assign(this.audio.vol,{master:this.set.master,fx:this.set.fx,amb:this.set.amb,music:this.set.music});this.state='load';this.stat={}}
   get fov(){return this.set.fov}
@@ -91,7 +91,7 @@ class Game{
   // szybki wybór grafiki z menu i ustawień; limity odłamków są częścią świata, więc przed meczem mapa zbuduje się od nowa
   gfx(k){Object.assign(this.set,GFX[k].set(mobile));this.applySettings('q');if(this.state==='menu')this.dirty=true}
   gfxUI(){const s=this.set,k=gfxOf(s.q,mobile);for(const b of document.querySelectorAll('[data-gfx]'))b.setAttribute('aria-pressed',b.dataset.gfx===k);$('gfxd').textContent=GFX[k].d;const n=QUALITY[s.q].tex-this.tex0;$('gfxn').hidden=$('gfxt').hidden=!n;$('gfxn').textContent=$('gfxt').textContent=(n>0?'Ostrzejsze':'Lżejsze')+' tekstury wczytają się po odświeżeniu strony.';for(const i of['mb','dof','adapt']){const e=$('s_'+i);if(e)e.checked=!!s[i]}if($('s_q'))$('s_q').value=s.q}
-  applySettings(k){const s=this.set,r=this.rend;if(k==='q'){s.touched=true;r.setQuality(s.q);$('qnote').hidden=false}r.fxs.mb=s.mb?1:0;r.fxs.dof=s.dof?1:0;if(!s.adapt&&r.dyn<1){r.dyn=1;r.size()}$('fpsc').hidden=!s.fps;for(const v of['master','fx','amb','music'])this.audio.set(v,s[v]);if(this.pl)this.pl.set={bob:s.bobbing?1:0,shake:s.shake?1:0,auto:s.autosprint};this.gfxUI();this.save()}
+  applySettings(k){const s=this.set,r=this.rend,N=this.net;if(N&&k==='chat')N.cht.apply();else if(N&&k?.[0]==='v')N.vo.apply(k);if(k==='q'){s.touched=true;r.setQuality(s.q);$('qnote').hidden=false}r.fxs.mb=s.mb?1:0;r.fxs.dof=s.dof?1:0;if(!s.adapt&&r.dyn<1){r.dyn=1;r.size()}$('fpsc').hidden=!s.fps;for(const v of['master','fx','amb','music'])this.audio.set(v,s[v]);if(this.pl)this.pl.set={bob:s.bobbing?1:0,shake:s.shake?1:0,auto:s.autosprint};this.gfxUI();this.save()}
   bind(){
     this.guide=new Guide(this);fullscreen(this);this.net=new Net(this);netUI(this);
     const go=(id,f)=>$(id).addEventListener('click',()=>{this.audio.start();this.audio.uiTick();f()});

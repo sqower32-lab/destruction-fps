@@ -15,6 +15,7 @@ import {FITS,wear} from './career.js';
 import {clamp,lerp,rnd,pick,angDiff,TAU} from './util.js';
 import {VNet} from './vnet.js';
 import {Voice} from './voice.js';
+import {Chat} from './chat.js';
 import {SQ,sqOf} from './brteam.js';
 import {TOD} from './daytime.js';
 import {qOf} from './ranked.js';
@@ -48,7 +49,7 @@ class Puppet extends Enemy{
 export class Net{
   constructor(g){this.g=g;this.L=new Link();this.on=false;this.ready=false;this.role=null;this.hostOf=null;this.join=null;this.guests=new Set();this.mid=0;this.V=new VNet(this,pack,open);this.reset();
     this.L.onEv=(q,e)=>{try{this.ev(q,e)}catch(x){console.error(x)}};this.L.onSnap=(q,s)=>{if(this.on&&this.ready)try{this.snap(q,s)}catch(x){console.error(x)}};this.L.onList=()=>this.people();this.L.onGone=id=>this.gone(id);this.L.want=id=>this.guests.has(id)||this.hostOf===id||this.L.need.has(id);
-    const s=g.set;s.nick=String(s.nick||'').trim().slice(0,14)||pick(NAMES);this.L.pr={v:NETV,n:s.nick,f:g.car?.v.on||'las'};this.L.open();setInterval(()=>this.tick(),TICK);this.vo=new Voice(this)}
+    const s=g.set;s.nick=String(s.nick||'').trim().slice(0,14)||pick(NAMES);this.L.pr={v:NETV,n:s.nick,f:g.car?.v.on||'las'};this.L.open();setInterval(()=>this.tick(),TICK);this.vo=new Voice(this);this.cht=new Chat(this)}
   awake(on){if(!on){this.wk?.terminate();this.wk=null;return}if(this.wk)return;try{const u=URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),30)']));this.wk=new Worker(u);URL.revokeObjectURL(u);this.wt_=0;this.wk.onmessage=()=>{if(!document.hidden)return;const t=performance.now(),d=t-(this.wt_||t);this.wt_=t;const g=this.g;if(this.on&&this.ready&&!g.bd&&g.state==='play')try{for(let l=Math.min(d,200)/1000;l>.001;l-=.05)g.step(Math.min(l,.05))}catch(x){console.error(x)}if(t-(this.tk||0)>=45)this.tick();this.L.rtc?.tick()};this.wk.onerror=()=>this.wk=null}catch(e){this.wk=null}}
   reset(){this.V.reset();this.dirty=new Set();this.kn=new Map();this.box=[];this.shots=[];this.life=0;this.wasAlive=false;this.zs=null;this.fin=0;this.gone_={};this.boomP=null;this.warn=0}
   get host(){return this.on&&this.role==='host'}

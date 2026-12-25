@@ -11,7 +11,7 @@ export class Link{
   set(s){if(this.st===s)return;this.st=s;if(s==='on'&&Object.keys(this.pr).length)this.put(this.pr);this.onList()}
   put(o){Object.assign(this.pr,o);for(const k in this.pr)if(this.pr[k]===null)delete this.pr[k];try{this.room?.presence(o)?.catch?.(e=>{this.err=e?.code||String(e)})}catch(e){this.err=String(e)}}
   heard(c){let ch=false;const self=this.me?null:(c.peers||[]).find(p=>p.sameTab);if(self){this.me=self.peer;ch=true}for(const p of[...c.joined,...c.updated]){if(p.kind!=='viewer')continue;const d=p.presence||{};if(p.sameTab){if(this.me!==p.peer){this.me=p.peer;ch=true}continue}
-      let q=this.peers.get(p.peer);if(!q&&this.by_.get(p.peer)>performance.now()-3000)continue;if(!q){q={id:p.peer,seen:0,ack:0,off:null,t0:0,rx:0,mine:p.isMe};this.peers.set(p.peer,q);ch=true}if(d.v!==NETV){if(d.v)this.old=1;continue}const old=q.d;q.d=d;q.hb=performance.now();
+      let q=this.peers.get(p.peer);if(!q&&this.by_.get(p.peer)>performance.now()-3000)continue;if(!q){q={id:p.peer,seen:0,ack:0,off:null,t0:0,rx:0,mine:p.isMe};this.peers.set(p.peer,q);ch=true}if(d.v!==NETV){if(d.v)this.old=1;continue}const old=q.d;q.d=d;q.hb=performance.now();if(d.ct)this.onChat?.(q,d.ct);
       if(!old||old.n!==d.n||JSON.stringify(old.g)!==JSON.stringify(d.g)||JSON.stringify(old.j)!==JSON.stringify(d.j))ch=true;
       if(d.a&&this.me){const a=d.a[this.me];if(a>q.ack)q.ack=a}
       for(const k of[d.k,d.K])if(Array.isArray(k)&&k.length>1&&this.want(q.id)){const f=k[0]|0;if(k===d.K&&f>q.seen+1)continue;for(let i=1;i<k.length;i++){const n=f+i-1;if(n<=q.seen)continue;q.seen=n;this.onEv(q,k[i])}}
