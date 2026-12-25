@@ -12,7 +12,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <link rel="stylesheet" href="css/style.css?v=f10b1df8d37e">
 <link rel="stylesheet" href="css/br.css?v=9fe5136de225">
-<link rel="stylesheet" href="css/zom.css?v=cdb3d9715a4f">
+<link rel="stylesheet" href="css/zom.css?v=cdb3d9715a4f"><link rel="stylesheet" href="css/karnet.css">
 <script type="importmap">{"imports":{"three":"./js/lib/three.module.min.js?v=08fd7545d13d","rapier":"./js/lib/rapier.es.js?v=b9f252644ebf"}}</script>
 <link rel="modulepreload" href="./js/lib/three.module.min.js?v=08fd7545d13d">
 <link rel="modulepreload" href="./js/lib/rapier.es.js?v=b9f252644ebf">
@@ -57,6 +57,7 @@
   <button data-a="next" aria-label="Następna broń"><em></em></button>
   <button data-a="streak" aria-label="Użyj nagrody za serię" hidden><svg viewBox="0 0 24 24"><path d="M12 3l2.7 5.8 6.3.7-4.7 4.2 1.3 6.3L12 16.8 6.4 20l1.3-6.3L3 9.5l6.3-.7z"/></svg></button>
   <button data-a="breath" aria-label="Wstrzymaj oddech"><svg viewBox="0 0 24 24"><path d="M3 9h10a3 3 0 1 0-3-3M3 13h15a3 3 0 1 1-3 3M3 17h6a2.500 2.500 0 1 1-2.500 2.500"/></svg></button>
+  <button data-a="emo" aria-label="Emotki" hidden><svg viewBox="0 0 24 24"><circle cx="10" cy="7" r="3"/><path d="M6 22v-9h8v9M14 14l4-4V3M20 3l2-1M21 7h2"/></svg></button>
   <button data-a="ll" aria-label="Wychyl w lewo"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
   <button data-a="lr" aria-label="Wychyl w prawo"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
   <button data-a="pause" aria-label="Pauza"><svg viewBox="0 0 24 24"><path d="M9 5v14M15 5v14"/></svg></button>
@@ -82,6 +83,7 @@
   <div class="seg" id="langm" role="group" aria-label="Język"><button data-lang="pl" lang="pl">Polski</button><button data-lang="en" lang="en">English</button></div>
   <div class="stick two"><button class="b go" id="start">Graj</button><button class="b" id="bnet">Z kolegą</button></div></div>
   <button class="kit" id="blo" aria-label="Zmień uzbrojenie"></button>
+  <button id="bkar"><span class="i" data-ic="bilet"></span><span class="kbt"><strong>Karnet</strong><small></small><i class="kpb"></i></span><em hidden></em></button>
   <nav class="util"><div class="seg" id="langs" role="group" aria-label="Język"><button data-lang="pl" lang="pl" aria-label="Polski">PL</button><button data-lang="en" lang="en" aria-label="English">EN</button></div><button class="b" id="bbox"><span class="i" data-ic="wood"></span><span class="lb">Skrzynki</span><b id="bbn"></b></button><button class="b" id="bcar"><span class="i" data-ic="star"></span><span class="lb">Kariera</span><b id="bcl"></b></button><button class="b" id="brk"><span id="brkl"></span><span class="lb">Ranking</span></button><button class="b" id="bset"><span class="i" data-ic="gear"></span>Ustawienia</button><button class="b" id="bctl"><span class="i" data-ic="keys"></span>Sterowanie</button><button class="b" id="bsec"><span class="i" data-ic="eye"></span>Sekrety</button><button class="b" id="bfull" data-full hidden><span class="i"></span><span class="lb">Pełny ekran</span></button></nav>
 </section>
 
@@ -122,6 +124,8 @@
 
 <section class="scr" id="boonset" hidden><div class="col"><h2>Ulepszenia Areny</h2><p id="bod"></p><div class="btns"><button class="b" id="bon1">Włącz wszystkie</button><button class="b" id="bon0">Wyłącz wszystkie</button></div><div id="bol"></div><div class="stick"><button class="b go" id="boback">Gotowe</button></div></div></section>
 
+<section class="scr" id="karnet" hidden aria-label="Karnet bojowy"></section>
+
 <section class="scr" id="career" hidden><div class="col"><h2>Kariera</h2><div id="carb"></div><div class="stick"><button class="b go" id="carback">Gotowe</button></div></div></section>
 
 <section class="scr" id="ranking" hidden><div class="col"><h2>Ranking</h2><div id="rkb"></div><div class="stick"><button class="b go" id="rkback">Gotowe</button></div></div></section>
@@ -135,7 +139,7 @@ addEventListener('error',e=>{if(e.target&&e.target.tagName==='SCRIPT')window.fai
 </script>
 <script type="module">
 /* VER wpisuje tools/ver.py przy wgrywaniu na stronę: skróty treści plików i wersja pamięci podręcznej (sw.js). Bez niej gra ładuje się zwyczajnie. */
-const V=window.VER=/*VER*/{"sw":"6e7c4f50119b","pl":"?v=d559a32558eb","en":"?v=49234a45abc3","boot":"?v=d7346cec5371"}/*END*/,en=window.LANG==='en';
+const V=window.VER=/*VER*/{"sw":"991da63f1b34","pl":"?v=883d8bb0bf6e","en":"?v=5c12f0dbed76","boot":"?v=7be8b1f12192"}/*END*/,en=window.LANG==='en';
 /* przy drugiej wizycie wszystko, co się nie zmieniło, przychodzi z pamięci urządzenia */
 const keep=async()=>{const S=navigator.serviceWorker;if(!V?.sw||!S)return;const u='sw.js?v='+V.sw,ok=()=>S.controller?.scriptURL.endsWith(u);if(ok())return;const r=await S.register(u);if(ok()||r.active?.scriptURL.endsWith(u))return;await Promise.race([new Promise(f=>S.addEventListener('controllerchange',()=>ok()&&f())),new Promise(f=>setTimeout(f,3000))])};
 keep().catch(()=>{}).then(()=>import(en?'./js/en/boot.js'+(V?.boot||''):window.__TEST!==undefined&&!window.__PAK?'./js/main.js':'./js/pl/main.js'+(V?.pl||''))).catch(e=>{document.documentElement.classList.remove('trw');window.fail(e)});

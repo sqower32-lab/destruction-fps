@@ -1,7 +1,7 @@
 // Breloczki i StatTrak: spis, wczytywanie modeli i wyświetlacz licznika. Modele dociągają się dopiero, gdy są potrzebne.
 import * as THREE from 'three';
 import {geo} from './assets.js';
-export const CHARMS={c_nab:{t:'Nabój',r:0},c_kos:{t:'Kostka do gry',r:0},c_opo:{t:'Opona',r:0},c_kac:{t:'Kaczuszka',r:1},c_jez:{t:'Jeż',r:1},c_bec:{t:'Beczka paliwa',r:1},c_dyn:{t:'Dynamit',r:2},c_cza:{t:'Czaszka',r:2},c_kor:{t:'Korona',r:3},c_dia:{t:'Diament',r:3}};
+export const CHARMS={c_nab:{t:'Nabój',r:0},c_kos:{t:'Kostka do gry',r:0},c_opo:{t:'Opona',r:0},c_kac:{t:'Kaczuszka',r:1},c_jez:{t:'Jeż',r:1},c_bec:{t:'Beczka paliwa',r:1},c_dyn:{t:'Dynamit',r:2},c_cza:{t:'Czaszka',r:2},c_kor:{t:'Korona',r:3},c_dia:{t:'Diament',r:3},c_bal:{t:'Bałwanek',r:5},c_pie:{t:'Piernik',r:5},c_dzw:{t:'Dzwonek',r:5},c_pla:{t:'Płatek śniegu',r:5}};
 export const isCharm=id=>id in CHARMS,CCOST=[120,300,800,1800],STCOST=900;
 export const chImg=id=>new URL(`assets/ui/ch_${id.replace('c_','')}.png`,document.baseURI).href;
 let P=null;export const CG={};

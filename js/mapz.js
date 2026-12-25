@@ -12,7 +12,7 @@ export function zkit(w,nav,o,size){const K=kit(w,nav,o),{S,P,house,wall,f,big,co
   K.wal=(ax,at,a,b,bw,side,m='brick',fa=f('brick'),fb=fa,h=WH,op=[])=>{for(const p of bw)Z.bars.push({x:ax==='x'?p:at,z:ax==='x'?at:p,y:1.6,y0:0,ax,w:1.6,h:1.4,in:ax==='x'?[p,at+side]:[at+side,p]});wall(ax,at,a,b,0,m,fa,fb,{h,open:[...bw.map(p=>({k:'win',p,w:1.7,y0:.9,h:1.4,glass:0})),...op]})};
   // przejście za punkty: roleta, zapora ze złomu
   K.pas=(ax,x,z,wd,cost,t,o={})=>Z.doors.push({ax,x,z,w:wd,cost,t,y:0,h:o.h||2.5,k:'roleta',...o});
-  K.gun=(k,x,z,s,y=0)=>Z.guns.push({k,x,y,z,r:RY[s]});K.perk=(k,x,z,s,y=0)=>Z.perks.push({k,x,y,z,r:RY[s]});K.box=(x,z,s,y=0)=>Z.box.push({x,y,z,r:RY[s]});K.gen=(x,z,s,y=0)=>Z.gens.push({x,y,z,r:RY[s]});K.sp=(...l)=>{for(const[x,z,k,y]of l)Z.spawn.push({x,z,y:y||0,k:k||'y'})};
+  K.gun=(k,x,z,s,y=0,st=0)=>Z.guns.push({k,x,y,z,r:RY[s],st});K.perk=(k,x,z,s,y=0)=>Z.perks.push({k,x,y,z,r:RY[s]});K.box=(x,z,s,y=0)=>Z.box.push({x,y,z,r:RY[s]});K.gen=(x,z,s,y=0)=>Z.gens.push({x,y,z,r:RY[s]});K.sp=(...l)=>{for(const[x,z,k,y]of l)Z.spawn.push({x,z,y:y||0,k:k||'y'})};
   // kratka przy podłodze: przeciśnie się tylko pełzacz
   K.vent=(ax,x,z,side)=>{Z.vents.push({ax,x,z,side});const h=ax==='x'?[.42,.27]:[.27,.42];for(const s of[-1,1])S(x-(ax==='x'?.42:.02)+(ax==='x'?0:s*.14),.06,z-(ax==='x'?.02:.42)+(ax==='x'?s*.14:0),x+(ax==='x'?.42:.02)+(ax==='x'?0:s*.14),.60,z+(ax==='x'?.02:.42)+(ax==='x'?s*.14:0),'steel',{t:[.10,.11,.12],...N1})};
   // wrak: spalony samochód
