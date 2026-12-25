@@ -2,7 +2,7 @@
 import {clamp,onPhone} from './util.js';
 import {Keys} from './keys.js';
 const KEYS={KeyW:'f',ArrowUp:'f',KeyS:'b',ArrowDown:'b',KeyA:'l',ArrowLeft:'l',KeyD:'r',ArrowRight:'r'};
-const ACT={Space:'jump',KeyR:'reload',KeyG:'grenade',KeyX:'charge',KeyF:'bash',KeyV:'quick',KeyT:'streak',KeyZ:'streak',Digit1:'w1',Digit2:'w2',Digit3:'w3',Digit4:'w4',Digit5:'w5',Digit6:'w6',Digit7:'w7',Digit8:'w8',KeyC:'crouch',KeyN:'spawn',KeyM:'mark',KeyI:'inspect',KeyL:'torch',KeyB:'shop',KeyH:'nsel',KeyJ:'emo',Digit8:'w8',Digit9:'w9'};
+const ACT={Space:'jump',KeyR:'reload',KeyG:'grenade',KeyX:'charge',KeyF:'bash',KeyV:'quick',KeyT:'streak',KeyZ:'streak',Digit1:'w1',Digit2:'w2',Digit3:'w3',Digit4:'w4',Digit5:'w5',Digit6:'w6',Digit7:'w7',KeyC:'crouch',KeyN:'spawn',KeyM:'mark',KeyI:'inspect',KeyL:'torch',KeyB:'shop',KeyH:'nsel',KeyJ:'emo',Digit8:'w8',Digit9:'w9'};
 export class Input{
   constructor(el,set){this.el=el;this.set=set;this.keys=new Keys(set);this.k={};this.now=new Set();this.dx=this.dy=0;this.lx=this.ly=0;this.mx=this.mz=0;this.fire=this.ads=false;this.crouch=false;this.lean=0;this.wheel=0;this.locked=false;this.phone=onPhone();this.tt=-1e9;this.kl=[];this.pc=0;this.touch=this.phone;this.active=false;this.tl={};this.stick=null;this.look=null;this.jumpHeld=false;this.sprintT=false;
     addEventListener('keydown',e=>{if(!this.active)return;if(e.code==='Escape'||e.code==='KeyP'){this.onPause?.();return}if(['Space','ArrowUp','ArrowDown','Tab'].includes(e.code)||this.keys.rev[e.code])e.preventDefault();if(e.repeat)return;const c=this.keys.tr(e.code);if(!c)return;this.kb(c,e);this.press(c)});

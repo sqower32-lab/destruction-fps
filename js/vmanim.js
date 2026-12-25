@@ -15,6 +15,8 @@ const DIST={dmr:.155,revolver:.40,coil:.215,rifle:.215,shotgun:.27,smg:.225,pist
 // po wsunięciu do pustej broni: zamek przeciągany lewą dłonią, a w karabinku uderzenie w zatrzask
 const BOLT={pistol:[-.045,.036,0],smg:[.115,.020,-.034],lmg:[.110,.018,-.046],dmr:[.080,.014,-.034],coil:[-.010,.039,.034],rifle:[.020,-.014,-.024]};
 const back=(t,s=1.4)=>{t=clamp(t)-1;return t*t*((s+1)*t+s)+1};
+// broń w biegu: przesunięcie, pochylenie, skręt, przechył i waga ruchu; długa broń idzie w poprzek piersi z lufą w górę
+export const SPRINT={rifle:[-.035,-.020,.045,.36,.70,.52,1],smg:[-.030,-.005,.030,.42,.62,.46,1.1],shotgun:[-.030,-.015,.050,.38,.72,.50,1],lmg:[-.040,-.030,.040,.26,.74,.46,1.25],sniper:[-.040,-.030,.070,.34,.78,.50,1.1],dmr:[-.035,-.022,.060,.36,.74,.50,1],coil:[-.035,-.025,.050,.34,.70,.48,1.1],launcher:[-.030,-.010,.040,.38,.64,.44,1.1],bazooka:[-.030,-.030,.050,.24,.62,.36,1.3],pistol:[-.030,.010,.020,.30,.34,.22,1],revolver:[-.030,.010,.020,.30,.34,.22,1]};
 export class ViewAnim{
   constructor(w){this.w=w;this.ix=new Spring(120,13);this.iy=new Spring(120,13);this.vx=new Spring(95,12);this.vy=new Spring(110,11);this.sl=this.mn=this.ins=this.air=this.fg=this.wk=0;this.p=V();this.q=Q();this.op=V();this.oq=Q();this.mode='';this.t=0}
   inspect(){if(this.ins<.05&&this.w.st==='idle')this.insT=0,this.insOn=true}
@@ -28,7 +30,8 @@ export class ViewAnim{
     let x=lerp(h[0]+cb*.0115*b,-sg[2],s)+sx*.36*(1-s*.8)-lat*hip,y=lerp(h[1]-(sb*.013+sb*sb*.003)*b+br+pl.land.x*.28,-sg[1],s)+sy*.32*(1-s*.8)+ver*lerp(1,.25,s)-pl.cr*.012*hip-arc*.010,z=lerp(h[2],-(p.dist||DIST[cur])+sg[0],s)+kz*.10+Math.abs(sx)*.10*hip;
     let rx=kx*.16+sy*.95*(1-s*.75)+br*1.4+s2*.007*b-ver*.9*hip+pl.land.x*.35*hip,ry=ky*.08+sx*1.15*(1-s*.75)+cb*.010*b,rz=kr*.05+sx*1.9*hip+cb*.015*b-pl.lean*.07*hip-lat*1.6*hip+arc*.055;
     // sprint: broń w poprzek ciała, praca ramion
-    if(sp>.002){const e=smooth(sp),r=pis?[-.02,-.020,.02,-.42,.26,.10]:[-.075,-.050,.035,.10,.80,.38];x+=e*(r[0]+cb*.030);y+=e*(r[1]-sb*.032);z+=e*(r[2]+Math.sin(bp)*.016);rx+=e*(r[3]+s2*.045);ry+=e*(r[4]+cb*.070);rz+=e*(r[5]-cb*.060)}
+    // każdy krok ugina ręce, a obrót broni spóźnia się za ruchem dłoni, więc czuć jej ciężar
+    if(sp>.002){const e=smooth(sp),r=SPRINT[cur]||SPRINT.rifle,W=r[6]||1,c2=Math.cos(bp-.55),hit=Math.pow(sb,1.6);x+=e*(r[0]+cb*.034*W);y+=e*(r[1]-hit*.034*W+Math.sin(bp*2)*.006);z+=e*(r[2]+Math.sin(bp)*.018);rx+=e*(r[3]+Math.sin(bp*2-.4)*.050*W);ry+=e*(r[4]+c2*.075*W);rz+=e*(r[5]-c2*.085*W)}
     if(this.sl>.004){const k=this.sl*hip;x-=.030*k;y-=.012*k;rz+=.40*k+Math.sin(t*31)*.006*k;rx+=.06*k;ry+=.10*k}
     if(this.mn>.004){const k=this.mn;y-=.15*k;x+=.03*k;rx-=.45*k;rz-=.40*k;ry+=.35*k}
     // stany

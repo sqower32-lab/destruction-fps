@@ -58,6 +58,9 @@ export class Soldier{
     this.hitT+=dt;if(this.hitC&&this.hitT<this.hitC.T)P.add(this.hitC,this.hitT,1);
     // przy kucaniu nogi obracają się w kierunku ruchu, tułów zostaje na celu
     if(c>.05&&mv>.05){const d=clamp(Math.atan2(this.dz*rev,Math.abs(this.dx)+.001),-1,1)*c*mv;_s.copy(P.q[0]);P.q[0].premultiply(_q.setFromAxisAngle(Y,d));P.q[1].premultiply(_r.copy(P.q[0]).invert().multiply(_s))}
+    // ruch dodatkowy: ciężar ciała przy ruszaniu i hamowaniu, głowa wyprzedza skręt, a w spokoju rozgląda się
+    if(!far){const m=1/Math.max(dt,.004),vf=v*this.dx,vl=v*this.dz,fr=(1-this.air)*(1-this.sl);this.af=damp(this.af||0,clamp((vf-(this.vf0??vf))*m,-14,14),7,dt);this.al=damp(this.al||0,clamp((vl-(this.vl0??vl))*m,-14,14),7,dt);this.vf0=vf;this.vl0=vl;const l1=clamp(this.af*.012,-.14,.15)*fr,l2=clamp(this.al*.011,-.12,.12)*fr;if(Math.abs(l1)+Math.abs(l2)>.004){P.turn(0,Z,-l1);P.turn(0,X,-l2);P.hp.x+=l1*.85;P.hp.z-=l2*.85}
+      if((this.hlT=(this.hlT||0)-dt)<=0){this.hlT=rnd(1.1,3.4);this.hy=Math.random()<.35?0:rnd(-.8,.8);this.hz=rnd(-.10,.10)}const lk=still*(1-a)*(1-c*.4)*(this.act?0:1);this.hl=damp(this.hl||0,this.hy*lk+clamp(this.trn*.11,-.42,.42)*(1-a*.6),5.5,dt);this.hv=damp(this.hv||0,this.hz*lk,4,dt);if(Math.abs(this.hl)>.004){P.turn(ID.neck,Y,this.hl*.4);P.turn(ID.head,Y,this.hl*.6);P.turn(2,Y,this.hl*.12*lk-clamp(this.trn*.045,-.16,.16)*(1-a))}if(Math.abs(this.hv)>.004)P.turn(ID.head,Z,this.hv)}
     if(Math.abs(this.lean)>.004)P.turn(0,X,this.lean);const pt=this.pit*Math.max(a,this.act?.5:0)-this.kick*.02;P.turn(1,Z,pt*.45);P.turn(2,Z,pt*.55);
     const wk=this.wk>.02?smooth(this.wk):0;if(wk){P.turn(1,Z,-.30*wk);P.turn(2,Z,-.24*wk);P.turn(ID.head,Z,-.16*wk)}
     // odrzut i dosunięcie kolby
