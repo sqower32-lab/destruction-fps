@@ -15,12 +15,13 @@ export const EVENTS={
   quake:{t:'Trzęsienie ziemi',warn:4,run:9,sub:'Wyjdź z budynków i odsuń się od ścian'},tornado:{t:'Tornado',warn:5,run:32,sub:'Wciąga ludzi, pojazdy i lekkie ściany'},
   sand:{t:'Burza piaskowa',warn:5,run:38,sub:'Widać tylko na kilkanaście metrów'},snow:{t:'Zamieć',warn:5,run:38,sub:'Widać tylko na kilkanaście metrów'},rain:{t:'Burza z piorunami',warn:4,run:40,sub:'Pioruny biją w otwarte miejsca'},
   dark:{t:'Awaria zasilania',warn:2,run:30,sub:'Gasną światła i mapa w rogu'},shell:{t:'Ostrzał artyleryjski',warn:6,run:9,sub:'Uciekaj z czerwonego kręgu'},drop:{t:'Zrzut zaopatrzenia',warn:1,run:46,sub:'Kto pierwszy, ten dostaje nagrodę za serię'},
+  zero:{t:'Awaria grawitacji',warn:4,run:15,sub:'Skacz pod sufit i uważaj na krawędzie'},dekom:{t:'Rozszczelnienie',warn:4,run:7,sub:'Odsuń się od okien, szyby pękają'},
   fire:{t:'Pożar',warn:4,run:30,sub:'Płomienie odcinają przejścia'},flood:{t:'Powódź',warn:5,run:32,sub:'Woda spowalnia, wejdź wyżej'},
   lawina:{t:'Lawina',warn:8,run:10,sub:'Schowaj się w budynku albo uciekaj na południe'},fala:{t:'Olbrzymie fale',warn:7,run:27,sub:'Wejdź do środka albo na wyższy pokład'},
   zbior:{t:'Zbiornik zaraz wybuchnie',rt:'Zbiornik płonie',warn:9,run:16,sub:'Uciekaj z czerwonego kręgu'},gaz:{t:'Wyciek gazu',rt:'Wybuch gazu',warn:8,run:9,sub:'Wyjdź z oznaczonego budynku'},
   alarm:{t:'Alarm w bazie',warn:3,run:28,sub:'Bramy się zamykają, zaraz ostrzał'},metro:{t:'Awaria metra',warn:3,run:34,sub:'Pociągi jadą jeden za drugim, zejdź z torów'}};
 const F1_=3.5,MARKED=['fire','gaz','zbior','tornado','drop'];
-export const ICO={quake:'quake',tornado:'tornado',sand:'cloud',snow:'cloud',rain:'storm',dark:'bolt',shell:'strike',drop:'supply',fire:'flame',flood:'wave',lawina:'cloud',fala:'wave',zbior:'flame',gaz:'flame',alarm:'siren',metro:'train'};
+export const ICO={quake:'quake',tornado:'tornado',sand:'cloud',snow:'cloud',rain:'storm',dark:'bolt',shell:'strike',drop:'supply',fire:'flame',flood:'wave',lawina:'cloud',fala:'wave',zbior:'flame',gaz:'flame',alarm:'siren',metro:'train',zero:'graw',dekom:'strike'};
 // wagi wydarzeń dla map; meteoryty na Księżycu mają własny system
 const DEF={quake:2,drop:3,shell:2,dark:1};
 const MAPEV={kompleks:{quake:2,rain:2,dark:2,shell:2,drop:3,fire:1.5},kopalnia:{sand:3,tornado:2,quake:1.5,drop:3,shell:1},port:{rain:3,dark:2,flood:2,shell:1.5,drop:3,fire:1},osiedle:{snow:3,dark:1.5,quake:1.5,fire:1.5,drop:3,shell:1},ksiezyc:{quake:2,dark:2},kosmodrom:{sand:2,tornado:1.5,shell:2,drop:3,quake:1.5,fire:1},lotnisko:{rain:2,tornado:2,dark:2,drop:3,shell:1.5,fire:1}};
@@ -55,6 +56,13 @@ export class Events{
   // punkt pod gołym niebem w pobliżu walczących
   open(p,r=26){const n=this.w.nav;for(let i=0;i<26;i++){const a=rnd(6.283),d=rnd(3,r),c=n.cell(V(p.x+Math.cos(a)*d,0,p.z+Math.sin(a)*d));if(c<0)continue;const q=n.pos(c).clone();if(q.y<1.2&&!this.w.map.inside(q.x,q.z))return q}return null}
   crowd(){const g=this.g,z=g.arena?.md?.z;if(z&&Math.random()<.5)return pick(z).p.clone();const L=g.ai.list.filter(e=>e.alive);if(g.pl.alive&&Math.random()<.35||!L.length)return g.pl.p.clone();return pick(L).p.clone()}
+
+  // ================================ stacja orbitalna: brak grawitacji i pękające szyby
+  b_zero(e){this.g.vd?.zero(e.D.run)}
+  e_zero(){this.g.vd?.calm()}
+  w_dekom(e){const w=this.w,c=this.crowd(),L=w.panes.filter(p=>p.on&&p.out&&!p.lock).sort((a,b)=>Math.hypot(a.x-c.x,a.z-c.z)-Math.hypot(b.x-c.x,b.z-c.z));if(!L.length)return false;e.L=[];for(let i=0;i<4&&L.length;i++)e.L.push(...L.splice(Math.random()*Math.min(9,L.length)|0,1))}
+  p_dekom(e,dt){for(const p of e.L)if(Math.random()<dt*5)this.w.fx?.sparks(V(p.x+rnd(-.5,.5)*(p.ax==='x'?p.w:.1),p.y+rnd(-.5,.5)*p.h,p.z+rnd(-.5,.5)*(p.ax==='x'?.1:p.w)),UP,2,2);if((e.n=(e.n||0)-dt)<=0){e.n=.6;this.w.audio?.creak(V(e.L[0].x,e.L[0].y,e.L[0].z))}}
+  b_dekom(e){e.L.forEach((p,i)=>this.w.later(i*1.1,()=>{if(p.on){this.w.lastBy=null;this.w.breakGlass(p,null,null)}}))}
 
   // ================================ trzęsienie ziemi
   w_quake(e){e.f=0}
@@ -91,7 +99,7 @@ export class Events{
   b_sand(){this.g.audio.weather?.(1,'wind')}b_snow(){this.g.audio.weather?.(.9,'wind')}b_rain(){this.g.audio.weather?.(.9,'rain')}
   e_sand(){this.g.audio.weather?.(0)}e_snow(){this.g.audio.weather?.(0)}e_rain(e){this.g.audio.weather?.(0);if(e.tr&&this.g.pw?.off<60)this.g.pw.back()}e_tornado(){this.g.audio.weather?.(0)}
   weather(x,force){this.weath(x,force);const z=this.zap>0?this.zap*this.zap*(this.w.map.night?3.4:1.4):0;if(z){const u=U.uSunC.value;u.x+=z*.8;u.y+=z*.95;u.z+=z*1.25}}
-  weath(x,force){const k=this.wk,F=SKYU.kF.value,f=this.fog0,t=this.wt||'sand',c={sand:[.86,.60,.34],snow:[.84,.88,.95],rain:[.34,.39,.46]}[t].map(v=>v*(1-.915*(this.w.map.nk??(this.w.map.night?1:0)))),d={sand:40,snow:34,rain:11}[t];if(force)this.dim=1;if(force||!k){F.copy(f);U.uSunC.value.copy(this.sun0).multiplyScalar(this.dim??1);if(this.pr){this.w.scene.remove(this.pr);this.pr=null}return}F.set(lerp(f.x,c[0],k),lerp(f.y,c[1],k),lerp(f.z,c[2],k),lerp(f.w,Math.max(d,f.w),k*k));U.uSunC.value.copy(this.sun0).multiplyScalar((1-(t==='rain'?.72:.55)*k)*(this.dim??1));
+  weath(x,force){const k=this.wk,F=SKYU.kF.value,f=this.fog0,t=this.wt||'sand',c={sand:this.w.map.dust||[.86,.60,.34],snow:[.84,.88,.95],rain:[.34,.39,.46]}[t].map(v=>v*(1-.915*(this.w.map.nk??(this.w.map.night?1:0)))),d={sand:40,snow:34,rain:11}[t];if(force)this.dim=1;if(force||!k){F.copy(f);U.uSunC.value.copy(this.sun0).multiplyScalar(this.dim??1);if(this.pr){this.w.scene.remove(this.pr);this.pr=null}return}F.set(lerp(f.x,c[0],k),lerp(f.y,c[1],k),lerp(f.z,c[2],k),lerp(f.w,Math.max(d,f.w),k*k));U.uSunC.value.copy(this.sun0).multiplyScalar((1-(t==='rain'?.72:.55)*k)*(this.dim??1));
     // krople, płatki albo ziarna: linie zawinięte wokół kamery, jedno wywołanie rysowania
     if(!this.pr||this.pr.t!==t){if(this.pr)this.w.scene.remove(this.pr);const n=Math.round((t==='rain'?1500:1100)*clamp(this.w.q.parts/800,.35,1.2)),P=new Float32Array(n*6),K=new Float32Array(n*2);for(let i=0;i<n;i++){const a=[rnd(26),rnd(15),rnd(26)];P.set([...a,...a],i*6);K[i*2]=0;K[i*2+1]=rnd(.6,1.2)}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(P,3));g.setAttribute('k',new THREE.BufferAttribute(K,1));const v={sand:[15,-.9,4],snow:[8,-3.4,2.4],rain:[2.4,-19,.8]}[t],l={sand:.055,snow:.018,rain:.038}[t],c={sand:[1.3,.95,.56,.5],snow:[1.9,2,2.1,.85],rain:[.75,.85,1,.34]}[t];
       const m=this.pr=new THREE.LineSegments(g,new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{uT:U.uTime,uP:{value:V()},uV:{value:V(...v)},uL:{value:l},uC:{value:new THREE.Vector4(...c)},uK:{value:0}},vertexShader:'attribute float k;uniform float uT,uL;uniform vec3 uP,uV;varying float vA;void main(){vec3 s=vec3(26.,15.,26.),o=uP-s*.5;vec3 p=position+uV*uT*(1.+.25*sin(position.x*9.));p=o+mod(p-o,s);vA=smoothstep(.6,2.2,distance(p,uP));p-=uV*uL*k;gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}',fragmentShader:'uniform vec4 uC;uniform float uK;varying float vA;void main(){gl_FragColor=vec4(uC.rgb,uC.a*vA*uK);}'}));m.frustumCulled=false;m.renderOrder=24;m.t=t;this.w.scene.add(m)}}

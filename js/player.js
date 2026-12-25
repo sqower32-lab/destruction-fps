@@ -17,7 +17,7 @@ export class Player{
   // czy skurczony gracz mieści się w tym miejscu; pt = sam środek ciała, do wykrywania zaklinowania
   fits(x,y,z,pt){const w=this.w,R=w.R,s=pt?(this.cs1=this.cs1||new R.Capsule(.12,.10)):(this.cs0=this.cs0||new R.Capsule(.22,.25));let hit=false;w.rw.intersectionsWithShape({x,y:y+(pt?this.h*.55:.56),z},QI,s,c=>{const q=w.cols.get(c.handle);hit=!!q&&q.t!=='glass'&&q.t!=='player'&&!q.p?.door&&!(q.t==='slab'&&!q.s.done)&&!(pt&&q.t==='prop'&&q.o.dyn);return!hit},undefined,GRP.qSolid,this.col);return!hit}
   // zaklinowany w bryle wraca do ostatniego dobrego miejsca, zamiast oglądać mapę od środka
-  unstick(dt){if((this.ukT=(this.ukT||0)-dt)>0)return;this.ukT=.05;const p=this.p,s=this.safeP=this.safeP||p.clone(),lo=w_(this)?-8:-.4;if(p.y>lo&&this.fits(p.x,p.y,p.z,1)){this.ukN=0;if(this.gr&&!this.mant)s.copy(p);return}
+  unstick(dt){if((this.ukT=(this.ukT||0)-dt)>0)return;this.ukT=.05;const p=this.p,s=this.safeP=this.safeP||p.clone(),lo=this.w.map?.void?-90:w_(this)?-8:-.4;if(p.y>lo&&this.fits(p.x,p.y,p.z,1)){this.ukN=0;if(this.gr&&!this.mant)s.copy(p);return}
     if((this.ukN=(this.ukN||0)+1)<3&&p.y>lo)return;this.ukN=0;let t=s;if(!this.fits(s.x,s.y+.02,s.z,1)||s.distanceTo(p)>14){const n=this.w.nav,q=n.cell(p.y<lo?V(p.x,.1,p.z):p);t=q>=0?n.pos(q):s}p.set(t.x,t.y+.04,t.z);this.v.set(0,0,0);this.mant=null;this.sync();this.unst=(this.unst||0)+1}
   // otwarte i ruszające się drzwi nie zatrzymują gracza; zamknięte za nim też nie, dopóki nie wyjdzie z przejścia
   open(h){const d=this.w.cols.get(h)?.p?.door;return!!d&&(d.pass||d.broken||Math.abs(d.to)>.2||Math.abs(d.a)>.04)}

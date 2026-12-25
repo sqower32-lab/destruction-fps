@@ -14,6 +14,8 @@ export const KIND={
   radar:{t:'Radar',use:'włącz radar',arm:2,run:20,cool:50,ban:['Radar działa','Drużyna widzi wrogów'],foe:['Wrogi radar','Wróg wie, gdzie jesteście'],al:['Radar sojusznika','Drużyna widzi wrogów'],on:'Radar działa',arming:'Rozruch radaru'},
   dzwig:{t:'Dźwig',use:'zrzuć ładunek z dźwigu',arm:2.8,run:24,cool:34,ban:['Ładunek spada','Zmiażdży wszystko w kręgu'],foe:['Wróg zrzuca ładunek','Uciekaj spod dźwigu'],al:['Sojusznik zrzuca ładunek','Uciekaj spod dźwigu'],on:'Ładunek leży',arming:'Ładunek zaraz spadnie'},
   zawor:{t:'Zawór gazu',use:'puść ogień z rurociągu',arm:2.4,run:13,cool:46,ban:['Zawór otwarty','Ogień odcina drogę wzdłuż rur'],foe:['Wróg otworzył zawór','Odsuń się od czerwonego rurociągu'],al:['Sojusznik otworzył zawór','Odsuń się od czerwonego rurociągu'],on:'Rurociąg płonie',arming:'Ciśnienie rośnie'},
+  graw:{t:'Grawitacja',use:'wyłącz grawitację',arm:2.2,run:16,cool:55,ban:['Grawitacja wyłączona','Skacz pod sufit i uważaj na krawędzie'],foe:['Wróg wyłączył grawitację','Skacz pod sufit i uważaj na krawędzie'],al:['Sojusznik wyłączył grawitację','Skacz pod sufit i uważaj na krawędzie'],on:'Nie ma grawitacji',arming:'Wyłączanie generatora'},
+  pogoda:{t:'Stacja pogodowa',use:'wywołaj burzę pyłową',arm:3,run:4,cool:110,ban:['Burza w drodze','Widać będzie tylko na kilkanaście metrów'],foe:['Wróg wywołał burzę pyłową','Schowaj się w budynku albo podejdź bliżej'],al:['Sojusznik wywołał burzę pyłową','Widać będzie tylko na kilkanaście metrów'],on:'Burza nadciąga',arming:'Sterowanie pogodą'},
   zapora:{t:'Zapora',use:'otwórz zaporę',arm:3,run:4,cool:95,ban:['Zapora otwarta','Woda zaleje całą mapę'],foe:['Wróg otworzył zaporę','Wejdź wyżej, idzie woda'],al:['Sojusznik otworzył zaporę','Wejdź wyżej, idzie woda'],on:'Zapora otwarta',arming:'Otwieranie śluz'},
   mortar:{t:'Moździerz',use:'obsługuj moździerz',top:1,n:6,R:5.6,fs:.55,hs:.62,base:2.9,arm:.1,run:7.4,cool:40,ban:['Ostrzał w drodze','Pociski spadną za chwilę'],foe:['Wrogi moździerz','Uciekaj z czerwonego kręgu'],al:['Moździerz sojusznika','Omiń zaznaczony krąg'],on:'Moździerz strzela'},
   laser:{t:'Laser',use:'odpal laser',arm:2.2,run:10,cool:45,ban:['Laser aktywny','Prowadź wiązkę myszą'],foe:['Wrogi laser','Schowaj się'],on:'Laser strzela'},
@@ -67,6 +69,11 @@ export class Devices{
   wait_zawor(d,dt){const p=d.jet[Math.random()*d.jet.length|0];if(Math.random()<dt*50)this.w.fx?.add(p,V(rnd(-.4,.4),rnd(.6,1.6),rnd(1,3)),{life:rnd(.4,.9),s0:.1,s1:.6,c:[.9,.9,.92],a:.4,drag:1.2})}
   run_zawor(d,dt){const w=this.w,k=clamp(d.t/1.2)*clamp((d.K.run-d.t)*2);for(const p of d.jet)if(Math.random()<dt*17*k)w.fx?.add(V(p.x+rnd(-1.4,1.4),p.y+rnd(-.2,.3),p.z),V(rnd(-.6,.6),rnd(.8,2.4),rnd(5,8.5)),{ty:1,life:rnd(.4,.7),s0:rnd(.4,.8),s1:rnd(.9,1.5),c:[5.8,2.1,.46],a:.85,cool:1,drag:1.6});if(Math.random()<dt*7)w.fx?.light(d.jet[Math.random()*d.jet.length|0].clone().add(V(0,.8,1.6)),40,.25,10);if((d.f-=dt)<=0&&k>.4){d.f=.3;for(let i=0;i<d.jet.length;i++)this.burn(d,V(d.jet[i].x,.2,d.jet[i].z+2),2.3,30,{all:1})}}
   // --- zapora: otwarte śluzy zalewają mapę ---
+  start_graw(d){this.g.vd?.zero(d.K.run)}
+  run_graw(){}
+  stop_graw(){this.g.vd?.calm()}
+  start_pogoda(){this.g.ev?.start('sand')}
+  run_pogoda(){}
   start_zapora(){this.g.ev?.start('flood')}
   run_zapora(){}
   // węzeł z dużych modeli mapy jako osobna, ruchoma siatka

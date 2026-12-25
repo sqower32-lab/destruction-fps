@@ -4,6 +4,7 @@ import {A} from './assets.js';
 import {M,U} from './render.js';
 import {L,GRP} from './config.js';
 import {clamp,damp,rnd,lerp,smooth} from './util.js';
+import {domeGlass} from './void.js';
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),UP=V(0,1,0);
 const N='float h1(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h1(i),h1(i+vec2(1,0)),f.x),mix(h1(i+vec2(0,1)),h1(i+vec2(1,1)),f.x),f.y);}';
 // powierzchnia wody: c = barwa, k = krycie, fl = kierunek nurtu, wv = wysokość fal na otwartym morzu
@@ -16,6 +17,10 @@ export class Extras{
   constructor(g){this.g=g;const w=this.w=g.w;this.list=(w.feat||[]).map(f=>{const o={...f,t:0};this['m_'+f.k]?.(o);return o});this.gates=(w.gatesX||[]).map(([ax,at,p,wd,h=3.1,ev])=>({ax,at,p,wd,h,y:h,on:false,ev,want:!!ev}));this.k=0}
   add(m,l=2){m.layers.set(l);this.w.scene.add(m);return m}
   mesh(n,p,ry=0){const m=this.add(new THREE.Mesh(A.big[n],M.world));m.position.set(...p);m.rotation.y=ry;return m}
+  // --- szkło kopuły i generator grawitacji ---
+  m_dome(o){const m=o.m=domeGlass(o.r,o.sq);m.position.set(...o.p);this.w.scene.add(m);o.c=this.w.addTri(m.geometry,m.updateMatrixWorld(true)||m.matrixWorld,{t:'s',lay:'metal'})}
+  m_core(o){o.m=this.mesh(o.n,o.p);o.y=o.p[1]}
+  u_core(o,dt){const z=this.g.vd?.zt>0,k=o.v=damp(o.v??1,z?.06:1,1.2,dt);o.m.rotation.y+=dt*1.5*k;o.m.rotation.x=Math.sin(this.w.time*.4)*.22*k+(1-k)*.5;o.m.position.y=damp(o.m.position.y,o.y-(z?.55:0)+Math.sin(this.w.time*1.1)*.05*k,2,dt);if((o.l=(o.l||0)-dt)<=0){o.l=z?.5:1.8;if(z||Math.random()<.5)this.w.fx?.sparks(V(o.p[0]+rnd(-.9,.9),o.p[1]+rnd(-.6,.6),o.p[2]+rnd(-.9,.9)),UP,z?6:2,3)}}
   // --- woda ---
   m_water(o){const[x0,z0,x1,z1]=o.r,sea=o.wv>0,m=o.m=this.add(new THREE.Mesh(new THREE.PlaneGeometry(x1-x0,z1-z0,sea?90:1,sea?90:1).rotateX(-Math.PI/2),waterMat(o.c,{k:o.kk,fl:o.fl,wv:o.wv,sp:o.sp,hz:o.hz})),0);m.position.set((x0+x1)/2,o.y,(z0+z1)/2);m.renderOrder=17;m.frustumCulled=!sea}
   u_water(o,dt){if(!o.slow)return;const pl=this.g.pl,[x0,z0,x1,z1]=o.r,inn=p=>p.x>x0&&p.x<x1&&p.z>z0&&p.z<z1&&p.y<o.y;if(pl.alive&&!pl.veh&&inn(pl.p)){const f=Math.exp(-o.slow*dt);pl.v.x=pl.v.x*f+(o.fl?.[0]||0)*dt*2;pl.v.z=pl.v.z*f+(o.fl?.[1]||0)*dt*2;if(Math.random()<dt*14&&Math.hypot(pl.v.x,pl.v.z)>1.5)this.splash(pl.p,o.y)}for(const e of this.g.ai.list)if(e.alive&&!e.veh&&inn(e.p)&&Math.random()<dt*5&&e.v.lengthSq()>1)this.splash(e.p,o.y)}
