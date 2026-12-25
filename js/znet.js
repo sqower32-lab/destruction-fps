@@ -61,6 +61,7 @@ export class ZNet{
   bar(b,k){if(this.host)this.send('Za',b.i,this.Z.S.bars.mask(b),k||0)}
   bars(){if(this.host)this.send('ZA',this.Z.S.bars.L.map(b=>this.Z.S.bars.mask(b)))}
   fix(b){this.send('Zf',b.i)}
+  rip(b){this.send('ZU',b.i)}
   door(o){this.send('Zo',this.Z.S.doors.indexOf(o))}
   gens(){return this.Z.S.L.filter(o=>o.k==='gen')}
   gen(o){this.send('Zg',this.gens().indexOf(o))}
@@ -107,6 +108,7 @@ export class ZNet{
       if(k==='Zh'&&Array.isArray(e[1]))for(const q of e[1]){const z=this.find(q[0]);if(!z)continue;const fl=q[3],wi=q[1];z.hurt(num(q[2],0,60000),{by:this.src(x),part:wi>2?'weak':PT[wi]||'torso',wi:wi>2?Math.min(z.wk.length-1,wi-3):undefined,dir:V(num(q[4],-100,100)/100||.01,.05,num(q[5],-100,100)/100).normalize(),point:z.eye(V()),boom:fl&1?.8:0,melee:fl&2?1:0,heavy:!!(fl&4),dot:fl&8?1:0})}
       else if(k==='Zs'){const z=this.find(e[1]);if(z&&['frz','shk','slow','brn'].includes(e[2])){z[e[2]]=num(e[3],0,4);if(e[2]==='brn')z.brnBy=this.src(x)}}
       else if(k==='Zf'){const b=S.bars.L[e[1]];if(b)S.bars.fix(b)}
+      else if(k==='ZU'){const b=S.bars.L[e[1]];if(b&&Z.inf&&P(h)?.inf)S.bars.rip(b,3)}
       return}
     if(!host)return;
     if(k==='Zk'){const z=this.Z_.get(e[1]),fl=e[3],b=P(e[2]),kind=KIDS[e[7]];this.dead.set(e[1],this.w.time+4);if(!ZK[kind])return;const o={by:b?b.me?'player':this.src(b):null,part:fl&1?'head':'torso',boom:fl&2?.8:0,heavy:!!(fl&4),melee:fl&8?1:0,trap:fl&16?1:0,gib:fl&32?1:0,self:fl&64?1:0,dir:V(num(e[4],-100,100)/100||.01,.1,num(e[5],-100,100)/100).normalize()};if(b?.me&&!(fl&80)){g.ui.hit(true,!!(fl&1));g.audio.hit(true,!!(fl&1))}

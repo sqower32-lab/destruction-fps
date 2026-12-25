@@ -7,14 +7,14 @@ import {WEAPONS,GRP} from './config.js';
 import {clearLine} from './gi.js';
 import {PAY} from './vault.js';
 import {clamp,rnd,pick,esc} from './util.js';
-const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),$=i=>document.getElementById(i),D2=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z),mm=t=>{t=Math.max(0,Math.ceil(t));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
+const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),_d=V(),$=i=>document.getElementById(i),D2=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z),mm=t=>{t=Math.max(0,Math.ceil(t));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
 export const INFN=12,TWAIT=12,TROUND=210;
 const GUN=['rifle','smg','shotgun','rifle','dmr','smg','lmg','rifle','shotgun','smg','rifle'];
 export class Infect extends Apo{
   constructor(g,o={}){super(g,{...o,sq:INFN});const w=this.w,S=this.S,y=this.you,wp=g.wp;this.inf=1;this.nme=new Map();this.tl_=TROUND;this.t0=TWAIT;this.on=0;this.side='';this.lcd=0;this.wave=2;this.st_='run';this.lt0=0;for(const b of this.all)Object.assign(b,{inf:0,zar:0,zt:0,z:null,tz:0,pts:1500,tot:0,ti:b.ti});this.bots.forEach((b,i)=>{if(!b.hu)b.kind=GUN[i%GUN.length]});
     this.quest?.end();this.quest=null;this.exit.ok=false;for(const q of S.L)if(q.k==='radio'||q.k==='quest')q.off=1;
     // cała mapa jest otwarta, prąd działa, a okna nie są zabite deskami
-    const au=w.audio,nt=this.nt;w.audio=null;if(nt)nt.mute=1;for(const d of S.doors)S.openDoor(d,1);for(const q of S.L.filter(q=>q.k==='gen'))S.genOn(q);if(nt)nt.mute=0;w.audio=au;for(const b of S.bars.L)S.bars.set(b,0);
+    const au=w.audio,nt=this.nt,ui=this.g.ui;w.audio=null;ui.toast=()=>{};if(nt)nt.mute=1;for(const d of S.doors)S.openDoor(d,1);for(const q of S.L.filter(q=>q.k==='gen'))S.genOn(q);if(nt)nt.mute=0;w.audio=au;delete ui.toast;for(const b of S.bars.L)S.bars.set(b,0);
     const k=wp.cls_.p;this.give(WEAPONS[k]&&!['launcher','bazooka','coil'].includes(k)?k:'rifle',1);y.pts=1500;y.tot=0;this.ui.tm.hidden=true;$('zwv').children[0].textContent='Ocaleni';document.body.classList.add('zinf_');this.camps();if(this.nt)g.pl.safe=0;g.ui.banner('Zarażenie','Za chwilę dwie osoby zmienią się w zombie. Znajdź kryjówkę')}
   // --- kto jest po której stronie ---
   p(b){return b.me?this.g.pl.p:b.e?.p||b.z?.p||b.lp||this.g.pl.p}
@@ -28,7 +28,7 @@ export class Infect extends Apo{
   lead(e){const b=e?.prof,pl=this.g.pl;if(b?.fol&&pl.alive&&!this.you.inf)return pl.p;if(b?.camp)return b.camp;return pl.p}
   hold(e){const L=this.lead(e);return L?{p:L,r:e.prof?.fol?6:5}:null}
   // ugryzienie zabiera człowiekowi mniej niż botowi, żeby był czas uciec
-  soak(d,k){if(k==='zom'&&!this.you.inf)d*=.42;return super.soak(d,k)}
+  soak(d,k){if(this.you.inf)return d*(k==='fall'?0:.6);if(k==='zom')d*=.42;return super.soak(d,k)}
   task(){return false}
   mates(dt){const w=this.w;for(const b of this.bots){if(b.hu)continue;if(b.inf){if(!b.z&&b.zt>0&&(b.zt-=dt)<=0)this.rise(b);continue}
       if(!b.e&&b.alive&&(b.t-=dt)<=0){const s=this.first(b.ti||1),q=w.nav.cell(V(s.x+rnd(-1,1),s.y,s.z+rnd(-1,1)));if(q>=0)this.mate(b,w.nav.pos(q).clone())}const e=b.e;if(!e?.alive)continue;b.lp=(b.lp||V()).copy(e.p);if(e.hp<e.max&&w.time-(e.hT||0)>6)e.hp=Math.min(e.max,e.hp+12*dt);if((b.ct-=dt)<=0){b.ct=rnd(40,75);if(this.cmp.length)b.camp=pick(this.cmp);if(Math.random()<.25)b.fol=!b.fol}}}
@@ -38,7 +38,7 @@ export class Infect extends Apo{
   start_(t){this.on=1;this.tl_=t;this.g.audio.zom?.(null,'wave');if(!this.you.inf)this.ui.big('Zarażenie się zaczęło','czacha')}
   power(){const n=this.surv().length/Math.max(1,this.all.length);return .75+.6*n}
   // wyrównanie: liczba ocalałych ma spadać powoli przez całą rundę, więc za silna strona słabnie, a za słaba się wzmacnia
-  adj(){const u=clamp(1-this.tl_/TROUND),want=1.9+(this.all.length-2.9)*Math.pow(1-u,.9);return clamp(1+(this.surv().length-want)*.17,.45,2)}
+  adj(){const u=clamp(1-this.tl_/TROUND),want=(this.you.inf?1.2:1.9)+(this.all.length-(this.you.inf?2.2:2.9))*Math.pow(1-u,.9);return clamp(1+(this.surv().length-want)*.17,.45,2)}
   // gospodarz ogłasza zarażenie, każdy komputer zmienia u siebie stronę tej osoby
   infect(b,first,net){if(b.inf||this.fin)return;if(this.nt?.guest&&!net)return;b.inf=1;b.dn=0;b.team=1;b.first=first===1?1:0;b.tz=TROUND-this.tl_;this.nt?.sick?.(b,first);const g=this.g,p=this.p(b).clone(),c=V(p.x,p.y+1,p.z);if(first!==2){this.H.burst(c,1.6,[.32,.55,.10]);g.audio.zom?.(c,'scream')}
     if(b.me){if(first)this.me_(p);else g.pl.team=1}else{if(first!==2)g.ui.toast(first?`${b.name} zmienia się w zombie`:`${b.name} dołącza do zarażonych`);const e=b.e;if(e?.net){if(first&&b.hu)e.team=1;else if(first){this.nt.N.bye(e);b.e=null}else this.drop(b)}else if(e){this.strip(e);b.e=null}if(!b.hu&&!this.nt?.guest){b.zp=p;b.zt=first?.05:1.5;b.alive=1}}
@@ -69,16 +69,25 @@ export class Infect extends Apo{
   quit(b){super.quit(b);if(b.inf){b.z=null;b.zt=1.5;b.alive=1}}
   // zarażony człowiek z sieci: jego postać żołnierza zastępuje model zombie, a trafienia dalej idą do niej
   masks(dt){for(const b of this.bots){const e=b.e,ok=b.hu&&b.inf&&e?.alive&&e.net;let z=b.mz;if(!ok){if(z){z.gone=1;z.alive=false;b.mz=null}continue}if(!z){z=b.mz=this.H.spawn('bie',e.p,{id:65100+(b.pid|0),rem:1,yaw:e.yaw});z.mir=1;z.on_(false);z.name=b.name;const L=this.g.ai.list,i=L.indexOf(z);if(i>=0)L.splice(i,1)}e.s.root.visible=false;e.s.gun.visible=false;let d=99;for(const q of this.surv())d=Math.min(d,this.p(q).distanceTo(e.p));z.mirror(dt,e.p,e.yaw,Math.hypot(e.v.x,e.v.z),d<2.1)}}
-  died(k){const y=this.you,g=this.g;if(!y.alive)return;const b=this.who(g.pl.killer);y.alive=0;y.deaths++;y.rs=3.4;this.stop();g.wp.root.visible=false;this.why_=k;if(y.inf){if(b&&!b.inf){b.kills++;if(!b.me){b.pts+=150;b.tot+=150}}this.nt?.got(b,y);this.nt?.me();return}this.credit(b,y);this.nt?.got(b,y);y.pz=g.pl.p.clone();this.nt?.me();g.ui.banner('Jesteś zarażony',b?.inf&&!b.me?`Dopada Cię ${b.name}. Zaraz wstaniesz jako zombie`:'Zaraz wstaniesz jako zombie');if(!this.nt?.guest)this.infect(y)}
+  died(k){const y=this.you,g=this.g;if(!y.alive)return;const b=this.who(g.pl.killer);y.alive=0;y.deaths++;y.rs=2.4;this.stop();g.wp.root.visible=false;this.why_=k;if(y.inf){if(b&&!b.inf){b.kills++;if(!b.me){b.pts+=150;b.tot+=150}}this.nt?.got(b,y);this.nt?.me();return}this.credit(b,y);this.nt?.got(b,y);y.pz=g.pl.p.clone();this.nt?.me();g.ui.banner('Jesteś zarażony',b?.inf&&!b.me?`Dopada Cię ${b.name}. Zaraz wstaniesz jako zombie`:'Zaraz wstaniesz jako zombie');if(!this.nt?.guest)this.infect(y)}
   // --- gracz po stronie zarażonych ---
-  me_(p){const g=this.g,pl=g.pl,wp=g.wp,y=this.you;this.stop();this.perks=[];this.ui.perks();y.alive=1;pl.team=1;pl.dn=0;if(p){pl.safe=this.w.time+1.4}else{const s=this.lair();pl.spawn({x:s.x,y:s.y,z:s.z,yaw:pl.yaw});pl.safe=this.w.time+1.2}this.applyPk();pl.hp=pl.max;this.guns=[];wp.st='idle';wp.hands.use=null;wp.hands.mode='idle';wp.hands.set(true);wp.root.visible=true;wp.frag=wp.flash=wp.smk=wp.chg=0;this.mines=0;pl.claw={d:58,r:2.3,cd:.46};wp.gloves('g_zara');document.body.classList.add('zinf');g.ui.slots?.([]);g.rend.flash=Math.max(g.rend.flash,.2);g.audio.zom?.(null,'scream2');g.ui.banner('Jesteś zombie',g.in.touch?'Strzał: cios. Celowanie: skok na ofiarę':'Lewy przycisk: cios. Prawy: skok na ofiarę');this.nt?.me()}
-  applyPk(){if(!this.you?.inf)return super.applyPk();const pl=this.g.pl;this.maxHp=pl.max=Math.round((this.you.first?420:260)*(.6+.4*this.power()));pl.boost=1.2;pl.hp=Math.min(pl.hp,pl.max)}
-  // skok: krótki lot do przodu, a po drodze jeden mocny cios
-  lunge(){const pl=this.g.pl,f=pl.fwd,h=Math.hypot(f.x,f.z)||1;this.lcd=3;this.lj=.75;this.lh=0;pl.v.x=f.x/h*11.5;pl.v.z=f.z/h*11.5;pl.v.y=3.4+clamp(f.y,0,.8)*4.5;pl.gr=false;pl.slide=0;this.g.audio.zom?.(pl.p,'leap');this.w.shake=Math.max(this.w.shake,.15);this.g.in.uncrouch?.()}
-  pre(dt){const y=this.you,pl=this.g.pl,i=this.g.in;if(!y.inf||!pl.alive||this.fin)return super.pre(dt);this.busyF=false;for(const a of['w1','w2','w3','w4','quick','next','reload','grenade','charge','nsel','streak','inspect','shop'])i.now.delete(a);i.wheel=0;pl.mob=1;this.lcd-=dt;const ad=i.ads;if(ad&&!this.ad0&&this.lcd<=0&&pl.gr)this.lunge();this.ad0=ad;
-    if(this.lj>0){this.lj-=dt;if(!this.lh)for(const b of this.bots)if(!b.inf&&b.e?.alive&&b.e.p.distanceTo(pl.p)<1.75){this.lh=1;const e=b.e,d=e.p.clone().sub(pl.p).setY(.1).normalize();this.g.onHit(e.hurt(52,{part:'torso',dir:d,point:e.eye().clone().setY(e.p.y+1.2),from:pl.p,melee:1,by:'player'}),false);this.w.fx?.blood(V(e.p.x,e.p.y+1.2,e.p.z),d);this.w.audio?.bash?.();break}}}
+  me_(p){const g=this.g,pl=g.pl,wp=g.wp,y=this.you;this.stop();this.perks=[];this.ui.perks();y.alive=1;pl.team=1;pl.dn=0;if(p){pl.safe=this.w.time+1.4}else{const s=this.lair();pl.spawn({x:s.x,y:s.y,z:s.z,yaw:pl.yaw});pl.safe=this.w.time+1.2}this.applyPk();pl.hp=pl.max;this.guns=[];wp.st='idle';wp.hands.use=null;wp.hands.mode='idle';wp.hands.set(true);wp.root.visible=true;wp.frag=wp.flash=wp.smk=wp.chg=0;this.mines=0;pl.claw={d:75,r:2.6,cd:.40,on:0,fly:0,near:()=>this.near_(),pass:h=>this.bh().get(h)?.n===0,rip:()=>this.rip_(),win:f=>this.win_(f),shut:f=>this.win_(f,1)};wp.gloves('g_zara');document.body.classList.add('zinf');g.ui.slots?.([]);g.rend.flash=Math.max(g.rend.flash,.2);g.audio.zom?.(null,'scream2');g.ui.banner('Jesteś zombie',g.in.touch?'Kwadrat z kropką: doskok. Skocz na ścianę, żeby się wspiąć':'Lewy przycisk: cios. Prawy: doskok. Spacja przy ścianie: wspinaczka');this.nt?.me()}
+  applyPk(){if(!this.you?.inf)return super.applyPk();const pl=this.g.pl;this.maxHp=pl.max=Math.round((this.you.first?580:390)*(.6+.4*this.power()));pl.boost=1.3;pl.hp=Math.min(pl.hp,pl.max)}
+  // doskok: na ocalałego blisko celownika leci się po łuku prosto do niego, inaczej daleko przed siebie; działa też w powietrzu i ze ściany
+  prey(R=16,k=.90){const pl=this.g.pl,f=pl.fwd;let o=null,bs=1e9;for(const b of this.bots){const e=b.e;if(b.inf||!e?.alive)continue;_d.set(e.p.x-pl.eye.x,e.p.y+1-pl.eye.y,e.p.z-pl.eye.z);const l=_d.length();if(l>R)continue;const c=_d.dot(f)/Math.max(l,.1);if(c<k)continue;const s=l+(1-c)*40;if(s<bs&&(l<2.5||this.w.sees(pl.eye,e.eye()))){bs=s;o=b}}return o}
+  lunge(){const pl=this.g.pl,f=pl.fwd,h=Math.hypot(f.x,f.z)||1,b=this.prey(),C=pl.claw,g=15.6*this.w.grav*(pl.gk||1);this.lcd=2.2;this.lj=1.1;this.lh=0;C.on=0;C.off=.45;if(b){const e=b.e,v=e.v||V(),dx0=e.p.x-pl.p.x,dz0=e.p.z-pl.p.z,l0=Math.hypot(dx0,dz0),T=clamp(l0/15.5,.24,.95),dx=dx0+v.x*T*.8,dz=dz0+v.z*T*.8,l=Math.hypot(dx,dz)||1,q=Math.max(.2,l-.7)/l;pl.v.set(dx*q/T,clamp((e.p.y-pl.p.y+.15)/T+g*T/2,1.2,11),dz*q/T);C.fly=T+.12}else{pl.v.set(f.x/h*14.5,4.6+clamp(f.y,-.2,.9)*6,f.z/h*14.5);C.fly=.45}
+    pl.gr=false;pl.slide=0;pl.mant=null;this.g.audio.zom?.(pl.p,'leap');this.w.shake=Math.max(this.w.shake,.15);this.g.in.uncrouch?.()}
+  // okna z barykadami: zombie wchodzi przez nie jak bot, a przybite deski najpierw zrywa pazurami
+  bh(){return this.bh_||=new Map(this.S.bars.L.map(b=>[b.col.handle,b]))}
+  win_(f,k=0){const p=this.g.pl.p,b=this.S.bars.near(p,1.25);return!!b&&!b.n!==!!k&&Math.abs((p.x-b.p.x)*(b.ax==='x'?1:0)+(p.z-b.p.z)*(b.ax==='x'?0:1))<b.w/2+.1&&(b.p.x-p.x)*f.x*(b.ax==='x'?0:1)+(b.p.z-p.z)*f.z*(b.ax==='x'?1:0)>0}
+  rip_(){const pl=this.g.pl,b=this.S.bars.near(pl.p,1.9);if(!b||!b.n||(b.p.x-pl.p.x)*pl.fwd.x+(b.p.z-pl.p.z)*pl.fwd.z<=.2||this.near_())return false;this.w.audio?.bash?.();if(this.nt?.guest)this.nt.rip(b);else this.S.bars.rip(b,3);return true}
+  // kogo dosięgną pazury: najbliższy ocalały przed zombie, bez celowania co do centymetra
+  near_(){const pl=this.g.pl,f=pl.fwd;let o=null,bs=2.75;for(const b of this.bots){const e=b.e;if(b.inf||!e?.alive||Math.abs(e.p.y-pl.p.y)>2.1)continue;const dx=e.p.x-pl.p.x,dz=e.p.z-pl.p.z,l=Math.hypot(dx,dz);if(l>=bs)continue;const c=(dx*f.x+dz*f.z)/(Math.max(l,.05)*(Math.hypot(f.x,f.z)||1));if(l>.9&&c<.5)continue;_d.set(e.p.x,e.p.y+1.2,e.p.z).sub(pl.eye);const m=_d.length();if(this.w.ray(pl.eye,_d.normalize(),m-.35,GRP.qSolid))continue;bs=l;o=e}return o}
+  pre(dt){const y=this.you,pl=this.g.pl,i=this.g.in,C=pl.claw;if(!y.inf||!pl.alive||this.fin||!C)return super.pre(dt);this.busyF=false;for(const a of['w1','w2','w3','w4','quick','next','reload','grenade','charge','nsel','streak','inspect','shop'])i.now.delete(a);i.wheel=0;pl.mob=1;this.lcd-=dt;this.lb=(this.lb||0)-dt;if(i.ads){i.ads=false;document.querySelector('#touch [data-a=ads]')?.classList.remove('sel');this.lb=.4}if(this.lb>0&&this.lcd<=0){this.lb=0;this.lunge()}
+    if(this.w.time-pl.lastHurt>2.8&&pl.hp<this.maxHp)pl.hp=Math.min(this.maxHp,pl.hp+50*dt);
+    if(this.lj>0){this.lj-=dt;C.fly-=dt;if(pl.gr&&this.lj<.8)C.fly=this.lj=0;if(!this.lh)for(const b of this.bots)if(!b.inf&&b.e?.alive&&b.e.p.distanceTo(pl.p)<2.0){this.lh=1;this.lcd=Math.min(this.lcd,.9);C.fly=0;pl.v.x*=.25;pl.v.z*=.25;const e=b.e,d=e.p.clone().sub(pl.p).setY(.1).normalize();this.g.onHit(e.hurt(85,{part:'torso',dir:d,point:e.eye().clone().setY(e.p.y+1.2),from:pl.p,melee:1,by:'player'}),false);this.w.fx?.blood(V(e.p.x,e.p.y+1.2,e.p.z),d);this.w.audio?.bash?.();break}}else C.fly=0}
   grab(){return this.you.inf?false:super.grab()}
-  hint(){const y=this.you;if(!y.inf)return super.hint();return null}
+  hint(){const y=this.you;if(!y.inf)return super.hint();const b=this.lcd<=0&&this.g.pl.alive&&!this.fin&&this.prey();return b&&D2(b.e.p,this.g.pl.p)>2.8?{t:(this.g.in.touch?'':'<kbd>PPM</kbd>')+'Doskok: '+esc(b.name)}:null}
   // --- punkty na mapie: zarażeni czują ocalałych ---
   mapx(x,dot,k){if(!this.you.inf)return super.mapx(x,dot,k);for(const b of this.bots)if(!b.inf&&b.e?.alive)dot(b.e.p,'#ff7a5c',Math.abs(b.e.p.y-this.g.pl.p.y)>2,5)}
   // --- koniec ---

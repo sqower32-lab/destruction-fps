@@ -149,7 +149,7 @@ export class Zombie{
   skill(t,h){const H=this.H,k=this.kind,w=this.w;
     if(k==='wyb'){if(h<2.3&&Math.abs(t.p.y-this.p.y)<2){this.act={k:'swell',t:0,T:.85};this.play('swell',.1);H.snd('swell',this)}}
     else if(k==='krz'){this.keep=9;if(this.ab<=0&&h<30&&H.count>0){this.ab=rnd(11,15);this.act={k:'scream',t:0,T:2.1};this.play('scream',.15)}}
-    else if(k==='wsp'&&!this.crawl){if(this.ab<=0&&h>3&&h<7.5&&Math.abs(t.p.y-this.p.y)<3.2&&w.sees(this.eye(_u),t.eye)){this.ab=rnd(3,5.5);this.leap(t)}}
+    else if((k==='wsp'||this.who&&!this.k.big)&&!this.crawl){if(this.ab<=0&&h>3&&h<(this.who?9:7.5)&&Math.abs(t.p.y-this.p.y)<3.2&&w.sees(this.eye(_u),t.eye)){this.ab=this.who?rnd(5,9):rnd(3,5.5);this.leap(t)}}
     else if(k==='czo'){if(this.ab<=0&&h>5&&h<14&&Math.abs(t.p.y-this.p.y)<1&&clearLine(this.eye(_u),t.eye)){this.ab=rnd(7,11);this.act={k:'roar1',t:0,T:.9,tg:t};this.play('roar',.12);H.snd('roar',this)}}
     this.ab-=.14}
   leap(t,vy=4.2){const dx=t.p.x-this.p.x,dz=t.p.z-this.p.z,h=Math.hypot(dx,dz),dy=t.p.y-this.p.y,g=12,T=clamp(h/8.5,.42,.9);this.air={t:0,T,vx:dx/h*(h-.7)/T,vz:dz/h*(h-.7)/T,vy:dy/T+g*T/2,g,y:this.p.y,tg:t,hit:0};this.play('leap',.08);this.H.snd('leap',this)}

@@ -25,8 +25,19 @@ export class Player{
       if(Math.abs(d.to)>.2){d.pass=1;continue}if(k>.62&&Math.abs(d.a)<.04)d.pass=0;
       // idziesz prosto na zamknięte drzwi: same się otwierają, w biegu wpadają z hukiem
       const t=-(x?f.z:f.x)*Math.sign(v)*go;if(t>.45&&k<(this.sprint?1.3:.95)&&u>-.1&&u<d.w+.1&&!(d.shut>w.time)){w.useDoor(d,p,true);d.pass=1;if(this.sprint){w.audio?.bash();this.land.v-=.2}}}}
-  mantle(){const f=V(-Math.sin(this.yaw),0,-Math.cos(this.yaw)),w=this.w;for(const d of[.45,.62,.8]){const o=V(this.p.x+f.x*d,this.p.y+2.05,this.p.z+f.z*d),h=w.ray(o,V(0,-1,0),1.75,GRP.qSolid);if(!h)continue;const top=h.point.y-this.p.y;if(top<.42||top>1.72||h.normal.y<.6)continue;const up=w.ray(V(o.x,h.point.y+.06,o.z),V(0,1,0),.95,GRP.qSolid);if(up)continue;const a=V(this.p.x,h.point.y+.35,this.p.z);if(w.ray(a,f,d,GRP.qSolid))continue;
+  mantle(){const f=V(-Math.sin(this.yaw),0,-Math.cos(this.yaw)),w=this.w;for(const d of[.45,.62,.8]){const o=V(this.p.x+f.x*d,this.p.y+2.05,this.p.z+f.z*d),h=w.ray(o,V(0,-1,0),1.75,GRP.qSolid);if(!h)continue;const top=h.point.y-this.p.y;if(top<.42||top>1.72||h.normal.y<.6&&!(this.claw&&h.data.t==='p'))continue;const up=w.ray(V(o.x,h.point.y+.06,o.z),V(0,1,0),.95,GRP.qSolid);if(up)continue;const a=V(this.p.x,h.point.y+.35,this.p.z);if(w.ray(a,f,d,GRP.qSolid))continue;
       const land=V(this.p.x+f.x*(d+.12),h.point.y+.02,this.p.z+f.z*(d+.12)),stand=!w.ray(V(land.x,land.y+.1,land.z),V(0,1,0),1.6,GRP.qSolid);if(!this.fits(land.x,land.y,land.z)||!this.fits(lerp(this.p.x,land.x,.5),land.y,lerp(this.p.z,land.z,.5)))continue;this.mant={a:this.p.clone(),b:land,t:0,T:lerp(.16,.34,top/1.7),cr:!stand,top};this.v.set(0,0,0);this.w.audio?.step(this.p,'concrete',.7);this.onMantle?.();return true}return false}
+  // zombie wspina się po każdej ścianie: skok albo doskok na ścianę i ruch do przodu; na krawędzi, dachu i w oknie samo przechodzi na drugą stronę
+  climb(dt,f,r,mx,mz){const i=this.in,w=this.w,C=this.claw,p=this.p,up=i.hit('jump')||i.jumpHeld||!this.gr||C.on||C.win?.(f);if(C.off>0)C.off-=dt;if(!up||mz<.25||this.dn||C.off>0||this.veh){if(C.on){C.on=0;this.onClimb?.(0)}return false}
+    let n=null,g=0;for(const y of[.25,.9,1.55]){const h=w.ray(V(p.x,p.y+y,p.z),f,.74,GRP.qSolid);if(!h)continue;if(h.data.t==='glass'){w.breakGlass(h.data.g,h.point,f);g=1;continue}if(Math.abs(h.normal.y)<.4&&h.normal.x*f.x+h.normal.z*f.z<-.45)n||=h.normal}
+    if((C.on||n)&&!C.shut?.(f)&&this.mantle()){this.mant.T*=.72;if(C.on){C.on=0;this.onClimb?.(0)}i.now.delete('jump');this.setCam(dt);return true}
+    if(!n){if(C.on){C.on=0;this.onClimb?.(0);this.v.set(f.x*4,Math.max(this.v.y,2.5),f.z*4)}return false}
+    if(!C.on){if(this.gr&&!i.hit('jump')&&!i.jumpHeld)return false;C.on=1;C.t=0;this.slide=0;i.uncrouch?.();this.onClimb?.(1)}
+    // odskok od ściany: spojrzenie w bok i skok
+    if(i.hit('jump')&&C.t>.25&&mz<.6){C.on=0;C.off=.35;this.onClimb?.(0);this.v.set(n.x*7,6,n.z*7);this.gr=false;return false}
+    C.t+=dt;const s=(this.pitch<-.75?-3.2:4.9)*(1+.22*Math.sin(C.t*11)),tx=-n.z,tz=n.x,k=(r.x*tx+r.z*tz)*mx*3;this.v.set(-n.x*1.6+tx*k,s,-n.z*1.6+tz*k);this.cr=damp(this.cr,0,14,dt);this.setH(lerp(1.78,1.08,this.cr));
+    const mv={x:this.v.x*dt,y:this.v.y*dt,z:this.v.z*dt};this.kc.computeColliderMovement(this.col,mv,undefined,GRP.qMove,c=>c.handle!==this.col.handle&&!this.ally?.(c.handle)&&!this.open(c.handle)&&!C.pass?.(c.handle));const m=this.kc.computedMovement();p.x+=m.x;p.y+=m.y;p.z+=m.z;this.gr=s<0&&this.kc.computedGrounded();if(this.gr){C.on=0;C.off=.3;this.onClimb?.(0)}this.air=.2;this.bobA=damp(this.bobA,0,8,dt);this.noise=0;
+    if((C.sn=(C.sn||0)-dt)<=0){C.sn=.29;w.audio?.step(p,'planks',.9);w.fx?.dust(V(p.x-n.x*.3,p.y+1.3,p.z-n.z*.3),[.6,.56,.5],1,.25);this.tilt.v+=(C.sd=-(C.sd||1))*.55}this.unstick(dt);this.sync();this.setCam(dt);return true}
   update(dt){
     const i=this.in,w=this.w,k=1;if(!this.alive){this.deadT+=dt;this.setCam(dt);return}
     // regeneracja po chwili bez obrażeń (do 60%)
@@ -34,6 +45,7 @@ export class Player{
     const sens=this.adsK?lerp(1,this.adsFov/this.baseFov*.92,this.adsK):1;this.yaw-=i.lx*sens;this.pitch=clamp(this.pitch-i.ly*sens,-1.53,1.53);
     const f=V(-Math.sin(this.yaw),0,-Math.cos(this.yaw)),r=V(-f.z,0,f.x),mx=i.mx,mz=i.mz,ml=Math.min(1,Math.hypot(mx,mz));
     if(this.mant){const m=this.mant;m.t+=dt/m.T;const t=Math.min(1,m.t),u=smooth(t*1.5),q=smooth((t-.35)/.65);this.p.set(lerp(m.a.x,m.b.x,q),lerp(m.a.y,m.b.y,u),lerp(m.a.z,m.b.z,q));this.cr=damp(this.cr,.7,8,dt);this.setH(1.05);this.sync();if(m.t>=1){this.mant=null;this.cr=m.cr?1:.4;this.forceCr=m.cr;this.v.copy(f).multiplyScalar(6)}this.setCam(dt);return}
+    if(this.claw&&this.climb(dt,f,r,mx,mz))return;
     // postawa: autosprint, ślizg z impulsem prędkości, ślizg po lądowaniu
     const wantCr=i.crouch||this.kneel,sp=Math.hypot(this.v.x,this.v.z),jp=i.hit('jump'),st=this.set||{};this.sprint=(i.sprint||st.auto!==false)&&mz>.45&&!wantCr&&!this.aiming&&!this.noSprint&&!this.stX;this.tire(dt,this.sprint&&sp>4);this.slCd=Math.max(0,(this.slCd||0)-dt);
     if(i.hit('crouch'))this.qs=.5;else this.qs=Math.max(0,(this.qs||0)-dt);
@@ -49,9 +61,9 @@ export class Player{
     if(jp&&!this.gr&&this.air>.12&&this.wjT!==w.time){if(this.chute){this.chute=0;this.onChute?.(0)}else if(para()&&this.p.y-w.floorAt(this.p.x,this.p.y+.3,this.p.z,60)>2.2){this.chute=1;this.onChute?.(1)}}
     if(this.slide>0){this.v.x=damp(this.v.x,0,.62,dt)+wish.x*3.2*dt;this.v.z=damp(this.v.z,0,.62,dt)+wish.z*3.2*dt}
     else if(this.gr){const a=(ml>0?15:14)*(this.ice?.14:1);this.v.x=damp(this.v.x,wish.x*spd*ml,a,dt);this.v.z=damp(this.v.z,wish.z*spd*ml,a,dt)}
-    else if(ml>0){const c=this.v.x*wish.x+this.v.z*wish.z,k=Math.max(0,Math.min(38*dt,8.3*(this.mob||1)-c));this.v.x+=wish.x*k;this.v.z+=wish.z*k;const q=Math.hypot(this.v.x,this.v.z);if(q>.5&&mz>.2){const t=Math.min(1,dt*2.6);this.v.x=lerp(this.v.x,wish.x*q,t);this.v.z=lerp(this.v.z,wish.z*q,t)}if(q>13.8){this.v.x*=13.8/q;this.v.z*=13.8/q}}
+    else if(ml>0&&!(this.claw?.fly>0)){const c=this.v.x*wish.x+this.v.z*wish.z,k=Math.max(0,Math.min(38*dt,8.3*(this.mob||1)-c));this.v.x+=wish.x*k;this.v.z+=wish.z*k;const q=Math.hypot(this.v.x,this.v.z);if(q>.5&&mz>.2){const t=Math.min(1,dt*2.6);this.v.x=lerp(this.v.x,wish.x*q,t);this.v.z=lerp(this.v.z,wish.z*q,t)}if(q>13.8){this.v.x*=13.8/q;this.v.z*=13.8/q}}
     this.v.y-=15.6*w.grav*(this.gk||1)*dt;if(this.chute){if(this.gr)this.chute=0;else if(this.v.y<-4.2)this.v.y=damp(Math.min(-4.2,this.v.y+15.6*w.grav*dt),-4.2,9,dt)}if(this.gr&&this.v.y<-2)this.v.y=-2;
-    this.doors(wish,ml);const mv={x:this.v.x*dt,y:this.v.y*dt,z:this.v.z*dt};this.kc.computeColliderMovement(this.col,mv,undefined,GRP.qMove,c=>c.handle!==this.col.handle&&!this.ally?.(c.handle)&&!this.open(c.handle));const m=this.kc.computedMovement(),gr=this.kc.computedGrounded()&&this.v.y<=0;
+    this.doors(wish,ml);const mv={x:this.v.x*dt,y:this.v.y*dt,z:this.v.z*dt};this.kc.computeColliderMovement(this.col,mv,undefined,GRP.qMove,c=>c.handle!==this.col.handle&&!this.ally?.(c.handle)&&!this.open(c.handle)&&!this.claw?.pass?.(c.handle));const m=this.kc.computedMovement(),gr=this.kc.computedGrounded()&&this.v.y<=0;
     const bx=Math.abs(m.x-mv.x)>.004,bz=Math.abs(m.z-mv.z)>.004;this.p.x+=m.x;this.p.y+=m.y;this.p.z+=m.z;const vy=this.v.y;if(bx)this.v.x=damp(this.v.x,m.x/dt,20,dt);if(bz)this.v.z=damp(this.v.z,m.z/dt,20,dt);if(this.v.y>0&&m.y<mv.y*.4)this.v.y=0;
     if(gr&&!this.gr){this.land.v-=clamp(-vy*.075,0,.8);if(vy<-5.2)w.fx?.land(this.p,clamp((-vy-5)/9));if(vy<-3)this.w.audio?.step(this.p,this.surf||'concrete',.8+clamp(-vy/12));if(vy<-17&&!(this.gk<1))this.hurt((-vy-17)*9,null,'fall')}if(gr){this.air=0;if(vy<0)this.v.y=-1}else this.air+=dt;this.gr=gr;this.unstick(dt);
     // wbieganie w osłabione resztki ściany wybija je barkiem
