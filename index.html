@@ -12,7 +12,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <link rel="stylesheet" href="css/style.css?v=f10b1df8d37e">
 <link rel="stylesheet" href="css/br.css?v=0c5b4b6da911">
-<link rel="stylesheet" href="css/zom.css?v=cdb3d9715a4f"><link rel="stylesheet" href="css/karnet.css">
+<link rel="stylesheet" href="css/zom.css?v=a6bb47855238"><link rel="stylesheet" href="css/karnet.css">
 <script type="importmap">{"imports":{"three":"./js/lib/three.module.min.js?v=08fd7545d13d","rapier":"./js/lib/rapier.es.js?v=b9f252644ebf"}}</script>
 <link rel="modulepreload" href="./js/lib/three.module.min.js?v=08fd7545d13d">
 <link rel="modulepreload" href="./js/lib/rapier.es.js?v=b9f252644ebf">
@@ -139,7 +139,7 @@ addEventListener('error',e=>{if(e.target&&e.target.tagName==='SCRIPT')window.fai
 </script>
 <script type="module">
 /* VER wpisuje tools/ver.py przy wgrywaniu na stronę: skróty treści plików i wersja pamięci podręcznej (sw.js). Bez niej gra ładuje się zwyczajnie. */
-const V=window.VER=/*VER*/{"sw":"1fe263c85fa3","pl":"?v=890740d3ff64","en":"?v=b7186da1251a","boot":"?v=9d7f80480f93"}/*END*/,en=window.LANG==='en';
+const V=window.VER=/*VER*/{"sw":"5895b1734806","pl":"?v=10cf230932d5","en":"?v=38b6a0ebf6f8","boot":"?v=9d7f80480f93"}/*END*/,en=window.LANG==='en';
 /* przy drugiej wizycie wszystko, co się nie zmieniło, przychodzi z pamięci urządzenia */
 const keep=async()=>{const S=navigator.serviceWorker;if(!V?.sw||!S)return;const u='sw.js?v='+V.sw,ok=()=>S.controller?.scriptURL.endsWith(u);if(ok())return;const r=await S.register(u);if(ok()||r.active?.scriptURL.endsWith(u))return;await Promise.race([new Promise(f=>S.addEventListener('controllerchange',()=>ok()&&f())),new Promise(f=>setTimeout(f,3000))])};
 keep().catch(()=>{}).then(()=>import(en?'./js/en/boot.js'+(V?.boot||''):window.__TEST!==undefined&&!window.__PAK?'./js/main.js':'./js/pl/main.js'+(V?.pl||''))).catch(e=>{document.documentElement.classList.remove('trw');window.fail(e)});

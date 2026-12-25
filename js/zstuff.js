@@ -27,6 +27,7 @@ export const POW={mag:{t:'Pełne magazynki',n:'w_mag',c:[1.2,4,1.4]},czacha:{t:'
 const mesh=(n,mat=M.world,ly=2)=>{const m=new THREE.Mesh(A.big[n],mat);m.layers.set(ly);return m};
 // tabliczka z napisem i ikoną, świeci własnym światłem
 export function plate(w,h,draw,k=1.7){const c=document.createElement('canvas');c.width=512;c.height=Math.round(512*h/w);const x=c.getContext('2d');draw(x,c.width,c.height);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:t,transparent:true,depthWrite:false}));m.material.color.setScalar(k);m.layers.set(0);m.renderOrder=20;return m}
+const VEST=75,AMO='M7 22V9c0-3 1-5 1.500-7h1C10 4 11 6 11 9v13zM14 22V9c0-3 1-5 1.500-7h1C17 4 18 6 18 9v13z';
 const FNT='"Big Shoulders","Sofia Semi","Arial Narrow",sans-serif';
 const label=(t,col,ic)=>(x,W,H)=>{x.fillStyle='rgba(10,14,16,.92)';x.fillRect(0,0,W,H);x.strokeStyle=col;x.lineWidth=H*.05;x.strokeRect(H*.05,H*.05,W-H*.1,H-H*.1);let l=H*.2;if(ic){const s=H*.62/24;x.save();x.translate(H*.18,H*.19);x.scale(s,s);x.fillStyle=col;x.fill(new Path2D(ic));x.restore();l=H*.92}x.fillStyle=col;let f=H*.58;x.font=`800 ${f}px ${FNT}`;x.textBaseline='middle';const w=W-l-H*.2;f*=Math.min(1,w/x.measureText(t).width);x.font=`800 ${f}px ${FNT}`;x.fillText(t,l,H*.53)};
 // ---------------------------------------------------------------- barykady
@@ -106,6 +107,14 @@ export class Stuff{
   power(on){this.pw=on;const Z=this.Z;if(on&&this.gn){this.g.pw?.back();this.g.ui.banner('Jest prąd','Działają automaty, kuźnia i pułapki');Z.stats.dev++}this.lamps()}
   // --- skrzynka z ładunkami, minami i granatami ---
   kit(q){const s=plate(1.1,.34,label('ŁADUNKI','#ffd21f','M9 3h6v4h3v14H6V7h3zM11 5v2h2V5z'));const f=this.off(q,0,.03);s.position.set(f.x,(q.y||0)+1.95,f.z);s.rotation.y=q.r||0;this.G.add(s);this.add({k:'kit',p:this.off(q,0,.4).setY((q.y||0)+1.3),r:1.9,hint:()=>{const Z=this.Z;return Z.c4()?Z.g.wp.chg>0?{t:'Masz już ładunek C4'}:{t:'Ładunek C4: przebija zbrojone ściany',c:Z.c4P}:{t:'Miny i granaty co falę',c:1200}},act:()=>{const Z=this.Z;if(Z.c4()){if(Z.g.wp.chg>0||!Z.pay(Z.c4P,'gun'))return false;Z.c4P+=1500;Z.g.wp.chg=1;Z.g.ui.toast(`C4 w plecaku. ${Z.g.in.touch?'Przycisk ładunku':Z.g.in.keys.nm('KeyX')}: załóż na ścianie`);return true}if(!Z.pay(1200,'gun'))return false;Z.kitF=1;Z.refit();return true}})}
+  // --- regał z zaopatrzeniem w Zarażeniu: amunicja, kevlar i apteczka, każde za punkty ---
+  supply(q){this.put('zaopatrz',q);this.col(q.x,q.y||0,q.z,1.30,1.05,.22,q.r||0);const Z=this.Z,pl=this.g.pl;
+    for(const[x,t,h,ic,c,hint,act]of[
+      [-.85,'AMUNICJA','#ffd21f',AMO,500,()=>'Amunicja do całej broni',()=>{if(Z.guns.every(g=>Z.fullA(g.k)))return Z.say('Masz już pełną amunicję');return()=>{for(const g of Z.guns)Z.ammo(g.k)}}],
+      [0,'KEVLAR','#7fd0ff','M12 2l9 3v7c0 5-4 8-9 10-5-2-9-5-9-10V5z',800,()=>`Kevlar: ${VEST} pancerza`,()=>pl.armor>=VEST?Z.say('Masz już pełny kevlar'):()=>{pl.armor=VEST}],
+      [.85,'APTECZKA','#7dff8a','M9 3h6v6h6v6h-6v6H9v-6H3V9h6z',600,()=>'Apteczka: pełne zdrowie',()=>pl.hp>=Z.maxHp-1?Z.say('Zdrowie masz pełne'):()=>{pl.hp=Z.maxHp}]]){
+      const s=plate(.78,.19,label(t,h,ic)),f=this.off(q,x,.20);s.position.set(f.x,(q.y||0)+2.20,f.z);s.rotation.y=q.r||0;this.G.add(s);
+      this.add({k:'shop',p:this.off(q,x,.45).setY((q.y||0)+1.15),r:1.5,hint:()=>({t:hint(),c}),act:()=>{const f=act();if(!f||!Z.pay(c,'gun'))return false;f();Z.g.audio.mech?.('in');return true}})}}
   // --- pułapki ---
   trap(q){const t={q,k:q.k,on:0,cd:0,m:[],hit:new Map()},C=q.cost||1000,NM={prad:'ogrodzenie elektryczne',ogien:'ogień',ostrza:'ostrza',wieza:'wieżyczkę'};if(q.k==='prad'){const[a,b]=[q.a,q.b];for(const[x,z]of[a,b]){t.m.push(this.put('slup_e',{x,y:q.y,z}));this.col(x,q.y||0,z,.16,1.2,.16)}t.line=[V(a[0],q.y||0,a[1]),V(b[0],q.y||0,b[1])]}
     else if(q.k==='ogien'){const[x0,z0,x1,z1]=q.r;for(let x=x0+.5;x<x1;x+=1)for(let z=z0+.5;z<z1;z+=1)t.m.push(this.put('dysza',{x,y:q.y,z}))}

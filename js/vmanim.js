@@ -1,5 +1,6 @@
 // Animacje z oczu gracza: bezwładność broni, chód, sprint, ślizg, wspinaczka, dobycie, przeładowania, granat, uderzenie, oglądanie broni.
 // Lewa dłoń ma cel w układzie broni albo kamery; przy zmianie celu różnica zanika (mieszanie bezwładnościowe), więc nic nie przeskakuje.
+import {KICK,kickAt,boltAt} from './gunact.js';
 import * as THREE from 'three';
 import {M,U} from './render.js';
 import {A} from './assets.js';
@@ -45,7 +46,7 @@ export class ViewAnim{
     if(this.insOn){this.insT+=dt;if(st!=='idle'||s>.02||i.fire||w.spr>.1||this.insT>3.1)this.insOn=false}this.ins=damp(this.ins,this.insOn?1:0,this.insOn?9:13,dt);
     if(this.ins>.003){const q=this.insT,k=this.ins,a=keys(q,[[0,0],[.45,1],[1.25,1.08],[1.75,-1],[2.55,-1.08],[3.0,0]]),c=Math.max(0,a),e=Math.max(0,-a);x+=k*(-.085*c-.10*e);y+=k*(.055*c+.045*e);z+=k*(-.03);rx+=k*(.20*c+.16*e);ry+=k*(-.55*c+.95*e);rz+=k*(-.55*c+.50*e)}
     // ryglowanie snajperki prawą dłonią
-    if(d.bolt&&n.bolt){const P=st==='pump'||st==='reload'&&w.empty&&(w.rt||0)>.62,T=st==='pump'?w.stT:clamp(((w.rt||0)-.62)/.36)*.76,r=P?keys(T,[[.10,0],[.18,1],[.55,1],[.66,0]]):0,bk=P?keys(T,[[.19,0],[.32,1],[.40,1],[.54,0]]):0,hh=P?keys(T,[[0,0],[.12,1],[.60,1],[.76,0]]):0,a=r*1.05,c=Math.cos(a),q=Math.sin(a);n.bolt.rotation.x=-a;n.bolt.position.x=-.075*bk;const g=p.gripR[0];rh=[lerp(g[0],-.05-.075*bk,hh),lerp(g[1],.012-.03*c+.064*q-.02,hh),lerp(g[2],.03*q+.064*c,hh)];rp=hh;rz-=.10*r;ry+=.05*r;x-=.006*bk;rx+=.02*bk}
+    if(d.bolt&&n.bolt){const P=st==='pump'||st==='reload'&&w.empty&&(w.rt||0)>.62,T=st==='pump'?w.stT-.10:clamp(((w.rt||0)-.62)/.36)*.76,r=P?keys(T,[[.10,0],[.18,1],[.55,1],[.66,0]]):0,bk=P?keys(T,[[.19,0],[.32,1],[.40,1],[.54,0]]):0,hh=P?keys(T,[[0,0],[.12,1],[.60,1],[.76,0]]):0,a=r*1.05,c=Math.cos(a),q=Math.sin(a);n.bolt.rotation.x=-a;n.bolt.position.x=-.075*bk;const g=p.gripR[0];rh=[lerp(g[0],-.05-.075*bk,hh),lerp(g[1],.012-.03*c+.064*q-.02,hh),lerp(g[2],.03*q+.064*c,hh)];rp=hh;rz-=.10*r;ry+=.05*r;x-=.006*bk;rx+=.02*bk}
     // bomba w rękach: broń schodzi poza kadr
     if(w.work)this.W=w.work;this.wk=damp(this.wk,w.work?1:0,w.work?9:12,dt);const wk=this.wk>.004?smooth(this.wk):0;if(wk){y-=.46*wk;x+=.07*wk;rx-=.75*wk;rz-=.25*wk}
     const mg=n.mag;if(st==='reload'){
@@ -68,8 +69,16 @@ export class ViewAnim{
     }else{w.cylO=damp(w.cylO||0,0,12,dt);if(mg&&!w.magOn())mg.visible=false;else if(mg){mg.visible=true;mg.rotation.y=0;mg.position.set(0,0,0);mg.rotation.z=0}}
     // pistolet i rewolwer: broń podrywa się wokół nadgarstka i opada; zamek pistoletu cofa się do końca, chwilę stoi otwarty i wraca z szarpnięciem w przód
     let sl=0;if(pis){const q=w.shT=(w.shT??9)+dt;if(q<.42){const rv=cur==='revolver',f=keys(q,rv?[[0,0],[.045,1],[.10,.86],[.40,0]]:[[0,0],[.030,1],[.065,.82],[.120,.22],[.145,.30],[.26,0]]),a=f*lerp(rv?.44:.25,rv?.17:.085,s);rx+=a;z+=f*lerp(rv?.050:.034,rv?.030:.022,s);y+=f*lerp(.012,.002,s);rz+=f*lerp(.05,.012,s)*(w.shS||1);sl=rv?0:keys(q,[[0,0],[.016,1],[.062,1],[.108,0]])}}
+    // pozostałe bronie: szarpnięcie do tyłu i lufą w górę, powrót z lekkim dobiciem; przy celowaniu prawie sam ruch w tył, żeby kropka nie uciekała
+    const K=KICK[cur],qs=w.shT=pis?w.shT:Math.min(9,(w.shT??9)+dt);let br_=0;
+    if(K&&qs<.8){const f=w.jv=kickAt(K,qs,w.jk||0),L=(a,b)=>lerp(a,b,s);rx+=f*L(...K.a);z+=f*L(...K.z);y+=f*K.y*hip;rz+=f*L(...K.r)*(w.shS||1);ry+=f*L(.020,.002)*(w.shS||1);if(K.c)sl=w.bv=boltAt(K.c,qs,w.bk||0);if(K.brl)br_=boltAt(K.bt,qs,0);
+      // magazynek i pudło z taśmą lekko drżą w gnieździe
+      if(mg&&st!=='reload'&&d.rtype==='mag'){const e=Math.exp(-qs*16)*(cur==='lmg'?.0022:.0011);mg.position.set(-e*Math.sin(qs*95),e*Math.sin(qs*120+1),0)}}else if(K)w.jv=w.bv=0;
+    if(n.brl)n.brl.position.x=-K.brl*br_;
+    // kurek: spada przy strzale, a po odrzucie sam się odwodzi razem z obrotem bębna
+    if(n.ham)n.ham.rotation.z=.62*(st==='reload'?0:w.a.mag>0||qs<.02?keys(qs,[[0,1],[.012,0],[.15,0],[.27,1]]):0);
     // zamek, czółenko, bęben
-    w.boltO=Math.max(0,w.boltO-dt*(pis?13:17));if(n.bolt){if(cur==='shotgun'){const k=st==='pump'?keys(T,[[.1,0],[.22,1],[.28,1],[.42,0]]):st==='reload'&&w.phase==='end'&&w.empty?keys(T,[[.02,0],[.14,1],[.28,0]]):0;n.bolt.position.set(-.088*k,0,0);n.bolt.rotation.x=0;if(!lh)lh=[gl[0]-.088*k,gl[1],gl[2]];rx+=.055*k;z+=.018*k;rz+=.05*k}else if(d.rtype==='cyl'&&(cur==='revolver'||cur==='launcher')){const e=pis?.55:1;w.cylA=damp(w.cylA||0,w.cylT||0,16,dt);n.bolt.position.set(0,-.012*(w.cylO||0)*e,-.075*(w.cylO||0)*e);n.bolt.rotation.x=w.cylA}else if(!d.bolt){n.bolt.position.set(-(pis?.040:.045)*clamp(w.a.mag===0&&pis&&!(st==='reload'&&w.ev>=3)?1:Math.max(sl,w.boltO)),0,0);n.bolt.rotation.x=0}}
+    w.boltO=Math.max(0,w.boltO-dt*(pis?13:17));if(n.bolt){if(cur==='shotgun'){const k=st==='pump'?keys(T,[[.15,0],[.26,1],[.31,1],[.45,0]]):st==='reload'&&w.phase==='end'&&w.empty?keys(T,[[.02,0],[.14,1],[.28,0]]):0;n.bolt.position.set(-.088*k,0,0);n.bolt.rotation.x=0;if(!lh)lh=[gl[0]-.088*k,gl[1],gl[2]];rx+=.055*k;z+=.018*k;rz+=.05*k}else if(d.rtype==='cyl'&&(cur==='revolver'||cur==='launcher')){const e=pis?.55:1;w.cylA??=0;if(qs>.09||st==='reload'){const h=Math.min(dt,.034);w.cylV=(w.cylV||0)+(((w.cylT||0)-w.cylA)*520-(w.cylV||0)*26)*h;w.cylA+=w.cylV*h}n.bolt.position.set(0,-.012*(w.cylO||0)*e,-.075*(w.cylO||0)*e);n.bolt.rotation.x=w.cylA}else if(!d.bolt){const k=clamp((pis||cur==='rifle')&&(w.a.mag===0||st==='reload'&&w.empty)&&!(st==='reload'&&w.ev>=3)&&qs>.014?1:Math.max(sl,w.boltO));if(m.car)m.car.position.x=-(K?.tr||.05)*k;n.bolt.position.set(cur==='rifle'?0:-(pis?.040:K?.tr||.045)*k,0,0);n.bolt.rotation.x=0}}
     if(n.trig)n.trig.rotation.z=i.fire?-.22:0;
     const gun=w.gun;gun.position.set(x,y,z);gun.rotation.set(rx,ry,rz,'YXZ');gun.updateMatrix();
     const vf=lerp(56,pis?46:42,s);U.uVM.value=Math.tan(cam.fov*Math.PI/360)/Math.tan(vf*Math.PI/360)*(cam.aspect<1?clamp(cam.aspect*1.25+.12,.6,1):1);
