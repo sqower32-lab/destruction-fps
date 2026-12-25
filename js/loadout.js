@@ -5,7 +5,7 @@ import {clamp,esc} from './util.js';
 import {ic,sil,coin} from './icons.js';
 import {MIS} from './missions.js';
 import {one} from './vault.js';
-import {rewards} from './karnet.js';
+import {rewards,STG} from './karnet.js';
 import {CHARMS,isCharm,chImg,loadCharms,STCOST} from './charms.js';
 import {SKINS,GLOVES,RAR,BASE,POOL,skin,isGlove,thumb} from './skins.js';
 const $=i=>document.getElementById(i);
@@ -108,7 +108,7 @@ export class Loadout{
     grp(gl?'Podstawowe':'Podstawowe, za misje',gl?['none']:BASE,gl?'':`${v.mis.count(wk)} z ${BASE.length-1}`)+[5,4,3,2,1,0].map(r=>{const l=(POOL[r]||Object.keys(D).filter(k=>skin(k).r===r)).filter(k=>k in D);return grp(RAR[r].pl,l,`${l.filter(k=>v.has(k)).length} z ${l.length}`)}).join('')}
 }
 // skąd wziąć rzecz z karnetu
-const KAR=id=>{const R=rewards(0),i=R.f.findIndex(r=>r&&r.s===id),j=R.p.findIndex(r=>r&&r.s===id);return i<0&&j<0?'Nagroda z karnetu bojowego.':`Nagroda z karnetu bojowego, poziom ${(i<0?j:i)+1}${i<0?' w wersji premium':''}.`};
+const KAR=id=>{if(STG[STG.length-1][1].s===id)return 'Nagroda za wszystkie 10 etapów zadań w karnecie bojowym.';const R=rewards(0),i=R.f.findIndex(r=>r&&r.s===id),j=R.p.findIndex(r=>r&&r.s===id);return i<0&&j<0?'Nagroda z karnetu bojowego.':`Nagroda z karnetu bojowego, poziom ${(i<0?j:i)+1}${i<0?' w wersji premium':''}.`};
 const SIL=new URL('assets/ui/',document.baseURI).href;
 // wiersz misji na ekranie wyników
 export const misRow=m=>`<div class="mr${m.v>=m.n?' ok':''}"><em><i class="sil" data-s="${m.s}" style="--w:url(${SIL}${m.w}.png)"></i></em><p><b>${m.v>=m.n?'Odblokowano: ':''}${SKINS[m.s].t}, ${esc(WEAPONS[m.w].name)}</b><span>${m.t}</span></p><strong>${m.v} z ${m.n}</strong><i class="mb" style="--v:${m.v/m.n*100}%"></i></div>`;

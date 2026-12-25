@@ -32,6 +32,8 @@ export class Tricks{
     const mul=M.length>=6?2:M.length>=4?1.5:1;pts=Math.round(pts*mul/5)*5;const tier=v>=3?3:v>=2?2:v>=1?1:0,kk=o.kw||s?.k||(o.boom&&g.w.xw?.k),xw=g.w.xw;
     // misje na skiny: co dokładnie zaliczyła broń tym zabójstwem
     if(kk&&own&&!(pl.veh&&!o.kw)){g.lev?.add(kk,pts);const S=new Set(xw?.nade?['nade']:['kill',...K.map(k=>k==='coll'?'dbl':SPIN.some(q=>q[1]===k)?'spin':k==='wall'||k==='slide'||k==='air'?'move':k)]);if(!xw?.nade){if(o.boom&&xw&&++xw.n===2)S.add('dbl');if(s&&!s.snip&&s.ads<.4)S.add('hip');if(pl.p.distanceTo(e.p)<5)S.add('near')}xw?.nade?g.vault.mis.put(kk,S):(g.vault.mis.kill(kk,S),g.vault.track(kk))}
+    // zadania z karnetu; w Battle Royale samo zabójstwo zgłasza elim, bo powalony może umrzeć później
+    if(g.ka){const E=new Set(K.map(k=>k==='coll'?'dbl':k==='s720'||k==='s1080'||k==='s360'?'spin':k));if(K.some(k=>k==='slide'||k==='air'||k==='wall'))E.add('move');if(own&&!pl.veh&&pl.p.distanceTo(e.p)<5)E.add('near');if(this.combo===2)E.add('c2');if(this.combo===3)E.add('c3');if(!g.arena?.br)E.add('kill');for(const k of E)g.ka.ev(k)}
     const title=[sk&&TRICK[sk].t,M.includes('Noscope')&&'Noscope',M.includes('Quickscope')&&'Quickscope',M.includes('Kolateral')&&'Kolateral'].filter(Boolean).join(' ')||(tier>=2?'Popis':'');
     if(hand){this.peak=this.sp=0;this.pt=9}if(tier)this.n++;this.pts+=pts;if(!this.best||pts>this.best.pts)this.best={pts,t:title||M.slice(0,2).join(', ')||'Czyste zabójstwo'};
     // monety: zabójstwo, głowa i poziom trudności triku

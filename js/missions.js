@@ -26,8 +26,8 @@ export class Missions{
   val(w,s){const n=this.v[w]?.[s]||0;return s==='gold'&&n<4?REST.filter(k=>this.done(w,k)).length:n}
   done(w,s){return s==='none'||!!MIS[w]&&this.val(w,s)>=this.goal(w,s)}
   count(w){return MSK.filter(s=>this.done(w,s)).length}
-  start(){this.row={};this.used=new Set();this.log=new Map()}
-  died(){this.row={}}
+  start(){this.g.ka?.start();this.row={};this.used=new Set();this.log=new Map()}
+  died(){this.row={};this.g.ka?.died()}
   get on(){return this.g.pm!=='sandbox'&&this.g.state!=='menu'}
   // zdarzenie: zestaw rodzajów, które właśnie zaliczyła broń w
   put(w,kinds,row=0){if(!MIS[w]||!this.on)return;let ch=0;for(const s of REST){const[k,n]=MIS[w][s],o=this.val(w,s);if(o>=n)continue;const x=k==='row'?Math.max(o,Math.min(n,row)):kinds.has(k)?o+1:o;if(x===o)continue;this.v[w][s]=x;ch=1;const id=w+':'+s;if(!this.log.has(id))this.log.set(id,{w,s,from:o});if(x>=n){this.unlock(w,s);if(!this.v[w].gold){const m=this.val(w,'gold');if(!this.log.has(w+':gold'))this.log.set(w+':gold',{w,s:'gold',from:m-1});if(m>=4){this.v[w].gold=4;this.unlock(w,'gold')}}}}if(ch)this.g.save()}

@@ -47,7 +47,7 @@ export class Infect extends Apo{
   // cudza postać pada na ziemię
   drop(b){const e=b.e;if(!e?.alive)return;b.dead=e.life;b.dT=performance.now();e.hp=0;e.die({by:null,part:'torso',dir:V(rnd(-1,1),.1,rnd(-1,1)).normalize()});b.e=null}
   // wiadomość z sieci: k dopadł albo zabił v
-  fell(k,v){if(v.inf){if(k&&!k.inf){k.kills++;if(k.me){this.g.stat.kills++;this.earn(150,'kill');this.g.ui.hit?.(true,false)}}if(v.hu)this.drop(v)}else this.credit(k,v)}
+  fell(k,v){if(v.inf){if(k&&!k.inf){k.kills++;if(k.me){this.g.stat.kills++;this.g.ka?.ev('zk');this.earn(150,'kill');this.g.ui.hit?.(true,false)}}if(v.hu)this.drop(v)}else this.credit(k,v)}
   strip(e){const w=this.w;e.alive=false;w.rw.removeRigidBody(e.body);for(const c of[e.cH,e.cT,e.cL])w.cols.delete(c.handle);e.s.remove(w);const L=this.g.ai.list,i=L.indexOf(e);if(i>=0)L.splice(i,1)}
   // miejsce, z którego wychodzą zarażeni: poza wzrokiem ocalałych i nie za blisko
   lair(){const L=this.surv().map(b=>this.p(b)),o=this.sps.map(p=>{let d=99,s=0;for(const m of L){const e=D2(m,p);d=Math.min(d,e);if(!s&&e<42&&clearLine(V(p.x,p.y+1.4,p.z),V(m.x,m.y+1.5,m.z)))s=1}return[(d<9?160:0)+s*70+d+rnd(16)+(p.u||0)*12,p]}).sort((a,b)=>a[0]-b[0]),p=o[0][1];for(const q of this.sps)q.u=Math.max(0,(q.u||0)-.3);p.u=(p.u||0)+1;return V(p.x+rnd(-.5,.5),p.y,p.z+rnd(-.5,.5))}
@@ -55,10 +55,10 @@ export class Infect extends Apo{
   rise(b){let p=b.zp;b.zp=null;if(p){const q=this.w.nav.cell(p);p=q>=0?this.w.nav.pos(q).clone():null}p||=this.lair();const k=b.first?'bie':pick(['zw','zw','zw','bie','bie','wsp','pan']),K=ZK[k],base=b.first?760:k==='pan'?520:430,sp=k==='zw'?rnd(4.0,4.7):k==='pan'?rnd(3.2,3.6):undefined;const A_=this.adj(),z=this.H.spawn(k,p,{hp:base*this.power()*A_*(this.H.dk*.3+.7)/K.hp,dmg:(b.first?100:78)*clamp(A_,.7,1.3)/K.dmg,sp,rise:1});z.who=b;z.name=b.name;b.z=z;b.lp=(b.lp||V()).copy(p);this.nt?.tag?.(z,b)}
   back(z){const b=z.who;z.who=null;if(b){b.z=null;b.zt=.4}}
   // --- śmierci ---
-  credit(k,v){if(!k?.inf)return;k.zar++;k.tot+=200;if(k.me){this.g.ui.toast('Zarażony: '+v.name);this.g.earn?.(PAY.kill*3,'kill');this.g.audio.chime?.(1);this.g.pl.hp=Math.min(this.maxHp,this.g.pl.hp+70)}}
+  credit(k,v){if(!k?.inf)return;k.zar++;k.tot+=200;if(k.me){this.g.ka?.ev('zar');this.g.ui.toast('Zarażony: '+v.name);this.g.earn?.(PAY.kill*3,'kill');this.g.audio.chime?.(1);this.g.pl.hp=Math.min(this.maxHp,this.g.pl.hp+70)}}
   who(x){return x==='player'?this.you:x?.who||x?.prof||null}
   killed(z,o){if(!z.zom)return this.killed_(z,o);super.killed(z,o);const b=z.who;z.who=null;if(b){b.z=null;b.deaths++;if(!this.nt?.guest)b.zt=clamp(rnd(2.6,4.4)/this.adj(),1.6,9)}}
-  killed_(e,o){const v=e.prof;if(!v)return;const k=this.who(o.by)||o.prof||null;v.lp=(v.lp||V()).copy(e.p);v.e=null;v.alive=0;v.deaths++;if(v.inf){if(k&&!k.inf){k.kills++;if(k.me){this.g.stat.kills++;this.earn(150,'kill')}else{k.pts+=150;k.tot+=150}}return}this.credit(k,v);if(!this.nt?.guest){this.nt?.got(k,v);this.infect(v)}}
+  killed_(e,o){const v=e.prof;if(!v)return;const k=this.who(o.by)||o.prof||null;v.lp=(v.lp||V()).copy(e.p);v.e=null;v.alive=0;v.deaths++;if(v.inf){if(k&&!k.inf){k.kills++;if(k.me){this.g.stat.kills++;this.g.ka?.ev('zk');this.earn(150,'kill')}else{k.pts+=150;k.tot+=150}}return}this.credit(k,v);if(!this.nt?.guest){this.nt?.got(k,v);this.infect(v)}}
   fallE(){return false}
   fallMe(){return false}
   // człowiek po drugiej stronie łącza zginął: gospodarz zmienia mu stronę
