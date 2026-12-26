@@ -104,7 +104,7 @@ export class ViewAnim{
     else{for(const c of HEL)w.models[c].visible=false;if(free){if(this.mn>.35){mode='ledge';wl.set(-.15,-.13+.10*Math.sin((pl.mant?.t||1)*2.6),-.40);wq.copy(LEDGE);pose='open'}else{mode='swing';wl.set(-.20-cb*.02,-.24+sb*.02,-.30-cb*.10);wq.copy(SWING);pose='fist'}}else if(lq&&mode==='mag'){const o=_mc.set(...hold[2]).applyQuaternion(lq);wl.copy(at(lh||gl,[o.x,o.y,o.z]));wq.copy(gq).multiply(lq).multiply(hold[1])}else{wl.copy(at(lh||gl,hold[2]));wq.multiplyQuaternions(gq,hold[1])}}
     if(wk>.02&&A.mode?.bomb){mode='work';pose=this.job(dt,wk,R,wl,wq)}else if(this.bm)this.bm.visible=false;
     // zmiana celu: zapamiętana różnica gaśnie w ok. 0,15 s
-    if(mode!==this.mode){if(this.mode){this.op.copy(this.p).sub(wl);this.oq.copy(this.q).multiply(_q.copy(wq).invert());if(this.op.length()>.6)this.op.set(0,0,0)}this.mode=mode}const f=Math.exp(-dt*15);this.op.multiplyScalar(f);this.oq.slerp(I4,1-f);this.p.copy(wl).add(this.op);this.q.copy(this.oq).multiply(wq);
+    if(mode!==this.mode){if(this.mode){this.op.copy(this.p).sub(wl);this.oq.copy(this.q).multiply(_q.copy(wq).invert());if(this.op.length()>.6)this.op.set(0,0,0)}this.mode=mode}const f=Math.exp(-dt*15);this.op.multiplyScalar(f);this.oq.slerp(I4,1-f);_w1.copy(wl).add(this.op).sub(this.p);{const d=_w1.length(),m=Math.max(5.2*dt,.004);if(d>m&&d<.6){_w1.multiplyScalar(m/d);this.op.copy(this.p).add(_w1).sub(wl)}}this.p.copy(wl).add(this.op);this.q.copy(this.oq).multiply(wq);
     L.visible=true;L.pose(pose||hold?.[0]||'open',fast);L.set(this.p,this.q,_e.set(-.34,-.50,-.06+z*.2))}
 }
 // Podkładanie i rozbrajanie bomby. Układ kamery: x w prawo, y w górę, z do oczu. Układ bomby: klawiatura na wierzchu (y), dół klawiatury od strony gracza (z).
