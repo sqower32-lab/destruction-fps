@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import {A} from './assets.js';
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),Q=()=>new THREE.Quaternion(),X=V(1,0,0);
 export class Arm{
-  constructor(parent,side,mat,watch){const H=A.hands;this.side=side;const add=g=>{const m=new THREE.SkinnedMesh(g,mat);m.frustumCulled=false;m.renderOrder=-10;return m};this.m=add(H.geo[side]);const rest=[];this.b=H.bones.map((b,i)=>{const o=new THREE.Bone();o.position.set(...b[side]);rest[i]=o.position.clone();if(b.p>=0){rest[i].add(rest[b.p]);this.b_[b.p].add(o)}else this.m.add(o);(this.b_??=[]).push(o);return o});this.sk=new THREE.Skeleton(this.b,rest.map(r=>new THREE.Matrix4().makeTranslation(-r.x,-r.y,-r.z)));const I=new THREE.Matrix4();this.m.bind(this.sk,I);if(watch){this.w=add(H.geo.W);this.w.bind(this.sk,I);this.m.add(this.w)}
+  constructor(parent,side,mat){const H=A.hands;this.side=side;const add=g=>{const m=new THREE.SkinnedMesh(g,mat);m.frustumCulled=false;m.renderOrder=-10;return m};this.m=add(H.geo[side]);const rest=[];this.b=H.bones.map((b,i)=>{const o=new THREE.Bone();o.position.set(...b[side]);rest[i]=o.position.clone();if(b.p>=0){rest[i].add(rest[b.p]);this.b_[b.p].add(o)}else this.m.add(o);(this.b_??=[]).push(o);return o});this.sk=new THREE.Skeleton(this.b,rest.map(r=>new THREE.Matrix4().makeTranslation(-r.x,-r.y,-r.z)));const I=new THREE.Matrix4();this.m.bind(this.sk,I);
     this.q=H.pose.rest[side].map(q=>q.clone());this.p=V();this.r=Q();parent.add(this.m)}
   b_=null;
   // przejście do chwytu; k = szybkość, mix = domieszka drugiego chwytu

@@ -3,14 +3,15 @@ import * as THREE from 'three';
 import {A} from './assets.js';
 import {clamp,angDiff,lerp,damp,smooth} from './util.js';
 import {VIS,SKINS,GLOVES,POOL} from './skins.js';
+import {ACC} from './acc.js';
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z);
 export class Eyes{
   constructor(g){this.g=g;this.on=0;this.sv=null;this.bob=this.bobA=this.kp=0;this.v=V()}
   // czyj wygląd: własny, kolegi z sieci albo bota, który ma swój stały zestaw
-  dressOf(e,k){const g=this.g;if(!VIS.w||!e)return{};if(e==='player'||e.me){const a=g.set.cls[g.set.ci].att[k];return{p:a?.paint,g:g.set.glove,c:a?.charm}}if(VIS.w!==2)return{};const pr=e.prof||e;if(pr.hu){const d=g.net?.L.peers.get(pr.w)?.d;return{p:e.s?.gid||d?.sk,g:d?.gv}}
-    let h=7;for(const c of String(pr.name||''))h=h*31+c.charCodeAt(0)>>>0;const P=(D,n)=>{const l=[0,1,1,2].map(r=>POOL[r].filter(x=>x in D))[h%4];return h%100<n&&l.length?l[(h>>>5)%l.length]:'none'};return{p:P(SKINS,72),g:P(GLOVES,60)}}
+  dressOf(e,k){const g=this.g;if(!VIS.w||!e)return{};if(e==='player'||e.me){const a=g.set.cls[g.set.ci].att[k];return{p:a?.paint,g:g.set.glove,c:a?.charm,a:g.set.acc||'a_zeg'}}if(VIS.w!==2)return{};const pr=e.prof||e;if(pr.hu){const d=g.net?.L.peers.get(pr.w)?.d;return{p:e.s?.gid||d?.sk,g:d?.gv,a:d?.ac||'a_zeg'}}
+    let h=7;for(const c of String(pr.name||''))h=h*31+c.charCodeAt(0)>>>0;const P=(D,n)=>{const l=[0,1,1,2].map(r=>POOL[r].filter(x=>x in D))[h%4];return h%100<n&&l.length?l[(h>>>5)%l.length]:'none'};return{p:P(SKINS,72),g:P(GLOVES,60),a:[null,'a_zeg','a_cyf','a_par','a_kom','a_cwi','a_kor','a_nur','a_sma'][(h>>>9)%9]||'none'}}
   begin(kind,yaw,pt,who){const g=this.g,w=g.wp;if(!this.sv)this.sv={cur:w.cur,ads:w.ads,mag:{},H:w.hands?.on};if(!this.on){w.ads=0;w.spr=0;this.kp=0}
-    if(!this.on||w.cur!==kind){w.st='idle';A.gun(kind);w.equip(kind,true);{const q=this.dressOf(who,kind),ok=(D,x)=>typeof x==='string'&&Object.hasOwn(D,x)?x:'none';w.skinOn(kind,ok(SKINS,q.p));w.gloves(ok(GLOVES,q.g));w.hang(kind,q.c||'none',0)}w.models[kind].visible=true;this.sv.mag[kind]??=w.inv[kind].mag;w.inv[kind].mag=w.cfg[kind].mag;w.boltO=0}
+    if(!this.on||w.cur!==kind){w.st='idle';A.gun(kind);w.equip(kind,true);{const q=this.dressOf(who,kind),ok=(D,x)=>typeof x==='string'&&Object.hasOwn(D,x)?x:'none';w.skinOn(kind,ok(SKINS,q.p));w.gloves(ok(GLOVES,q.g));w.acc_(ok(ACC,q.a));w.hang(kind,q.c||'none',0)}w.models[kind].visible=true;this.sv.mag[kind]??=w.inv[kind].mag;w.inv[kind].mag=w.cfg[kind].mag;w.boltO=0}
     this.on=1;this.cy=yaw;this.ct=pt;this.new=1}
   // broń gracza wraca do rąk
   end(){const s=this.sv;this.on=0;this.id=null;if(!s)return;this.sv=null;const g=this.g,w=g.wp;if(w.hands&&s.H!==undefined){w.hands.mode='idle';if(w.hands.on!==s.H)w.hands.set(s.H)}for(const k in s.mag)w.inv[k].mag=s.mag[k];w.st='idle';w.scoped=false;w.ads=s.ads;w.spr=0;w.boltO=0;if(s.cur)w.equip(s.cur,true);w.root.visible=false;g.lo.dress()}

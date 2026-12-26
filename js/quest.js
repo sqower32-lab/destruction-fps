@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import {A,geo} from './assets.js';
 import {M,SKYU,U} from './render.js';
 import {waterMat} from './extras.js';
+import {ACC} from './acc.js';
 import {rng,clamp,rnd,lerp,smooth,damp} from './util.js';
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),$=i=>document.getElementById(i),flat=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 const geo_=()=>A.questP||=fetch('assets/quest.json').then(r=>r.json()).then(d=>{const o={};for(const k in d)o[k]=geo(d[k]);return A.quest=o}).catch(()=>{A.questP=null});
@@ -106,7 +107,7 @@ export class Quest{
   // wygrywa strona, która uzbroiła bombę
   won(){const g=this.g,n=g.net,b=this.by;if(!n?.on||b<0||b===n.pid)return true;const p=n.prof(b);return!g.arena.ffa&&p?.team===(g.arena.you?.team??0)}
   add(m){this.w.scene.add(m);this.o.push(m);return m}
-  start(){const g=this.g,f=this.D.f,s=this.sec.s;this.ft=Math.max(0,this.ft);g.ev.stop();g.ev.off=1;const[t,d]=FIN[f];g.ui.banner(t,d);g.audio.siren?.(g.pl.p.clone().add(V(0,10,0)));if(g.pm!=='sandbox'){const n=s.q?120:600;s.q=(s.q||0)+1;g.vault.add(n);g.save();g.ui.toast(`Sekret mapy ukończony, +${n} monet`)}this['s_'+f]?.()}
+  start(){const g=this.g,f=this.D.f,s=this.sec.s;this.ft=Math.max(0,this.ft);g.ev.stop();g.ev.off=1;const[t,d]=FIN[f];g.ui.banner(t,d);g.audio.siren?.(g.pl.p.clone().add(V(0,10,0)));if(g.pm!=='sandbox'){const n=s.q?120:600;s.q=(s.q||0)+1;g.vault.add(n);g.save();g.ui.toast(`Sekret mapy ukończony, +${n} monet`);const O=g.vault.v.own,A_=id=>{if(!O.includes(id)){O.push(id);g.save();setTimeout(()=>g.ui.toast(`Nowe akcesorium: ${ACC[id].t}`),4200)}};if(f==='nuke')A_('a_gei');if(Object.values(g.set.sec).filter(x=>x?.q).length>=5)A_('a_run')}this['s_'+f]?.()}
   guard(k,r=9){const pl=this.g.pl;if(pl.alive)pl.kvk=k;this.w.later(.3,()=>{if(pl.alive&&pl.kvk===k)pl.kvk=null})}
   boom(p,t,k){if(!this.host)return;this.g.ev.blast(p,t,k)}
   hitMe(d,k){const pl=this.g.pl;if(!pl.alive||pl.veh)return;pl.kvk=k;pl.hurt(d,null,'boom',null);if(pl.alive)pl.kvk=null}

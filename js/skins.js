@@ -1,6 +1,7 @@
 // Skiny: wzór (kafelek z assets/skin) pokolorowany czterema barwami, z własnym metalem, połyskiem i efektem. Tekstury dociągają się dopiero, gdy skin jest potrzebny.
 import * as THREE from 'three';
 import {CHARMS} from './charms.js';
+import {ACC} from './acc.js';
 import {A} from './assets.js';
 // rzadkości; p = szanse w skrzynce drewnianej i stalowej (w procentach), dup = części za duplikat, cost = koszt złożenia
 export const RAR=[{k:'zw',t:'Zwykły',pl:'Zwykłe',c:'#b9c8cc',p:[60,0,52,0,0],dup:30,cost:300},{k:'rz',t:'Rzadki',pl:'Rzadkie',c:'#35d0ac',p:[28,66,30,0,0],dup:60,cost:700},{k:'ep',t:'Epicki',pl:'Epickie',c:'#c98bff',p:[9,25,13,100,70],dup:150,cost:1800},{k:'le',t:'Legendarny',pl:'Legendarne',c:'#ff8f3a',p:[3,9,5,0,30],dup:400,cost:2200},{k:'se',t:'Sekretny',pl:'Sekretne',c:'#3dffd0',p:[0,0,0,0,0],dup:0},{k:'ka',t:'Z karnetu',pl:'Z karnetu',c:'#7fd4ff',p:[0,0,0,0,0],dup:0}];
@@ -34,7 +35,7 @@ export const GLOVES={
 // biały skafander: tylko na mapach, na których nosi go gracz
 const HID={g_zara:S('Zarażone',-1,'crack',5,['#5e7040','#7d8c58','#3c1a14','#8a3a22'],{r4:X(.72),w:0,all:1}),g_kosm:S('Skafander',-1,null,1,['#dfe2e4'],{r4:X(.8),w:0,all:1})};
 export const BASE=['none','night','sand','ember','ice','gold'];
-export const skin=id=>SKINS[id]||GLOVES[id]||HID[id]||CHARMS[id]||SKINS.none,isGlove=id=>id in GLOVES&&id!=='none';
+export const skin=id=>SKINS[id]||GLOVES[id]||HID[id]||CHARMS[id]||ACC[id]||SKINS.none,isGlove=id=>id in GLOVES&&id!=='none';
 export const POOL=[0,1,2,3].map(r=>[...Object.keys(SKINS),...Object.keys(GLOVES)].filter(k=>skin(k).r===r)),TOTAL=POOL.reduce((a,l)=>a+l.length,0);
 // --- tekstury ---
 const px=(()=>{const t=new THREE.DataTexture(new Uint8Array([0,0,0,255]),1,1);t.needsUpdate=true;return t})(),cache=new Map();
