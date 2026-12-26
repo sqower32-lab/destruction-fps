@@ -57,7 +57,7 @@ export class Apo{
   // żywi i stojący: do nich liczy się droga hordy, oni zbierają wzmocnienia
   men(){const o=[],pl=this.g.pl;if(pl.alive&&!pl.dn)o.push(pl);for(const b of this.bots)if(b.e?.alive&&!b.e.dn)o.push(b.e.T);return o}
   up(){return this.all.filter(b=>b.alive&&!b.dn).length}
-  dress(s,b){wear(s,b.fit||teamFit(b.ti,3))}
+  dress(s,b){wear(s,b.fit||teamFit(b.ti,3),b.me||b===this.you?1:0)}
   // ================================================================ punkty
   earn(n,k){const y=this.you;if(k!=='back'&&k!=='gift')n=n*(this.x2>0?2:1)*(this.sk_>.3?1.5:1);n=Math.round(n/10)*10;if(!(n>0))return;y.pts+=n;y.tot+=k==='back'?0:n;this.ui.pts(n);}
   pay(c,k){if(!c)return true;if(this.free&&k==='box'){this.free--;this.g.audio.zom?.(null,'buy');return true}if(this.you.pts<c){this.say(`Brakuje ${c-this.you.pts} pkt`);this.g.audio.zom?.(null,'deny');return false}this.you.pts-=c;this.ui.pts(-c);this.g.audio.zom?.(null,'buy');this.spent=(this.spent||0)+c;return true}
@@ -75,7 +75,7 @@ export class Apo{
   cfgOf(q){const c=tune(q.k,this.base[q.k],{}),P=this.perks,l=q.lv||0;c.dmg*=FDMG[l]*(P.includes('sila')?1.33:1);c.struct*=1+l*.5;c.mag=Math.max(c.mag,Math.round(c.mag*[1,1.35,1.6,2][l]));c.reserve=Math.round(Math.max(c.reserve,WEAPONS[q.k].reserve||c.mag*3)*[1.2,1.8,2.3,3][l]);if(q.k==='launcher')c.reserve=[12,24,30,42][l];if(q.k==='bazooka')c.reserve=[7,14,18,24][l];if(q.k==='coil')c.reserve=Math.max(c.reserve,[24,48,60,80][l]);if(P.includes('sila'))c.rpm*=1.15;const r=(P.includes('rece')?.55:1)*[1,.95,.85,.75][l];for(const k of['reload','reloadEmpty'])if(c[k])c[k]*=r;if(P.includes('rece'))c.switchT*=.6;if(P.includes('oko')){c.spread*=.55;c.adsSpread*=.5;c.kick*=.55;c.side*=.55;c.head=(c.head||1)*1.5}if(q.sp){c.name=q.sp;c.mag=Math.max(c.mag,24);c.reserve=160;c.auto=1;c.rpm=Math.max(c.rpm,260)}c.lv=l;c.el=q.el;return c}
   retune(){const wp=this.g.wp;for(const q of this.guns){const c=this.cfgOf(q),a=wp.inv[q.k];wp.cfg[q.k]=c;a.mag=Math.min(a.mag,c.mag+1);a.res=Math.min(a.res,c.reserve)}}
   belt(){const wp=this.g.wp;wp.belt=wp.belt0=this.guns.map(q=>q.k);this.g.ui.slots(wp.belt,wp.cfg)}
-  look(q){const wp=this.g.wp,id=q.sp?'zorza':q.lv?FPAINT[q.el||0]:null,a=this.base[q.k]||{};wp.outfit(q.k,id?{...a,paint:id}:a)}
+  look(q){const wp=this.g.wp,id=q.sp?'zorza':q.lv?FPAINT[q.el||0]:null,a=this.base[q.k]||{};wp.outfit(q.k,id?{...a,paint:id,raw:1}:a)}
   cur(){return this.guns.find(q=>q.k===this.g.wp.cur)||null}
   has(k){return this.guns.find(q=>q.k===k)||null}
   gname(q){return(q.sp||WEAPONS[q.k].name)+(q.lv?' '+ROM[q.lv]:'')+(q.el?`, ${EL[q.el].t.toLowerCase()}`:'')}

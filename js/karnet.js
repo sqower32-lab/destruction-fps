@@ -125,7 +125,7 @@ export class Pass{
   set(){const g=this.g,r=this.R[this.sel[0]][this.sel[1]];this.k_=0;this.et=0;this.cy=0;this.box?.removeFromParent();this.box=null;this.mode=!r?'so':r.b!==undefined?'bx':r.s&&!r.f?(isGlove(r.s)?'gl':isCharm(r.s)?'ch':'sk'):'so';this.r=r;this.wk=g.set.cls[g.set.ci].p;this.rdy=0;const id=this.id_=(this.id_||0)+1;
     if(r?.s&&!isCharm(r.s)){if(!isGlove(r.s))A.gun(this.wk);(isGlove(r.s)?g.wp.gloves(r.s):g.wp.skinOn(this.wk,r.s)).then(()=>{if(id===this.id_)this.rdy=1})}else this.rdy=1;
     if(!this.s_){const SPOT=g.w.map.lob,q=this.s_=new Soldier(g.rend.scene,'rifle',0,'face');q.lod(0,9);q.root.position.set(SPOT.x,g.w.nav.hAt(SPOT.x,SPOT.z,0)||0,SPOT.z);q.root.rotation.y=SPOT.yaw;for(let i=0;i<20;i++)q.update(1/30,{speed:0,aim:0,pitch:0})}
-    wear(this.s_,r?.f||g.car.v.on);this.s_.emk=0;g.rend.fr=0}
+    wear(this.s_,r?.f||g.car.v.on,2);this.s_.emk=0;g.rend.fr=0}
   gun(k){this.wk=k;A.gun(k);this.g.wp.skinOn(k,this.r.s)}
   update(dt){const g=this.g,c=g.rend.cam,as=c.aspect,tall=as<1,low=!tall&&innerHeight<=520,pan=!tall&&innerWidth>1180&&innerHeight>660,s=this.s_,r=this.r;if(!s)return;this.t+=dt;this.k_=Math.min(1,(this.k_||0)+dt*3.4);const kk=1-Math.pow(1-this.k_,3);let m=this.mode;
     // strój z bronią: na zmianę żołnierz i broń w skinie

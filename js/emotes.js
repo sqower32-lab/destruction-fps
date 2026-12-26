@@ -66,6 +66,6 @@ export class Emotes{
   // emotka kolegi z sieci
   net(x,k){if(!x)return;const D=EMO[k];x.emo=D?{k:D.k,T:D.T,t:0}:null}
   // emotki poza Battle Royale: ten sam pasek i widok, a koledzy dostają osobną wiadomość
-  static solo(g){const a=g.arena;if(!a||a.br){if(g.em){g.em.end();g.em=null}const b=document.querySelector('#touch>[data-a=emo]');if(b)b.hidden=true;return null}if(g.em?.a===a)return g.em;g.em?.end();const N=g.net?.on?g.net:null;g.em=new Emotes({g,w:g.w,phase:'ground',ui:{},el:document.body,get use(){return a.zom&&a.use},get bots(){return a.bots||[]},you:a.you,dress:s=>wear(s,g.car.v.on),nt:N&&{send:(_,k)=>N.L.send(['em',k])}});g.em.a=a;g.em.e.classList.add('sol');const tb=document.querySelector('#touch>[data-a=emo]');if(tb)tb.hidden=!!g.rk?.on||['duel','bomb'].includes(g.pm);return g.em}
+  static solo(g){const a=g.arena;if(!a||a.br){if(g.em){g.em.end();g.em=null}const b=document.querySelector('#touch>[data-a=emo]');if(b)b.hidden=true;return null}if(g.em?.a===a)return g.em;g.em?.end();const N=g.net?.on?g.net:null;g.em=new Emotes({g,w:g.w,phase:'ground',ui:{},el:document.body,get use(){return a.zom&&a.use},get bots(){return a.bots||[]},you:a.you,dress:s=>wear(s,g.car.v.on,1),nt:N&&{send:(_,k)=>N.L.send(['em',k])}});g.em.a=a;g.em.e.classList.add('sol');const tb=document.querySelector('#touch>[data-a=emo]');if(tb)tb.hidden=!!g.rk?.on||['duel','bomb'].includes(g.pm);return g.em}
   end(){this.stop(1);document.body.classList.remove('emo');this.s?.remove(this.w);this.s=null;this.e.remove()}
 }

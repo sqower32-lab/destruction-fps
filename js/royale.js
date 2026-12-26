@@ -161,7 +161,7 @@ export class Royale{
   help(v){const H=this.g.wp.hands;if(this.use)return;this.ui.toggle(false);this.use={k:'apt_d',n:'Ratujesz: '+v.name,rev:v,t:0,v:0,T:5};v.rv=this.you;this.nt?.hold(v,this.you,1);this.back=this.sel;H.set(true);H.use=this.use;H.mode='use';this.g.audio.mech('sw')}
   hint(){const F=this.phase==='ground'&&!this.use&&this.g.pl.alive&&!this.g.pl.dn&&this.tm.near();if(F)return{t:`${this.g.in.touch?'':`<kbd>${this.g.in.keys.nm('KeyF')}</kbd>`}Ratuj: ${esc(F.name)}`};if(this.g.pl.dn){if(this.lift())return{t:''};const r=this.you.rv;return{t:this.you.held&&r?`${esc(r.name)} Cię podnosi`:r?`${esc(r.name)} biegnie na pomoc`:'Doczołgaj się do drużyny'}}return this.use||this.phase!=='ground'?{t:''}:this.tg.hint()||this.bunk.hint()||this.tall.hint()||this.cars.hint()}
   // strój: drużyna gracza w jego kolorach, każda obca w swoich
-  dress(s,b){if(b.gd)return;const h=b.fit||this.tm.T[b.team]?.find(x=>x.fit)?.fit;wear(s,h||(b.team||this.nt?teamFit(this.sq>1?b.ab:b.i||0,this.seed%10):this.g.car.v.on))}
+  dress(s,b){if(b.gd)return;const h=b.fit||this.tm.T[b.team]?.find(x=>x.fit)?.fit;wear(s,h||(b.team||this.nt?teamFit(this.sq>1?b.ab:b.i||0,this.seed%10):this.g.car.v.on),b.me||b===this.you?1:0)}
   // kronika meczu, pokazywana na ekranie końcowym
   log(i,t){if(this.story.length<60&&!this.fin)this.story.push({t:this.t,i,x:t})}
   tale(){const L=this.story,n=11,K=L.length>n?L.filter((s,i)=>i<2||i>=L.length-(n-2)):L;return`<ol class="brst">${K.map(s=>`<li>${ic(s.i)}<b>${Math.floor(s.t/60)}:${String(Math.floor(s.t%60)).padStart(2,'0')}</b><span>${esc(s.x)}</span></li>`).join('')}</ol>`}

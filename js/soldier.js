@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import {A} from './assets.js';
 import {M,U} from './render.js';
 import {GRP} from './config.js';
+import {VIS} from './skins.js';
 import {clamp,lerp,damp,smooth,rnd,angDiff} from './util.js';
 import {initSkel,Pose,B,PA,ID,REST,INV,LIMB,UP,GRIP} from './skel.js';
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),Q=()=>new THREE.Quaternion(),X=V(1,0,0),Y=V(0,1,0),Z=V(0,0,1);
@@ -27,7 +28,9 @@ export class Soldier{
   get hp(){return this.ps.hp}
   setGround(f){this.ground=f}
   // zmiana broni w rękach
-  arm(k){this.kind=k;const g=A.wpn[k].geo;this.gun.geometry=g.low||g.body;this.gun.material=M.gun[k];this.sd=SIDE[k];this.pull=butt('rifle')-butt(k);this.hold.set(...(HOLD[k]||HOLD.rifle))}
+  arm(k){this.kind=k;const g=A.wpn[k].geo;this.gun.geometry=g.low||g.body;this.tint();this.sd=SIDE[k];this.pull=butt('rifle')-butt(k);this.hold.set(...(HOLD[k]||HOLD.rifle))}
+  // skin broni kolegi; gid = null to broń bez skina
+  tint(id=this.gid){this.gid=id;this.gun.material=id&&VIS.w===2?M.skinned(this.kind,id):M.gun[this.kind]}
   play(n,sp=1){this.act={c:A.soldier.clips[n],n,t:0,sp}}
   hit(side){this.hitT=0;this.hitC=A.soldier.clips[side]}
   recoil(k=1){this.kick=Math.min(1.6,this.kick+k)}

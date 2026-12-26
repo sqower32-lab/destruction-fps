@@ -5,6 +5,7 @@ import {ID} from './skel.js';
 import {M} from './render.js';
 import {ic} from './icons.js';
 import {clamp,esc} from './util.js';
+import {VIS,seen} from './skins.js';
 import {ZMAPS} from './mapz.js';
 const g_=c=>c.g.set;
 const $=i=>document.getElementById(i),n0=v=>Number.isFinite(v)&&v>0?Math.min(v,1e9):0,I=v=>Math.round(v).toLocaleString('pl-PL').replace(/\u00a0/g,' ');
@@ -38,7 +39,11 @@ export function fitOf(id,team){const F=FITS[id];if(!F?.c)return null;const k=id+
 // nakrycia głowy wiszą na kości głowy; model dociąga się, gdy jest pierwszy raz potrzebny
 let HP=null,ICE=null;const HG={},hats=()=>HP||=fetch('assets/hats.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{for(const k in d)HG[k]=geo(d[k]);return HG}).catch(()=>{HP=null;return HG});
 function hat(s,id){if(s.hat){s.hat.removeFromParent();s.hat=null}const h=FITS[id]?.hat;if(!h||s.sp)return;const put=()=>{if(s.fit!==id||s.hat||!HG[h])return;const m=s.hat=new THREE.Mesh(HG[h],M.world);m.layers.set(2);m.castShadow=true;if(FITS[id].g){const q=new THREE.Mesh(HG[h],ICE||=new THREE.MeshBasicMaterial({color:new THREE.Color(.10,.62,1.15),transparent:true,opacity:.55,blending:THREE.AdditiveBlending,depthWrite:false}));q.layers.set(0);q.scale.setScalar(1.012);m.add(q)}s.bones[ID.head].add(m)};HG[h]?put():hats().then(put)}
-export const wear=(s,id)=>{if(s.sp)return;const m=fitOf(id,s.team>1?1:s.team);s.fit=m?id:null;const q=m||M.team[s.team>1?1:s.team];s.hi.material=s.lo.material=q;hat(s,s.fit)};
+// me: 1 = postać gracza, 2 = podgląd w menu, który widać zawsze; reszta według Ustawień
+const WS=new Set(),put_=s=>{const[id,me]=s.wr,t=s.team>1?1:s.team,m=me===2||seen(VIS.m,me)?fitOf(id,t):null;s.fit=m?id:null;s.hi.material=s.lo.material=m||M.team[t];hat(s,s.fit)},gone=s=>s.gone||!s.root.parent;
+export const wear=(s,id,me)=>{if(s.sp)return;if(WS.size>80)for(const q of WS)if(gone(q))WS.delete(q);WS.add(s);s.wr=[id,me];put_(s)};
+// zmiana w Ustawieniach działa od razu na wszystkich, którzy stoją na mapie
+export const rewear=()=>{for(const s of WS)if(gone(s))WS.delete(s);else if(!s.dropped)put_(s)};
 // strój przeciwnej drużyny zależy od jej numeru, więc ludzie z jednego składu wyglądają tak samo
 const KEYS=['las','pustynia','noc','miasto','ratownik','lawenda','morski','karmin','zima','jesien'];
 export const teamFit=(t,seed=0)=>KEYS[(t*7+seed)%KEYS.length];
@@ -95,7 +100,7 @@ export class Career{
   pick(k){if(!this.has(k))return;this.v.on=k;this.g.save();this.g.audio.uiTick();const L=this.g.lobby;if(L){L.key='';L.refresh()}this.draw()}
   draw(){const Z=this.zs(),v=this.v,s=v.s,a=this.at(),hm=t=>t>=3600?`${Math.floor(t/3600)} h ${Math.floor(t%3600/60)} min`:`${Math.floor(t/60)} min`;
     $('carb').innerHTML=`<div class="clv"><b>${a.n}</b><div><strong>Poziom konta</strong><div class="cxb"><i style="--v:${clamp(a.x/a.need)*100}%"></i><span>${I(a.x)} z ${I(a.need)} pkt</span></div></div></div>
-<h3>Strój</h3><div class="fits">${Object.keys(FITS).map(k=>{const h=this.has(k);return`<button data-fit="${k}" aria-pressed="${v.on===k}" class="${h?'':'no'}">${this.sw(k)}<span>${FITS[k].t}${h?'':`<small>${this.how(k)}</small>`}</span></button>`}).join('')}</div>
+<h3>Strój</h3>${this.g.set.skm===0?'<p class="mt">Skiny postaci są wyłączone w Ustawieniach, więc w grze ich nie widać.</p>':''}<div class="fits">${Object.keys(FITS).map(k=>{const h=this.has(k);return`<button data-fit="${k}" aria-pressed="${v.on===k}" class="${h?'':'no'}">${this.sw(k)}<span>${FITS[k].t}${h?'':`<small>${this.how(k)}</small>`}</span></button>`}).join('')}</div>
 <h3>Battle Royale</h3><dl class="cst">${[['Mecze',s.g],['Wygrane',s.w],['Najlepsze miejsce',v.bp||'brak'],['Eliminacje',s.k],['Najwięcej w meczu',s.bk],['Powaleni',s.kn],['Uratowani',s.r],['Zadane obrażenia',I(s.d)],['Czas na wyspie',hm(s.t)],['Przejechane',s.km.toFixed(1).replace('.',',')+' km'],['Otwarte skrzynie',s.ch],['Eliminacje na mecz',s.g?(s.k/s.g).toFixed(1).replace('.',','):'0']].map(([k,x])=>`<div><dt>${k}</dt><dd>${x}</dd></div>`).join('')}</dl>
 <h3>Zombie</h3><dl class="cst">${[['Gry',n0(Z.g)],['Najwięcej fal',n0(Z.w)],['Zabite zombie',I(n0(Z.k))],['Trafienia w głowę',I(n0(Z.h))],['Bossowie',n0(Z.b)],['Uratowani',n0(Z.r)],['Przybite deski',I(n0(Z.f))],['Tajne misje',n0(Z.q)],['Ewakuacje',n0(Z.e)],['Czas z hordą',hm(n0(Z.t))],...Object.entries(ZMAPS).map(([k,m])=>[m.t,g_(this).zr?.[k]?.w?'fala '+n0(g_(this).zr[k].w):'brak'])].map(([k,x])=>`<div><dt>${k}</dt><dd>${x}</dd></div>`).join('')}</dl>
 <h3>Odznaczenia<em>${v.b.length} z ${Object.keys(BADGE).length}</em></h3><ul class="bad">${Object.entries(BADGE).map(([k,[i,t,d,f,n]])=>{const ok=v.b.includes(k),q=Math.min(n,f(s));return`<li class="${ok?'ok':''}">${ic(i)}<span><b>${t}</b>${d}${ok||n===1?'':`<small>${I(Math.floor(q))} z ${n}</small>`}</span></li>`}).join('')}</ul>

@@ -4,7 +4,7 @@ import {METAL,QUALITY} from './config.js';
 import {A} from './assets.js';
 import {SUN,SUNCOL,B,ENV} from './gi.js';
 import {clamp,damp} from './util.js';
-import {skinU,SKP,SKF,SKV,SKM,PX1,patTex} from './skins.js';
+import {skinU,SKP,SKF,SKV,SKM,PX1,patTex,paint} from './skins.js';
 export const U={uGI0:{value:null},uGI1:{value:null},uGIo:{value:new THREE.Vector3()},uGIs:{value:new THREE.Vector3()},uSh:{value:null},uShM:{value:new THREE.Matrix4()},uShT:{value:1/2048},uSh2:{value:null},uShM2:{value:new THREE.Matrix4()},uSh2K:{value:0},uGIk:{value:1},uDayC:{value:new THREE.Vector3(1,1,1)},uNLc:{value:new THREE.Vector3()},uSun:{value:SUN.clone()},uSunC:{value:new THREE.Vector3(...SUNCOL)},uTime:{value:0},uA:{value:null},uN:{value:null},uMet:{value:METAL},uVM:{value:1},uFr:{value:0},uEx:{value:1.3},
   // latarki (pozycja i zasięg, kierunek i brzeg stożka, barwa i środek stożka), odbite światło latarki, mokra nawierzchnia, najbliższe latarnie
   uFN:{value:0},uFP:{value:Array.from({length:4},()=>new THREE.Vector4())},uFD:{value:Array.from({length:4},()=>new THREE.Vector4())},uFC:{value:Array.from({length:4},()=>new THREE.Vector4())},uFB:{value:new THREE.Vector4()},uWet:{value:0},uLN:{value:0},uLP:{value:Array.from({length:6},()=>new THREE.Vector4())},uLC:{value:Array.from({length:6},()=>new THREE.Vector4())}};
@@ -103,6 +103,8 @@ float sk_=smoothstep(.10,.16,l_)*smoothstep(1.35,1.6,a_.r/max(a_.b,.004));vec3 k
   const VM='gl_Position.xy*=uVM;gl_Position.z=(gl_Position.z/gl_Position.w*.06-.94)*gl_Position.w;';
   // broń i dłonie gracza mają wspólny zestaw parametrów skina z podglądem w menu (vm = widok z oczu, show = na postaci)
   M.vm={};M.gun={};M.show={};M.paint={};for(const w of['rifle','shotgun','smg','pistol','launcher','bazooka','lmg','sniper','dmr','revolver','coil','att','turret','grenade','charge','arms']){const u=M.paint[w]=skinU(),o={uniforms:{...u,uTime:U.uTime,uEx:U.uEx},fpars:SKP,fn:SKF};M.vm[w]=chr(w,'vm',{},{...o,vpars:SKV+'uniform float uVM;\n',pv:VMAIN+VM,vmain:SKM});M.show[w]=chr(w,'show',{},{...o,vpars:SKV,vmain:SKM});M.gun[w]=chr(w,'chr')}
+  // broń w rękach kolegi z jego skinem; jeden materiał na parę broń i skin
+  const SG=new Map();M.skinned=(w,id)=>{const k=w+'|'+id;let m=SG.get(k);if(!m){const u=skinU();m=chr(w,'show',{},{uniforms:{...u,uTime:U.uTime,uEx:U.uEx},fpars:SKP,fn:SKF,vpars:SKV,vmain:SKM});paint(u,w,id);SG.set(k,m)}return m};
   // breloczki i moduł licznika wiszą na broni, więc liczą się tak jak ona
   M.charm=tint2(worldMat({},'charm',{vpars:'uniform float uVM;\n',pv:VMAIN+VM,fn:'roughnessFactor=clamp(roughnessFactor*.62,.10,1.);metalnessFactor*=.92;'}));
   M.glass=patch(new THREE.MeshStandardMaterial({color:0x6f8f8a,roughness:.12,metalness:.0,transparent:true,opacity:.30,side:THREE.DoubleSide,depthWrite:false,forceSinglePass:true}),{key:'glass',vpars:'varying vec2 vG;\n',vmain:'vG=vWP.xy+vWP.zy;',fpars:'varying vec2 vG;\n',end:'{float d_=sin(vG.x*3.1+sin(vG.y*2.3)*1.7)*sin(vG.y*4.7+vG.x)*.5+.5;diffuseColor.a=mix(.16,.42,d_*d_)+pow(1.-abs(dot(normalize(vViewPosition),normal)),3.)*.35;outgoingLight+=diffuseColor.rgb*.02;}'});

@@ -44,6 +44,8 @@ export const PX1=px,patTex=n=>{const c=tex(patUrl(n));return c.p.then(ok=>ok?c.t
 export const skinU=()=>({uMk:{value:px},uPt:{value:px},uSk:{value:new THREE.Vector4()},uSc:{value:[0,1,2,3].map(()=>new THREE.Color())},uSm:{value:new THREE.Vector4()},uSr:{value:new THREE.Vector4()},uSg:{value:new THREE.Vector3()}});
 // w = nazwa modelu (maska), zwraca obietnicę gotowości, żeby ujawnienie skina czekało na tekstury
 export const SK={hi:true};
+// co widać według Ustawień: 2 = wszystkie skiny, 1 = tylko moje, 0 = żadne; w = broń i rękawice, m = postacie
+export const VIS={w:2,m:2},seen=(v,me)=>v===2||v===1&&!!me;
 export function paint(u,w,id){const s=skin(id);u.id=id;if(s.r===-1&&!s.c){u.uSk.value.x=0;return Promise.resolve(true)}const m=tex(`assets/wpn${SK.hi?'':'512'}/${w}_msk.jpg`),p=s.pt?tex(patUrl(s.pt)):null,go=()=>{if(u.id!==id)return true;u.uMk.value=m.ok?m.t:px;u.uPt.value=p?.ok?p.t:px;s.c.length<4?u.uSc.value.forEach(c=>c.set(s.c[0])):s.c.forEach((c,i)=>u.uSc.value[i].set(c));u.uSm.value.set(...s.m);u.uSr.value.set(...s.r4);u.uSg.value.set(s.g,s.w,s.chip||0);u.uSk.value.set(s.all?2:1,s.s,s.fx,s.pt?1:0);return m.ok&&(!p||p.ok)};
   if(m.ok&&(!p||p.ok))return Promise.resolve(go());if(!u.uSk.value.x||u.uMk.value!==m.t)u.uSk.value.x=0;return Promise.all([m.p,p?.p]).then(go)}
 export const SKP=`uniform sampler2D uMk,uPt;uniform vec4 uSk,uSm,uSr;uniform vec3 uSc[4],uSg;uniform float uTime,uEx;varying vec3 vOP,vON;

@@ -23,7 +23,7 @@ import {Royale,brLoad} from './royale.js';
 import {SQ,sqOf} from './brteam.js';
 import {Pass} from './karnet.js';
 import {Emotes} from './emotes.js';
-import {Career} from './career.js';
+import {Career,rewear} from './career.js';
 import {FX} from './fx.js';
 import {Dress} from './dress.js';
 import {Audio} from './audio.js';
@@ -38,7 +38,7 @@ import {Input} from './input.js';
 import {UI,buildSettings} from './ui.js';
 import {Loadout,perkSet,misRow,lvRow,fill} from './loadout.js';
 import {Tricks} from './tricks.js';
-import {SK} from './skins.js';
+import {SK,VIS} from './skins.js';
 import {Vault,PAY} from './vault.js';
 import {Levels} from './levels.js';
 import {Extras} from './extras.js';
@@ -64,7 +64,7 @@ const $=el,V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),KEY='destruction-fps-v1';
 const mobile=onPhone()||matchMedia('(pointer:coarse)').matches;
 class Game{
   constructor(){
-    this.set={q:mobile?'low':'high',fov:74,mb:true,dof:true,adapt:true,cap:'auto',fps:false,master:.8,fx:1,amb:.6,sens:1,invert:false,toggleAds:false,holdCrouch:false,assist:true,auto:false,cross:true,marks:false,bobbing:true,shake:true,autosprint:false,nums:true,replay:true,music:.4,kfx:'spark',horn:true,vm:0,vdev:'',vg:.25,vw:0,vi:true,vv:.9,vduck:true,chat:2,mode:'team',map:'kompleks',diff:'normal'};
+    this.set={q:mobile?'low':'high',fov:74,mb:true,dof:true,adapt:true,cap:'auto',fps:false,master:.8,fx:1,amb:.6,sens:1,invert:false,toggleAds:false,holdCrouch:false,assist:true,auto:false,cross:true,marks:false,bobbing:true,shake:true,autosprint:false,nums:true,replay:true,music:.4,kfx:'spark',horn:true,vm:0,vdev:'',vg:.25,vw:0,vi:true,vv:.9,vduck:true,chat:2,skw:2,skm:2,mode:'team',map:'kompleks',diff:'normal'};
     try{Object.assign(this.set,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}if(!this.set.run2){this.set.run2=1;this.set.autosprint=false}if(this.set.mode==='mission')this.set.mode='team';if(!QUALITY[this.set.q])this.set.q='medium';if(mobile&&!this.set.touched)this.set.q=(navigator.hardwareConcurrency||4)>=8?'medium':'low';
     this.audio=new Audio();Object.assign(this.audio.vol,{master:this.set.master,fx:this.set.fx,amb:this.set.amb,music:this.set.music});this.state='load';this.stat={}}
   get fov(){return this.set.fov}
@@ -91,9 +91,11 @@ class Game{
   // szybki wybór grafiki z menu i ustawień; limity odłamków są częścią świata, więc przed meczem mapa zbuduje się od nowa
   gfx(k){Object.assign(this.set,GFX[k].set(mobile));this.applySettings('q');if(this.state==='menu')this.dirty=true}
   gfxUI(){const s=this.set,k=gfxOf(s.q,mobile);for(const b of document.querySelectorAll('[data-gfx]'))b.setAttribute('aria-pressed',b.dataset.gfx===k);$('gfxd').textContent=GFX[k].d;const n=QUALITY[s.q].tex-this.tex0;$('gfxn').hidden=$('gfxt').hidden=!n;$('gfxn').textContent=$('gfxt').textContent=(n>0?'Ostrzejsze':'Lżejsze')+' tekstury wczytają się po odświeżeniu strony.';for(const i of['mb','dof','adapt']){const e=$('s_'+i);if(e)e.checked=!!s[i]}if($('s_q'))$('s_q').value=s.q}
-  applySettings(k){const s=this.set,r=this.rend,N=this.net;if(N&&k==='chat')N.cht.apply();else if(N&&k?.[0]==='v')N.vo.apply(k);if(k==='q'){s.touched=true;r.setQuality(s.q);$('qnote').hidden=false}r.fxs.mb=s.mb?1:0;r.fxs.dof=s.dof?1:0;if(!s.adapt&&r.dyn<1){r.dyn=1;r.size()}$('fpsc').hidden=!s.fps;for(const v of['master','fx','amb','music'])this.audio.set(v,s[v]);if(this.pl)this.pl.set={bob:s.bobbing?1:0,shake:s.shake?1:0,auto:s.autosprint};this.gfxUI();this.save()}
+  // skiny przemalowane od nowa: broń w rękach, broń kolegów i postacie na mapie
+  skins(){this.wp?.repaint();rewear();for(const e of this.ai?.list||[])if(e.s?.gid)e.s.tint();if(this.lobby?.on){this.lobby.key='';this.lobby.refresh()}}
+  applySettings(k){const s=this.set,r=this.rend,N=this.net;if(N&&k==='chat')N.cht.apply();else if(N&&k?.[0]==='v')N.vo.apply(k);VIS.w=+s.skw;VIS.m=+s.skm;if(k==='skw'||k==='skm')this.skins();if(k==='q'){s.touched=true;r.setQuality(s.q);$('qnote').hidden=false}r.fxs.mb=s.mb?1:0;r.fxs.dof=s.dof?1:0;if(!s.adapt&&r.dyn<1){r.dyn=1;r.size()}$('fpsc').hidden=!s.fps;for(const v of['master','fx','amb','music'])this.audio.set(v,s[v]);if(this.pl)this.pl.set={bob:s.bobbing?1:0,shake:s.shake?1:0,auto:s.autosprint};this.gfxUI();this.save()}
   bind(){
-    this.guide=new Guide(this);fullscreen(this);this.net=new Net(this);netUI(this);
+    this.guide=new Guide(this);fullscreen(this);this.ui.after=()=>{if(this.set.skw===0)this.wp?.repaint();if(!this.set.skm&&this.lobby?.on)this.lobby.refresh()};this.net=new Net(this);netUI(this);
     const go=(id,f)=>$(id).addEventListener('click',()=>{this.audio.start();this.audio.uiTick();f()});
     document.querySelectorAll('[data-zmo]').forEach(b=>b.addEventListener('click',()=>{this.set.zmo=b.dataset.zmo;this.save();this.pickUI()}));document.querySelectorAll('[data-mode]').forEach(b=>b.addEventListener('click',()=>{this.set.mode=b.dataset.mode;this.save();this.pickUI()}));document.querySelectorAll('[data-size]').forEach(b=>b.addEventListener('click',()=>{this.set.size=+b.dataset.size;if(this.set.size>capOf(mapOf(this.set.map))){this.set.map='lotnisko'}this.save();this.pickUI()}));document.querySelectorAll('[data-bsize]').forEach(b=>b.addEventListener('click',()=>{this.set.bsize=+b.dataset.bsize;this.save();this.pickUI()}));document.querySelectorAll('[data-brt]').forEach(b=>b.addEventListener('click',()=>{this.audio.start();this.audio.uiTick();this.set.brt=+b.dataset.brt;this.save();this.pickUI()}));document.querySelectorAll('[data-tod]').forEach(b=>b.addEventListener('click',()=>{this.audio.start();this.audio.uiTick();this.set.tod=b.dataset.tod;this.save();this.pickUI();this.day.pick(1)}));document.querySelectorAll('[data-goal]').forEach(b=>b.addEventListener('click',()=>{this.set.goal=+b.dataset.goal;this.save();this.pickUI()}));document.querySelectorAll('[data-veh]').forEach(b=>b.addEventListener('click',()=>{this.set.novh=!this.set.novh;this.save();this.pickUI()}));for(const n of['click','touchstart'])$('rsel').addEventListener(n,e=>{const b=e.target.closest('button[data-z]');if(!b||!this.arena?.md?.choose)return;e.preventDefault();e.stopPropagation();this.arena.md.choose(+b.dataset.z)},{passive:false});$('grs').firstChild.addEventListener('click',()=>{this.set.nogr=!this.set.nogr;this.save();this.pickUI()});document.querySelectorAll('[data-gfx]').forEach(b=>b.addEventListener('click',()=>{this.audio.start();this.audio.uiTick();this.gfx(b.dataset.gfx)}));document.querySelectorAll('[data-diff]').forEach(b=>b.addEventListener('click',()=>{this.set.diff=b.dataset.diff;this.save();this.pickUI()}));$('maps').innerHTML=Object.entries(MAPS).filter(([,m])=>!m.hid).map(([k,m])=>`<button data-map="${k}" style="--m:url(${new URL(`assets/ui/map_${k}.jpg`,document.baseURI).href})"><span>${m.t}</span></button>`).join('');document.querySelectorAll('[data-map]').forEach(b=>b.addEventListener('click',()=>{this.audio.start();this.audio.uiTick();this.set.map=b.dataset.map;this.save();this.pickUI()}));$('zmaps').innerHTML=Object.entries(ZMAPS).map(([k,m])=>`<button data-zmap="${k}" style="--m:url(${new URL(`assets/ui/map_${k}.jpg`,document.baseURI).href})"><span>${m.n||m.t}</span><em class="zrec"></em></button>`).join('');for(const[a,f]of[['zmap',b=>this.set.zmap=b.dataset.zmap],['zsq',b=>this.set.zsq=+b.dataset.zsq]])document.querySelectorAll(`[data-${a}]`).forEach(b=>b.addEventListener('click',()=>{this.audio.start();this.audio.uiTick();f(b);this.save();this.pickUI()}));this.pickUI();
     const st=()=>this.start().catch(e=>{window.fail(e);throw e});go('start',st);go('resume',()=>this.resume());const ag=()=>this.net.lobby?this.net.hosting?this.net.startHost():0:st();go('again',ag);go('restart',ag);
