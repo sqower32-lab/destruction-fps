@@ -9,8 +9,10 @@ export class Arm{
   // przejście do chwytu; k = szybkość, mix = domieszka drugiego chwytu
   pose(n,k,mix,f=0){const P=A.hands.pose[n][this.side],R=f>0?A.hands.pose[mix][this.side]:null;for(let i=0;i<15;i++){_q.copy(P[i]);if(R)_q.slerp(R[i],f);this.q[i].slerp(_q,k);this.b[i+2].quaternion.copy(this.q[i])}}
   // nadgarstek, obrót dłoni i położenie łokcia w układzie kamery
-  set(w,q,e){this.p.copy(w);this.r.copy(q);const[f,h]=this.b;h.position.copy(w);h.quaternion.copy(q);f.position.copy(w);_x.copy(w).sub(e).normalize();_h.copy(X).applyQuaternion(q);f.quaternion.setFromUnitVectors(_h,_x).multiply(q)}
+  set(w,q,e){this.p.copy(w);this.r.copy(q);const[f,h]=this.b;h.position.copy(w);h.quaternion.copy(q);f.position.copy(w);_x.copy(w).sub(e).normalize();_h.copy(X).applyQuaternion(q);{const a=_x.angleTo(_h);if(a>BEND)_x.lerpVectors(_h,_x,Math.sin(BEND)/(Math.sin(BEND)+Math.sin(Math.min(3,a-BEND)))).normalize()}f.quaternion.setFromUnitVectors(_h,_x).multiply(q)}
   set visible(v){this.m.visible=v}
   get visible(){return this.m.visible}
 }
+// nadgarstek zgina się najwyżej o tyle; dalej ucieka łokieć
+const BEND=.62;
 const _q=Q(),_x=V(),_h=V();
