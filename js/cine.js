@@ -23,7 +23,7 @@ export class Cine{
       uniforms:{tC:{value:null},tD:{value:null},inv:{value:new THREE.Matrix4()},cp:{value:V()},kF:SKYU.kF,cK:r.mCo.uniforms.cK,cG:r.mCo.uniforms.cG},depthTest:false,depthWrite:false});
     if(this.full){this.topMap();this.rain();this.splash()}
     if(w.city_){this.city=w.city_;this.city.g.visible=true}
-    r.cam.layers.enable(6);this.lamps();this.cars();if(this.lv>1)this.neons();this.size(r.W,r.H)}
+    r.cam.layers.enable(6);this.lamps();this.cars();this.neons();this.size(r.W,r.H)}
   size(W,H){for(const k of['rf','rf2'])this[k]?.dispose();if(!this.full)return;const kr=CI.on>1?.75:.5,w=Math.max(8,W*kr|0),h=Math.max(8,H*kr|0),dt=new THREE.DepthTexture(w,h,THREE.UnsignedIntType);this.rf=this.r.rt(w,h,{depthBuffer:true,depthTexture:dt});this.rf2=this.r.rt(w,h,{generateMipmaps:true,minFilter:THREE.LinearMipmapLinearFilter});this.fogM.uniforms.tC.value=this.rf.texture;this.fogM.uniforms.tD.value=dt}
   // zmiana poziomu w trakcie gry: efekty znikają od razu, reszta mapy zostaje
   drop(){const s=this.r.scene;for(const o of[this.rn,this.sp,this.cg])if(o){s.remove(o);o.geometry.dispose();o.material.dispose()}if(this.city)this.city.g.visible=false;U.uWet.value=this.w.map.wet?1:0;if(this.w.power)this.w.power.cones.visible=true;this.free(1);const d=this.w.day;if(d)d.lit=-1,d.kk=''}
@@ -87,7 +87,7 @@ ${TOPS}
     if(w.power)w.power.cones.visible=false}
   // neony naprawdę świecą: barwna poświata na murze, na mokrej ziemi i na postaciach obok
   neons(){const add=(x,y,z,ry,c,k,on)=>{const m=Math.max(...c),nx=Math.sin(ry),nz=Math.cos(ry);this.lit.push({p:V(x+nx*.55,y,z+nz*.55),d:V(nx*.55,-.83,nz*.55).normalize(),r:12,o:.10,i:.86,c:c.map(v=>v/m),k:k*.30/Math.max(.24,(c[0]*.21+c[1]*.72+c[2]*.07)/m),on})};const pw=this.w.power;
-    for(const s of this.w.signs||[])add(s.x,s.y,s.z,s.ry,s.c,15,()=>pw&&!pw.vis?0:1);for(const s of this.city?.neon||[])add(...s,13,()=>this.nk*this.ck)}
+    for(const s of this.w.signs||[])add(s.x,s.y,s.z,s.ry,s.c,15,()=>pw&&!pw.vis?0:1);if(this.lv>1)for(const s of this.city?.neon||[])add(...s,13,()=>this.nk*this.ck)}
   // zaparkowane auta z zapalonymi światłami: reflektory, tylne lampy i smuga w deszczu
   cars(){const w=this.w,L=this.pc=[];let i=0;for(const p of w.props)if(/^(car|car_b|bus)$/.test(p.type)){const R=rng(Math.round(p.home?.x*13+p.home?.z*7)||i*17+3);i++;if(R()<.30)continue;L.push({p,bus:p.type==='bus',b:R()<.75?1:0,h:R()<.10?1:0})}
     const n=L.length*4;if(!n)return;const m=this.cg=new THREE.InstancedMesh(new THREE.BoxGeometry(1,1,1),new THREE.MeshBasicMaterial(),n);m.frustumCulled=false;m.layers.set(0);for(let i=0;i<n;i++)m.setColorAt(i,_c.setRGB(0,0,0));this.r.scene.add(m);

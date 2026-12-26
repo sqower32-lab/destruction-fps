@@ -21,6 +21,8 @@ const MNT={dmr:{mz:[-.080,1.02],laser:[.40,-.020,-.026,1.57],grip:[.330,-.030,0]
 // celowniki do założenia na szynę: [x, wysokość szyny]; eye = punkt, w który patrzy oko, dist = odległość oka
 const LGEO=new THREE.CircleGeometry(.0098,18);
 const RAIL={dmr:[.010,.0365],coil:[.006,.0545],rifle:[.040,.0365],smg:[.034,.0398],shotgun:[.018,.0300],lmg:[.030,.0510],sniper:[.040,.0348]},OPT={dot:{eye:[.015,.038],lens:[.0025,.034,.0345]},x3:{eye:[-.058,.041],dist:.13}},SEYE={smg:1,launcher:2};
+// w nieważkości strzał odpycha strzelca (m/s)
+const ZK={shotgun:1.5,sniper:1.4,dmr:.5,lmg:.20,smg:.09,pistol:.22,revolver:.7,bazooka:3,launcher:1.8,coil:.8};
 export class Weapons{
   constructor(w,pl,rend,input,game){this.w=w;this.pl=pl;this.rend=rend;this.in=input;this.g=game;this.root=new THREE.Group();rend.cam.add(this.root);this.gun=new THREE.Group();this.root.add(this.gun);this.models={};
     this.arc=new Arc(w,rend.cam);this.hld=this.thC=0;
@@ -105,7 +107,7 @@ export class Weapons{
   hip(){const d=this.d,pl=this.pl,mv=clamp(Math.hypot(pl.v.x,pl.v.z)/6);return d.bolt?d.spread*(1+mv*.3+(pl.gr?0:.25))*(this.g.tricks?.spin()?.45:1):d.spread*(1+mv*1.5+(pl.gr?0:2)+this.heat*.9)*(1-.28*pl.cr)}
   // --- strzał ---
   fire(){
-    const d=this.d,a=this.a,pl=this.pl,w=this.w;if(a.mag<=0){if(this.in.hit('fire')){w.audio?.mech('dry');if(a.res>0)this.reload()}return}a.mag--;w.fresh();this.shot={snip:d.bolt,scope:d.scope,ads:this.ads,sc:this.scT||0,last:a.mag===0,spin:this.g.tricks.spin(),kills:0,k:this.cur};this.cd=60/d.rpm;this.st='idle';this.g.stat.shots++;pl.shotT=w.time;const c=this.rend.cam,s=this.ads,o=pl.eye.clone(),q=c.quaternion,mz=this.muzzle();
+    const d=this.d,a=this.a,pl=this.pl,w=this.w;if(a.mag<=0){if(this.in.hit('fire')){w.audio?.mech('dry');if(a.res>0)this.reload()}return}a.mag--;w.fresh();this.shot={snip:d.bolt,scope:d.scope,ads:this.ads,sc:this.scT||0,last:a.mag===0,spin:this.g.tricks.spin(),kills:0,k:this.cur};this.cd=60/d.rpm;this.st='idle';this.g.stat.shots++;pl.shotT=w.time;w.zg?.kick(pl,ZK[this.cur]??.15);const c=this.rend.cam,s=this.ads,o=pl.eye.clone(),q=c.quaternion,mz=this.muzzle();
     const mv=clamp(Math.hypot(pl.v.x,pl.v.z)/6),base=d.bolt?this.scoped||s>=.5?0:this.hip()*(1-s*2):lerp(this.hip(),d.adsSpread*(1+mv*.8+this.heat*.4),s);   // snajperka: gdy tylko widać lunetę, pocisk leci dokładnie w celownik
     if(d.beam){w.fx?.add(mz,V(),{ty:4,life:.08,s0:.20*lerp(1,.45,s),c:[1.1,3.6,6],drag:0,sp:0});w.fx?.light(mz,9,.08,6,0x59d0ff)}else w.fx?.muzzle(mz,pl.fwd,(d.pellets>1?.85:this.cur==='launcher'?.45:this.cur==='pistol'?.40:.58)*lerp(1,.6,s),d.quiet);if(!d.quiet&&(d.pellets>1||d.bolt||this.cur==='lmg'))w.fx?.sparks(mz,pl.fwd,d.bolt?7:4,7);w.audio?.shot(d);w.noise?.(pl.p,d.loud,'shot',true);this.heat=Math.min(1.6,this.heat+.16);
     if(d.projectile==='gl')this.projectile(mz,V(0,.035,-1).applyQuaternion(q).normalize().multiplyScalar(PROJ.gl.v),'gl');

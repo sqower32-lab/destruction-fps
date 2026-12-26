@@ -101,6 +101,8 @@ export class Audio{
   hit(kill,head){if(this.on)this.cue(`hi${kill?1:0}${head?1:0}`,1,kill?.32:.12,(r,o)=>{r.t(o,{type:'triangle',f:head?2100:1450,d:.05,g:.20});if(kill){r.t(o,{type:'triangle',f:880,d:.09,g:.2,at:.05});r.t(o,{type:'triangle',f:1320,d:.14,g:.2,at:.11})}},this.ui,{rate:1})}
   hurt(){if(this.on)this.cue('hu',2,.28,(r,o)=>{r.n(o,{f:520,d:.13,g:.95});r.t(o,{f:95,f2:50,d:.2,g:.6})},this.src(null))}
   whiz(p){if(this.on)this.cue('wz',3,.18,(r,o)=>r.n(o,{type:'bandpass',f:4200,f2:1300,q:5,d:.12,g:.5}),this.src(p,3,false))}
+  // krótki syk silniczka w skafandrze
+  rcs(k){if(this.on)this.cue('rcs',2,.3,(r,o)=>{r.n(o,{type:'bandpass',f:3100,q:.8,d:.13,g:.17*k,a:.01});r.n(o,{f:420,d:.12,g:.16*k})},this.src(null))}
   hiss(p){if(this.on)this.cue('hiss',1,2.8,(r,o)=>{r.n(o,{type:'bandpass',f:5200,q:.7,d:2.6,g:.5,a:.04});r.n(o,{f:900,d:.5,g:.5})},this.src(p,9,true))}
   pop(p){if(this.on)this.cue('fl',2,.7,(r,o)=>{r.n(o,{type:'highpass',f:2400,d:.05,g:1.5});r.n(o,{f:6000,f2:300,d:.35,g:1.3});r.t(o,{f:240,f2:60,d:.16,g:1.2})},this.src(p,16,true))}
   ring(k){if(!this.on)return;this.t(this.ui,{type:'sine',f:3150,d:1.1+1.5*k,g:.075*k});this.t(this.ui,{type:'sine',f:4210,d:.8+k,g:.03*k})}
