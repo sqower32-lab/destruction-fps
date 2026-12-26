@@ -13,7 +13,7 @@ const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),_d=V(),$=i=>document.getElementB
 export const INFN=12,TWAIT=12,TROUND=210,MONEY=2000;
 // regały z zaopatrzeniem: miejsce przy ścianie i strona, w którą patrzą (0 = +z, 1 = +x, 2 = -z, 3 = -x)
 export const SHOPS={zmiasto:[[41.5,0,37.88,2],[50.12,0,18,1],[59,0,35.97,2],[32.5,0,16.06,0]],zbaza:[[49.5,0,28.12,0],[27.5,0,41.88,2],[61.5,0,41.96,2],[33.96,0,17,3]],zszpital:[[25.88,3.5,26.5,3],[53.88,0,17.5,3],[37.5,0,8.12,0],[35.5,0,51.88,2]],zoboz:[[44,0,27.88,2],[28,0,26.12,0],[55.88,0,48,3],[45.5,0,8.04,0]],zreaktor:[[57.88,0,30.5,3],[43.5,0,19.88,2],[37.5,0,48.52,0],[26.12,0,33,1]]};
-const GUN=['rifle','smg','shotgun','rifle','dmr','smg','lmg','rifle','shotgun','smg','rifle'];
+const GUN=['rifle','smg','shotgun','ks','dmr','pp','lmg','bp','sd','pm','rifle'];
 export class Infect extends Apo{
   constructor(g,o={}){super(g,{...o,sq:INFN,inf:1});const w=this.w,S=this.S,y=this.you,wp=g.wp;this.inf=1;this.nme=new Map();this.tl_=TROUND;this.t0=TWAIT;this.on=0;this.side='';this.lcd=0;this.wave=2;this.st_='run';this.lt0=0;for(const b of this.all)Object.assign(b,{inf:0,zar:0,zt:0,z:null,tz:0,pts:MONEY,tot:0,ti:b.ti});this.bots.forEach((b,i)=>{if(!b.hu)b.kind=GUN[i%GUN.length]});
     this.quest?.end();this.quest=null;this.exit.ok=false;for(const q of S.L)if(q.k==='radio'||q.k==='quest')q.off=1;

@@ -1,11 +1,12 @@
 // Poziomy broni: punkty za zabójstwa i cele są jednocześnie doświadczeniem broni, a każdy poziom odblokowuje jedno ulepszenie.
 import {SLOT,NATIVE,CLASSES,allow,lab} from './loadout.js';
 import {WEAPONS} from './config.js';
+import {fill} from './arms.js';
 import {MIS} from './missions.js';
 // kolejność nagród; każda broń bierze z listy tylko to, co do niej pasuje
 const BASE_=['mag:fast','sight:x3','muzzle:comp','stock:light','ammo:light','rail:grip','mag:ext','muzzle:supp','bolt:slick','ammo:hollow','rail:laser','muzzle:short','stock:heavy','sight:dot','mag:small','muzzle:barrel','ammo:ap','bolt:match','stock:sport','muzzle:heavy','bolt:rapid','mag:drum','ammo:heavy'];
 // snajperka najpierw dostaje obrażenia i szybkie celowanie
-const OWN={sniper:['stock:light','bolt:match','ammo:heavy','muzzle:heavy','rail:grip','mag:fast','sight:x3','muzzle:short','stock:sport','bolt:slick','mag:ext','ammo:hollow','sight:dot','muzzle:comp','ammo:light','muzzle:supp','stock:heavy','ammo:ap','bolt:rapid']};
+const OWN=fill({sniper:['stock:light','bolt:match','ammo:heavy','muzzle:heavy','rail:grip','mag:fast','sight:x3','muzzle:short','stock:sport','bolt:slick','mag:ext','ammo:hollow','sight:dot','muzzle:comp','ammo:light','muzzle:supp','stock:heavy','ammo:ap','bolt:rapid']});
 const L_={};
 export const track=w=>L_[w]||=(OWN[w]||BASE_).filter(q=>{const[s,o]=q.split(':');return allow(w,s).includes(o)&&o!==(s==='sight'?NATIVE[w]:'none')});
 // ile doświadczenia kosztuje przejście z poziomu n na następny

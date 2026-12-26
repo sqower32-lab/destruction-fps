@@ -1,4 +1,5 @@
 // Żołnierz: warianty wyglądu, automat animacji (kierunki ruchu, skok, ślizg, odrzut, trafienia), dłonie na broni, śmierć z klipu lub ragdoll.
+import {fill,SIDE as GS} from './arms.js';
 import * as THREE from 'three';
 import {A} from './assets.js';
 import {M,U} from './render.js';
@@ -9,8 +10,7 @@ import {initSkel,Pose,B,PA,ID,REST,INV,LIMB,UP,GRIP} from './skel.js';
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),Q=()=>new THREE.Quaternion(),X=V(1,0,0),Y=V(0,1,0),Z=V(0,0,1);
 export const initSoldier=initSkel;
 // podchwyt lewej dłoni i dosunięcie kolby do barku dla każdej broni (układ broni: x do przodu, y w górę, z w prawo)
-const HOLD={dmr:[.030,-.006,0],revolver:[-.262,-.066,.022],coil:[-.030,-.004,0],rifle:[0,0,0],smg:[-.045,-.004,0],shotgun:[.030,-.008,0],lmg:[.040,-.012,0],sniper:[.020,-.004,0],pistol:[-.262,-.062,.022]};
-const SIDE={pistol:1,revolver:1};
+const HOLD=fill({dmr:[.030,-.006,0],revolver:[-.262,-.066,.022],coil:[-.030,-.004,0],rifle:[0,0,0],smg:[-.045,-.004,0],shotgun:[.030,-.008,0],lmg:[.040,-.012,0],sniper:[.020,-.004,0],pistol:[-.262,-.062,.022]},{bp:[-.020,-.004,0],mk:[-.050,-.004,0],pm:[-.010,-.004,0],pp:[-.010,-.004,0]});
 const butt=k=>{const g=A.wpn[k].geo.low||A.wpn[k].geo.body;g.boundingBox||g.computeBoundingBox();return g.boundingBox.min.x};
 const I4=new THREE.Matrix4();
 export class Soldier{
@@ -23,14 +23,14 @@ export class Soldier{
     this.gun=new THREE.Mesh(A.wpn[kind].geo.low||A.wpn[kind].geo.body,M.gun[kind]);this.gun.layers.set(2);this.root.add(this.gun);scene.add(this.root);
     // żołnierz, którego nie widać ani w obrazie, ani w cieniu, nie potrzebuje macierzy 40 kości
     {const r=this.root,up=r.updateMatrixWorld;r.updateMatrixWorld=f=>{if(this.ly===5&&!f&&!this.rag){r.updateMatrix();r.matrixWorld.multiplyMatrices(r.parent?.matrixWorld||I4,r.matrix);return}up.call(r,f)}}
-    this.ps=new Pose();this.old=new Pose();this.q=this.ps.q;this.w=this.ps.w;this.p=this.ps.p;this.sd=SIDE[kind];this.pull=butt('rifle')-butt(kind);this.hold=V(...(HOLD[kind]||HOLD.rifle));
+    this.ps=new Pose();this.old=new Pose();this.q=this.ps.q;this.w=this.ps.w;this.p=this.ps.p;this.sd=GS.has(kind);this.pull=butt('rifle')-butt(kind);this.hold=V(...(HOLD[kind]||HOLD.rifle));
     this.ph=Math.random();this.t=Math.random()*9;this.cr=this.spd=this.wk=this.aim=this.pit=this.air=this.airT=this.sl=this.land=this.kick=this.lean=this.trn=0;this.dx=1;this.dz=0;this.act=null;this.hitT=9;this.dead=null;this.rag=null;this.yaw0=null}
   get hp(){return this.ps.hp}
   setGround(f){this.ground=f}
   // zmiana broni w rękach
-  arm(k){this.kind=k;const g=A.wpn[k].geo;this.gun.geometry=g.low||g.body;this.tint();this.sd=SIDE[k];this.pull=butt('rifle')-butt(k);this.hold.set(...(HOLD[k]||HOLD.rifle))}
+  arm(k){this.kind=k;const g=A.wpn[k].geo;this.gun.geometry=g.low||g.body;this.tint();this.sd=GS.has(k);this.pull=butt('rifle')-butt(k);this.hold.set(...(HOLD[k]||HOLD.rifle))}
   // skin broni kolegi; gid = null to broń bez skina
-  tint(id=this.gid){this.gid=id;this.gun.material=id&&VIS.w===2?M.skinned(this.kind,id):M.gun[this.kind]}
+  tint(id=this.gid){this.gid=id;this.gun.material=id&&VIS.w===2?(A.gun(this.kind),M.skinned(this.kind,id)):M.gun[this.kind]}
   play(n,sp=1){this.act={c:A.soldier.clips[n],n,t:0,sp}}
   hit(side){this.hitT=0;this.hitC=A.soldier.clips[side]}
   recoil(k=1){this.kick=Math.min(1.6,this.kick+k)}

@@ -1,4 +1,5 @@
 // Battle Royale: przedmioty, rzadkości, plecak z limitem miejsca, łupy leżące na mapie, skrzynie i worki po poległych.
+import {fill} from './arms.js';
 import * as THREE from 'three';
 import {A,geo} from './assets.js';
 import {M} from './render.js';
@@ -18,13 +19,13 @@ export const IT={
   rdzen:{t:'Rdzeń meteorytu',d:'40 s lekkości: wyższy skok, szybszy bieg',g:'too',w:16,s:2,m:'rdzen',use:2.0,fx:40,r:4},nota:{t:'Kartka z cyframi',d:'Połowa kodu do bunkra pod górą Kruk',g:'too',w:0,s:2,m:'nota',r:4}};
 export const VEST=[null,{t:'Kevlar I',a:.30,p:50,c:[.95,.92,.84]},{t:'Kevlar II',a:.40,p:100,c:[.55,.66,.46]},{t:'Kevlar III',a:.48,p:150,c:[.46,.56,.72]},{t:'Kevlar IV',a:.56,p:200,c:[.34,.32,.36]}];
 export const PACK=[{t:'Kieszenie',v:60},{t:'Mały plecak',v:130,c:[.95,.86,.66]},{t:'Średni plecak',v:190,c:[.52,.66,.44]},{t:'Duży plecak',v:260,c:[.42,.52,.70],b:1},{t:'Plecak wojskowy',v:340,c:[.40,.43,.32],b:1}];
-export const GUNA={pistol:'pist',revolver:'pist',smg:'smg',rifle:'ar',dmr:'ar',sniper:'snip',lmg:'lmg',shotgun:'shot',coil:'spec',launcher:'spec',bazooka:'spec'};
+export const GUNA=fill({pistol:'pist',revolver:'pist',smg:'smg',rifle:'ar',dmr:'ar',sniper:'snip',lmg:'lmg',shotgun:'shot',coil:'spec',launcher:'spec',bazooka:'spec'},{mp:'pist'});
 export const GUNS=Object.keys(GUNA);
 // broń bez wyposażenia; im rzadszy egzemplarz, tym więcej dodatków, a nie obrażeń
-const KIT={pistol:[{},{rail:'laser'},{rail:'laser',mag:'ext'},{muzzle:'comp',mag:'ext',rail:'laser'},{muzzle:'supp',mag:'ext',rail:'laser',bolt:'slick'}],revolver:[{},{stock:'light'},{stock:'light',bolt:'slick'},{muzzle:'short',stock:'sport',bolt:'slick'},{muzzle:'heavy',stock:'sport',bolt:'rapid'}],smg:[{},{rail:'laser'},{rail:'laser',mag:'ext'},{stock:'light',mag:'ext',rail:'laser'},{stock:'sport',mag:'drum',rail:'laser',bolt:'slick'}],
+const KIT=fill({pistol:[{},{rail:'laser'},{rail:'laser',mag:'ext'},{muzzle:'comp',mag:'ext',rail:'laser'},{muzzle:'supp',mag:'ext',rail:'laser',bolt:'slick'}],revolver:[{},{stock:'light'},{stock:'light',bolt:'slick'},{muzzle:'short',stock:'sport',bolt:'slick'},{muzzle:'heavy',stock:'sport',bolt:'rapid'}],smg:[{},{rail:'laser'},{rail:'laser',mag:'ext'},{stock:'light',mag:'ext',rail:'laser'},{stock:'sport',mag:'drum',rail:'laser',bolt:'slick'}],
   rifle:[{},{rail:'grip'},{rail:'grip',mag:'ext'},{muzzle:'comp',rail:'grip',mag:'ext'},{sight:'x3',muzzle:'comp',rail:'grip',mag:'ext',stock:'heavy'}],dmr:[{},{stock:'light'},{mag:'ext',stock:'light'},{muzzle:'comp',mag:'ext',stock:'light'},{muzzle:'supp',mag:'ext',bolt:'match',stock:'heavy'}],sniper:[{},{stock:'light'},{mag:'ext',stock:'light'},{mag:'ext',muzzle:'comp',stock:'light'},{mag:'ext',muzzle:'supp',stock:'sport',bolt:'slick'}],
-  lmg:[{},{rail:'grip'},{rail:'grip',bolt:'slick'},{muzzle:'comp',rail:'grip',bolt:'slick'},{sight:'x3',muzzle:'comp',rail:'grip',mag:'ext',stock:'heavy'}],shotgun:[{},{rail:'laser'},{rail:'laser',mag:'ext'},{sight:'dot',rail:'laser',mag:'ext'},{sight:'dot',muzzle:'heavy',mag:'ext',bolt:'rapid'}],coil:[{},{},{},{mag:'fast'},{mag:'ext',sight:'x3'}],launcher:[{},{},{},{},{}],bazooka:[{},{},{},{bolt:'slick'},{bolt:'slick',stock:'light'}]};
-const PAINT={pistol:'zar',revolver:'zar',smg:'zar',rifle:'zar',dmr:'zar',sniper:'zar',lmg:'zar',shotgun:'zar'};
+  lmg:[{},{rail:'grip'},{rail:'grip',bolt:'slick'},{muzzle:'comp',rail:'grip',bolt:'slick'},{sight:'x3',muzzle:'comp',rail:'grip',mag:'ext',stock:'heavy'}],shotgun:[{},{rail:'laser'},{rail:'laser',mag:'ext'},{sight:'dot',rail:'laser',mag:'ext'},{sight:'dot',muzzle:'heavy',mag:'ext',bolt:'rapid'}],coil:[{},{},{},{mag:'fast'},{mag:'ext',sight:'x3'}],launcher:[{},{},{},{},{}],bazooka:[{},{},{},{bolt:'slick'},{bolt:'slick',stock:'light'}]});
+const PAINT=fill({pistol:'zar',revolver:'zar',smg:'zar',rifle:'zar',dmr:'zar',sniper:'zar',lmg:'zar',shotgun:'zar'});
 export const kitOf=(k,r)=>{const o={muzzle:'none',mag:'none',ammo:'none',stock:'none',bolt:'none',rail:'none',paint:'none',charm:'none'};for(const[s,v]of Object.entries(KIT[k]?.[r]||{}))if(allow(k,s).includes(v))o[s]=v;return o};
 export const itemT=i=>i.id==='gun'?WEAPONS[i.k].name:i.id==='vest'?VEST[i.l].t:i.id==='pack'?PACK[i.l].t:IT[i.id].t;
 export const itemR=i=>i.id==='gun'?i.r:i.id==='vest'||i.id==='pack'?[0,0,1,2,4][i.l]:IT[i.id].r??0;
@@ -45,7 +46,7 @@ export class Bag{
 const RT=[null,[.60,.28,.10,.02,0],[.40,.33,.20,.06,.01],[.24,.31,.29,.13,.03],[0,0,.34,.44,.22]];
 const wpick=(R,o)=>{let s=0;for(const k in o)s+=o[k];let x=R()*s;for(const k in o){x-=o[k];if(x<=0)return k}return Object.keys(o)[0]};
 const rar=(R,t)=>{let x=R();for(let i=0;i<5;i++){x-=RT[t][i];if(x<=0)return i}return 0};
-const GT=[null,{pistol:5,revolver:2,smg:4,shotgun:3,rifle:3,dmr:1},{pistol:2,revolver:2,smg:4,shotgun:3,rifle:5,dmr:2,lmg:1.4,sniper:1},{revolver:1,smg:3,shotgun:2,rifle:5,dmr:3,lmg:2.4,sniper:2,coil:.3},{rifle:4,dmr:3,lmg:3,sniper:4,smg:2,coil:1.6,launcher:1,bazooka:1.2}];
+const GT=[null,{pistol:3,sc:1.2,mp:1,revolver:1.4,de:.8,smg:1.4,mk:1.6,pm:1.4,pp:.8,shotgun:1.6,db:1.4,sd:.5,rifle:1.4,ks:1.2,kt:.6,dmr:.6,sl:.5},{sc:1,mp:1,revolver:1,de:1.2,smg:1.2,mk:1,pm:1.4,pp:1.2,shotgun:1.4,db:1,sd:1,rifle:1.8,ks:1.8,bp:1.2,kt:1.2,zb:.8,dmr:1.4,sl:1,lmg:1,km:.4,sniper:.6},{de:1,smg:1,pm:1,pp:1.2,shotgun:.8,sd:1.4,rifle:1.6,ks:1.6,bp:1.4,kt:1.4,zb:1.4,dmr:2.2,sl:1.2,lmg:1.6,km:1,sniper:1.3,sw:.4,coil:.3},{rifle:1.4,ks:1.4,bp:1.4,kt:1.2,zb:1.6,dmr:2,lmg:1.8,km:1.6,sniper:2.4,sw:1.8,sl:1,pp:1,smg:1,sd:1,coil:1.6,launcher:1,bazooka:1.2}];
 export function gun(R,t,k){k=k||wpick(R,GT[t]);const r=Math.max(k==='coil'||k==='launcher'||k==='bazooka'?3:0,rar(R,t));return{id:'gun',k,r,n:1,mag:Math.max(1,Math.round(WEAPONS[k].mag*(.4+.6*R())))}}
 export const ammoOf=(R,k,f=1)=>{const a=GUNA[k],p=IT[a].pk;return{id:a,n:Math.max(1,Math.round((p[0]+(p[1]-p[0])*R())*f))}};
 const LV=(R,t)=>{const x=R();return t===1?(x<.75?1:2):t===2?(x<.40?1:x<.88?2:3):t===3?(x<.2?1:x<.66?2:x<.95?3:4):x<.55?3:4};

@@ -1,8 +1,9 @@
 // Misje na skiny podstawowe: każda broń ma własne pięć zadań. Postęp zapisuje się od razu po zabójstwie, poligon się nie liczy.
 import {BASE,SKINS} from './skins.js';
 import {WEAPONS} from './config.js';
+import {fill} from './arms.js';
 // skin: [rodzaj, ile, opis]; rodzaj 'row' liczy najlepszą serię bez śmierci, pozostałe sumują się między meczami
-export const MIS={
+export const MIS=fill({
   rifle:{night:['row',3,'Zabij 3 wrogów z rzędu bez śmierci'],sand:['nade',1,'Zabij wroga granatem, gdy masz ten karabin w klasie'],ember:['kill',50,'Zabij łącznie 50 wrogów'],ice:['win',5,'Wygraj 5 gier']},
   smg:{night:['kill',15,'Zabij 15 wrogów'],sand:['move',10,'Zabij 10 wrogów w locie albo podczas ślizgu'],ember:['row',4,'Zabij 4 wrogów z rzędu bez śmierci'],ice:['hip',20,'Zabij 20 wrogów bez celowania']},
   shotgun:{night:['near',10,'Zabij 10 wrogów z odległości do 5 metrów'],sand:['back',5,'Zabij 5 wrogów strzałem w plecy'],ember:['dbl',1,'Zabij dwóch wrogów jednym strzałem'],ice:['row',5,'Zabij 5 wrogów z rzędu bez śmierci']},
@@ -13,7 +14,7 @@ export const MIS={
   coil:{night:['wb',5,'Zabij 5 wrogów przez ścianę'],sand:['veh',2,'Zniszcz 2 pojazdy'],ember:['dbl',1,'Zabij dwóch wrogów jednym strzałem'],ice:['kill',30,'Zabij łącznie 30 wrogów']},
   pistol:{night:['kill',5,'Zabij 5 wrogów'],sand:['head',5,'Zabij 5 wrogów strzałem w głowę'],ember:['last',2,'Zabij 2 wrogów ostatnim nabojem w magazynku'],ice:['row',3,'Zabij 3 wrogów z rzędu bez śmierci']},
   bazooka:{night:['kill',3,'Zabij 3 wrogów rakietą'],sand:['veh',2,'Zniszcz 2 pojazdy'],ember:['raze',1,'Zawal cały dom rakietą na mapie Osiedle lub Kopalnia'],ice:['dbl',1,'Zabij dwóch wrogów jedną rakietą']},
-  launcher:{night:['kill',3,'Zabij 3 wrogów'],sand:['row',3,'Zabij 3 wrogów w jednym życiu'],ember:['dbl',1,'Zabij dwóch wrogów jednym granatem'],ice:['win',3,'Wygraj 3 gry']}};
+  launcher:{night:['kill',3,'Zabij 3 wrogów'],sand:['row',3,'Zabij 3 wrogów w jednym życiu'],ember:['dbl',1,'Zabij dwóch wrogów jednym granatem'],ice:['win',3,'Wygraj 3 gry']}});
 // złoto jest nagrodą za komplet: odblokowuje się samo po czterech pozostałych
 for(const w in MIS)MIS[w].gold=['all',4,'Odblokuj cztery pozostałe skiny podstawowe tej broni'];
 const OLD={rifle:25,smg:7,shotgun:75,lmg:100,sniper:3,pistol:40,bazooka:30,launcher:40};

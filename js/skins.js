@@ -1,6 +1,7 @@
 // Skiny: wzór (kafelek z assets/skin) pokolorowany czterema barwami, z własnym metalem, połyskiem i efektem. Tekstury dociągają się dopiero, gdy skin jest potrzebny.
 import * as THREE from 'three';
 import {CHARMS} from './charms.js';
+import {A} from './assets.js';
 // rzadkości; p = szanse w skrzynce drewnianej i stalowej (w procentach), dup = części za duplikat, cost = koszt złożenia
 export const RAR=[{k:'zw',t:'Zwykły',pl:'Zwykłe',c:'#b9c8cc',p:[60,0,52,0,0],dup:30,cost:300},{k:'rz',t:'Rzadki',pl:'Rzadkie',c:'#35d0ac',p:[28,66,30,0,0],dup:60,cost:700},{k:'ep',t:'Epicki',pl:'Epickie',c:'#c98bff',p:[9,25,13,100,70],dup:150,cost:1800},{k:'le',t:'Legendarny',pl:'Legendarne',c:'#ff8f3a',p:[3,9,5,0,30],dup:400,cost:2200},{k:'se',t:'Sekretny',pl:'Sekretne',c:'#3dffd0',p:[0,0,0,0,0],dup:0},{k:'ka',t:'Z karnetu',pl:'Z karnetu',c:'#7fd4ff',p:[0,0,0,0,0],dup:0}];
 // m, r = metal i chropowatość dla barw 0..3; s = kafelków na metr; fx = efekt; g = siła świecenia; w = przetarcia do metalu
@@ -39,14 +40,15 @@ export const POOL=[0,1,2,3].map(r=>[...Object.keys(SKINS),...Object.keys(GLOVES)
 const px=(()=>{const t=new THREE.DataTexture(new Uint8Array([0,0,0,255]),1,1);t.needsUpdate=true;return t})(),cache=new Map();
 export const patUrl=n=>`assets/skin/${n}.jpg`;
 function tex(u){let c=cache.get(u);if(c)return c;const t=new THREE.Texture();t.flipY=false;t.colorSpace=THREE.NoColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=4;c={t,ok:false};c.p=new Promise(r=>{const i=new Image();i.onload=()=>{t.image=i;t.needsUpdate=true;c.ok=true;r(true)};i.onerror=()=>{cache.delete(u);r(false)};i.src=u});cache.set(u,c);return c}
+// maska malowania jest czwartą częścią obrazu z teksturami broni
+const mask=w=>{const u='maska '+w;let c=cache.get(u);if(c)return c;const t=new THREE.Texture();t.flipY=false;t.colorSpace=THREE.NoColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=4;c={t,ok:false};c.p=A.mask(w).then(i=>{t.image=i;t.needsUpdate=true;c.ok=true;return true}).catch(()=>{cache.delete(u);return false});cache.set(u,c);return c};
 export const PX1=px,patTex=n=>{const c=tex(patUrl(n));return c.p.then(ok=>ok?c.t:null)};
 // --- materiał ---
 export const skinU=()=>({uMk:{value:px},uPt:{value:px},uSk:{value:new THREE.Vector4()},uSc:{value:[0,1,2,3].map(()=>new THREE.Color())},uSm:{value:new THREE.Vector4()},uSr:{value:new THREE.Vector4()},uSg:{value:new THREE.Vector3()}});
 // w = nazwa modelu (maska), zwraca obietnicę gotowości, żeby ujawnienie skina czekało na tekstury
-export const SK={hi:true};
 // co widać według Ustawień: 2 = wszystkie skiny, 1 = tylko moje, 0 = żadne; w = broń i rękawice, m = postacie
 export const VIS={w:2,m:2},seen=(v,me)=>v===2||v===1&&!!me;
-export function paint(u,w,id){const s=skin(id);u.id=id;if(s.r===-1&&!s.c){u.uSk.value.x=0;return Promise.resolve(true)}const m=tex(`assets/wpn${SK.hi?'':'512'}/${w}_msk.jpg`),p=s.pt?tex(patUrl(s.pt)):null,go=()=>{if(u.id!==id)return true;u.uMk.value=m.ok?m.t:px;u.uPt.value=p?.ok?p.t:px;s.c.length<4?u.uSc.value.forEach(c=>c.set(s.c[0])):s.c.forEach((c,i)=>u.uSc.value[i].set(c));u.uSm.value.set(...s.m);u.uSr.value.set(...s.r4);u.uSg.value.set(s.g,s.w,s.chip||0);u.uSk.value.set(s.all?2:1,s.s,s.fx,s.pt?1:0);return m.ok&&(!p||p.ok)};
+export function paint(u,w,id){const s=skin(id);u.id=id;if(s.r===-1&&!s.c){u.uSk.value.x=0;return Promise.resolve(true)}const m=mask(w),p=s.pt?tex(patUrl(s.pt)):null,go=()=>{if(u.id!==id)return true;u.uMk.value=m.ok?m.t:px;u.uPt.value=p?.ok?p.t:px;s.c.length<4?u.uSc.value.forEach(c=>c.set(s.c[0])):s.c.forEach((c,i)=>u.uSc.value[i].set(c));u.uSm.value.set(...s.m);u.uSr.value.set(...s.r4);u.uSg.value.set(s.g,s.w,s.chip||0);u.uSk.value.set(s.all?2:1,s.s,s.fx,s.pt?1:0);return m.ok&&(!p||p.ok)};
   if(m.ok&&(!p||p.ok))return Promise.resolve(go());if(!u.uSk.value.x||u.uMk.value!==m.t)u.uSk.value.x=0;return Promise.all([m.p,p?.p]).then(go)}
 export const SKP=`uniform sampler2D uMk,uPt;uniform vec4 uSk,uSm,uSr;uniform vec3 uSc[4],uSg;uniform float uTime,uEx;varying vec3 vOP,vON;
 vec3 sP(vec3 p,vec3 w){return texture(uPt,vec2(p.x,-p.y)).rgb*w.z+texture(uPt,p.xz+.37).rgb*w.y+texture(uPt,p.zy+.61).rgb*w.x;}

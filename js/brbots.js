@@ -1,5 +1,6 @@
 // Boty Battle Royale. Daleko od gracza bot jest tylko punktem na mapie: idzie, zbiera prawdziwe łupy, leczy się i walczy w uproszczeniu.
 // Gdy znajdzie się w pobliżu, zamienia się w pełną postać z tym samym zdrowiem, pancerzem i bronią, a potem z powrotem.
+import {fill} from './arms.js';
 import * as THREE from 'three';
 import {A} from './assets.js';
 import {M} from './render.js';
@@ -11,7 +12,7 @@ import {GUNA,IT,VEST,PACK,itemR} from './brloot.js';
 import {LEN} from './brzone.js';
 import {clamp,damp,rnd,pick,lerp} from './util.js';
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),D2=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
-const VAL={pistol:1,revolver:1.5,shotgun:2.8,smg:3,sniper:3.1,lmg:3.7,dmr:3.8,rifle:4,coil:4.4},DPS={fist:7,pistol:12,revolver:13,smg:17,shotgun:16,rifle:18,dmr:16,sniper:14,lmg:17,coil:21},RNG={fist:2.2,pistol:26,revolver:30,smg:30,shotgun:13,rifle:58,dmr:75,sniper:95,lmg:55,coil:70};
+const VAL=fill({pistol:1,revolver:1.5,shotgun:2.8,smg:3,sniper:3.1,lmg:3.7,dmr:3.8,rifle:4,coil:4.4},{mp:1.8,sc:1.2,de:1.7,mk:2.6,pm:3.1,pp:3.2,sd:3,db:2.4,ks:4.1,bp:4.1,kt:4.1,zb:4.2,sl:3.2,sw:3.6,km:3.8}),DPS=fill({fist:7,pistol:12,revolver:13,smg:17,shotgun:16,rifle:18,dmr:16,sniper:14,lmg:17,coil:21}),RNG=fill({fist:2.2,pistol:26,revolver:30,smg:30,shotgun:13,rifle:58,dmr:75,sniper:95,lmg:55,coil:70},{db:9,zb:66,bp:64,sl:85,sw:105});
 export const RIN=132,ROUT=165;
 // kamizelka: zatrzymuje część obrażeń i zużywa się; głowy nie chroni
 export class Vest{constructor(l,d=VEST[l].p){this.l=l;this.d=d}get max(){return VEST[this.l].p}soak(d,head){if(head||this.d<=0)return d;const a=Math.min(this.d,d*VEST[this.l].a);this.d-=a;return d-a}}

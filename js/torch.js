@@ -1,4 +1,5 @@
 // Latarki na broni: światło gracza i najbliższych botów trafia do materiałów jako stożki, dalsze boty mają tylko widoczną smugę.
+import {fill} from './arms.js';
 import * as THREE from 'three';
 import {A} from './assets.js';
 import {U,M} from './render.js';
@@ -7,6 +8,7 @@ import {GRP} from './config.js';
 import {clamp,damp,rnd} from './util.js';
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),_m=new THREE.Matrix4(),_q=new THREE.Quaternion(),_c=new THREE.Color(),DN=V(0,-1,0),$=i=>document.getElementById(i);
 const CO=Math.cos(.49),CI=Math.cos(.19),N=14;
+let TM_=null;
 export class Torch{
   constructor(g){this.g=g;const w=this.w=g.w;this.on=false;this.k=0;this.dir=V(0,0,-1);this.hit=12;this.told=0;
     this.cones=new THREE.InstancedMesh(coneGeo(.02),coneMat(),N);this.cones.frustumCulled=false;this.cones.layers.set(0);this.cones.renderOrder=22;this.cones.count=0;for(let i=0;i<N;i++)this.cones.setColorAt(i,_c.setRGB(0,0,0));w.scene.add(this.cones);
@@ -34,6 +36,6 @@ export class Torch{
     if(play&&(this.black||this.g.day?.n>.9)&&!this.on&&this.told<2&&(this.tl=(this.tl??1.6)-dt)<=0){this.told++;this.tl=14;g.ui.toast(g.in.touch?'Dotknij latarki, żeby ją włączyć':'L włącza latarkę')}}
   set(i,p,d,r,k){U.uFP.value[i].set(p.x,p.y,p.z,r);U.uFD.value[i].set(d.x,d.y,d.z,CO);U.uFC.value[i].set(k,k*.97,k*.90,CI)}
   // model na broni: pod lufą albo z boku, zależnie od broni
-  static mount(k,p){const m=p.muzzle,D={rifle:[-.20,-.030,.030],smg:[-.10,-.030,.024],shotgun:[-.13,-.036,.028],lmg:[-.24,-.012,.040],sniper:[-.36,-.026,.030],dmr:[-.24,-.026,.030],pistol:[-.045,-.030,0],revolver:[-.075,-.028,0],coil:[-.12,-.040,.030],bazooka:[-.30,-.055,.050],launcher:[-.10,-.040,.040]}[k]||[-.12,-.03,.03];return[m[0]+D[0],m[1]+D[1],m[2]+D[2]]}
+  static mount(k,p){const m=p.muzzle,D=(TM_||=fill({rifle:[-.20,-.030,.030],smg:[-.10,-.030,.024],shotgun:[-.13,-.036,.028],lmg:[-.24,-.012,.040],sniper:[-.36,-.026,.030],dmr:[-.24,-.026,.030],pistol:[-.045,-.030,0],revolver:[-.075,-.028,0],coil:[-.12,-.040,.030],bazooka:[-.30,-.055,.050],launcher:[-.10,-.040,.040]},{mp:[-.078,-.030,0],sc:[-.208,-.034,0],de:[-.030,-.038,0],mk:[-.060,-.024,.020],pm:[-.080,-.024,.022],pp:[-.120,.020,.022],sd:[-.250,-.020,.030],db:[-.250,-.032,.026],ks:[-.290,-.020,.026],bp:[-.240,-.024,.026],kt:[-.180,-.018,.026],zb:[-.250,-.026,.026],sl:[-.420,-.026,.026],sw:[-.720,-.040,.034],km:[-.410,-.045,.034]}))[k]||[-.12,-.03,.03];return[m[0]+D[0],m[1]+D[1],m[2]+D[2]]}
 }
 const _o=[0,0,0],_p=V(),_d=V(),_a=V(),_s=V();

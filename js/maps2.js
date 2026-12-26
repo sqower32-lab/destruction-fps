@@ -52,6 +52,6 @@ function buildKsiezyc(w,nav){
   w.map.air='none'}
 
 export const MAPS2={
-  ksiezyc:{t:'Księżyc',d:'Słaba grawitacja, łaziki z ckm-em, laser na wieży i meteoryty.',b:{x0:0,x1:84,z0:0,z1:66},lay:['moon','steel'],pk:1,space:1,suit:1,grav:.36,build:buildKsiezyc,mid:[40,0,33],spawn:{x:5,y:0,z:20,yaw:-P2-.4},wave:{x:44,y:0,z:36,yaw:0},lob:{x:47.6,z:35.6,yaw:-.7,cam:-1.0},crate:{x:47.6,z:35.6,yaw:-.7,cam:-1.0},prev:[[50,1.9,37.4],[40,4,29]],
+  ksiezyc:{t:'Księżyc',d:'Słaba grawitacja, łaziki z ckm-em, laser na wieży i meteoryty.',b:{x0:0,x1:84,z0:0,z1:66},lay:['moon','steel'],pk:1,space:1,suit:1,grav:.32,build:buildKsiezyc,mid:[40,0,33],spawn:{x:5,y:0,z:20,yaw:-P2-.4},wave:{x:44,y:0,z:36,yaw:0},lob:{x:47.6,z:35.6,yaw:-.7,cam:-1.0},crate:{x:47.6,z:35.6,yaw:-.7,cam:-1.0},prev:[[50,1.9,37.4],[40,4,29]],
     env:{al:10,sun:[-.56,.40,.46],col:[7.6,7.4,7.0],lo:[.055,.06,.08],hi:[.11,.13,.19],gl:[.35,.34,.31],gr:[.24,.24,.245]},sky:{kH:[.004,.0045,.006],kZ:[.0015,.002,.004],kG:[.10,.097,.088],kC:[0,0,0],kD:[0,0,0],kS:[.42,.42,.43],kP:[9,0,7,5],kF:[0,0,0,0],kE:[.62,.36,-.70,.155],kR:1,top:14},ex:{k:.80},clean:1,vt:[3.1,3.5,4.9],
     veh:[{k:'selene',x:27.4,z:20.8,yaw:P2},{k:'selene',x:33,z:35,yaw:P2},{k:'tytan',x:51,z:15,yaw:P2},{k:'selene',x:58,z:29,yaw:0}]}};

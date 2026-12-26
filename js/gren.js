@@ -1,4 +1,5 @@
 // Granaty błyskowe i dymne oraz broń leżąca po poległych. Jeden obiekt na mapę: g.gr
+import {SIDE} from './arms.js';
 import * as THREE from 'three';
 import {COMMON,U} from './render.js';
 import {M} from './render.js';
@@ -8,7 +9,7 @@ import {clamp,rnd} from './util.js';
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),$=i=>document.getElementById(i);
 const R_=3.7,LIFE=15;   // promień i czas zasłony dymnej
 export const NADES=['frag','flash','smk'],NNAME={frag:'Granat odłamkowy',flash:'Granat błyskowy',smk:'Granat dymny'};
-export const SIDE=new Set(['pistol','revolver']);   // broń boczna: zajmuje drugie miejsce w pasie
+export {SIDE};   // broń boczna: zajmuje drugie miejsce w pasie
 export class Gren{
   constructor(g){this.g=g;const w=this.w=g.w;this.sm=[];this.bl=0;w.smoked=(a,b)=>this.sm.length>0&&this.blocks(a,b);this.el=$('blind');this.el.style.opacity=0}
   // --- dym: kłęby rozchodzą się od granatu, ale nie przechodzą przez ściany ---

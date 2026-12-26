@@ -1,4 +1,5 @@
 // Arenki 1 na 1: dziesięciu graczy na pięciu placach. Co rundę losowa broń i granaty, takie same dla obu. Wygrany idzie arenkę wyżej, przegrany niżej.
+import {SIDE} from './arms.js';
 import * as THREE from 'three';
 import {A} from './assets.js';
 import {WEAPONS} from './config.js';
@@ -13,7 +14,7 @@ import {SLOT,allow} from './loadout.js';
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),$=i=>document.getElementById(i);
 const T_GET=3.2,T_FIGHT=40,T_REST=6;   // przygotowanie, pojedynek, ile najdłużej czeka się na resztę arenek
 export const WORTH=[3,2,1,1,1];
-const GUNS=['rifle','rifle','rifle','smg','smg','shotgun','shotgun','dmr','dmr','sniper','sniper','lmg','pistol','pistol','revolver','revolver'],pts=n=>n===1?'punkt':n%10>1&&n%10<5&&(n<12||n>14)?'punkty':'punktów';
+const GUNS=['rifle','ks','bp','kt','zb','rifle','ks','smg','pm','mk','pp','shotgun','db','sd','dmr','dmr','sniper','sl','sniper','sw','lmg','km','pistol','sc','revolver','de','mp','de'],pts=n=>n===1?'punkt':n%10>1&&n%10<5&&(n<12||n>14)?'punkty':'punktów';
 export const duelClass=Mode=>class Duel extends Mode{
   constructor(a){super(a);this.rounds=1;this.duel=1;this.n=0;this.ph='buy';this.t=0;this.log=[];this.sum=0;this.nt=a.nt;const P=a.bots.filter(b=>!b.hu).sort(()=>Math.random()-.5);for(const x of[a.you,...a.bots])x.ob=0;
     // znajomi zaczynają na tej samej arenie, w środku drabinki
@@ -28,14 +29,14 @@ export const duelClass=Mode=>class Duel extends Mode{
   // wyszedł w trakcie pojedynku: punkt dla przeciwnika
   quit(x){const d=this.of(x);if(d&&!d.w&&this.ph!=='post'&&this.D.length)this.settle(d,d.p.find(q=>q!==x))}
   // losowy zestaw na pojedynek
-  roll(last){let gun;do gun=pick(GUNS);while(gun===last);const side=gun==='pistol'||gun==='revolver',k={gun,arm:Math.random()<.45?50:0,frag:0,flash:0,smk:0};if(!side||Math.random()<.6){const G=['frag','flash','smk'].sort(()=>Math.random()-.5),n=Math.random()<.2?0:Math.random()<.6?1:2;for(let i=0;i<n;i++)k[G[i]]=1}k.att=this.g.set.noatt?{}:rollMods(gun);return k}
+  roll(last){let gun;do gun=pick(GUNS);while(gun===last);const side=SIDE.has(gun),k={gun,arm:Math.random()<.45?50:0,frag:0,flash:0,smk:0};if(!side||Math.random()<.6){const G=['frag','flash','smk'].sort(()=>Math.random()-.5),n=Math.random()<.2?0:Math.random()<.6?1:2;for(let i=0;i<n;i++)k[G[i]]=1}k.att=this.g.set.noatt?{}:rollMods(gun);return k}
   dealt(by,v,d,dot){this.bo.dealt(by,v,d,dot)}
   impact(p,by,dir){this.bo.impact(p,by,dir)}
   // dat = runda rozpisana przez gospodarza
   next(dat){const g=this.g,a=this.a,w=this.w,nt=this.nt;this.unspec();if(!dat&&nt)this.fit();this.n=dat?dat.n:this.n+1;this.ph='buy';this.t=T_GET;this.rt=0;this.bo.start(this.last=dat?dat.bo:rollBoons(this.last,g.set.noup||[]));g.ai.clear();g.gr.clear();for(const m of g.wp.nades.splice(0)){w.scene.remove(m.m);if(m.body)w.rw.removeRigidBody(m.body)}for(const b of a.bots)b.e=null;
     const old=this.D,Q=w.map.duels,K_=this.seat.length>>1,of_=K_<3?Math.random()*5|0:0;this.D=dat?dat.D.map((d,i)=>({q:Q[d.q],i,p:d.p,kit:d.kit,w:null})):Array.from({length:K_},(_,i)=>({q:Q[(i+of_)%5],i,p:[this.seat[i*2],this.seat[i*2+1]].sort(()=>Math.random()-.5),kit:this.roll(old[i]?.kit.gun),w:null}));if(nt?.host)nt.L.send(this.pack());const n=w.nav,at=c=>n.pos(n.near(n.cell(V(c[0],0,c[1])),2,20)[0]??n.cell(V(c[0],0,c[1]))).clone();
     for(const d of this.D)d.p.forEach((x,k)=>{const c=k?d.q.b:d.q.a,p=at(c),yaw=k?0:Math.PI,K=d.kit;x.duel=d;
-      if(x.me&&dat?.late){g.pl.alive=false;g.pl.deadT=3;g.wp.root.visible=false}else if(x.me){a.spawnMe(p,yaw);const s=g.wp;s.belt=K.gun==='pistol'||K.gun==='revolver'?[K.gun]:[K.gun,'pistol'];for(const z of s.belt)A.gun(z);s.frag=K.frag;s.flash=K.flash;s.smk=K.smk;s.chg=0;s.nk=K.frag?'frag':K.flash?'flash':'smk';g.pl.armor=K.arm;this.bo.arm(K.gun,K.att);this.bo.me();g.ui.slots(s.belt,s.cfg);s.equip(s.belt[0],true);g.pl.safe=w.time+this.t}
+      if(x.me&&dat?.late){g.pl.alive=false;g.pl.deadT=3;g.wp.root.visible=false}else if(x.me){a.spawnMe(p,yaw);const s=g.wp;s.belt=SIDE.has(K.gun)?[K.gun]:[K.gun,'pistol'];for(const z of s.belt)A.gun(z);s.frag=K.frag;s.flash=K.flash;s.smk=K.smk;s.chg=0;s.nk=K.frag?'frag':K.flash?'flash':'smk';g.pl.armor=K.arm;this.bo.arm(K.gun,K.att);this.bo.me();g.ui.slots(s.belt,s.cfg);s.equip(s.belt[0],true);g.pl.safe=w.time+this.t}
       else if(x.hu||nt?.guest)x.kind=K.gun;else{x.kind=K.gun;const e=g.ai.spawn(K.gun,[p.x,p.y,p.z],{team:x.team,name:x.name,prof:x});e.aw=1.2;e.lost=20;e.yaw=yaw+Math.PI/2;e.set('engage');e.safe=w.time+this.t;e.hp=105;e.base=e.hp;e.hp+=K.arm;e.max=e.hp;e.gren=K.frag;e.flash=K.flash;e.smk=K.smk;e.pace=1.12;this.bo.armBot(e,K.gun,K.att);x.e=e;x.t=0}});
     for(const e of g.ai.list)e.tg=this.foesOf(e)[0]||g.pl;const d=this.of(a.you),o=d.p.find(x=>!x.me),K=d.kit,G=['frag','flash','smk'].filter(k=>K[k]).map(k=>NNAME[k].toLowerCase());this.mine=0;
     const X=[...modText(K.gun,K.att),...G,...(K.arm&&!this.bo.has('krucho')?['kevlar']:[])];$('dcard').innerHTML=`<h4>Arena ${d.i+1}</h4><p>${o.rt?emb(o.rt):''}Przeciwnik: <b>${esc(o.name)}</b>, ${o.ob} pkt</p>${sil(K.gun)}<strong>${esc(WEAPONS[K.gun].name)}</strong><ul>${X.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>${[...this.bo.on].map(k=>`<div class="bn"><b>${BOON[k][0]}</b>${BOON[k][1]}</div>`).join('')}`;$('dcard').hidden=!!dat?.late;g.audio.uiTick(520);this.pips()}

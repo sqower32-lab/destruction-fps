@@ -13,7 +13,7 @@ export const TRICK={
 const DEG=Math.PI/180,SPIN=[[1000,'s1080'],[660,'s720'],[310,'s360']],KEEP=1.1;
 export class Tricks{
   constructor(g){this.g=g;this.reset();$('trl').innerHTML=Object.values(TRICK).filter(t=>t.d).map(t=>`<dt>${t.t}</dt><dd>${t.d}<b>+${t.p}</b></dd>`).join('')}
-  reset(){this.turn();this.combo=0;this.ct=-9;this.pts=0;this.n=0;this.best=null;this.foe=null;$('pops').innerHTML='';$('adr').hidden=true;this.g.pl&&(this.g.pl.adr=0)}
+  reset(){this.turn();this.txt='';this.combo=0;this.ct=-9;this.pts=0;this.n=0;this.best=null;this.foe=null;for(const i of['pops','med','elim'])$(i).innerHTML='';$('adr').hidden=true;this.g.pl&&(this.g.pl.adr=0)}
   // --- obrót: suma kąta w jedną stronę, krótka przerwa (np. podniesienie palca) go nie zrywa ---
   turn(){this.py=null;this.sp=0;this.peak=0;this.pt=9;this.idle=0}
   update(dt){const p=this.g.pl;if(p.adr>0){p.adr-=dt;this.g.w.fx.adrenaline(p,dt)}const on=p.adr>0;if(on!==this.on){this.on=on;$('adr').hidden=!on}if(this.py===null||!p.alive){this.py=p.yaw;this.sp=0;return}
@@ -40,9 +40,9 @@ export class Tricks{
     g.earn?.(PAY.kill,'kill');g.earn?.((o.part==='head'?PAY.head:0)+PAY.trick[tier],'trick');if(o.wreck)g.earn?.(PAY.veh,'veh');
     // nagroda za trudny trik: adrenalina i szybsza seria
     if(tier>=2&&pl.alive){pl.adr=Math.max(pl.adr||0,tier>2?7:4);if(tier>2)pl.hp=100}
-    this.show(pts,tier>=2?M.filter(x=>!title.split(' ').includes(x)):M,tier,tier>=2?title:'',mul);const p={x:e.p.x,y:e.p.y+(e.hop||0)+1.05,z:e.p.z};g.w.fx.kill(g.set.kfx,p,{head:o.part==='head',tier});if(tier>=2)g.w.fx.trick(p,tier);
+    if(e.prof?.name&&!g.arena?.br&&!g.arena?.zom)g.ui.elim(e.prof.name,o.part==='head');this.show(pts,tier>=2?M.filter(x=>!title.split(' ').includes(x)):M,tier,tier>=2?title:'',mul);const p={x:e.p.x,y:e.p.y+(e.hop||0)+1.05,z:e.p.z};g.w.fx.kill(g.set.kfx,p,{head:o.part==='head',tier});if(tier>=2)g.w.fx.trick(p,tier);
     g.audio.medal(Math.min(6,this.combo+(M.length>1?1:0)));if(tier>=2)g.audio.trick(tier,g.set.horn);return{pts,tier,tag:title,names:M.filter(Boolean),inc:o.tur||g.w.xw?.st||o.st?0:tier>2?2:1}}
-  assist(d,n){const pts=d>=70?75:50;this.pts+=pts;this.g.earn?.(PAY.assist,'assist');this.show(pts,['Asysta',n],0,'',1);this.g.audio.chime?.(1)}
-  show(pts,M,tier,title,mul){const d=document.createElement('div');d.className='t'+tier;d.innerHTML=`${title?`<em>${esc(title)}</em>`:''}<b>+${pts}${mul>1?`<small>×${String(mul).replace('.',',')}</small>`:''}</b><p>${M.map(x=>`<span>${esc(x)}</span>`).join('')}</p>`;const p=$('pops');p.replaceChildren(d);clearTimeout(this.to);this.to=setTimeout(()=>d.remove(),tier>=2?2600:1700)}
+  assist(d,n){const pts=d>=70?75:50;this.pts+=pts;this.g.earn?.(PAY.assist,'assist');this.show(pts,['Asysta: '+n],0,'',1);this.g.audio.chime?.(1)}
+  show(pts,M,tier,title,mul){const ui=this.g.ui;this.txt=[title,...M].filter(Boolean).join(' ');if(ui&&!this.g.arena?.zom){ui.gain(pts,mul);if(tier<2){ui.medals(M);return}}const d=document.createElement('div');d.className='t'+tier;d.innerHTML=`${title?`<em>${esc(title)}</em>`:''}${this.g.arena?.zom?`<b>+${pts}${mul>1?`<small>×${String(mul).replace('.',',')}</small>`:''}</b>`:''}<p>${M.map(x=>`<span>${esc(x)}</span>`).join('')}</p>`;const p=$('pops');p.replaceChildren(d);clearTimeout(this.to);this.to=setTimeout(()=>d.remove(),tier>=2?2600:1700)}
   summary(){return this.n?`Triki: ${this.n}. Najlepsza akcja: ${this.best.t}, ${this.best.pts} pkt.`:''}
 }

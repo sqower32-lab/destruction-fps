@@ -1,7 +1,7 @@
 // Renderer: materiały świata, cienie słońca, okluzja, smugi światła, bloom, DOF, motion blur, FXAA, skalowanie rozdzielczości.
 import * as THREE from 'three';
 import {METAL,QUALITY} from './config.js';
-import {A} from './assets.js';
+import {A,WTEX,LAZY} from './assets.js';
 import {SUN,SUNCOL,B,ENV} from './gi.js';
 import {clamp,damp} from './util.js';
 import {skinU,SKP,SKF,SKV,SKM,PX1,patTex,paint} from './skins.js';
@@ -104,7 +104,7 @@ float sk_=smoothstep(.10,.16,l_)*smoothstep(1.35,1.6,a_.r/max(a_.b,.004));vec3 k
   // broń gracza: osobny FOV i ściśnięta głębia, żeby lufa nie wchodziła w ściany
   const VM='gl_Position.xy*=uVM;gl_Position.z=(gl_Position.z/gl_Position.w*.06-.94)*gl_Position.w;';
   // broń i dłonie gracza mają wspólny zestaw parametrów skina z podglądem w menu (vm = widok z oczu, show = na postaci)
-  M.vm={};M.gun={};M.show={};M.paint={};for(const w of['rifle','shotgun','smg','pistol','launcher','bazooka','lmg','sniper','dmr','revolver','coil','att','turret','grenade','charge','arms']){const u=M.paint[w]=skinU(),o={uniforms:{...u,uTime:U.uTime,uEx:U.uEx},fpars:SKP,fn:SKF};M.vm[w]=chr(w,'vm',{},{...o,vpars:SKV+'uniform float uVM;\n',pv:VMAIN+VM,vmain:SKM});M.show[w]=chr(w,'show',{},{...o,vpars:SKV,vmain:SKM});M.gun[w]=chr(w,'chr')}
+  M.vm={};M.gun={};M.show={};M.paint={};for(const w of WTEX){const u=M.paint[w]=skinU(),o={uniforms:{...u,uTime:U.uTime,uEx:U.uEx},fpars:SKP,fn:SKF};M.vm[w]=chr(w,'vm',{},{...o,vpars:SKV+'uniform float uVM;\n',pv:VMAIN+VM,vmain:SKM});M.show[w]=chr(w,'show',{},{...o,vpars:SKV,vmain:SKM});const lz=LAZY.includes(w),g3=chr(lz?w+'3':w,'chr');/* pierwsze użycie dociąga tekstury broni z cudzych rąk */lz?Object.defineProperty(M.gun,w,{get(){A.gun3(w);return g3},enumerable:true}):M.gun[w]=g3}
   // broń w rękach kolegi z jego skinem; jeden materiał na parę broń i skin
   const SG=new Map();M.skinned=(w,id)=>{const k=w+'|'+id;let m=SG.get(k);if(!m){const u=skinU();m=chr(w,'show',{},{uniforms:{...u,uTime:U.uTime,uEx:U.uEx},fpars:SKP,fn:SKF,vpars:SKV,vmain:SKM});paint(u,w,id);SG.set(k,m)}return m};
   // breloczki i moduł licznika wiszą na broni, więc liczą się tak jak ona

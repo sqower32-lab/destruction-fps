@@ -1,12 +1,13 @@
 // Powtórka najlepszej akcji: gra stale pamięta ostatnie sekundy, a po meczu odtwarza serię zabójstw, która dała najwięcej punktów.
 // Zapisywane są pozy postaci, kamera gracza, broń w rękach, strzały i dźwięki. Zniszczenia mapy nie cofają się w czasie.
+import {WEAPONS} from './config.js';
 import * as THREE from 'three';
 import {Soldier} from './soldier.js';
 import {U} from './render.js';
 import {clamp,angDiff,lerp,esc} from './util.js';
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),$=i=>document.getElementById(i);
 const HZ=30,KEEP=14,GAP=5,PRE=2.4,POST=1.1,LONG=9.5,N=12;
-const FX=['muzzle','tracer','line','blood','explosion','sparks'],SND=['shot','explosion','hit'],GUNS=new Set(['rifle','smg','shotgun','sniper','lmg','pistol','dmr','revolver','coil']);
+const FX=['muzzle','tracer','line','blood','explosion','sparks'],SND=['shot','explosion','hit'],GUNS=new Set(Object.keys(WEAPONS).filter(k=>k!=='bazooka'&&k!=='launcher'));
 const cl=x=>x?.isVector3?x.clone():x;
 export class Replay{
   constructor(g){this.g=g;this.clear();for(const n of SND){const a=g.audio,f=a[n].bind(a);a[n]=(...q)=>{this.note('a',n,q);return f(...q)}}
@@ -56,7 +57,7 @@ export class Replay{
   // które strzały w zapisie są bohatera: błysk i smuga zaczynają się przy nim
   own(){const b=this.best;this.sh=[];let i=0;for(const e of b.ev){if(e.n!=='muzzle'&&e.n!=='tracer')continue;while(i<b.fr.length-1&&b.fr[i+1].t<=e.t)i++;const f=b.fr[i],j=f.id.indexOf(this.who(e.t))*N,q=e.a[0];e.me=j>=0&&q?.isVector3&&Math.hypot(q.x-f.A[j],q.z-f.A[j+2])<1.25&&Math.abs(q.y-f.A[j+1]-1.3)<1?1:0;if(e.me&&e.n==='muzzle')this.sh.push(e.t)}}
   eyes(dt,f,h,k,i){const s=this.gh.get(this.by),A=f.A,o=i*N,q=this.info.get(this.by);if(i<0||!s||s.dead||A[o+11]!==1||!q)return false;const j=h.id.indexOf(this.by)*N,B=j<0?A:h.A,m=j<0?o:j,T=this.T,nx=this.sh.find(t=>t>T-.45),R=s.root.position;
-    if(!this.g.eyes.frame(dt,{id:this.by,kind:q.kind,x:R.x,y:R.y,z:R.z,yaw:s.root.rotation.y-Math.PI/2,pt:lerp(A[o+8],B[m+8],k),v:A[o+4],a:A[o+3]+A[o+5],air:A[o+9]>0,slide:A[o+10]>0,cr:s.cr,sl:s.sl,near:nx!==undefined&&nx-T<.5}))return false;
+    if(!this.g.eyes.frame(dt,{id:this.by,who:this.best.me?'player':this.best.pr,kind:q.kind,x:R.x,y:R.y,z:R.z,yaw:s.root.rotation.y-Math.PI/2,pt:lerp(A[o+8],B[m+8],k),v:A[o+4],a:A[o+3]+A[o+5],air:A[o+9]>0,slide:A[o+10]>0,cr:s.cr,sl:s.sl,near:nx!==undefined&&nx-T<.5}))return false;
     this.fpOn=1;this.lastBy=this.by;this.cp=null;s.root.visible=s.gun.visible=false;const w=this.g.wp,z=w.scoped?w.d.scope:0;if(this.sc!==z){this.sc=z;$('scope').hidden=!z;$('scope').classList.toggle('x3',z===3);document.body.classList.toggle('scoped',!!z)}return true}
   // kamera zza ramienia zostaje na chwilę, gdy bohater ginie albo wsiada do pojazdu
   chase(dt){const g=this.g,c=g.rend.cam,s=this.gh.get(this.by)||this.gh.get(this.lastBy);if(!s){if(!this.cp)c.position.set(...this.best.fr[0].cam.slice(0,3));return}const R=s.root.position,yaw=s.root.rotation.y-Math.PI/2;if(this.cy===undefined||!this.cp)this.cy=yaw;this.cy+=angDiff(this.cy,yaw)*Math.min(1,dt*5);const pt=-.13+clamp(s.pit,-.6,.6)*.5,at=V(R.x,R.y+1.62-.5*s.cr,R.z),f=V(-Math.sin(this.cy)*Math.cos(pt),Math.sin(pt),-Math.cos(this.cy)*Math.cos(pt)),bk=f.clone().negate(),h=g.w.ray(at,bk,2.9),d=Math.max(.5,h?Math.min(2.6,h.t-.25):2.6),r=V(Math.cos(this.cy),0,-Math.sin(this.cy)),to=at.addScaledVector(bk,d).addScaledVector(r,d>1.3?.62:.2);to.y+=.16;if(!this.cp||this.cp.distanceTo(to)>5)this.cp=to.clone();else this.cp.lerp(to,Math.min(1,dt*10));c.position.copy(this.cp);c.rotation.set(pt,this.cy,0,'YXZ');const v=g.fov;if(Math.abs(c.fov-v)>.05){c.fov=v;c.updateProjectionMatrix()}}

@@ -1,6 +1,6 @@
 // Wczytywanie modeli z Blendera (JSON) i tekstur z rzeczywistym postępem.
 import * as THREE from 'three';
-import {LAYERS,BASE_LAYERS} from './config.js';
+import {LAYERS,BASE_LAYERS,WEAPONS} from './config.js';
 import {b64} from './util.js';
 export const A={props:null,wpn:null,soldier:null,tex:{},arr:null};
 export function geo(m,world=true){
@@ -17,11 +17,16 @@ function join(L){const g=new THREE.BufferGeometry(),n=L.reduce((a,x)=>a+x.attrib
   g.setAttribute('position',new THREE.BufferAttribute(P,3));g.setAttribute('normal',new THREE.InterleavedBufferAttribute(new THREE.InterleavedBuffer(N,4),3,0,true));g.setAttribute('uv',new THREE.BufferAttribute(U,2));g.setAttribute('skinWeight',new THREE.BufferAttribute(W,4,true));g.setAttribute('skinIndex',new THREE.BufferAttribute(S,4));g.setIndex(new THREE.BufferAttribute(I,1));g.computeBoundingSphere();return g}
 const get=async(u,prog)=>{const r=await fetch(u);if(!r.ok)throw new Error(u+' '+r.status);if(!r.body)return r.blob();const rd=r.body.getReader(),ch=[];for(;;){const{done,value}=await rd.read();if(done)break;ch.push(value);prog(value.length)}return new Blob(ch)};
 const img=async b=>{if(self.createImageBitmap)try{return await createImageBitmap(b)}catch(e){}const i=new Image();i.src=URL.createObjectURL(b);await i.decode();return i};
-export const WTEX=['rifle','shotgun','smg','pistol','launcher','bazooka','lmg','sniper','dmr','revolver','coil','att','turret','grenade','charge','arms'];
-// tekstury tych broni dociągają się dopiero, gdy są w klasie albo w podglądzie; boty ich nie noszą
-export const LAZY=['dmr','revolver','coil','pistol','launcher','bazooka','lmg','sniper'];
-const flat=(c,srgb)=>{const v=document.createElement('canvas');v.width=v.height=1;const x=v.getContext('2d');x.fillStyle=c;x.fillRect(0,0,1,1);const t=new THREE.Texture(v);t.flipY=false;t.colorSpace=srgb?THREE.SRGBColorSpace:THREE.NoColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=4;t.generateMipmaps=true;t.minFilter=THREE.LinearMipmapLinearFilter;t.needsUpdate=true;return t};
-const GOT={};
+// te bronie i części są w pamięci od początku; każda inna broń ma na starcie tylko uproszczoną bryłę
+const CORE=['rifle','shotgun','smg','att','turret','grenade','charge','arms'];
+export const LAZY=Object.keys(WEAPONS).filter(k=>!CORE.includes(k)),WTEX=[...CORE,...LAZY];
+const flat=(c,srgb)=>{const v=document.createElement('canvas');v.width=v.height=1;const x=v.getContext('2d');x.fillStyle=c;x.fillRect(0,0,1,1);const t=new THREE.Texture(v);t.flipY=false;t.colorSpace=srgb?THREE.SRGBColorSpace:THREE.NoColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=4;t.generateMipmaps=true;t.minFilter=THREE.LinearMipmapLinearFilter;t.needsUpdate=true;return t},PX={col:0,orm:0,nrm:0};
+const GOT={},GOT3={},BL=new Map();
+// tekstury broni leżą w jednym pliku jedna za drugą: kolor, szorstkość z metalem i zacienieniem, wypukłości, maska malowania; na końcu cztery długości. Jedno pobranie zamiast czterech.
+const part=async(b,i,z)=>{const L=new DataView(await b.slice(b.size-16).arrayBuffer());let o=0;for(let j=0;j<i;j++)o+=L.getUint32(j*4,true);const q=b.slice(o,o+L.getUint32(i*4,true),'image/jpeg');if(z&&self.createImageBitmap)try{return await createImageBitmap(q,{resizeWidth:z,resizeHeight:z,resizeQuality:'high'})}catch(e){}return img(q)};
+const sheet=async(k,d,prog=()=>{})=>{const u=`assets/wpn${d}/${k}.jpg`;let b=BL.get(u);if(!b){b=await get(u,prog);BL.set(u,b)}return b};
+const put=(b,k,s='')=>Promise.all(['col','orm','nrm'].map(async(n,i)=>{const t=A.tex[k+s+'_'+n],q=await part(b,i,s?512:0);t.dispose();t.image=q;t.needsUpdate=true}));
+const blank=(k,s='')=>{for(const[n,c]of[['col','#2a2c2e'],['orm','#ff9060'],['nrm','#8080ff']]){const t=A.tex[k+s+'_'+n]=flat(c,n==='col');PX[n]||=t.image}};
 // śmigłowiec i zrzut dociągają się dopiero na mecz
 // widoczne części modyfikacji broni
 export const modLoad=()=>A.modP||=fetch('assets/mods.json').then(r=>r.json()).then(d=>{A.mods={};for(const k in d)A.mods[k]=geo(d[k]);return A.mods}).catch(()=>{A.modP=null});
@@ -39,11 +44,20 @@ export async function loadAll(onBytes,size){
   const layer=async(i,s,arr)=>{const im=await img(await get(`assets/tex${S>512?'':'512'}/${LAYERS[i]}_${s}.jpg`,pr));cx.setTransform(1,0,0,-1,0,S);cx.drawImage(im,0,0,S,S);arr.set(cx.getImageData(0,0,S,S).data,i*S*S*4)};
   A.need=async(names,prog=()=>{})=>{const l=names.map(n=>LAYERS.indexOf(n)).filter(i=>i>=0&&!A.has.has(i));if(!l.length)return;let k=0;await Promise.all(l.flatMap(i=>[layer(i,'c',ca),layer(i,'n',na)].map(p=>p.then(()=>prog(++k/l.length/2)))));l.forEach(i=>A.has.add(i));A.arr.c.needsUpdate=A.arr.n.needsUpdate=true};A.has=new Set(LAYERS.slice(0,BASE_LAYERS).map((_,i)=>i));
   await Promise.all([js('assets/props.json').then(v=>A.props=v),js('assets/props2.json').then(v=>A.p2=v),js('assets/vehicles.json').then(v=>A.veh=v),js('assets/wpn/weapons.json').then(v=>A.wpn=v),js('assets/char/soldier.json').then(v=>A.soldier=v),js('assets/char/hands.json').then(v=>A.hands=v),
-    ...WTEX.filter(w=>!LAZY.includes(w)).flatMap(w=>[tex(w+'_col',`assets/wpn${D}/${w}_col.jpg`,1),tex(w+'_orm',`assets/wpn${D}/${w}_orm.jpg`),tex(w+'_nrm',`assets/wpn${D}/${w}_nrm.jpg`)]),
+    ...CORE.map(async w=>{blank(w);await put(await sheet(w,D,pr),w)}),
     tex('soldier_col',`assets/char${D}/soldier_col.jpg`,1),tex('soldier_colb',`assets/char${D}/soldier_colb.jpg`,1),tex('soldier_orm',`assets/char${D}/soldier_orm.jpg`),tex('soldier_nrm',`assets/char${D}/soldier_nrm.jpg`),
     ...LAYERS.slice(0,BASE_LAYERS).flatMap((_,i)=>[layer(i,'c',ca),layer(i,'n',na)])]);
-  for(const w of LAZY){A.tex[w+'_col']=flat('#2a2c2e',1);A.tex[w+'_orm']=flat('#ff9060');A.tex[w+'_nrm']=flat('#8080ff')}
-  A.gun=k=>LAZY.includes(k)?GOT[k]||=Promise.all(['col','orm','nrm'].map(async s=>{const im=await img(await get(`assets/wpn${D}/${k}_${s}.jpg`,()=>{})),t=A.tex[k+'_'+s];t.dispose();t.image=im;t.needsUpdate=true})).catch(()=>{GOT[k]=null}):Promise.resolve();
+  for(const w of LAZY){blank(w);blank(w,'3')}
+  // pełny model i ostre tekstury: tylko dla broni, którą gracz ma w rękach albo w podglądzie
+  const mesh=async k=>{const q=A.wpn[k];if(q.ok)return;const d=await(await fetch(`assets/wpn/g/${k}.json`)).json();for(const n in d)q.geo[n]=geo(d[n],false);q.ok=1;A.onGun?.(k)};
+  A.gun=k=>LAZY.includes(k)?GOT[k]||=Promise.all([sheet(k,D).then(b=>put(b,k)),mesh(k)]).catch(e=>{console.warn('gun',k,e);GOT[k]=null}):Promise.resolve();
+  // broń w rękach innych: mniejsze tekstury, osobne od tych z widoku z oczu
+  A.gun3=k=>LAZY.includes(k)?GOT3[k]||=sheet(k,'512').then(b=>put(b,k,'3')).catch(()=>{GOT3[k]=null}):Promise.resolve();
+  // sam zapas w pamięci przeglądarki, bez dekodowania: późniejszy zakup w sklepie nie czeka na sieć
+  A.fetchGun=async k=>{if(!LAZY.includes(k)||GOT[k])return;const u=`assets/wpn${D}/${k}.jpg`;try{if(!BL.has(u))BL.set(u,await get(u,()=>{}));if(!A.wpn[k].ok)await(await fetch(`assets/wpn/g/${k}.json`)).blob()}catch(e){}};
+  // przed nowym meczem znikają z karty graficznej bronie, których gracz już nie ma
+  A.trim=keep=>{for(const k of LAZY){if(GOT[k]&&!keep.includes(k)){GOT[k]=null;for(const n of['col','orm','nrm']){const t=A.tex[k+'_'+n];t.dispose();t.image=PX[n];t.needsUpdate=true}}}if(BL.size>24)for(const u of[...BL.keys()].slice(0,BL.size-24))BL.delete(u)};
+  A.mask=async k=>part(await sheet(k,D),3);
   const mk=(d,srgb)=>{const t=new THREE.DataArrayTexture(d,S,S,n);t.format=THREE.RGBAFormat;t.type=THREE.UnsignedByteType;t.colorSpace=srgb?THREE.SRGBColorSpace:THREE.NoColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.magFilter=THREE.LinearFilter;t.minFilter=THREE.LinearMipmapLinearFilter;t.generateMipmaps=true;t.anisotropy=S>512?8:4;t.needsUpdate=true;return t};
   A.arr={c:mk(ca,1),n:mk(na,0)};
   for(const k in A.p2)A.props.props[k]={...A.p2[k],lod:A.p2[k].lod||A.p2[k].m};A.p2=null;for(const m of Object.values(A.props.props)){m.geo=geo(m.m);m.lodGeo=m.lod===m.m?m.geo:geo(m.lod);m.pieces.forEach(p=>p.geo=geo(p.m))}

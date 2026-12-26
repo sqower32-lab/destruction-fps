@@ -14,14 +14,14 @@ export class Nav{
     for(const[x0,y0,z0,x1,y1,z1]of this.boxes){for(const l of[0,1]){const b=l*3.5;if(y1>=b-.05&&y1<=b+.32)this.each(x0,z0,x1,z1,0,i=>{const q=i+l*N;this.h[q]=Number.isNaN(this.h[q])?y1:Math.max(this.h[q],y1)})}}
     for(const[x0,z0,x1,z1,ax,h0,h1]of this.ramps)this.each(x0,z0,x1,z1,0,i=>{const x=this.X(i),z=this.Z(i),t=ax==='x'?(x-x0)/(x1-x0):ax==='-x'?(x1-x)/(x1-x0):ax==='z'?(z-z0)/(z1-z0):ax==='-z'?(z1-z)/(z1-z0):0;this.h[i]=h0+(h1-h0)*clamp(t);if(this.h[i+N]>3.4&&h1<3.4)this.h[i+N]=NaN});
     for(const[x0,z0,x1,z1,fn]of this.terr)this.each(x0,z0,x1,z1,-.2,i=>{const y=fn(this.X(i),this.Z(i));if(y>.02)this.h[i]=Math.max(this.h[i],y)});
-    for(const p of this.w.panels)if(p.ax==='y'&&p.o[1]<5)this.each(p.o[0],p.o[2],p.o[0]+p.W,p.o[2]+p.H,0,i=>{this.h[i+N]=3.5});
+    for(const p of this.w.panels)if(p.ax==='y'&&p.o[1]<5&&p.o[1]>1.2)this.each(p.o[0],p.o[2],p.o[0]+p.W,p.o[2]+p.H,0,i=>{this.h[i+N]=3.5});
     for(const[x0,y0,z0,x1,y1,z1]of this.boxes)for(const l of[0,1])this.each(x0,z0,x1,z1,.26,i=>{const q=i+l*N,h=this.h[q];if(h===h&&y0<h+1.6&&y1>h+.4)this.st[q]=1});
     this.each(B.x0,B.z0,B.x1,B.z1,0,i=>{const x=this.X(i),z=this.Z(i);if(x<=B.x0+1.2||z<=B.z0+1.2||x>=B.x1-1.2||z>=B.z1-1.2)this.st[i]=1});
     for(const p of this.w.panels)if(!p.group){this.reg(p);this.panel(p)}
     for(const p of this.w.props)this.prop(p);this.boxes=[];
   }
   each(x0,z0,x1,z1,r,f){const i0=Math.max(0,Math.ceil((x0-r-B.x0)*2-.001)),i1=Math.min(NX-1,Math.floor((x1+r-B.x0)*2+.001)),k0=Math.max(0,Math.ceil((z0-r-B.z0)*2-.001)),k1=Math.min(NZ-1,Math.floor((z1+r-B.z0)*2+.001));for(let k=k0;k<=k1;k++)for(let i=i0;i<=i1;i++)f(i+k*NX)}
-  reg(p){p.nc=[];const l=p.o[1]>3?1:0;if(p.ax==='y'){if(p.o[1]>5)return;const L=1;this.each(p.o[0],p.o[2],p.o[0]+p.W,p.o[2]+p.H,0,i=>{const q=i+L*N;this.h[q]=3.5;p.nc.push(q);this.cellP.has(q)?this.cellP.get(q).push(p):this.cellP.set(q,[p])});return}
+  reg(p){p.nc=[];const l=p.o[1]>3?1:0;if(p.ax==='y'){if(p.o[1]>5)return;const lo=p.o[1]<1.2,L=lo?0:1,hh=lo?p.o[1]+p.T/2:3.5;this.each(p.o[0],p.o[2],p.o[0]+p.W,p.o[2]+p.H,0,i=>{const q=i+L*N;this.h[q]=hh;p.nc.push(q);this.cellP.has(q)?this.cellP.get(q).push(p):this.cellP.set(q,[p])});return}
     const a=p.tf(0,0,0),b=p.tf(p.W,0,0);this.each(Math.min(a[0],b[0]),Math.min(a[2],b[2]),Math.max(a[0],b[0]),Math.max(a[2],b[2]),.01,i=>{const q=i+l*N;p.nc.push(q);this.cellP.has(q)?this.cellP.get(q).push(p):this.cellP.set(q,[p])})}
   blocks(p,q){const x=this.X(q),z=this.Z(q);if(p.ax==='y'){const u=x-p.o[0],v=z-p.o[2];return!(p.solidAt(clamp(u,.05,p.W-.05),clamp(v,.05,p.H-.05)))}const h=this.h[q];if(h!==h)return false;const u=p.ax==='x'?x-p.o[0]:z-p.o[2],b=h-p.o[1];for(let j=0;j<5;j++){const v=b+.45+j*.29;if(v<0||v>p.H)continue;for(const d of[-.2,0,.2]){const w=u+d;if(w>=0&&w<=p.W&&p.solidAt(w,v))return true}}return false}
   panel(p){if(!p.nc)return;this.ver++;for(const q of p.nc){let b=0,o=0;for(const r of this.cellP.get(q))if(r.ax==='y'){if(r.alive<=0||this.blocks(r,q))o=b=1}else if(r.alive>0&&this.blocks(r,q))b=1;this.pb[q]=b;this.hole[q]=o}}

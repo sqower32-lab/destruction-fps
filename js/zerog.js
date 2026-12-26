@@ -1,30 +1,31 @@
-// Nieważkość na mapach kosmicznych: gracz i boty latają na silniczkach skafandra, przedmioty unoszą się same, a pojazdy trzymają się ziemi.
-// Ustawia to gospodarz meczu; konsola generatora na Orbicie potrafi na chwilę przywrócić grawitację.
+// Nieważkość na mapach kosmicznych, co jakiś czas: gracz i boty latają na silniczkach skafandra, przedmioty unoszą się same, a pojazdy trzymają się ziemi.
+// Między falami nieważkości działa osłabiona grawitacja. Opcję ustawia gospodarz meczu, a konsola generatora na Orbicie wyłącza ciążenie od ręki.
 import * as THREE from 'three';
 import {GRP} from './config.js';
 import {clamp,damp,rnd,rng} from './util.js';
-const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),UP=V(0,1,0),_a=V(),_o=V(),GY=-.06;   // resztka ciążenia: gruz po minucie i tak osiada
+const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),UP=V(0,1,0),_a=V(),_o=V(),GY=-.06,FIRST=40,EVERY=75,LAST=20;   // resztka ciążenia: gruz po minucie i tak osiada
 export const ZGMAPS=new Set(['orbita','ksiezyc','mars']);
 export const zgOf=(s,id)=>ZGMAPS.has(id)&&s.zg!==false;
 export class ZeroG{
   constructor(g){this.g=g;const w=this.w=g.w;this.ok=ZGMAPS.has(w.map.id);w.zg=this;this.on=false;this.back=0;this.lift=0;this.top=w.map.id==='orbita'?17:15;this.said=0}
   get want(){const g=this.g,m=g.set.mode;return this.ok&&m!=='zom'&&m!=='br'&&m!=='duel'&&(g.net?.on&&g.net.cfg?!!g.net.cfg.zg:zgOf(g.set,this.w.map.id))}
-  start(){this.back=0;this.set(this.want);if(this.on){const t=this.g.in.touch;this.w.later(3.4,()=>this.on&&this.g.ui.banner('Nieważkość',t?'Skok unosi, kucanie opuszcza, a skok przy ścianie odpycha':'Spacja w górę, C w dół, Shift przyspiesza, a Spacja przy ścianie odpycha'))}}
-  set(on){const w=this.w,g=this.g;if(this.on===on)return;if(on){this.g0=w.grav;this.on=true;this.grav(false);this.float();for(const d of g.dev?.list||[])if(d.k==='graw'){d.K0??=d.K;d.K={...d.K0,use:'włącz grawitację',run:12,ban:['Grawitacja włączona','Za chwilę znowu wszystko się uniesie'],foe:['Wróg włączył grawitację','Za chwilę znowu wszystko się uniesie'],al:['Sojusznik włączył grawitację','Za chwilę znowu wszystko się uniesie'],on:'Grawitacja działa',arming:'Rozruch generatora'}}}
-    else{this.on=false;this.back=0;w.grav=this.g0;w.rw.gravity={x:0,y:-9.81*1.35*w.grav,z:0};this.ride(1);for(const d of g.dev?.list||[])if(d.K0)d.K=d.K0}
-    this.me()}
+  // na co dzień działa osłabiona grawitacja, a co jakiś czas wszystko na chwilę się unosi; rytm podaje gospodarz
+  start(){this.said_=0;this.set(this.want)}
+  set(on){const w=this.w;if(this.on===on)return;if(on){this.g0=w.grav;this.on=true;this.back=FIRST;this.soft=this.zt=this.wn=0;this.grav(true)}else{this.on=false;this.back=0;w.grav=this.g0;w.rw.gravity={x:0,y:-9.81*1.35*w.grav,z:0};this.ride(1)}this.me()}
   me(){const p=this.g.pl,f=this.on&&!this.back;if(p.zg===f)return;p.zg=f;if(f){p.kc.disableSnapToGround();p.gr=false;p.v.y=Math.max(p.v.y,.9)}else p.kc.enableSnapToGround(.3)}
   // grawitacja świata; pojazdy ważą tyle co zwykle, żeby dało się jeździć
-  grav(full){const w=this.w,k=full?this.g0:.04;w.grav=k;w.rw.gravity={x:0,y:full?-9.81*1.35*this.g0:GY,z:0};this.ride(full?1:9.81*1.35*this.g0/-GY)}
+  grav(full){const w=this.w,k=full?this.g0*(this.soft>0?.3:1):.04;w.grav=k;w.rw.gravity={x:0,y:full?-9.81*1.35*k:GY,z:0};this.ride(full?this.g0/k:9.81*1.35*this.g0/-GY)}
   ride(k){this.vk=k;for(const v of this.g.veh?.list||[])if(v.body&&!v.gone&&v.body.isValid()&&v.zk!==k){v.zk=k;v.body.setGravityScale(k,true)}}
   // lekkie sprzęty odrywają się od podłogi; te same u każdego gracza, bo losowanie jest stałe
   float(){const w=this.w,R=rng(77),n=w.q.parts>400?46:28;let k=0;for(const p of w.props){if(k>=n)break;if(!p.alive||p.o.lamp||p.o.fixed||p.o.obj||p.dyn&&p.zf)continue;const m=p.body.mass();if(m>150||Math.max(...p.d.h)>1)continue;if(R()<.35)continue;w.makeDyn(p);if(!p.dyn)continue;k++;p.zf=1;const q=(a,b)=>a+(b-a)*R();p.body.applyImpulse({x:q(-.35,.35)*m,y:q(.25,.75)*m,z:q(-.35,.35)*m},true);p.body.setAngvel?.({x:q(-.5,.5),y:q(-.5,.5),z:q(-.5,.5)},true);p.body.setLinearDamping?.(.08);p.body.setAngularDamping?.(.05)}}
-  // konsola generatora: ciążenie wraca na T sekund
-  pull(T,net){const g=this.g;if(!net&&g.net?.on)g.net.L.send(['gz',T]);const was=this.back;this.back=T;if(!was){this.grav(true);this.me();this.w.audio?.power?.(1,g.pl.p)}return true}
+  // nieważkość na T sekund: z rozkładu, z konsoli generatora albo od gospodarza
+  drop(T,net){const g=this.g,t=g.in.touch;if(!this.on||!this.back)return false;if(!net&&g.net?.on)g.net.L.send(['gz',T]);this.back=this.soft=this.wn=0;this.zt=T;this.grav(false);this.me();this.float();for(const e of g.ai.list)if(e.alive&&!e.veh)e.hv=1.6;this.w.audio?.power?.(0,g.pl.p);g.ui.banner('Nieważkość',this.said_++<2?t?'Skok unosi, kucanie opuszcza, a skok przy ścianie odpycha':'Spacja w górę, C w dół, Shift przyspiesza, a Spacja przy ścianie odpycha':`Przez ${T} sekund wszystko się unosi`);return true}
+  rise(){this.back=EVERY;this.soft=2.6;this.grav(true);this.me();this.w.audio?.power?.(1,this.g.pl.p);this.g.ui.toast('Grawitacja wraca, opadasz')}
   end(){this.set(false)}
-  update(dt,play){if(!this.on)return;if(!play){if(this.g.state!=='pause')this.end();return}
-    if(this.back>0&&(this.back-=dt)<=0){this.back=0;this.grav(false);this.me();this.float();this.w.audio?.power?.(0,this.g.pl.p)}
-    if((this.ct=(this.ct||0)-dt)<=0){this.ct=.5;this.me();if(!(this.g.sec?.an>0)){const y=this.back?-9.81*1.35*this.g0:GY;if(Math.abs(this.w.rw.gravity.y-y)>.01)this.grav(!!this.back)}this.ride(this.vk)}}
+  update(dt,play){if(!this.on)return;if(!play){if(this.g.state!=='pause')this.end();return}const N=this.g.net,gst=N?.on&&N.guest;
+    if(this.back){const b=this.back-=dt;if(b<5&&!this.wn){this.wn=1;this.g.ui.toast('Za 5 sekund nieważkość')}if(b<=0&&(!gst||b<-6)){this.drop(LAST,gst);return}if(!this.back)this.back=-.001}else if((this.zt-=dt)<=0)this.rise();
+    if(this.soft>0&&(this.soft-=dt)<=0){this.soft=0;this.grav(true)}
+    if((this.ct=(this.ct||0)-dt)<=0){this.ct=.5;this.me();if(!(this.g.sec?.an>0)){const y=this.back?-9.81*1.35*this.g0*(this.soft>0?.3:1):GY;if(Math.abs(this.w.rw.gravity.y-y)>.01)this.grav(!!this.back)}this.ride(this.vk)}}
   // --- lot gracza ---
   fly(p,dt,f,r,mx,mz){const i=p.in,w=this.w,c=Math.cos(p.pitch),d=_a.set(f.x*c,Math.sin(p.pitch),f.z*c),up=(i.jumpHeld?1:0)-(i.hd.has('crouch')||i.k.ControlLeft?1:0),a=V().addScaledVector(d,mz).addScaledVector(r,mx).addScaledVector(UP,up),l=a.length(),jp=i.hit('jump');if(l>1)a.multiplyScalar(1/l);
     i.uncrouch?.();p.sprint=false;p.slide=0;p.gr=false;p.air=0;p.mant=null;
