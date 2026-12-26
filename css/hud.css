@@ -42,3 +42,5 @@ body:not(.touch) #pips{height:9px;margin:4px 0 0;width:calc(100% - 4px);justify-
 @media(max-width:820px){body:not(.touch) #amo{width:250px}body:not(.touch) #gsil .sil{width:92px;height:40px}body:not(.touch) #mag{font-size:48px}body:not(.touch) #amo>p{height:62px}body:not(.touch) #eq{left:var(--px);bottom:calc(98px + var(--sab))}body:not(.touch) #wal{bottom:calc(172px + var(--sab))}}
 @media(prefers-reduced-motion:reduce){#match b.up,#resp,#gain.on,#elim li,#med span{animation-timing-function:step-end}}
 .zom #gain,.zom #elim,.br #med{display:none}
+#qst{width:184px;background:var(--pan);padding:6px 10px 8px;text-shadow:none;line-height:1.2;border-left:3px solid #ffd23d;margin-top:4px}#qst[hidden]{display:none}#qst small{display:block;font-size:12px;font-weight:700;color:#ffd23d}#qst b{display:block;font-size:15px;font-weight:700}#qst i{font-style:normal;font-size:14px;font-weight:700;color:#cfe3ea;font-variant-numeric:tabular-nums}#qst.hot{border-left-color:#ff6a3d}#qst.hot i{color:#ff9a6e}
+.nuk #hud>*:not(#ban):not(#pops){opacity:0!important}

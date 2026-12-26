@@ -31,7 +31,7 @@ export const evAll=m=>[...new Set([...Object.keys(evOf(m)),...(m.space?[]:['quak
 const GLSLN='float h1(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h1(i),h1(i+vec2(1,0)),f.x),mix(h1(i+vec2(0,1)),h1(i+vec2(1,1)),f.x),f.y);}';
 export class Events{
   constructor(g){this.g=g;const w=this.w=g.w;this.cur=null;this.t=rnd(34,60);this.last='';this.obj=[];this.wk=0;this.fog0=SKYU.kF.value.clone();this.sun0=U.uSunC.value.clone();this.vis=99;$('evt').hidden=true}
-  get on(){const g=this.g;return!!g.arena&&!g.arena.done&&!g.arena.md?.rounds&&!g.arena.only&&!g.set.noev}
+  get on(){const g=this.g;return!!g.arena&&!g.arena.done&&!g.arena.md?.rounds&&!g.arena.only&&!g.set.noev&&!this.off&&!g.net?.on}
   add(m){this.w.scene.add(m);this.obj.push(m);return m}
   ring(p,r,c=[9,1.6,.7]){const m=this.add(new THREE.Mesh(RG,new THREE.MeshBasicMaterial({color:new THREE.Color(...c),transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide,forceSinglePass:true})));m.position.set(p.x,p.y+.09,p.z);m.scale.setScalar(r);m.renderOrder=20;return m}
   // --- start wybranego albo losowego wydarzenia ---
@@ -42,13 +42,13 @@ export class Events{
   spot(){const e=this.cur;return e&&MARKED.includes(e.k)&&e.p&&!this.g.arena?.md?.rounds?e.p:null}
   map(dot){const p=this.spot();if(p)dot(p,'#ff9a2e',0,6.4)}
   hud(){const e=$('evk'),g=this.g,p=this.spot();if(!p||!g.pl.alive||g.wp.scoped||g.dev?.ctl||g.pl.veh?.d.fly){if(this.hv)e.style.opacity=this.hv=0;return}const k=this.cur.k;if(this.hk!==k){this.hk=k;e.firstChild.innerHTML=ic(ICO[k])}const q=V(p.x,p.y+(this.cur.top||2)+2,p.z);if(!g.ui.proj(q,e,true)){this.hv=0;return}this.hv=1;const d=Math.round(flat(p,g.pl.p))+' m';if(this.hd!==d){this.hd=d;e.lastChild.textContent=d}e.style.opacity=.95}
-  danger(p){if(this.g.fe?.danger(p))return true;const e=this.cur;return!!e&&!!this['d_'+e.k]?.(e,p)}
+  danger(p){if(this.g.fe?.danger(p)||this.g.sec?.q.danger(p))return true;const e=this.cur;return!!e&&!!this['d_'+e.k]?.(e,p)}
   update(dt,play){const g=this.g;if(!play){if(g.state!=='pause'&&(this.cur||this.wk>0))this.end();return}
     if(!this.cur){if(this.on&&(this.t-=dt)<=0)this.start()}
     const e=this.cur;if(e){e.t-=dt;if(e.st==='warn'){this['p_'+e.k]?.(e,dt);if(e.t<=0){e.st='run';e.t=e.D.run;if(e.D.rt)$('evn').textContent=e.D.rt;this['b_'+e.k]?.(e)}}else{e.T+=dt;this['r_'+e.k]?.(e,dt);if(e.t<=0)this.stop()}}
     if(this.cur){const c=this.cur;$('evb').style.setProperty('--v',(clamp(c.st==='warn'?1-c.t/c.D.warn:c.t/c.D.run)*100).toFixed(0)+'%');$('evt').classList.toggle('warn',c.st==='warn')}
     // pogoda narasta i cofa się płynnie
-    const st=e&&['sand','snow','rain'].includes(e.k)&&(e.st==='run'||e.t<2.5)?1:0,wk=this.wk;this.wk=damp(this.wk,st,st?.8:.6,dt);if(this.wk<.004)this.wk=0;const zp=this.zap>0;if(zp)this.zap=Math.max(0,this.zap-dt*(this.zap>.7?9:2.4));if(this.wk!==wk||this.dim!==this.dm0||zp){this.dm0=this.dim;this.weather(0)}this.air(dt)
+    if(this.perm)this.wt=this.perm;const st=this.perm||e&&['sand','snow','rain'].includes(e.k)&&(e.st==='run'||e.t<2.5)?1:0,wk=this.wk;this.wk=damp(this.wk,st,st?.8:.6,dt);if(this.wk<.004)this.wk=0;const zp=this.zap>0;if(zp)this.zap=Math.max(0,this.zap-dt*(this.zap>.7?9:2.4));if(this.wk!==wk||this.dim!==this.dm0||zp){this.dm0=this.dim;this.weather(0)}this.air(dt)
     g.ai.vis=this.vis=e?.k==='dark'&&e.st==='run'?26:this.wk>.4&&this.wt!=='rain'?lerp(48,17,this.wk):this.wk>.4?30:99}
   // obrażenia od żywiołu: bez autora, nie psują serii nikomu
   harm(p,r,d,k,o={}){const g=this.g,pl=g.pl;for(const x of[...g.ai.list])if(x.alive&&!x.veh&&Math.abs(x.p.y-p.y)<(o.h||2.4)&&flat(x.p,p)<r)x.hurt(d,{dir:x.p.clone().sub(p).setY(.2).normalize(),part:'torso',point:x.eye(),st:k,tur:1,boom:o.push||0});if(pl.alive&&!pl.veh&&Math.abs(pl.p.y-p.y)<(o.h||2.4)&&flat(pl.p,p)<r){pl.kvk=k;pl.hurt(d*.75,null,'boom',null);if(pl.alive)pl.kvk=null}}
