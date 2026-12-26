@@ -66,7 +66,7 @@ const $=el,V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),KEY='destruction-fps-v1';
 const mobile=onPhone()||matchMedia('(pointer:coarse)').matches;
 class Game{
   constructor(){
-    this.set={q:mobile?'low':'high',fov:74,mb:true,dof:true,adapt:true,cap:'auto',fps:false,master:.8,fx:1,amb:.6,sens:1,invert:false,toggleAds:false,holdCrouch:false,assist:true,auto:false,cross:true,marks:false,bobbing:true,shake:true,autosprint:false,nums:true,replay:true,music:.4,kfx:'spark',horn:true,vm:0,vdev:'',vg:.25,vw:0,vi:true,vv:.9,vduck:true,chat:2,skw:2,skm:2,mode:'team',map:'kompleks',diff:'normal'};
+    this.set={q:mobile?'low':'high',fov:74,mb:true,dof:true,adapt:true,cap:'auto',fps:false,master:.8,fx:1,amb:.6,sens:1,invert:false,toggleAds:false,holdCrouch:false,assist:true,auto:false,cross:true,marks:false,bobbing:true,shake:true,autosprint:false,nums:true,replay:true,music:.4,kfx:'spark',horn:true,vm:0,vdev:'',vg:.25,vw:0,vi:true,vv:.9,vduck:true,chat:2,skw:2,skm:2,hg:true,mode:'team',map:'kompleks',diff:'normal'};
     try{Object.assign(this.set,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}if(!this.set.run2){this.set.run2=1;this.set.autosprint=false}if(this.set.mode==='mission')this.set.mode='team';if(!QUALITY[this.set.q]||mobile&&QUALITY[this.set.q].cine)this.set.q='medium';if(mobile&&!this.set.touched)this.set.q=(navigator.hardwareConcurrency||4)>=8?'medium':'low';
     this.audio=new Audio();Object.assign(this.audio.vol,{master:this.set.master,fx:this.set.fx,amb:this.set.amb,music:this.set.music});this.state='load';this.stat={}}
   get fov(){return this.set.fov}
