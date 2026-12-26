@@ -10,7 +10,7 @@
 <style>.trw body{visibility:hidden}</style>
 <meta name="claude:search" content="Gra FPS 3D w przeglądarce z destrukcją otoczenia: dynamiczne, zręcznościowe walki, w których gracz wybija dziury w ścianach, wysadza fragmenty budynków i przechodzi przez wyrwy. Cztery mapy: kompleks, pustynna kopalnia, port o zmierzchu i zimowe osiedle. Pojazdy: łazik z karabinem, spychacz i czołg, które taranują ściany. Szybkie mecze z botami: drużynowy i każdy na każdego, z seriami zabójstw, ślizgami i odradzaniem. Stropy i dach zapadają się po podcięciu ścian. Menu uzbrojenia z klasami, dodatkami do broni, perkami i nagrodami za serie. Monety za granie, a za nie skrzynki ze skinami na broń i rękawice, z jawnymi szansami i kolekcją. Punkty za triki takie jak 360, noscope i kolateral oraz efekty zabójstw do wyboru. Są też fale i poligon. Można grać z kolegą zaproszonym przez udostępnienie strony: razem przeciw botom albo przeciwko sobie. Realistyczna, ciemna oprawa, sterowanie myszą i klawiaturą lub dotykiem. Strzelanka, pierwszoosobowa, Three.js, fizyka.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
-<link rel="stylesheet" href="css/style.css?v=f10b1df8d37e">
+<link rel="stylesheet" href="css/style.css?v=6101a9167f6a">
 <link rel="stylesheet" href="css/br.css?v=e47c0553d444">
 <link rel="stylesheet" href="css/zom.css?v=92ff8e491af1"><link rel="stylesheet" href="css/karnet.css">
 <script type="importmap">{"imports":{"three":"./js/lib/three.module.min.js?v=08fd7545d13d","rapier":"./js/lib/rapier.es.js?v=b9f252644ebf"}}</script>
@@ -82,7 +82,7 @@
   <div class="seg" id="brts" role="group" aria-label="Wielkość drużyn w Battle Royale" hidden><button data-brt="1">Solo</button><button data-brt="2">Duo</button><button data-brt="3">Trio</button><button data-brt="4">Czwórki</button><button data-brt="5">Piątki</button></div>
   <div class="seg" id="zsqs" role="group" aria-label="Wielkość drużyny w Zombie" hidden><button data-zsq="1">Solo</button><button data-zsq="2">Duo</button><button data-zsq="3">Trio</button><button data-zsq="4">Czwórka</button></div>
   <div class="opts" id="opts"><div class="seg" id="sizes" role="group" aria-label="Wielkość drużyn"><button data-size="5"></button><button data-size="10"></button><button data-size="15"></button><button data-size="20"></button><button data-size="30"></button></div><div class="seg" id="goals" role="group" aria-label="Punkty do wygranej"><button data-goal="15">Do 15</button><button data-goal="25">Do 25</button><button data-goal="30">Do 30</button><button data-goal="50">Do 50</button><button data-goal="100">Do 100</button><button data-goal="200">Do 200</button><button data-goal="500">Do 500</button></div></div>
-  <div class="seg gfx" role="group" aria-label="Grafika"><span>Grafika</span><button data-gfx="perf">Wydajność</button><button data-gfx="bal">Normalna</button><button data-gfx="max">Maksymalna</button></div><p id="gfxn" hidden></p>
+  <div class="seg gfx" role="group" aria-label="Grafika"><span>Grafika</span><button data-gfx="perf">Wydajność</button><button data-gfx="bal">Normalna</button><button data-gfx="max">Maksymalna</button><button data-gfx="kino" class="pc">Ultra</button></div><p id="gfxn" hidden></p>
   <div class="seg" id="langm" role="group" aria-label="Język"><button data-lang="pl" lang="pl">Polski</button><button data-lang="en" lang="en">English</button></div>
   <div class="stick two"><button class="b go" id="start">Graj</button><button class="b" id="bnet">Z kolegą</button></div></div>
   <button class="kit" id="blo" aria-label="Zmień uzbrojenie"></button>
@@ -108,7 +108,7 @@
 <button class="scr" id="smash" hidden><span id="smt"></span></button>
 <section class="scr" id="got" hidden aria-live="polite"></section>
 
-<section class="scr" id="settings" hidden><div class="col"><h2>Ustawienia</h2><div class="seg" role="group" aria-label="Język"><button data-lang="pl" lang="pl">Polski</button><button data-lang="en" lang="en">English</button></div><div class="seg gfx" role="group" aria-label="Grafika"><span>Grafika</span><button data-gfx="perf">Wydajność</button><button data-gfx="bal">Normalna</button><button data-gfx="max">Maksymalna</button></div><p id="gfxd"></p><p id="gfxt" hidden></p><div id="setb"></div><p id="qnote" hidden>Obraz zmienia się od razu, a liczba odłamków od następnej gry.</p><div class="stick"><button class="b go" id="sback">Gotowe</button></div></div></section>
+<section class="scr" id="settings" hidden><div class="col"><h2>Ustawienia</h2><div class="seg" role="group" aria-label="Język"><button data-lang="pl" lang="pl">Polski</button><button data-lang="en" lang="en">English</button></div><div class="seg gfx" role="group" aria-label="Grafika"><span>Grafika</span><button data-gfx="perf">Wydajność</button><button data-gfx="bal">Normalna</button><button data-gfx="max">Maksymalna</button><button data-gfx="kino" class="pc">Ultra</button></div><p id="gfxd"></p><p id="gfxt" hidden></p><div id="setb"></div><p id="qnote" hidden>Obraz zmienia się od razu, a liczba odłamków od następnej gry.</p><div class="stick"><button class="b go" id="sback">Gotowe</button></div></div></section>
 
 <section class="scr" id="controls" hidden><div class="col"><h2>Sterowanie</h2>
   <p id="kbm" aria-live="polite"></p><div id="kbl"></div><div class="btns"><button class="b" id="kbr">Przywróć domyślne klawisze</button></div><div id="tbx"><h3>Przyciski na ekranie</h3><p>Przesuń przyciski tam, gdzie Ci wygodnie, i zmień ich rozmiar.</p><div class="btns"><button class="b" id="ted">Ułóż przyciski</button></div></div>
@@ -142,7 +142,7 @@ addEventListener('error',e=>{if(e.target&&e.target.tagName==='SCRIPT')window.fai
 </script>
 <script type="module">
 /* VER wpisuje tools/ver.py przy wgrywaniu na stronę: skróty treści plików i wersja pamięci podręcznej (sw.js). Bez niej gra ładuje się zwyczajnie. */
-const V=window.VER=/*VER*/{"sw":"e0b05e22ab7a","pl":"?v=e65255f6e141","en":"?v=e7a6a63865a2","boot":"?v=03d18084caef"}/*END*/,en=window.LANG==='en';
+const V=window.VER=/*VER*/{"sw":"abe195deee93","pl":"?v=acaf94be647c","en":"?v=469832655863","boot":"?v=03d18084caef"}/*END*/,en=window.LANG==='en';
 /* przy drugiej wizycie wszystko, co się nie zmieniło, przychodzi z pamięci urządzenia */
 const keep=async()=>{const S=navigator.serviceWorker;if(!V?.sw||!S)return;const u='sw.js?v='+V.sw,ok=()=>S.controller?.scriptURL.endsWith(u);if(ok())return;const r=await S.register(u);if(ok()||r.active?.scriptURL.endsWith(u))return;await Promise.race([new Promise(f=>S.addEventListener('controllerchange',()=>ok()&&f())),new Promise(f=>setTimeout(f,3000))])};
 keep().catch(()=>{}).then(()=>import(en?'./js/en/boot.js'+(V?.boot||''):window.__TEST!==undefined&&!window.__PAK?'./js/main.js':'./js/pl/main.js'+(V?.pl||''))).catch(e=>{document.documentElement.classList.remove('trw');window.fail(e)});

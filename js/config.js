@@ -9,15 +9,18 @@ export const QUALITY={
   low:   {label:'Niska',   tex:512, scale:.76,rs:.56,maxPR:1,   shadow:1024,shadowEvery:2,shFull:6,ao:0,vol:0,bloom:1,taa:1,dof:0,debris:60, rubble:220, bits:140,parts:220, decals:90, ragdolls:0,lights:1,lod:9},
   medium:{label:'Średnia',tex:512, scale:.95,rs:.68,maxPR:1.25,shadow:2048,shadowEvery:2,shFull:5,ao:1,vol:1,bloom:1,taa:1,dof:0,debris:120,rubble:500, bits:320,parts:420, decals:160,ragdolls:2,lights:1,lod:14},
   high:  {label:'Wysoka',  tex:1024,scale:1,  rs:.76,maxPR:1.5, shadow:2048,shadowEvery:1,shFull:4,ao:1,vol:1,bloom:1,taa:2,dof:1,debris:220,rubble:1000,bits:600,parts:800, decals:260,ragdolls:4,lights:2,lod:22},
-  ultra: {label:'Ultra', tex:1024,scale:1,  rs:1,  maxPR:2,   shadow:4096,shadowEvery:1,shFull:3,ao:2,vol:2,bloom:1,taa:2,dof:1,debris:360,rubble:1800,bits:1000,parts:1300,decals:400,ragdolls:6,lights:2,lod:40},
+  ultra: {label:'Maksymalna', tex:1024,scale:1,  rs:1,  maxPR:2,   shadow:4096,shadowEvery:1,shFull:3,ao:2,vol:2,bloom:1,taa:2,dof:1,debris:360,rubble:1800,bits:1000,parts:1300,decals:400,ragdolls:6,lights:2,lod:40},
+  // osobny tryb obrazu: noc, deszcz, odbicia w mokrym asfalcie, stożki światła i miasto dookoła mapy
+  kino:  {label:'Ultra',cine:1,tex:1024,scale:1,rs:.80,maxPR:1.5,shadow:2048,shadowEvery:1,shFull:4,ao:1,vol:1,bloom:1,taa:2,dof:1,debris:300,rubble:1400,bits:800,parts:1100,decals:340,ragdolls:5,lights:2,lod:30},
 };
 
 // Szybki wybór grafiki: jednym kliknięciem ustawia profil i efekty. Na telefonie najwyższy jest profil "high", bo ultra nie mieści się w pamięci.
 export const GFX={
   perf:{t:'Wydajność',d:'Najwięcej klatek: niższa rozdzielczość, proste cienie, mniej odłamków.',set:()=>({q:'low',adapt:true,mb:false,dof:false})},
   bal:{t:'Normalna',d:'Ładny obraz i płynna gra na większości komputerów.',set:m=>({q:m?'medium':'high',adapt:true,mb:true,dof:!m})},
-  max:{t:'Maksymalna',d:'Pełna rozdzielczość, ostre cienie i najwięcej odłamków. Wymaga mocnego sprzętu.',set:m=>({q:m?'high':'ultra',adapt:!!m,mb:true,dof:true})}};
-export const gfxOf=(q,m)=>q==='low'?'perf':q==='ultra'||m&&q==='high'?'max':'bal';
+  max:{t:'Maksymalna',d:'Pełna rozdzielczość, ostre cienie i najwięcej odłamków. Wymaga mocnego sprzętu.',set:m=>({q:m?'high':'ultra',adapt:!!m,mb:true,dof:true})},
+  kino:{t:'Ultra',d:'Osobny tryb obrazu: noc, deszcz, odbicia w mokrym asfalcie, neony i smugi światła. Potrzebuje bardzo mocnej karty graficznej.',set:()=>({q:'kino',adapt:true,mb:true,dof:true})}};
+export const gfxOf=(q,m)=>q==='kino'?'kino':q==='low'?'perf':q==='ultra'||m&&q==='high'?'max':'bal';
 
 // Materiały konstrukcyjne: hp na komórkę, wielkość komórki, sposób podparcia i przebijalność
 export const MATS={

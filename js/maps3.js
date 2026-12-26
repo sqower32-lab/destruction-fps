@@ -1,10 +1,14 @@
 // Duże mapy na 15 na 15: Kosmodrom (start rakiety z konsoli) i Lotnisko (terminal, samoloty z kabiną, silniki odrzutowe).
 import * as THREE from 'three';
 import {kit,F1,WH,RF} from './mapkit.js';
+import {CITY} from './city.js';
+import {L} from './config.js';
 const P2=Math.PI/2,PI=Math.PI;
 export const fit=(P,[x0,z0,x1,z1],lv,l)=>{for(const[t,dx,dz,r=0,y=0]of l)P(t,dx<0?x1+dx:x0+dx,lv*F1+y,dz<0?z1+dz:z0+dz,r,y?{nonav:1}:undefined)};
 // mur wokół mapy i niewidoczna ściana nad nim
-export const fence=(w,S,W,H,t,lay='concrete',h=3)=>{for(const[a,b,c,d]of[[.4,.4,W-.4,.8],[.4,H-.8,W-.4,H-.4],[.4,.4,.8,H-.4],[W-.8,.4,W-.4,H-.4]])S(a,0,b,c,h,d,lay,{t});for(const c of[[[W/2,14,.2],[W/2+1,16,.4]],[[W/2,14,H-.2],[W/2+1,16,.4]],[[.2,14,H/2],[.4,16,H/2+1]],[[W-.2,14,H/2],[.4,16,H/2+1]]])w.limit(c)};
+// na poziomie Ultra ulice widać przez kratę w ogrodzeniu; kolizja i tak jest z pełnego muru
+const gates=(w,p,q,[u,v],x,C,h,ly,t)=>{const B=(a,y0,b,y1,m,n,l,c)=>x?w.batch.box(a,y0,m,b,y1,n,l,c):w.batch.box(m,y0,a,n,y1,b,l,c),G=x?C.ax:C.az,k=C.gate,st=[.42,.44,.50],m=(u+v)/2;let a=p;for(const c of G){B(a,0,c-k,h,u,v,ly,t);for(const e of[c-k,c+k])B(e-.16,0,e+.16,h+.35,u-.06,v+.06,ly,t);for(const y of[.18,1.5,h-.25])B(c-k,y,c+k,y+.07,m-.035,m+.035,L.steel,st);for(let e=c-k+.3;e<c+k-.1;e+=.24)B(e-.014,.1,e+.014,h-.05,m-.014,m+.014,L.steel,st);a=c+k}B(a,0,q,h,u,v,ly,t)};
+export const fence=(w,S,W,H,t,lay='concrete',h=3)=>{const g=w.cine&&CITY[w.map.id]?.gate;for(const[a,b,c,d,x]of[[.4,.4,W-.4,.8,1],[.4,H-.8,W-.4,H-.4,1],[.4,.4,.8,H-.4,0],[W-.8,.4,W-.4,H-.4,0]]){S(a,0,b,c,h,d,lay,g?{t,nodraw:1}:{t});if(g)gates(w,x?a:b,x?c:d,x?[b,d]:[a,c],x,CITY[w.map.id],h,L[lay],t)}for(const c of[[[W/2,14,.2],[W/2+1,16,.4]],[[W/2,14,H-.2],[W/2+1,16,.4]],[[.2,14,H/2],[.4,16,H/2+1]],[[W-.2,14,H/2],[.4,16,H/2+1]]])w.limit(c)};
 
 // ---------------------------------------------------------------- Kosmodrom: stanowisko startowe pośrodku, hala montażowa, centrum kontroli
 function buildKosmodrom(w,nav){

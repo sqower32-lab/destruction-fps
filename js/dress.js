@@ -4,7 +4,7 @@ import {L} from './config.js';
 import {U,COMMON,patch,M} from './render.js';
 import {rng,clamp} from './util.js';
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),E=(x,y,z)=>new THREE.Quaternion().setFromEuler(new THREE.Euler(x,y,z)),UP=V(0,1,0);
-const DENS={low:.35,medium:.65,high:1,ultra:1.5};
+const DENS={low:.35,medium:.65,high:1,ultra:1.5,kino:1.3};
 // Atlas zabrudzeń i napisów: [u,v,szer,wys] w ćwiartkach 1024 px
 const AT={};
 function atlas(){
