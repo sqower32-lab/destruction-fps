@@ -77,7 +77,7 @@ export class Pass{
   // punkty od razu na konto, wiersz na ekran wyników i kartka w trakcie gry
   won(i,t,d,p,f){this.l0??=this.lvl;this.s.xp+=p;const l=p?`${d}. ${p} pkt do karnetu`:d;this.dn.push([ic(i),t,l]);if(!f){this.g.ui.unlock?.(null,i,t,l);this.g.save()}}
   // punkty po meczu i zadania rozliczane na końcu; zwraca wiersze do ekranu wyników
-  gain(n,a){const st=this.g.stat||{},you=a.you||{},R=a.br||a.zom||a.inf?null:a.result?.(),win=!!(a.br?you.place===1:a.zom||a.inf?a.won:R?.win),obj=['dom','bomb','conq'].includes(this.g.pm)||a.md?.obj,e=(k,n=1)=>this.ev(k,+n||0,1);this.l0??=this.lvl;const L0=this.l0;
+  gain(n,a){const st=this.g.stat||{},you=a.you||{},R=a.br||a.zom||a.inf?null:a.result?.(),win=!!(a.br?you.place===1:a.zom||a.inf?a.won:R?.win),obj=['dom','bomb','conq','des'].includes(this.g.pm)||a.md?.obj,e=(k,n=1)=>this.ev(k,+n||0,1);this.l0??=this.lvl;const L0=this.l0;
     e('play');e('win',win);e('min',(a.br?a.lt:st.t)/60);e('hits',st.hits);if(a.br){const p=you.place||99;e('br');e('brk',you.kills);e('top',a.sq>1?p<=3:p<=10);e('brwin',win)}if(a.inf){e('inf');e('surv',win&&!you.inf)}if(obj){e('obj');e('objwin',win)}
     this.s.xp+=Math.round(n);const out=this.dn,L=this.lvl;this.start();if(L>L0)out.push([ic('bilet'),`Karnet, poziom ${L}`,this.ready?`Nagrody do odebrania: ${this.ready}`:'Zajrzyj do karnetu']);return out}
   // listy zadań: na ekran karnetu i do pauzy

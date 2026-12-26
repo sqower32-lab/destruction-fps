@@ -19,7 +19,7 @@ export const landLoad=(size=1024)=>TX||=(async()=>{const S=Math.min(1024,size),m
 // światło wyspy policzone na etapie budowania gry: trzy obrazki z sondami co 2 m
 export async function landLight(gi){const im=[];for(const k of[0,1,2]){const i=new Image();i.src=`assets/br/lightb${k}.png`;await i.decode();const c=document.createElement('canvas');c.width=i.width;c.height=i.height;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(i,0,0);const d=x.getImageData(0,0,c.width,c.height).data;im.push(d)}gi.bake(im)}
 // --- materiał: osiem podłoży mieszanych według map wag, nachylenia i wysokości ---
-const landMat=(tx,s1,s2,B,snow)=>patch(new THREE.MeshStandardMaterial({roughness:1,metalness:0}),{key:'land',
+export const landMat=(tx,s1,s2,B,snow)=>patch(new THREE.MeshStandardMaterial({roughness:1,metalness:0}),{key:'land',
   uniforms:{uA:U.uA,uN:U.uN,uBc:{value:tx.c},uBn:{value:tx.n},uS1:{value:s1},uS2:{value:s2},uGb:{value:new THREE.Vector4(B.x0,B.z0,1/(B.x1-B.x0),1/(B.z1-B.z0))},uSnow:{value:snow}},
   fpars:`varying vec3 vNg_;uniform highp sampler2DArray uA,uN,uBc,uBn;uniform sampler2D uS1,uS2;uniform vec4 uGb;uniform float uSnow;
 vec4 nr_;vec3 lc_;

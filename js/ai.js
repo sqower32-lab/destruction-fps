@@ -68,7 +68,7 @@ export class Enemy{
     this.set('cover');const c=this.m.cover(this,K,false);if(c){this.cover=c;c.by=this.id;this.stT=0;if(!this.go(n.pos(c.q),this.p.distanceTo(n.pos(c.q,_t))>3?'run':'walk')){this.cover=null}}else if(d>this.k.pref[1]||!this.see)this.go(K,'walk');this.think=rnd(1.4,2.6)}
   // --- krok ---
   update(dt){
-    if(this.veh&&this.alive){this.m.g.veh.bot(this,dt);return}if(this.dn&&this.alive){crawl(this,dt);return}
+    if(this.bt&&this.alive){this.perceive(dt);if(this.bt)this.w.fleet.bot(this,dt);return}if(this.veh&&this.alive){this.m.g.veh.bot(this,dt);return}if(this.dn&&this.alive){crawl(this,dt);return}
     const w=this.w,m=this.m,n=w.nav;let pl=this.tg;if(!this.alive){this.deadT+=dt;if(this.kv){const s=this.kv.length();if(s>.05){const q=n.id(this.p.x+this.kv.x*dt*3,this.p.z+this.kv.z*dt*3,this.p.y>2?1:0);if(q>=0&&n.ok(q)){this.p.x+=this.kv.x*dt;this.p.z+=this.kv.z*dt}this.kv.multiplyScalar(Math.max(0,1-3.5*dt))}if(this.hop){this.p.y+=this.hop;this.hop=0}const zg=w.zg?.on&&!w.zg.back,f=zg?0:w.floorAt(this.p.x,this.p.y+.4,this.p.z);if(zg){if(!this.s.rag){this.p.y+=.16*dt;this.s.root.rotation.x+=.22*dt}}else if(f<this.p.y-.03)this.p.y=Math.max(f,this.p.y-6*dt);this.s.root.position.copy(this.p)}this.s.update(dt,{});this.s.syncGun();return}
     this.stT=(this.stT||0)+dt;this.think-=dt;this.cd-=dt;this.sup=Math.max(0,(this.sup||0)-dt);this.perceive(dt);pl=this.tg;
     // upadek przez wybity strop

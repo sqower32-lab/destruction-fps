@@ -16,7 +16,7 @@ export class ZeroG{
   me(){const p=this.g.pl,f=this.on&&!this.back;if(p.zg===f)return;p.zg=f;if(f){p.kc.disableSnapToGround();p.gr=false;p.v.y=Math.max(p.v.y,.9)}else p.kc.enableSnapToGround(.3)}
   // grawitacja świata; pojazdy ważą tyle co zwykle, żeby dało się jeździć
   grav(full){const w=this.w,k=full?this.g0:.04;w.grav=k;w.rw.gravity={x:0,y:full?-9.81*1.35*this.g0:GY,z:0};this.ride(full?1:9.81*1.35*this.g0/-GY)}
-  ride(k){this.vk=k;for(const v of this.g.veh?.list||[])if(v.body&&v.zk!==k){v.zk=k;v.body.setGravityScale(k,true)}}
+  ride(k){this.vk=k;for(const v of this.g.veh?.list||[])if(v.body&&!v.gone&&v.body.isValid()&&v.zk!==k){v.zk=k;v.body.setGravityScale(k,true)}}
   // lekkie sprzęty odrywają się od podłogi; te same u każdego gracza, bo losowanie jest stałe
   float(){const w=this.w,R=rng(77),n=w.q.parts>400?46:28;let k=0;for(const p of w.props){if(k>=n)break;if(!p.alive||p.o.lamp||p.o.fixed||p.o.obj||p.dyn&&p.zf)continue;const m=p.body.mass();if(m>150||Math.max(...p.d.h)>1)continue;if(R()<.35)continue;w.makeDyn(p);if(!p.dyn)continue;k++;p.zf=1;const q=(a,b)=>a+(b-a)*R();p.body.applyImpulse({x:q(-.35,.35)*m,y:q(.25,.75)*m,z:q(-.35,.35)*m},true);p.body.setAngvel?.({x:q(-.5,.5),y:q(-.5,.5),z:q(-.5,.5)},true);p.body.setLinearDamping?.(.08);p.body.setAngularDamping?.(.05)}}
   // konsola generatora: ciążenie wraca na T sekund

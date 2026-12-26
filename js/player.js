@@ -8,7 +8,7 @@ export class Player{
   constructor(w,rend,input){this.w=w;this.rend=rend;this.in=input;this.p=V();this.v=V();this.yaw=0;this.pitch=0;this.h=1.78;this.R=.29;this.hp=100;this.alive=true;this.cr=0;this.lean=0;this.slide=0;this.bob=0;this.bobA=0;this.land=new Spring(90,11);this.tilt=new Spring(60,9);this.recP=0;this.recY=0;this.recTP=0;this.recTY=0;this.gr=true;this.air=0;this.step=0;this.stam=1;this.stX=0;this.stW=0;this.mant=null;this.sh=0;this.noise=0;this.lastHurt=-9;this.hurtFx=0;this.dirs=[];this.god=false;this.team=0;this.ally=h=>{const q=w.cols.get(h);return q?.t==='enemy'&&q.e.team===this.team};this.eye=V();this.fwd=V(0,0,-1);
     const R=w.R;this.body=w.rw.createRigidBody(R.RigidBodyDesc.kinematicPositionBased());this.col=w.rw.createCollider(R.ColliderDesc.capsule(.89-.29,.29).setCollisionGroups(GRP.player),this.body);w.cols.set(this.col.handle,{t:'player'});
     const c=this.kc=w.rw.createCharacterController(.015);c.enableAutostep(.36,.15,false);c.enableSnapToGround(.3);c.setMaxSlopeClimbAngle(.9);c.setMinSlopeSlideAngle(1.0);c.setApplyImpulsesToDynamicBodies(true);c.setCharacterMass(70)}
-  spawn(s){this.p.set(s.x,s.y+.05,s.z);this.v.set(0,0,0);this.yaw=s.yaw;this.pitch=0;this.hp=100;this.armor=0;this.adr=0;this.alive=true;this.chute=0;this.cr=0;this.slide=0;this.mant=null;this.lean=0;this.hurtFx=0;this.dirs=[];this.wj=0;this.stam=1;this.stX=0;this.stW=0;this.safeP=null;this.recTP=this.recTY=this.recP=this.recY=0;this.setH(1.78);if(this.zg)this.v.y=.7;this.sync()}
+  spawn(s){this.p.set(s.x,s.y+.05,s.z);this.v.set(0,0,0);this.yaw=s.yaw;this.pitch=0;this.hp=100;this.armor=0;this.adr=0;this.alive=true;this.chute=0;this.cr=0;this.slide=0;this.mant=null;this.bt=null;this.lean=0;this.hurtFx=0;this.dirs=[];this.wj=0;this.stam=1;this.stX=0;this.stW=0;this.safeP=null;this.recTP=this.recTY=this.recP=this.recY=0;this.setH(1.78);if(this.zg)this.v.y=.7;this.sync()}
   sync(){this.body.setTranslation({x:this.p.x,y:this.p.y+this.h/2,z:this.p.z},true)}
   setH(h){if(Math.abs(h-this.h)<.001)return;this.h=h;this.col.setHalfHeight(Math.max(.02,h/2-this.R))}
   canStand(){const o=V(this.p.x,this.p.y+this.h-.1,this.p.z);return!this.w.ray(o,V(0,1,0),1.86-this.h,GRP.qSolid)}
@@ -44,7 +44,7 @@ export class Player{
     if(!this.noreg&&w.time-this.lastHurt>(this.pk?.blood?2.2:3.4)&&this.hp<100)this.hp=Math.min(100,this.hp+34*dt);const ft=(this.pk?.feet?1.08:1)*(this.adr>0?1.12:1);this.hurtFx=damp(this.hurtFx,this.hp<35?.42*(1-this.hp/35)+.12:0,2.2,dt);for(const d of this.dirs)d.t-=dt;this.dirs=this.dirs.filter(d=>d.t>0);
     const sens=this.adsK?lerp(1,this.adsFov/this.baseFov*.92,this.adsK):1;this.yaw-=i.lx*sens;this.pitch=clamp(this.pitch-i.ly*sens,-1.53,1.53);
     const f=V(-Math.sin(this.yaw),0,-Math.cos(this.yaw)),r=V(-f.z,0,f.x),mx=i.mx,mz=i.mz,ml=Math.min(1,Math.hypot(mx,mz));
-    if(this.zg){w.zg.fly(this,dt,f,r,mx,mz);return}
+    if(this.bt){w.fleet.me(this,dt,f,r,mx,mz);return}if(this.zg){w.zg.fly(this,dt,f,r,mx,mz);return}
     if(this.mant){const m=this.mant;m.t+=dt/m.T;const t=Math.min(1,m.t),u=smooth(t*1.5),q=smooth((t-.35)/.65);this.p.set(lerp(m.a.x,m.b.x,q),lerp(m.a.y,m.b.y,u),lerp(m.a.z,m.b.z,q));this.cr=damp(this.cr,.7,8,dt);this.setH(1.05);this.sync();if(m.t>=1){this.mant=null;this.cr=m.cr?1:.4;this.forceCr=m.cr;this.v.copy(f).multiplyScalar(6)}this.setCam(dt);return}
     if(this.claw&&this.climb(dt,f,r,mx,mz))return;
     // postawa: autosprint, ślizg z impulsem prędkości, ślizg po lądowaniu

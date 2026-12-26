@@ -8,6 +8,7 @@ import {ic} from './icons.js';
 import {PAY} from './vault.js';
 import {Shop} from './shop.js';
 import {duelClass} from './duel.js';
+import {desantClass} from './desant.js';
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),$=i=>document.getElementById(i),flat=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 // g = cele do wyboru, d = domyślny cel, u = jednostka w opisie
 // tryby z jedną klasą broni: ta sama broń dla gracza i botów, bez granatów, serii, pojazdów i wydarzeń
@@ -16,15 +17,16 @@ export const MATCH={
   snip:{t:'Tylko snajperki',g:[25,50,100],d:25,u:'zabójstw'},pist:{t:'Tylko pistolety',g:[25,50,100,200],d:50,u:'zabójstw'},
   team:{t:'Drużynowy',g:[25,50,100,200,500],d:50,u:'zabójstw'},ffa:{t:'Każdy na każdego',g:[25,50,100],d:50,u:'zabójstw'},
   tags:{t:'Nieśmiertelniki',g:[25,50,100,200,500],d:50,u:'punktów',col:'Zeb.'},dom:{t:'Dominacja',g:[100,200,500],d:200,u:'punktów',col:'Przej.'},conq:{t:'Podbój',g:[100,200,500],d:200,u:'biletów',col:'Przej.'},bomb:{t:'Bomba',g:[10],d:10,u:'wygranych rund',col:'Bomba'},
-  obr:{t:'Fale',g:[5,10,15],d:10,u:'fal'},duel:{t:'Arena 1 na 1',g:[15,30,50],d:30,u:'punktów',col:'Areny'},br:{t:'Battle Royale',g:[50],d:50,u:'graczy'},zom:{t:'Zombie',g:[20],d:20,u:'fal'}};
+  des:{t:'Desant',g:[0],d:0,u:'biletów',col:'Sekt.'},obr:{t:'Fale',g:[5,10,15],d:10,u:'fal'},duel:{t:'Arena 1 na 1',g:[15,30,50],d:30,u:'punktów',col:'Areny'},br:{t:'Battle Royale',g:[50],d:50,u:'graczy'},zom:{t:'Zombie',g:[20],d:20,u:'fal'}};
 // tryb z własną mapą
-export const OWNMAP={duel:'arenki',br:'wyspa'};
+export const OWNMAP={duel:'arenki',br:'wyspa',des:'desant'};
 export const isMatch=m=>m in MATCH;
 // w dużych drużynach 50 zabójstw pada w minutę, więc domyślny cel rośnie do 100
 export const goalOf=(v,m='team',n=5)=>MATCH[m].g.includes(v)?v:n>=15&&MATCH[m].d===50&&m!=='ffa'?100:MATCH[m].d;
 export const mmss=t=>{t=Math.max(0,Math.round(t));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
 // x = dwa dodatkowe punkty na dużych mapach, daleko od pozostałych; z = punkty A, B, C; A i B = miejsca na bombę; atk i def = strona atakująca i broniąca
 export const PLACE={
+  desant:{x:[[99.5,56]],z:[[31,56],[57,56],[141,56]],atk:[64,46],def:[128,58]},
   kompleks:{z:[[-6,20],[25,12],[48,24]],s:[[33,21],[30,-6]],atk:[-7,12],def:[49,14]},
   kopalnia:{z:[[20,31],[52,32],[84,40]],s:[[63,14],[60,52]],atk:[6,34],def:[92,34]},
   port:{z:[[10,28],[40,26],[72,24]],s:[[58,14],[56,47]],atk:[2,28],def:[80,28]},
@@ -123,7 +125,7 @@ const RING=new THREE.RingGeometry(.30,.38,28).rotateX(-Math.PI/2);
 // ---------------------------------------------------------------- Dominacja: kto trzyma punkt, temu rośnie wynik
 const HOLD=2.5;   // co ile sekund jeden utrzymany punkt daje jeden punkt drużynie
 class Dom extends Mode{
-  constructor(a){super(a);const r=this.w.map.big?6:4.6;this.acc=[0,0];const PL=PLACE[this.w.map.id],Q=PL.z,ax=[Q[2][0]-Q[0][0],Q[2][1]-Q[0][1]],al=q=>q[0]*ax[0]+q[1]*ax[1];
+  constructor(a){super(a);const r=this.w.map.zr||(this.w.map.big?6:4.6);this.acc=[0,0];const PL=PLACE[this.w.map.id],Q=PL.z,ax=[Q[2][0]-Q[0][0],Q[2][1]-Q[0][1]],al=q=>q[0]*ax[0]+q[1]*ax[1];
     // litery idą od strony niebieskich do strony czerwonych, a skrajne punkty są miejscem pierwszego startu
     this.z=(PL.x&&this.w.map.big?[Q[0],...[Q[1],...PL.x].sort((a,b)=>al(a)-al(b)),Q[2]]:Q).map((q,i)=>{const p=this.snap(...q),h=this.w.ray(V(p.x,p.y+.3,p.z),V(0,1,0),6);return{l:'ABCDE'[i],i,p,r,v:0,own:-1,c:[0,0],k:Math.min(1,((h?h.t:6)+.2)/4.05),ring:this.ring(p,r,.16,COL[2],.5),in:this.ring(p,r-.35,.04,COL[2],.28),m:this.mark('ABCDE'[i],'neu'),pole:null,flag:null}});this.home=[a.size,a.size];
     const e=$('pts');e.hidden=false;e.className='';e.innerHTML=this.z.map(z=>`<i class="neu">${z.l}</i>`).join('');this.pe=[...e.children]}
@@ -133,7 +135,7 @@ class Dom extends Mode{
   update(dt){const g=this.g,T=this.w.time,me=g.pl.team;let mine=null;for(const z of this.z)z.c[0]=z.c[1]=0;
     for(const x of this.live())for(const z of this.z)if(Math.abs(x.p.y-z.p.y)<2.3&&flat(x.p,z.p)<z.r+(x.veh?1.2:0)){z.c[x.team]++;if(x.me)mine=z}
     for(const z of this.z){const[a,b]=z.c,on=a&&!b?1:b&&!a?-1:0;z.cont=a>0&&b>0;const own0=z.own,nz=g.net?.zone(z.i);
-      if(nz){z.v=nz[0];if(nz[1]!==own0){z.own=nz[1];if(own0>=0)this.lost(z,own0);if(z.own>=0)this.won(z,z.own)}}else if(g.net?.guest){}else if(on){const n=on>0?a:b;z.v=clamp(z.v+on*dt/3.6*Math.min(2.2,1+.35*(n-1)),-1,1);if(z.own===0&&z.v<=0||z.own===1&&z.v>=0){z.own=-1;this.lost(z,own0)}const t=on>0?0:1;if(Math.abs(z.v)===1&&z.own!==t){z.own=t;this.won(z,t)}}
+      if(this.flow)this.flow(z,dt);else if(nz){z.v=nz[0];if(nz[1]!==own0){z.own=nz[1];if(own0>=0)this.lost(z,own0);if(z.own>=0)this.won(z,z.own)}}else if(g.net?.guest){}else if(on){const n=on>0?a:b;z.v=clamp(z.v+on*dt/3.6*Math.min(2.2,1+.35*(n-1)),-1,1);if(z.own===0&&z.v<=0||z.own===1&&z.v>=0){z.own=-1;this.lost(z,own0)}const t=on>0?0:1;if(Math.abs(z.v)===1&&z.own!==t){z.own=t;this.won(z,t)}}
       else if(!z.cont){const q=z.own===0?1:z.own===1?-1:0,d=q-z.v;z.v+=clamp(d,-dt/7,dt/7)}
       if(z.own>=0&&!this.a.done){this.acc[z.own]+=dt/HOLD*3/this.z.length}
       // maszt, flaga i pierścień
@@ -142,7 +144,8 @@ class Dom extends Mode{
       if(z.flag&&g.pl.p.distanceTo(z.p)<70){this.paint(z,cs);const top=(3.78*z.k-.95),y=1.0+Math.max(0,top-.05)*Math.abs(z.v),P=z.flag.geometry.attributes.position;z.flag.position.set(z.p.x+.04,z.p.y+Math.min(3.8*z.k,y+.95),z.p.z);z.flag.rotation.y=.5+Math.sin(T*.3)*.2;for(let i=0;i<P.count;i++){const u=P.array[i*3];P.array[i*3+2]=Math.sin(u*4.2-T*5.2)*.10*u}P.needsUpdate=true}
       const cl=z.cont?'war':CSS[k];this.put(z.m,z.p,3.2*Math.max(.8,z.k),cl);const e=this.pe[z.i],h=cl+'/'+(z.v*20|0);if(z.eh!==h){z.eh=h;e.className=cl;e.style.setProperty('--v',(Math.abs(z.v)*100|0)+'%');e.style.setProperty('--c',z.v>=0?'var(--ally)':'var(--foe)');z.m.i.style.setProperty('--v',(Math.abs(z.v)*100|0)+'%');z.m.i.style.setProperty('--c',z.v>=0?'var(--ally)':'var(--foe)')}}
     if(!g.net?.guest)this.tally(dt);
-    const z=mine;if(z&&g.pl.alive){const s=me===0?z.v:-z.v;if(z.cont)this.bar('Walka o punkt '+z.l,Math.abs(z.v),'war');else if(z.own===me)this.bar(s>=1?`Punkt ${z.l} jest nasz`:`Bronisz punktu ${z.l}`,s,'al');else this.bar(s<0?`Odbierasz punkt ${z.l}`:`Przejmujesz punkt ${z.l}`,s<0?1+s:s,s<0?'en':'al')}else this.bar('')}
+    this.capBar(mine,me)}
+  capBar(z,me){const g=this.g;if(z&&g.pl.alive){const s=me===0?z.v:-z.v;if(z.cont)this.bar('Walka o punkt '+z.l,Math.abs(z.v),'war');else if(z.own===me)this.bar(s>=1?`Punkt ${z.l} jest nasz`:`Bronisz punktu ${z.l}`,s,'al');else this.bar(s<0?`Odbierasz punkt ${z.l}`:`Przejmujesz punkt ${z.l}`,s<0?1+s:s,s<0?'en':'al')}else this.bar('')}
   // --- odrodzenie: szybkie, przy wybranym naszym punkcie albo na spadochronie, gdy wróg trzyma wszystkie ---
   allOf(t){return this.z.every(z=>z.own===1-t)}
   picker(){this.sel=null;this.rk='';this.g.in.now.clear()}
@@ -294,5 +297,5 @@ class Waves extends Mode{
     if((this.ut=(this.ut||0)-dt)<=0){this.ut=.25;$('mpos').textContent=this.gap>0?`Fala ${this.n+1} z ${a.goal} za chwilę, życia ${this.lives}`:`Fala ${this.n} z ${a.goal}, wrogów ${this.rest}, życia ${this.lives}`}
     if(!g.pl.alive&&this.ok===false)$('rsp').textContent='Wracasz z następną falą'}
 }
-const Duel=duelClass(Mode);
-export const makeMode=(m,a)=>m==='obr'?new Waves(a):m==='duel'?new Duel(a):m==='conq'?new Conq(a):m==='tags'?new Tags(a):m==='dom'?new Dom(a):m==='bomb'?new Bomb(a):null;
+const Duel=duelClass(Mode),Desant=desantClass(Dom);
+export const makeMode=(m,a)=>m==='obr'?new Waves(a):m==='duel'?new Duel(a):m==='conq'?new Conq(a):m==='des'?new Desant(a):m==='tags'?new Tags(a):m==='dom'?new Dom(a):m==='bomb'?new Bomb(a):null;

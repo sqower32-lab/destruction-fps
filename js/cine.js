@@ -11,10 +11,10 @@ const T={};let TP=null,DC=null;
 export const cineLoad=()=>TP||=Promise.all(['road','dirt'].map(n=>new THREE.TextureLoader().loadAsync(`assets/ultra/${n}.jpg`).then(t=>{t.wrapS=t.wrapT=THREE.RepeatWrapping;t.colorSpace=THREE.NoColorSpace;t.anisotropy=8;T[n]=t})).concat(new THREE.ImageLoader().loadAsync('assets/ultra/height.jpg').then(im=>{const N=512,c=document.createElement('canvas');c.width=N*4;c.height=N*3;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0);const o=new Uint8Array(N*N*12);for(let k=0;k<12;k++){const d=x.getImageData((k%4)*N,(k>>2)*N,N,N).data;for(let y=0;y<N;y++)for(let i=0;i<N;i++)o[k*N*N+y*N+i]=d[((N-1-y)*N+i)*4]}const t=new THREE.DataArrayTexture(o,N,N,12);t.format=THREE.RedFormat;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.minFilter=THREE.LinearMipmapLinearFilter;t.magFilter=THREE.LinearFilter;t.generateMipmaps=true;t.needsUpdate=true;T.ht=t}))).catch(e=>{TP=null;console.warn('ultra',e)});
 // śnieg zamiast deszczu i mapy bez pogody
 const SNOW=new Set(['osiedle','lodowiec']);
-export const cineOf=(D)=>D.br||D.space||D.suit?'lite':'full';
+export const cineOf=(D)=>D.br||D.space||D.suit?'lite':D.land?'sea':'full';
 const LAMP={streetlamp:{r:9.5,o:.86,i:.99,k:15},lampa_p:{r:7,o:.42,i:.95,k:5,y:.1},maszt:{r:13,o:.80,i:.98,k:16}};
 export class Cine{
-  constructor(g,D){this.g=g;const w=this.w=g.w,r=this.r=g.rend;w.cine_=this;this.D=D;this.full=cineOf(D)==='full';this.snow=SNOW.has(w.map.id)?1:0;this.lit=[];this.t=0;this.top=1;this.topT=0;this.pw=1;r.cine=this;this.fk=1;
+  constructor(g,D){this.g=g;const w=this.w=g.w,r=this.r=g.rend;w.cine_=this;this.D=D;this.full=cineOf(D)==='full';this.sea=cineOf(D)==='sea';this.snow=SNOW.has(w.map.id)?1:0;this.lit=[];this.t=0;this.top=1;this.topT=0;this.pw=1;r.cine=this;this.fk=1;
     this.lv=CI.on;if(T.ht)U.uHt.value=T.ht;if(T.road){U.uRoad.value=T.road;U.uDirt.value=T.dirt}
     U.uWet.value=this.full?1:w.map.wet?1:0;U.uRain.value=this.full&&!this.snow?1:0;U.uCN.value=0;U.uRfK.value=0;U.uTopM.value.set(0,0,0,0);
     DC||=new THREE.WebGLCubeRenderTarget(4,{type:THREE.HalfFloatType});U.uEnv.value=DC.texture;U.uEnK.value=0;for(const v of U.uCS.value)v.set(-1,0,0,0);if(CI.on>1)this.super_();
@@ -24,7 +24,7 @@ export class Cine{
     if(this.full){this.topMap();this.rain();this.splash()}
     if(w.city_){this.city=w.city_;this.city.g.visible=true}
     r.cam.layers.enable(6);this.lamps();this.cars();this.neons();this.size(r.W,r.H)}
-  size(W,H){for(const k of['rf','rf2'])this[k]?.dispose();if(!this.full)return;const kr=CI.on>1?.75:.5,w=Math.max(8,W*kr|0),h=Math.max(8,H*kr|0),dt=new THREE.DepthTexture(w,h,THREE.UnsignedIntType);this.rf=this.r.rt(w,h,{depthBuffer:true,depthTexture:dt});this.rf2=this.r.rt(w,h,{generateMipmaps:true,minFilter:THREE.LinearMipmapLinearFilter});this.fogM.uniforms.tC.value=this.rf.texture;this.fogM.uniforms.tD.value=dt}
+  size(W,H){for(const k of['rf','rf2'])this[k]?.dispose();if(!this.full&&!this.sea)return;const kr=CI.on>1?.75:.5,w=Math.max(8,W*kr|0),h=Math.max(8,H*kr|0),dt=new THREE.DepthTexture(w,h,THREE.UnsignedIntType);this.rf=this.r.rt(w,h,{depthBuffer:true,depthTexture:dt});this.rf2=this.r.rt(w,h,{generateMipmaps:true,minFilter:THREE.LinearMipmapLinearFilter});this.fogM.uniforms.tC.value=this.rf.texture;this.fogM.uniforms.tD.value=dt}
   // zmiana poziomu w trakcie gry: efekty znikają od razu, reszta mapy zostaje
   drop(){const s=this.r.scene;for(const o of[this.rn,this.sp,this.cg])if(o){s.remove(o);o.geometry.dispose();o.material.dispose()}if(this.city)this.city.g.visible=false;U.uWet.value=this.w.map.wet?1:0;if(this.w.power)this.w.power.cones.visible=true;this.free(1);const d=this.w.day;if(d)d.lit=-1,d.kk=''}
   free(k){const r=this.r;if(r.cine===this)r.cine=null;for(const k of['rf','rf2','tp','csh'])this[k]?.dispose();this.cc?.renderTarget.dispose();U.uEnv.value=DC.texture;U.uEnK.value=0;U.uRf.value=BLACK;U.uRfK.value=0;U.uCN.value=0;U.uRain.value=0;if(!k)this.city?.free()}
@@ -102,17 +102,19 @@ ${TOPS}
   update(dt){this.t+=dt;const w=this.w,g=this.g,D=w.day;this.nk=w.map.nk??(w.map.night?1:0);const on=w.power?w.power.vis===false?0:1:g.tor?.black?0:1;this.pw=on;if(D?.cn)D.cn.visible=false;if(w.power)w.power.cones.visible=false;
     if(this.full&&!this.snow&&(this.wt=(this.wt??1)-dt)<=0){this.wt=2.5;const pl=g.state==='play';if(pl&&!(g.ev?.wk>.02)&&g.ev?.cur?.k!=='rain')g.audio.weather?.(w.map.inside(this.r.cam.position.x,this.r.cam.position.z)&&this.r.cam.position.y<6.4?.22:.5,'rain');else if(!pl&&this.wp_)g.audio.weather?.(0);this.wp_=pl}
     this.ck=damp(this.ck??1,on,5,dt);this.carUp();this.city?.update(dt,this.nk,this.ck)}
+  // morza nie widać: kamera na lądzie patrzy w głąb albo stoi w bazie za grzbietem, więc odbicie można pominąć
+  dry(c,eye){c.getWorldDirection(_f);const h=Math.hypot(_f.x,_f.z)||1;return eye.x>38&&_f.x/h>.72||eye.x>116&&eye.y<7||eye.x>56&&eye.y<1.2}
   // klatka: światła, dachy, potem scena widziana spod jezdni
   pre(c,dt){const r=this.r,R=r.r,nk=this.nk??1,O=r.mCo.uniforms;this.update(dt);if(this.full){if(this.top&&this.t-this.topT>.45||!U.uTopM.value.z)this.topDraw()}this.pick(c);
     const ev=(this.g.ev?.wk||0);O.cK.value.set((this.full?1.9+2.2*nk:1.2)/Math.max(1,SKYU.kF.value.w*.7),this.city?.85*nk:.4*nk,1.18,0);O.cG.value.set(.060,.046,.058).multiplyScalar(nk*(this.city?.2+.8*this.ck:.35));r.mVL.uniforms.uVK.value.set(.0115,.0026,.0020,.0008);
     if(this.rn){const u=this.rn.material.uniforms,a=.013+.10*(1-nk);u.uAm.value.set(a,a*1.08,a*1.3);u.uPx.value=2*Math.tan(c.fov*Math.PI/360)/r.H;this.rn.visible=this.sp?this.sp.visible=true:true}
-    this.fr=(this.fr||0)+1;if(this.csh)this.shadows(dt);const eye=_b.setFromMatrixPosition(c.matrixWorld),Y=U.uRfY.value=0;if(this.cc){const h=[];for(const o of[...c.children,this.rn,this.sp])if(o?.visible){o.visible=false;h.push(o)}this.env(eye);for(const o of h)o.visible=true}const S2=r.q.cine>1,done=()=>this.tiles(c,r.W,r.H);if(!this.rf||eye.y<Y+.12||eye.y>45||this.off){U.uRfK.value=0;done();return}
+    this.fr=(this.fr||0)+1;if(this.csh)this.shadows(dt);const eye=_b.setFromMatrixPosition(c.matrixWorld),Y=U.uRfY.value=this.sea?this.w.sea?.o.y??0:0;if(this.cc){const h=[];for(const o of[...c.children,this.rn,this.sp])if(o?.visible){o.visible=false;h.push(o)}this.env(eye);for(const o of h)o.visible=true}const S2=r.q.cine>1,done=()=>this.tiles(c,r.W,r.H);if(!this.rf||eye.y<Y+.12||eye.y>45||this.off||this.sea&&this.dry(c,eye)){U.uRfK.value=0;done();return}
     // odbicie na Ultra odświeża się co drugą klatkę, chyba że kamera szybko się obraca; na Super Ultra w każdej
     c.getWorldQuaternion(_q);if(!S2&&this.fr&1&&U.uRfK.value&&this.q0&&this.q0.angleTo(_q)<.035&&this.p0.distanceToSquared(eye)<.09){done();return}(this.q0||=new THREE.Quaternion()).copy(_q);(this.p0||=V()).copy(eye);U.uRfK.value=0;
     // odbita kamera jak w lustrze: ta sama projekcja, ale przycięta do płaszczyzny jezdni
     const v=this.vc;c.getWorldDirection(_f);_u.set(0,1,0).applyQuaternion(c.getWorldQuaternion(_q));v.position.set(eye.x,2*Y-eye.y,eye.z);v.up.set(_u.x,-_u.y,_u.z);_a.copy(v.position).add(_f.setY(-_f.y));v.lookAt(_a);v.updateMatrix();v.matrixWorld.copy(v.matrix);v.matrixWorldInverse.copy(v.matrixWorld).invert();v.matrixWorldAutoUpdate=false;v.projectionMatrix.copy(c.projectionMatrix);v.layers.mask=c.layers.mask&~64;v.near=c.near;v.far=c.far;
     U.uRfM.value.multiplyMatrices(v.projectionMatrix,v.matrixWorldInverse);
     _pl.set(UP,-(Y-.02)).applyMatrix4(v.matrixWorldInverse);const n=_pl.normal,P=v.projectionMatrix.elements;_p4.set(n.x,n.y,n.z,_pl.constant);_q4.set((Math.sign(n.x)+P[8])/P[0],(Math.sign(n.y)+P[9])/P[5],-1,(1+P[10])/P[14]);_p4.multiplyScalar(2/_p4.dot(_q4));P[2]=_p4.x;P[6]=_p4.y;P[10]=_p4.z+1;P[14]=_p4.w;v.projectionMatrixInverse.copy(v.projectionMatrix).invert();
-    const hid=[];for(const o of c.children)if(o.visible){o.visible=false;hid.push(o)}for(const o of[this.rn,this.sp])if(o?.visible){o.visible=false;hid.push(o)}
+    const hid=[];for(const o of c.children)if(o.visible){o.visible=false;hid.push(o)}for(const o of[this.rn,this.sp,...this.sea?[this.w.sea?.m,this.w.sea?.wk,this.w.dress?.wo,this.w.smoke?.f]:[]])if(o?.visible){o.visible=false;hid.push(o)}
     U.uRf.value=BLACK;this.tiles(v,this.rf.width,this.rf.height);const we=U.uWet.value;U.uWet.value=0;R.setRenderTarget(this.rf);R.render(r.scene,v);U.uWet.value=we;for(const o of hid)o.visible=true;const u=this.fogM.uniforms;u.inv.value.multiplyMatrices(v.projectionMatrix,v.matrixWorldInverse).invert();u.cp.value.copy(v.position);r.q2(this.fogM,this.rf2);U.uRf.value=this.rf2.texture;U.uRfK.value=1;done()}
 }

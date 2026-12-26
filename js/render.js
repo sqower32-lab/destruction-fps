@@ -151,6 +151,7 @@ export class Renderer{
       if(kE.w>0.)c=earth(v,c);
       vec2 p=v.xz/(y+.14);float k=fb(p*.9+uTime*.004),k2=fb(p*.9+uSun.xz*.12+uTime*.004);float m=smoothstep(kP.x,kP.x+.32,k);vec3 cl=mix(kD,kC,clamp((k-k2)*5.+.45,0.,1.));c=mix(c,cl,m*kP.y*smoothstep(0.,.16,y));
       if(kR>.5){vec2 a=normalize(v.xz);float H=.010+.055*n(a*3.1+7.)+.018*n(a*11.+3.)+.005*n(a*37.),s=n(a*11.+3.)-n(a*11.+3.+uSun.xz*.35);c=mix(c,kS*clamp(.55+s*2.2+.5*n(a*60.+v.y*50.)-.25,kR>1.1?.55:.06,1.4),step(v.y,H));if(v.y<0.)c=kS*.5;gl_FragColor=vec4(c,1.);return;}
+      if(kR<-.5){if(v.y<0.)c=kH*.92;gl_FragColor=vec4(c,1.);return;}   // otwarte morze: bez sylwet na horyzoncie
       float ang=atan(v.x,v.z),b=0.;for(int i=0;i<2;i++){float fi=float(i),s=26.+fi*17.,id=floor(ang*s/3.1416+fi*3.7),w=h(vec2(id,fi+2.));float H=.018+.055*w*w+.012*fi;b=max(b,step(v.y,H)*(.55+.45*fi));}c=mix(c,kS,b*.75);if(v.y<0.)c=mix(kS,kH,.25)*.8;
       gl_FragColor=vec4(c,1.);}`}));sk.frustumCulled=false;sk.renderOrder=10;this.scene.add(sk);this.base=new Set(this.scene.children);
     this.build();
