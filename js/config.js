@@ -12,6 +12,8 @@ export const QUALITY={
   ultra: {label:'Maksymalna', tex:1024,scale:1,  rs:1,  maxPR:2,   shadow:4096,shadowEvery:1,shFull:3,ao:2,vol:2,bloom:1,taa:2,dof:1,debris:360,rubble:1800,bits:1000,parts:1300,decals:400,ragdolls:6,lights:2,lod:40},
   // osobny tryb obrazu: noc, deszcz, odbicia w mokrym asfalcie, stożki światła i miasto dookoła mapy
   kino:  {label:'Ultra',cine:1,tex:1024,scale:1,rs:.80,maxPR:1.5,shadow:2048,shadowEvery:1,shFull:4,ao:1,vol:1,bloom:1,taa:2,dof:1,debris:300,rubble:1400,bits:800,parts:1100,decals:340,ragdolls:5,lights:2,lod:30},
+  // to samo i jeszcze: cienie latarni i reflektorów, głębia w murach i asfalcie, neony odbite w lakierze i szkle, gęstsze odbicia
+  super: {label:'Super Ultra',cine:2,tex:1024,scale:1,rs:.92,maxPR:2,shadow:4096,shadowEvery:1,shFull:3,ao:2,vol:2,bloom:1,taa:2,dof:1,debris:360,rubble:1800,bits:1000,parts:1300,decals:400,ragdolls:6,lights:2,lod:40},
 };
 
 // Szybki wybór grafiki: jednym kliknięciem ustawia profil i efekty. Na telefonie najwyższy jest profil "high", bo ultra nie mieści się w pamięci.
@@ -19,8 +21,9 @@ export const GFX={
   perf:{t:'Wydajność',d:'Najwięcej klatek: niższa rozdzielczość, proste cienie, mniej odłamków.',set:()=>({q:'low',adapt:true,mb:false,dof:false})},
   bal:{t:'Normalna',d:'Ładny obraz i płynna gra na większości komputerów.',set:m=>({q:m?'medium':'high',adapt:true,mb:true,dof:!m})},
   max:{t:'Maksymalna',d:'Pełna rozdzielczość, ostre cienie i najwięcej odłamków. Wymaga mocnego sprzętu.',set:m=>({q:m?'high':'ultra',adapt:!!m,mb:true,dof:true})},
-  kino:{t:'Ultra',d:'Osobny tryb obrazu: noc, deszcz, odbicia w mokrym asfalcie, neony i smugi światła. Potrzebuje bardzo mocnej karty graficznej.',set:()=>({q:'kino',adapt:true,mb:true,dof:true})}};
-export const gfxOf=(q,m)=>q==='kino'?'kino':q==='low'?'perf':q==='ultra'||m&&q==='high'?'max':'bal';
+  kino:{t:'Ultra',d:'Osobny tryb obrazu: noc, deszcz, odbicia w mokrym asfalcie, neony i smugi światła. Potrzebuje bardzo mocnej karty graficznej.',set:()=>({q:'kino',adapt:true,mb:true,dof:true})},
+  super:{t:'Super Ultra',d:'Ultra z cieniami od latarni i reflektorów, głębią w murach i neonami odbitymi w lakierze. Tylko dla najmocniejszych kart graficznych.',set:()=>({q:'super',adapt:true,mb:true,dof:true})}};
+export const gfxOf=(q,m)=>q==='kino'||q==='super'?q:q==='low'?'perf':q==='ultra'||m&&q==='high'?'max':'bal';
 
 // Materiały konstrukcyjne: hp na komórkę, wielkość komórki, sposób podparcia i przebijalność
 export const MATS={
