@@ -129,6 +129,8 @@ function buildOsiedle(w,nav){
 const KV=[{k:'buggy',x:-4.4,z:11.6,yaw:P2},{k:'dozer',x:28,z:36.2,yaw:0},{k:'buggy',x:50,z:-6,yaw:PI}];
 // mapy zaprojektowane pod Bombę: w wyborze mapy mają plakietkę
 export const BOMBM=new Set(['medyna','zatoka','reaktor','budowa','browar','uzdro','klasztor','zapora']);
+// mapa wybrana dla danego trybu: Bomba ma własny wybór, tylko z map z plakietką
+export const mapSel=(s,m=s.mode)=>m!=='bomb'||s.bany?s.map:BOMBM.has(s.bmap)?s.bmap:BOMBM.has(s.map)?s.map:'medyna';
 export const MAPS={
   kompleks:{t:'Kompleks',d:'Ciasny magazyn, biura i mieszkania. Dużo ścian do przebicia.',b:{x0:-12,x1:56,z0:-12,z1:40},lay:[],build:buildKompleks,box:[[0,0,44,28]],mid:[22,0,14],spawn:{x:-8,y:0,z:12,yaw:-P2},wave:{x:19.5,y:0,z:9,yaw:PI},wsp:[[3,0,20],[40,0,22]],sp:[[-7,0,30],[-7,0,-6],[48,0,20],[30,0,34]],lob:{x:-6,z:8,yaw:-1.2,cam:-1.0},crate:{x:-6.9,z:9.2,yaw:-1.2,cam:-1.0},prev:[[9.4,2.1,18.6],[9,2.2,6.5]],veh:KV},
   kopalnia:{t:'Kopalnia',d:'Duża pustynna osada z kruszarnią i składem paliw. Najlepsza do jazdy.',b:{x0:-4,x1:100,z0:-4,z1:76},lay:['sand','rock'],build:buildKopalnia,mid:[48,0,36],spawn:{x:5,y:0,z:31.8,yaw:-P2},wave:{x:48,y:0,z:35,yaw:0},lob:{x:31.6,z:42.4,yaw:-1.0,cam:-1.25},crate:{x:31.4,z:42.4,yaw:-1.0,cam:-1.25},prev:[[31.6,1.9,45],[40,2.4,34]],
