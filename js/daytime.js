@@ -46,7 +46,7 @@ export class Day{
   get key(){return this.g.net?.on&&this.g.net.cfg?.td?this.g.net.cfg.td:todOf(this.g.set,this.D)}
   get u(){const k=this.key;return k==='zmiana'?(this.u0+this.t/this.len)%1:AT[k]??AT.dzien}
   // początek meczu: na wyspie zawsze rano, na małych mapach losowo, a we wspólnej grze tak, jak u gospodarza
-  start(){this.t=0;const c=this.g.net?.on?this.g.net.cfg:null;this.u0=this.w.map.br?.08:c?c.tu||0:Math.random();this.said=this.name;this.set(true)}
+  start(){this.t=0;const c=this.g.net?.on?this.g.net.cfg:null;this.u0=this.w.map.br?.08:c?c.tu||0:this.g.hf0?.u0??Math.random();this.said=this.name;this.set(true)}
   get name(){const u=this.u;return u<.13||u>.93?'rano':u<.47?'dzien':u<.625?'zachod':'noc'}
   sync(u){if(this.key!=='zmiana'||!Number.isFinite(u))return;const d=((u-this.u)%1+1.5)%1-.5;if(Math.abs(d)>.004)this.u0=(this.u0+d+1)%1}
   mix(u){let i=1;while(RING[i][0]<u&&i<RING.length-1)i++;const[a,ka]=RING[i-1],[b,kb]=RING[i],A=this.L[ka],B=this.L[kb],t=clamp((u-a)/(b-a)),s=smooth(t),o={};for(const k of['col','lo','hi','kH','kZ','kG','kC','kD','kS','kP','kF'])o[k]=A[k].map((v,j)=>lerp(v,B[k][j],s));for(const k of['kV','ex','n'])o[k]=lerp(A[k],B[k],s);

@@ -9,14 +9,19 @@ export const DSIZE=[10,15,20,30],dsOf=(v,touch)=>DSIZE.includes(v)?v:touch?15:30
 const CAP=[40,24,20,22],NAME=['Linia wody','Falochron','Umocnienia','Sztab'],WON=['Linia wody zdobyta','Falochron zdobyty','Umocnienia zdobyte','Sztab zdobyty'],LOST=['Tracimy linię wody','Tracimy falochron','Tracimy umocnienia','Tracimy sztab'];
 export const desantClass=Dom=>class Desant extends Dom{
   get tix(){return 1}
-  constructor(a){const N=a.g.net?.on?a.g.net:null;super(a);const g=this.g,w=this.w;this.nt=N;this.atk=N?N.tm(N.cfg.at?1:0):g.set.dside==='o'?1:0;this.def=1-this.atk;this.cur=0;this.n=1;this.t0=0;this.stf=0;this.br=1.6;this.sal=26;this.home=[0,0];this.goal=a.goal;this.s=this.atk?-1:1;for(const z of this.z){z.own=this.def;z.v=-this.s}a.team[this.atk]=a.goal;a.team[this.def]=this.z.length;
+  constructor(a){const N=a.g.net?.on?a.g.net:null;super(a);const g=this.g,w=this.w;this.nt=N;const H=a.H,c=N?.cfg;this.hf=(N?c.hf:H)?1:0;this.sc=c?.hf?[...(N.myT?[c.sc[1],c.sc[0]]:c.sc)]:H?H.sc.slice():[0,0];this.atk=N?N.tm((c.at?1:0)^this.hf):(g.set.dside==='o'?1:0)^this.hf;this.def=1-this.atk;this.cur=0;this.n=1;this.t0=0;this.stf=0;this.br=1.6;this.sal=26;this.home=[0,0];this.goal=a.goal;this.s=this.atk?-1:1;for(const z of this.z){z.own=this.def;z.v=-this.s}a.team[this.atk]=a.goal;a.team[this.def]=this.z.length;
     w.fleet?.off?.();this.fl=new Fleet(g,w.map.lanes);this.fl.onSink=(b,by)=>{const p=by==='player'?a.you:by?.prof;if(p&&p.team===this.def)this.score({prof:p,me:p.me},100,'Barka zatopiona','',PAY.cap);if(b.st.t<30&&g.pl.team===this.def&&by!=='player')g.ui.toast('Barka zatopiona')};
     this.pc=(w.map.post||[]).map(l=>l.map(p=>({p:V(p[0],p[2],p[1]),e:null})));this.front(1);setTimeout(()=>g.arena===a&&this.intro(),60)}
   end(){for(const e of this.g.ai.list){e.bt=null;e.far=0}this.g.pl.bt=null;super.end()}
   side(t){return t===this.atk}
-  intro(){const me=this.g.pl.team===this.atk;this.g.ui.banner('Desant',me?'Płyniecie na plażę. Zdobądźcie cztery sektory':'Nadpływają barki. Utrzymajcie sektory')}
+  intro(){const me=this.g.pl.team===this.atk;if(this.hf){this.g.ui.banner('Druga połowa',(me?'Teraz Wy atakujecie plażę':'Teraz bronicie bunkrów')+this.tl());return}this.g.ui.banner('Desant',me?'Płyniecie na plażę. Zdobądźcie cztery sektory':'Nadpływają barki. Utrzymajcie sektory')}
+  // --- połowy: punkt dostaje drużyna, która zdobyła wszystkie sektory albo ich nie oddała; potem zamiana stron ---
+  tl(){const[a,b]=this.sc;return a>b?'. Prowadzicie 1:0':a<b?'. Przegrywacie 0:1':''}
+  // koniec połowy: prawda, gdy to przerwa, a nie koniec meczu
+  half(){const a=this.a,N=this.nt,w=this.cur>=this.z.length?this.atk:this.def;this.sc[w]++;const fin=this.hf;if(N?.host){N.score();const s=N.myT?[this.sc[1],this.sc[0]]:this.sc;N.L.send(['Te',s[0],s[1],fin])}if(fin){a.team=this.sc.slice();return false}this.brk();return true}
+  brk(){const a=this.a,g=this.g,w=this.sc[0]>this.sc[1],at=this.atk===0;a.done=a.brk=1;g.over=2.2;g.slow=.35;g.audio.chime(w?1:0);g.ui.banner(w?'Połowa wygrana, 1:0':'Połowa przegrana, 0:1',at?'Zamiana stron: teraz bronicie bunkrów':'Zamiana stron: teraz atakujecie plażę')}
   // --- wynik i napisy ---
-  pos(){return this.cur<this.z.length?`Sektor ${this.cur+1} z 4: ${NAME[this.cur]}`:'Wszystkie sektory zdobyte'}
+  pos(){return(this.hf?`2. połowa (${this.sc.join(':')}), `:'1. połowa, ')+(this.cur<this.z.length?`sektor ${this.cur+1} z 4: ${NAME[this.cur]}`:'wszystkie sektory zdobyte')}
   frac(t){return t===this.atk?clamp(this.a.team[t]/this.goal):this.a.team[t]/this.z.length}
   // co stało się z sektorem: tylko bieżący, przewaga atakujących posuwa pasek, a obrońcy go cofają
   flow(z,dt){z.cont=false;if(z.i!==this.cur||this.a.done||this.nt?.guest)return;const a=z.c[this.atk],d=z.c[this.def];this.hs+=dt;const w=this.wear,b=a?a+w*5:0;z.cont=a>0&&a===d&&w<.2;let v=z.v*this.s;const on=b>d?1:b<d||!a?-1:0;v+=on>0?dt*2/CAP[z.i]*Math.min(1.6,.55+.17*(b-d)):on<0?-dt*2/CAP[z.i]*(a?.40:.28):0;v=clamp(v,-1,1);z.v=v*this.s;if(v>=1)this.take(z)}
@@ -73,5 +78,5 @@ export const desantClass=Dom=>class Desant extends Dom{
   zs_(){const F=this.fl,z=this.z[Math.min(3,this.cur)];let m=0;for(const b of F.b)if(F.T-b.sunk<30)m|=1<<b.i;return['s',this.cur,Math.round(z.v*this.s*100),this.a.team[this.atk],Math.round(F.T*20),m]}
   take_in(){const q=this.nt.zs;if(!Array.isArray(q)||q[0]!=='s'||q===this.lq)return;this.lq=q;const F=this.fl,T=q[4]/20,d=T-F.T;if(Math.abs(d)>.6)F.T=T;else F.T+=d*.08;while(this.cur<(q[1]|0)&&this.cur<this.z.length)this.take(this.z[this.cur]);const z=this.z[this.cur];if(z)z.v=clamp(q[2]/100,-1,1)*this.s;this.a.team[this.atk]=q[3]|0;for(const b of F.b)if(q[5]>>b.i&1&&F.T-b.sunk>=30)F.sink(b,null)}
   full(){const l=this.w.land?.log||[];for(let i=0;i<l.length;i+=60)this.nt.L.send(['Tl',l.slice(i,i+60)])}
-  net(k,e,h,host){if(k==='Tl'&&host&&this.nt.guest&&Array.isArray(e[1])){const L=this.w.land;for(const c of e[1].slice(0,60))if(Array.isArray(c)&&c.every(Number.isFinite)&&c[0]>0&&c[0]<176&&c[1]>0&&c[1]<112&&!(L.log||[]).some(q=>Math.abs(q[0]-c[0])<.15&&Math.abs(q[1]-c[1])<.15))L.crater(c[0],c[1],clamp(c[2],.5,5),clamp(c[3],.05,1.5))}}
+  net(k,e,h,host){if(k==='Te'&&host&&this.nt.guest){const s=[e[1],e[2]].map(v=>clamp(v|0,0,2)),q=this.nt.myT?[s[1],s[0]]:s;if(e[3])this.fs=q;else if(!this.a.done){this.sc=q;this.brk()}return}if(k==='Tl'&&host&&this.nt.guest&&Array.isArray(e[1])){const L=this.w.land;for(const c of e[1].slice(0,60))if(Array.isArray(c)&&c.every(Number.isFinite)&&c[0]>0&&c[0]<176&&c[1]>0&&c[1]<112&&!(L.log||[]).some(q=>Math.abs(q[0]-c[0])<.15&&Math.abs(q[1]-c[1])<.15))L.crater(c[0],c[1],clamp(c[2],.5,5),clamp(c[3],.05,1.5))}}
 };

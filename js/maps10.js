@@ -19,7 +19,7 @@ function gable(w,x0,z0,x1,z1,y,h,ax,t,o=.4,lay='brick',end='plaster',et=[1.1,1.0
 function buildZapora(w,nav){
   const K=kit(w,nav,{seed:211,frame:'steel',fc:[.46,.54,.58],leaf:'steel',gate:'corrugated',dt:[.42,.62,.70],lc:[1,.93,.80]}),{f,S,P,fl,house,cliff,ramp,rail,steps,lamp,pickups,goals,big,coll,strip,cable,tile,wall,glow,beam}=K;w.statics=[];w.feat=[];
   const cc=f('concrete',[1.04,1.05,1.07]),cd=f('concrete',[.82,.85,.88]),cw=f('plaster',[1.20,1.20,1.12]),tl=f('lamperia',[.74,1.06,1.02]),mt=f('metal',[.50,.70,.76]),yl=f('metal',[1.5,1.1,.24]),CT=[1.0,1.01,1.02],G=[.80,.83,.86];
-  S(0,-.6,0,84,0,60,'concrete',{nonav:1,t:[.70,.72,.72]});fl(0,27,28,35,'asphalt',[1.05,1.06,1.1],.001);fl(54,25,84,37,'asphalt',[1.05,1.06,1.1],.001);fl(66,4,84,27,'asphalt',[1.0,1.02,1.06],.001);for(let i=0;i<5;i++)fl(3+i*5,30.9,5.4+i*5,31.05,'gypsum',[1.3,1.2,.6],.004);
+  S(0,-.6,0,84,0,60,'concrete',{nonav:1,t:[.70,.72,.72]});/* dno jeziora za murem */for(const q of[[-14,-34,98,0],[-14,0,0,7],[84,0,98,7]])S(q[0],-.7,q[1],q[2],-.1,q[3],'rock',{nonav:1,t:[.34,.42,.42]});fl(0,27,28,35,'asphalt',[1.05,1.06,1.1],.001);fl(54,25,84,37,'asphalt',[1.05,1.06,1.1],.001);fl(66,4,84,27,'asphalt',[1.0,1.02,1.06],.001);for(let i=0;i<5;i++)fl(3+i*5,30.9,5.4+i*5,31.05,'gypsum',[1.3,1.2,.6],.004);
   w.feat.push({k:'water',r:[-150,-190,240,6.1],y:3.15,c:[.035,.115,.125],kk:.93,sp:.8,fl:[.05,0]});
   // --- korona zapory, a pod nią galeria kontrolna ---
   S(0,-.4,4.9,84,4.52,6.1,'concrete',{t:CT,nonav:1});for(let x=6;x<84;x+=6)S(x-.35,3.4,4.5,x+.35,4.95,6.2,'concrete',{t:G,...N1});w.limit([[42,8,5.4],[42,8,.6]]);

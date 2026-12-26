@@ -11,7 +11,7 @@ const T={};let TP=null,DC=null;
 export const cineLoad=()=>TP||=Promise.all(['road','dirt'].map(n=>new THREE.TextureLoader().loadAsync(`assets/ultra/${n}.jpg`).then(t=>{t.wrapS=t.wrapT=THREE.RepeatWrapping;t.colorSpace=THREE.NoColorSpace;t.anisotropy=8;T[n]=t})).concat(new THREE.ImageLoader().loadAsync('assets/ultra/height.jpg').then(im=>{const N=512,c=document.createElement('canvas');c.width=N*4;c.height=N*3;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0);const o=new Uint8Array(N*N*12);for(let k=0;k<12;k++){const d=x.getImageData((k%4)*N,(k>>2)*N,N,N).data;for(let y=0;y<N;y++)for(let i=0;i<N;i++)o[k*N*N+y*N+i]=d[((N-1-y)*N+i)*4]}const t=new THREE.DataArrayTexture(o,N,N,12);t.format=THREE.RedFormat;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.minFilter=THREE.LinearMipmapLinearFilter;t.magFilter=THREE.LinearFilter;t.generateMipmaps=true;t.needsUpdate=true;T.ht=t}))).catch(e=>{TP=null;console.warn('ultra',e)});
 // śnieg zamiast deszczu i mapy bez pogody
 const SNOW=new Set(['osiedle','lodowiec']);
-export const cineOf=(D)=>D.br||D.space||D.suit||D.high?'lite':D.land?'sea':'full';
+export const cineOf=(D)=>D.br||D.space||D.suit||D.high||D.dry?'lite':D.land?'sea':'full';
 const LAMP={streetlamp:{r:9.5,o:.86,i:.99,k:15},lampa_p:{r:7,o:.42,i:.95,k:5,y:.1},maszt:{r:13,o:.80,i:.98,k:16}};
 export class Cine{
   constructor(g,D){this.g=g;const w=this.w=g.w,r=this.r=g.rend;w.cine_=this;this.D=D;this.full=cineOf(D)==='full';this.sea=cineOf(D)==='sea';this.snow=SNOW.has(w.map.id)?1:0;this.lit=[];this.t=0;this.top=1;this.topT=0;this.pw=1;r.cine=this;this.fk=1;
