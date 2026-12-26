@@ -15,6 +15,7 @@ import {MAPS8} from './maps8.js';
 import {MAPS9} from './maps9.js';
 import {MAPS10} from './maps10.js';
 import {MAPS11} from './maps11.js';
+import {MAPS12} from './maps12.js';
 import {ZMAPS} from './mapz.js';
 import './mapz2.js';
 import './mapz3.js';
@@ -126,6 +127,8 @@ function buildOsiedle(w,nav){
   goals([[70.6,0,6.2,0,'Węzeł A: blok przy ulicy'],[12.2,F1,53.8,PI,'Węzeł B: piętro szkoły'],[77.9,F1,52.8,-P2,'Węzeł C: kamienica na rogu']]);w.extract={x:3,y:0,z:30};w.map.air='snow'}
 
 const KV=[{k:'buggy',x:-4.4,z:11.6,yaw:P2},{k:'dozer',x:28,z:36.2,yaw:0},{k:'buggy',x:50,z:-6,yaw:PI}];
+// mapy zaprojektowane pod Bombę: w wyborze mapy mają plakietkę
+export const BOMBM=new Set(['medyna','zatoka','reaktor','budowa','browar','uzdro','klasztor','zapora']);
 export const MAPS={
   kompleks:{t:'Kompleks',d:'Ciasny magazyn, biura i mieszkania. Dużo ścian do przebicia.',b:{x0:-12,x1:56,z0:-12,z1:40},lay:[],build:buildKompleks,box:[[0,0,44,28]],mid:[22,0,14],spawn:{x:-8,y:0,z:12,yaw:-P2},wave:{x:19.5,y:0,z:9,yaw:PI},wsp:[[3,0,20],[40,0,22]],sp:[[-7,0,30],[-7,0,-6],[48,0,20],[30,0,34]],lob:{x:-6,z:8,yaw:-1.2,cam:-1.0},crate:{x:-6.9,z:9.2,yaw:-1.2,cam:-1.0},prev:[[9.4,2.1,18.6],[9,2.2,6.5]],veh:KV},
   kopalnia:{t:'Kopalnia',d:'Duża pustynna osada z kruszarnią i składem paliw. Najlepsza do jazdy.',b:{x0:-4,x1:100,z0:-4,z1:76},lay:['sand','rock'],build:buildKopalnia,mid:[48,0,36],spawn:{x:5,y:0,z:31.8,yaw:-P2},wave:{x:48,y:0,z:35,yaw:0},lob:{x:31.6,z:42.4,yaw:-1.0,cam:-1.25},crate:{x:31.4,z:42.4,yaw:-1.0,cam:-1.25},prev:[[31.6,1.9,45],[40,2.4,34]],
@@ -136,7 +139,7 @@ export const MAPS={
     veh:[{k:'buggy',x:1,z:33,yaw:P2},{k:'buggy',x:58.4,z:14.4,yaw:PI},{k:'dozer',x:33.4,z:42.4,yaw:P2},{k:'tank',x:78.6,z:27,yaw:P2},{k:'heli',x:15,z:44.6,yaw:0}]},
   osiedle:{t:'Osiedle',d:'Zimowe miasteczko ze skrzyżowaniem. Walka dom w dom i szerokie ulice.',b:{x0:-4,x1:84,z0:-4,z1:64},lay:['snow','asphalt'],build:buildOsiedle,mid:[40,0,30],spawn:{x:0,y:0,z:32,yaw:-P2},wave:{x:40,y:0,z:30,yaw:0},lob:{x:48.4,z:26.8,yaw:-.9,cam:-.7},crate:{x:48.4,z:26.8,yaw:-.9,cam:-.7},prev:[[45,1.9,30],[56,2.6,18]],
     env:{al:8,sun:[.42,.62,-.48],col:[2.5,2.4,2.35],lo:[.74,.78,.86],hi:[.60,.66,.78],gl:[.3,.28,.26],gr:[.55,.57,.62]},sky:{kH:[.76,.83,.95],kZ:[.40,.50,.66],kG:[.35,.32,.28],kC:[.92,.94,.98],kD:[.62,.66,.74],kS:[.58,.62,.69],kP:[.18,.9,0,0],kF:[.80,.83,.90,2.6]},
-    veh:[{k:'buggy',x:1,z:28,yaw:0},{k:'buggy',x:80,z:32,yaw:PI},{k:'dozer',x:40,z:59,yaw:P2},{k:'tank',x:40,z:2.6,yaw:-P2}]},...MAPS2,...MAPS3,...MAPS4,...MAPS5,...MAPS6,...MAPS9,...MAPS10,...MAPS11,...MAPS8,...MAPS7,...MAPBR,...ZMAPS};
+    veh:[{k:'buggy',x:1,z:28,yaw:0},{k:'buggy',x:80,z:32,yaw:PI},{k:'dozer',x:40,z:59,yaw:P2},{k:'tank',x:40,z:2.6,yaw:-P2}]},...MAPS2,...MAPS3,...MAPS4,...MAPS5,...MAPS6,...MAPS9,...MAPS12,...MAPS10,...MAPS11,...MAPS8,...MAPS7,...MAPBR,...ZMAPS};
 export const mapOf=id=>MAPS[id]||MAPS.kompleks;
 export function mapInfo(id,w){const D=mapOf(id),B=D.box;return{...D,id:MAPS[id]?id:'kompleks',inside:(x,z)=>(B||w.houses||[]).some(b=>x>b[0]&&x<b[2]&&z>b[1]&&z<b[3])}}
 // punkty startowe dla map bez ręcznej listy: rozsiane po dojściu z głównego startu, na obu poziomach

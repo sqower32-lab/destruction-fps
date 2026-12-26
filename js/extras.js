@@ -5,6 +5,7 @@ import {M,U} from './render.js';
 import {L,GRP} from './config.js';
 import {clamp,damp,rnd,lerp,smooth} from './util.js';
 import {domeGlass} from './void.js';
+import {Smoke} from './dymy.js';
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),UP=V(0,1,0);
 const N='float h1(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h1(i),h1(i+vec2(1,0)),f.x),mix(h1(i+vec2(0,1)),h1(i+vec2(1,1)),f.x),f.y);}';
 // powierzchnia wody: c = barwa, k = krycie, fl = kierunek nurtu, wv = wysokość fal na otwartym morzu
@@ -32,6 +33,10 @@ export class Extras{
   // --- obracające się anteny i ramiona ---
   m_spin(o){o.m=this.mesh(o.n,o.p,o.ry||0)}
   u_spin(o,dt){if(o.am)o.m.rotation.y=(o.ry||0)+Math.sin(this.w.time*o.v)*o.am;else o.m.rotation.y+=o.v*dt}
+  // --- para z chłodni i śmigła wiatraków ---
+  m_steam(o){new Smoke(this.w,o.L,o.n,o.c)}
+  m_mill(o){o.m=this.mesh(o.n,o.p,o.ry||0);o.m.scale.setScalar(o.s||1)}
+  u_mill(o,dt){o.m.rotation.z+=o.v*dt}
   // --- pochodnia nad rafinerią albo platformą ---
   u_flare(o,dt){const w=this.w,k=w.q.parts>400?1:.5;if(Math.random()<dt*34*k)w.fx?.add(V(o.p[0]+rnd(-.2,.2),o.p[1]+rnd(0,.4),o.p[2]+rnd(-.2,.2)),V(rnd(-.4,.4)+.8,rnd(3,6),rnd(-.4,.4)),{ty:1,life:rnd(.4,.9),s0:rnd(.7,1.2),s1:.2,c:[7,2.6,.6],drag:.4,cool:1});if(Math.random()<dt*5*k)w.fx?.add(V(o.p[0]+.6,o.p[1]+3.4,o.p[2]),V(1.6,rnd(1.6,2.6),rnd(-.3,.3)),{life:rnd(2.4,4),s0:.6,s1:rnd(2.4,3.8),c:[.12,.11,.10],a:.34,drag:.2})}
   // --- kolejka linowa: wagoniki krążą po linie w obie strony ---
