@@ -18,8 +18,8 @@ const GUNS=['rifle','ks','bp','kt','zb','rifle','ks','smg','pm','mk','pp','shotg
 export const duelClass=Mode=>class Duel extends Mode{
   constructor(a){super(a);this.rounds=1;this.duel=1;this.n=0;this.ph='buy';this.t=0;this.log=[];this.sum=0;this.nt=a.nt;const P=a.bots.filter(b=>!b.hu).sort(()=>Math.random()-.5);for(const x of[a.you,...a.bots])x.ob=0;
     // znajomi zaczynają na tej samej arenie, w środku drabinki
-    P.splice(P.length>5?4+(a.bots.some(b=>b.hu)?0:1):0,0,a.you,...a.bots.filter(b=>b.hu));this.seat=P;this.D=[];modLoad();this.bo=new Boons(this);this.last=[];a.g.pl.noreg=1;const e=$('pts');e.hidden=false;e.className='rd dl'}
-  end(){this.unspec();this.bo.end();this.g.pl.noreg=0;$('dcard').hidden=true;super.end();this.g.gr?.clear();$('match').classList.remove('hot')}
+    P.splice(P.length>5?4+(a.bots.some(b=>b.hu)?0:1):0,0,a.you,...a.bots.filter(b=>b.hu));this.seat=P;this.D=[];modLoad();this.bo=new Boons(this);this.last=[];a.g.pl.noreg=a.g.pl.nopk=1;const e=$('pts');e.hidden=false;e.className='rd dl'}
+  end(){this.unspec();this.bo.end();this.g.pl.noreg=this.g.pl.nopk=0;$('dcard').hidden=true;super.end();this.g.gr?.clear();$('match').classList.remove('hot')}
   get frozen(){return this.ph==='buy'}
   get left(){return this.ph==='post'?0:this.t}
   of(x){return this.D.find(d=>d.p.includes(x))}
