@@ -13,6 +13,7 @@ import {MAPS7} from './maps7.js';
 import {MAPBR} from './mapbr.js';
 import {MAPS8} from './maps8.js';
 import {MAPS9} from './maps9.js';
+import {MAPS10} from './maps10.js';
 import {ZMAPS} from './mapz.js';
 import './mapz2.js';
 import './mapz3.js';
@@ -134,7 +135,7 @@ export const MAPS={
     veh:[{k:'buggy',x:1,z:33,yaw:P2},{k:'buggy',x:58.4,z:14.4,yaw:PI},{k:'dozer',x:33.4,z:42.4,yaw:P2},{k:'tank',x:78.6,z:27,yaw:P2},{k:'heli',x:15,z:44.6,yaw:0}]},
   osiedle:{t:'Osiedle',d:'Zimowe miasteczko ze skrzyżowaniem. Walka dom w dom i szerokie ulice.',b:{x0:-4,x1:84,z0:-4,z1:64},lay:['snow','asphalt'],build:buildOsiedle,mid:[40,0,30],spawn:{x:0,y:0,z:32,yaw:-P2},wave:{x:40,y:0,z:30,yaw:0},lob:{x:48.4,z:26.8,yaw:-.9,cam:-.7},crate:{x:48.4,z:26.8,yaw:-.9,cam:-.7},prev:[[45,1.9,30],[56,2.6,18]],
     env:{al:8,sun:[.42,.62,-.48],col:[2.5,2.4,2.35],lo:[.74,.78,.86],hi:[.60,.66,.78],gl:[.3,.28,.26],gr:[.55,.57,.62]},sky:{kH:[.76,.83,.95],kZ:[.40,.50,.66],kG:[.35,.32,.28],kC:[.92,.94,.98],kD:[.62,.66,.74],kS:[.58,.62,.69],kP:[.18,.9,0,0],kF:[.80,.83,.90,2.6]},
-    veh:[{k:'buggy',x:1,z:28,yaw:0},{k:'buggy',x:80,z:32,yaw:PI},{k:'dozer',x:40,z:59,yaw:P2},{k:'tank',x:40,z:2.6,yaw:-P2}]},...MAPS2,...MAPS3,...MAPS4,...MAPS5,...MAPS6,...MAPS9,...MAPS8,...MAPS7,...MAPBR,...ZMAPS};
+    veh:[{k:'buggy',x:1,z:28,yaw:0},{k:'buggy',x:80,z:32,yaw:PI},{k:'dozer',x:40,z:59,yaw:P2},{k:'tank',x:40,z:2.6,yaw:-P2}]},...MAPS2,...MAPS3,...MAPS4,...MAPS5,...MAPS6,...MAPS9,...MAPS10,...MAPS8,...MAPS7,...MAPBR,...ZMAPS};
 export const mapOf=id=>MAPS[id]||MAPS.kompleks;
 export function mapInfo(id,w){const D=mapOf(id),B=D.box;return{...D,id:MAPS[id]?id:'kompleks',inside:(x,z)=>(B||w.houses||[]).some(b=>x>b[0]&&x<b[2]&&z>b[1]&&z<b[3])}}
 // punkty startowe dla map bez ręcznej listy: rozsiane po dojściu z głównego startu, na obu poziomach

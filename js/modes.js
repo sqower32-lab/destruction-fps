@@ -37,13 +37,17 @@ export const PLACE={
   rafineria:{x:[[69,9],[61,81]],z:[[26,43],[70,43],[104,44]],s:[[56,55],[90,38]],atk:[38,40],def:[108,40]},
   lodowiec:{x:[[113,15],[23,75]],z:[[34,29],[65,42],[98,68]],s:[[56,42],[109,51]],atk:[36,40],def:[100,28]},
   platforma:{x:[[27,17],[89,73]],z:[[18,52],[62,48],[98,40]],s:[[52,12],[98,64]],atk:[32,40],def:[106,46]},
+  browar:{z:[[29,8.6],[41,31],[34,45.6]],s:[[69.4,12.6],[66,45.8]],atk:[5,30],def:[79.6,31]},
+  uzdro:{z:[[42,10.8],[42,26.4],[38.6,51]],s:[[70.6,13.6],[66,52]],atk:[5,30],def:[79.4,31]},
+  klasztor:{z:[[24,8.5],[35,30],[36,51.4]],s:[[62,13],[62.4,50]],atk:[5,33],def:[76,31]},
+  zapora:{z:[[41,9.7],[41,31],[37,46]],s:[[71,18.5],[66,48.6]],atk:[5,31],def:[79,31]},
   orbita:{z:[[6.5,28],[46,28.6],[85.5,30]],s:[[78,12],[14,56]],atk:[6.6,24],def:[85.4,26]},
   mars:{x:[[73,13],[54,78]],z:[[20,43.6],[66,43],[104,46]],s:[[104,19],[43,64]],atk:[27,43.6],def:[100,44]},
   noc:{z:[[19,36],[52,35],[86,35.6]],s:[[41.6,12.5],[84,57]],atk:[7,36],def:[97,36]},
   dzungla:{x:[[51,11],[83,73]],z:[[32,46],[67,41],[102,44]],s:[[46,41],[112,20]],atk:[26,34],def:[100,34]}};
 // Bomba: [punkt A, punkt B, start atakujących, start obrońców]. Policzone na siatce dróg: obrona ma ok. 28 m do obu punktów, atak ok. 55 m,
 // a drużyny na starcie się nie widzą
-const BPL={kompleks:[[30,-6],[48,24],[1,27],[53,1]],kopalnia:[[63,14],[60,52],[19,29],[75,33]],port:[[58,14],[56,47],[13,27],[71,33]],osiedle:[[44,13],[42,50],[3,31],[59,31]],ksiezyc:[[51,14],[46,47],[5,21],[63,35]],kosmodrom:[[66,21],[66,63],[109,43],[49,43]],lotnisko:[[50,13],[56,51],[101,27],[33,35]],baza:[[86,19],[106,45],[59,63],[113,23]],metro:[[71,52],[108,26],[65,7],[99,55]],rafineria:[[56,55],[90,38],[99,89],[63,31]],lodowiec:[[34,29],[65,42],[35,85],[59,15]],platforma:[[18,52],[62,48],[35,3],[41,69]],dzungla:[[112,20],[102,44],[61,23],[129,35]],noc:[[41.6,12.5],[84,57],[93,5],[61,37]],orbita:[[78,12],[14,56],[6,40],[60,34]],mars:[[104,24],[43,64],[20,43],[80,44]]};
+const BPL={kompleks:[[30,-6],[48,24],[1,27],[53,1]],kopalnia:[[63,14],[60,52],[19,29],[75,33]],port:[[58,14],[56,47],[13,27],[71,33]],osiedle:[[44,13],[42,50],[3,31],[59,31]],ksiezyc:[[51,14],[46,47],[5,21],[63,35]],kosmodrom:[[66,21],[66,63],[109,43],[49,43]],lotnisko:[[50,13],[56,51],[101,27],[33,35]],baza:[[86,19],[106,45],[59,63],[113,23]],metro:[[71,52],[108,26],[65,7],[99,55]],rafineria:[[56,55],[90,38],[99,89],[63,31]],lodowiec:[[34,29],[65,42],[35,85],[59,15]],platforma:[[18,52],[62,48],[35,3],[41,69]],dzungla:[[112,20],[102,44],[61,23],[129,35]],noc:[[41.6,12.5],[84,57],[93,5],[61,37]],browar:[[69.4,12.6],[66,45.8],[8,30],[79.6,31.6]],uzdro:[[70.6,13.6],[66,52],[8,30],[79.4,31.4]],klasztor:[[61.6,13],[62.4,49.6],[8.4,33],[75.6,31.6]],zapora:[[71,18.5],[66,48.6],[8,30],[79.6,31.6]],orbita:[[78,12],[14,56],[6,40],[60,34]],mars:[[104,24],[43,64],[20,43],[80,44]]};
 const COL=[[.30,.85,2],[2,.42,.26],[1.4,1.5,1.5]],CSS=['al','en','neu'];
 // modele z przemalowanym kolorem wierzchołków: 127 = kolor bez zmian
 const TINT={};
@@ -73,7 +77,7 @@ export class Mode{
   // wszyscy żywi: gracz i boty w jednej liście
   *live(){const p=this.g.pl;if(p.alive)yield{e:'player',p:p.p,team:p.team,prof:this.a.you,veh:p.veh,me:1};for(const e of this.g.ai.list)if(e.alive)yield{e,p:e.p,team:e.team,prof:e.prof,veh:e.veh}}
   // najlepsza wolna komórka parteru przy wskazanym miejscu: dostępna i z luzem dookoła
-  snap(x,z){const n=this.w.nav,R=this.w.reach;let b=-1,bs=-1e9;for(let dx=-6;dx<=6;dx+=.5)for(let dz=-6;dz<=6;dz+=.5){const q=n.id(x+dx,z+dz,0);if(q<0||!n.ok(q)||R&&!R.has(q)||n.h[q]>.9)continue;let c=0;for(let i=0;i<16;i++){const a=i*.785,r=i<8?1:2.2,k=n.id(n.X(q)+Math.cos(a)*r,n.Z(q)+Math.sin(a)*r,0);if(k>=0&&n.ok(k)&&Math.abs(n.h[k]-n.h[q])<.5)c++}const s=c-Math.hypot(dx,dz)*1.1;if(s>bs){bs=s;b=q}}return b<0?V(x,0,z):n.pos(b).clone()}
+  snap(x,z){const n=this.w.nav,R=this.w.reach;let b=-1,bs=-1e9;for(let dx=-6;dx<=6;dx+=.5)for(let dz=-6;dz<=6;dz+=.5){const q=n.id(x+dx,z+dz,0);if(q<0||!n.ok(q)||R&&!R.has(q)||n.h[q]>(this.w.map.sh||.9))continue;let c=0;for(let i=0;i<16;i++){const a=i*.785,r=i<8?1:2.2,k=n.id(n.X(q)+Math.cos(a)*r,n.Z(q)+Math.sin(a)*r,0);if(k>=0&&n.ok(k)&&Math.abs(n.h[k]-n.h[q])<.5)c++}const s=c-Math.hypot(dx,dz)*1.1;if(s>bs){bs=s;b=q}}return b<0?V(x,0,z):n.pos(b).clone()}
   // losowe wolne miejsce w pierścieniu wokół punktu
   around(p,r1,r0=0){const n=this.w.nav;for(let i=0;i<18;i++){const a=rnd(6.283),r=Math.sqrt(rnd(r0*r0,r1*r1)),x=p.x+Math.cos(a)*r,z=p.z+Math.sin(a)*r;for(const l of p.y>2.6?[1,0]:[0,1]){const q=n.id(x,z,l);if(q>=0&&n.ok(q)&&Math.abs(n.h[q]-p.y)<1.3)return n.pos(q)}}const q=n.cell(p);return q<0?null:n.pos(q)}
   // pierścień leżący na podłodze, także na nierównym terenie
