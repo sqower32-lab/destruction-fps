@@ -11,35 +11,45 @@ export const desantClass=Dom=>class Desant extends Dom{
   get tix(){return 1}
   get sek(){return this.w.map.sek||{n:NAME,w:WON,l:LOST,a:['Naprzód na falochron','Teraz bunkry na grzbiecie','Zostaje sztab obrońców'],o:['Cofnąć się na falochron','Brońcie bunkrów i okopów','Ostatnia linia: brońcie sztabu']}}
   constructor(a){const N=a.g.net?.on?a.g.net:null;super(a);const g=this.g,w=this.w;this.nt=N;const H=a.H,c=N?.cfg;this.hf=(N?c.hf:H)?1:0;this.sc=c?.hf?[...(N.myT?[c.sc[1],c.sc[0]]:c.sc)]:H?H.sc.slice():[0,0];this.atk=N?N.tm((c.at?1:0)^this.hf):(g.dsd|0)^this.hf;this.def=1-this.atk;this.cur=0;this.n=1;this.t0=0;this.stf=0;this.br=1.6;this.sal=26;this.home=[0,0];this.goal=a.goal;this.s=this.atk?-1:1;for(const z of this.z){z.own=this.def;z.v=-this.s}a.team[this.atk]=a.goal;a.team[this.def]=this.z.length;
-    w.fleet?.off?.();this.fl=new Fleet(g,w.map.lanes);this.fl.onSink=(b,by)=>{const p=by==='player'?a.you:by?.prof;if(p&&p.team===this.def)this.score({prof:p,me:p.me},100,'Barka zatopiona','',PAY.cap);if(b.st.t<30&&g.pl.team===this.def&&by!=='player')g.ui.toast('Barka zatopiona')};
+    w.fleet?.off?.();this.fl=this.fleet_();this.fl.onSink=(b,by)=>{const p=by==='player'?a.you:by?.prof;if(p&&p.team===this.def)this.score({prof:p,me:p.me},100,this.tx.s,'',PAY.cap);if(b.st.t<30&&g.pl.team===this.def&&by!=='player')g.ui.toast(this.tx.s)};
     this.pc=(w.map.post||[]).map(l=>l.map(p=>({p:V(p[0],p[2],p[1]),e:null})));this.front(1);setTimeout(()=>g.arena===a&&this.intro(),60)}
-  end(){for(const e of this.g.ai.list){e.bt=null;e.far=0}this.g.pl.bt=null;super.end()}
+  fleet_(){return new Fleet(this.g,this.w.map.lanes)}
+  // czym wracają atakujący: barkami, dopóki walka toczy się przy plaży
+  ride(){return this.cur<2}
+  op(z){return z.i===this.cur}
+  nx(z){return z.i+1}
+  capT(z){return CAP[z.i]}
+  nxt(z,us){return(us?this.sek.a:this.sek.o)[z.i]}
+  far0(){return[88,62]}
+  get wk(){return 5}
+  get tx(){return{t:'Desant',a:'Płyniecie na plażę. Zdobądźcie cztery sektory',o:'Nadpływają barki. Utrzymajcie sektory',a2:'Teraz Wy atakujecie plażę',o2:'Teraz bronicie bunkrów',sw:'Zamiana stron: teraz bronicie bunkrów',sw2:'Zamiana stron: teraz atakujecie plażę',ww:'Czekasz na następną barkę',w:'Barka za',s:'Barka zatopiona',cap:'Zdobywasz sektor',few:'Za dużo obrońców w sektorze',def:'Bronisz sektora',lose:'Tracimy sektor',war:'Wyrównana walka o sektor'}}
+  end(){this.g.pl.sky=0;for(const e of this.g.ai.list){if(e.bt)e.s.root.visible=true;e.chute=0;e.bt=null;e.far=0}this.g.pl.bt=null;super.end()}
   side(t){return t===this.atk}
-  intro(){const me=this.g.pl.team===this.atk;if(this.hf){this.g.ui.banner('Druga połowa',(me?'Teraz Wy atakujecie plażę':'Teraz bronicie bunkrów')+this.tl());return}this.g.ui.banner('Desant',me?'Płyniecie na plażę. Zdobądźcie cztery sektory':'Nadpływają barki. Utrzymajcie sektory')}
+  intro(){const me=this.g.pl.team===this.atk;if(this.hf){this.g.ui.banner('Druga połowa',(me?this.tx.a2:this.tx.o2)+this.tl());return}this.g.ui.banner(this.tx.t,me?this.tx.a:this.tx.o)}
   // --- połowy: punkt dostaje drużyna, która zdobyła wszystkie sektory albo ich nie oddała; potem zamiana stron ---
   tl(){const[a,b]=this.sc;return a>b?'. Prowadzicie 1:0':a<b?'. Przegrywacie 0:1':''}
   // koniec połowy: prawda, gdy to przerwa, a nie koniec meczu
   half(){const a=this.a,N=this.nt,w=this.cur>=this.z.length?this.atk:this.def;this.sc[w]++;const fin=this.hf;if(N?.host){N.score();const s=N.myT?[this.sc[1],this.sc[0]]:this.sc;N.L.send(['Te',s[0],s[1],fin])}if(fin){a.team=this.sc.slice();return false}this.brk();return true}
-  brk(){const a=this.a,g=this.g,w=this.sc[0]>this.sc[1],at=this.atk===0;a.done=a.brk=1;g.over=2.2;g.slow=.35;g.audio.chime(w?1:0);g.ui.banner(w?'Połowa wygrana, 1:0':'Połowa przegrana, 0:1',at?'Zamiana stron: teraz bronicie bunkrów':'Zamiana stron: teraz atakujecie plażę')}
+  brk(){const a=this.a,g=this.g,w=this.sc[0]>this.sc[1],at=this.atk===0;a.done=a.brk=1;g.over=2.2;g.slow=.35;g.audio.chime(w?1:0);g.ui.banner(w?'Połowa wygrana, 1:0':'Połowa przegrana, 0:1',at?this.tx.sw:this.tx.sw2)}
   // --- wynik i napisy ---
   pos(){return(this.hf?`2. połowa (${this.sc.join(':')}), `:'1. połowa, ')+(this.cur<this.z.length?`sektor ${this.cur+1} z 4: ${this.sek.n[this.cur]}`:'wszystkie sektory zdobyte')}
   frac(t){return t===this.atk?clamp(this.a.team[t]/this.goal):this.a.team[t]/this.z.length}
   // co stało się z sektorem: tylko bieżący, przewaga atakujących posuwa pasek, a obrońcy go cofają
-  flow(z,dt){z.cont=false;if(z.i!==this.cur||this.a.done||this.nt?.guest)return;const a=z.c[this.atk],d=z.c[this.def];this.hs+=dt;const w=this.wear,b=a?a+w*5:0;z.cont=a>0&&a===d&&w<.2;let v=z.v*this.s;const on=b>d?1:b<d||!a?-1:0;v+=on>0?dt*2/CAP[z.i]*Math.min(1.6,.55+.17*(b-d)):on<0?-dt*2/CAP[z.i]*(a?.40:.28):0;v=clamp(v,-1,1);z.v=v*this.s;if(v>=1)this.take(z)}
+  flow(z,dt){z.cont=false;if(!this.op(z)||this.a.done||this.nt?.guest)return;const a=z.c[this.atk],d=z.c[this.def];this.hs+=dt;const w=this.wear,b=a?a+w*this.wk:0;z.cont=a>0&&a===d&&w<.2;let v=z.v*this.s;const on=b>d?1:b<d||!a?-1:0;v+=on>0?dt*2/this.capT(z)*Math.min(1.6,.55+.17*(b-d)):on<0?-dt*2/this.capT(z)*(a?.40:.28):0;v=clamp(v,-1,1);z.v=v*this.s;if(v>=1)this.take(z)}
   // im dłużej broni się ten sam sektor, tym bardziej obrona słabnie: posiłki idą wolniej, a okręty wstrzeliwują się w gniazda
   get wear(){return clamp((this.hs-35)/80)}
-  take(z){const g=this.g,a=this.a,us=g.pl.team===this.atk;z.own=this.atk;z.v=this.s;for(const x of this.live())if(x.team===this.atk&&flat(x.p,z.p)<z.r+2&&Math.abs(x.p.y-z.p.y)<2.6)this.score(x,150,'Sektor zdobyty','',PAY.cap);this.cur=z.i+1;a.team[this.def]=this.z.length-this.cur;if(!this.nt?.guest&&this.cur<this.z.length){a.team[this.atk]=Math.min(this.goal,a.team[this.atk]+Math.round(this.goal*.28));a.time=Math.min(a.time+100,900)}
-    g.audio.chime(us?1:0);if(this.cur<this.z.length){g.ui.banner((us?this.sek.w:this.sek.l)[z.i],(us?this.sek.a:this.sek.o)[z.i]);this.front()}a.tk=null}
+  take(z){const g=this.g,a=this.a,us=g.pl.team===this.atk;z.own=this.atk;z.v=this.s;for(const x of this.live())if(x.team===this.atk&&flat(x.p,z.p)<z.r+2&&Math.abs(x.p.y-z.p.y)<2.6)this.score(x,150,'Sektor zdobyty','',PAY.cap);this.cur=this.nx(z);a.team[this.def]=this.z.length-this.cur;if(!this.nt?.guest&&this.cur<this.z.length){a.team[this.atk]=Math.min(this.goal,a.team[this.atk]+Math.round(this.goal*.28));a.time=Math.min(a.time+100,900)}
+    g.audio.chime(us?1:0);if(this.cur<this.z.length){g.ui.banner((us?this.sek.w:this.sek.l)[z.i],this.nxt(z,us));this.front()}a.tk=null}
   // przesunięcie frontu: skąd się wraca, które gniazda mają obsadę i które pojazdy są do wzięcia
   front(first){const g=this.g;this.hs=0;this.nav_=rnd(24,34);this.fl.on=this.cur<2?1:0;for(const l of this.pc)for(const p of l)p.e=null;if(first)return;for(const e of g.ai.list){e.zone=null;e.zt=0;e.pst=null;if(!e.veh&&!e.bt)e.think=Math.min(e.think,rnd(.1,1.2))}const x0=this.z[this.cur].p.x-15;for(const v of g.veh.list)if(v.d.fix&&v.drv&&v.drv!=='player'&&!v.drv.net&&v.p.x<x0)g.veh.drop(v,v.drv)}
   tally(dt){const t=this.a.team,k=this.atk;this.acc[0]=this.acc[1]=0;if(this.a.time<=dt*1.5&&this.cur<this.z.length)t[k]=0;if(!this.w0&&t[k]<=this.goal*.18){this.w0=1;this.g.ui.banner(this.g.pl.team===k?'Kończą się nam bilety':'Atakujący są na wyczerpaniu',this.g.pl.team===k?'Każda śmierć zabiera jeden':'Jeszcze trochę i odpuszczą')}}
   killed(v){if(this.a.done||this.nt?.guest)return;const t=this.a.team;if(v.team===this.atk)t[this.atk]=Math.max(0,t[this.atk]-1)}
-  capBar(z,me){if(!z||!this.g.pl.alive||z.i!==this.cur){this.bar('');return}const v=(z.v*this.s+1)/2,at=me===this.atk;if(z.cont)this.bar('Wyrównana walka o sektor',v,'war');else if(at)this.bar(z.c[this.atk]>z.c[this.def]?'Zdobywasz sektor':'Za dużo obrońców w sektorze',v,z.c[this.atk]>z.c[this.def]?'al':'en');else this.bar(z.c[this.def]>=z.c[this.atk]?'Bronisz sektora':'Tracimy sektor',1-v,z.c[this.def]>=z.c[this.atk]?'al':'en')}
+  capBar(z,me){if(!z||!this.g.pl.alive||!this.op(z)){this.bar('');return}const v=(z.v*this.s+1)/2,at=me===this.atk;if(z.cont)this.bar(this.tx.war,v,'war');else if(at)this.bar(z.c[this.atk]>z.c[this.def]?this.tx.cap:this.tx.few,v,z.c[this.atk]>z.c[this.def]?'al':'en');else this.bar(z.c[this.def]>=z.c[this.atk]?this.tx.def:this.tx.lose,1-v,z.c[this.def]>=z.c[this.atk]?'al':'en')}
   // --- klatka ---
-  update(dt){const g=this.g,F=this.fl,N=this.nt;if(!this.pl_&&F.T>5&&F.T<12){this.pl_=1;for(let i=0;i<3;i++)this.a.st.plane('szturm',V(64,0,22+i*31),V(1,0,.06*(i-1)),1.5+i*.42)}if(N?.guest)this.take_in();F.update(dt);for(const e of g.ai.list)if(!e.far&&e.alive)e.far=e.team===this.def?88:62;super.update(dt);
-    for(const z of this.z){const c=z.i===this.cur;if(!c)z.m.on=0;z.ring.visible=z.in.visible=c||z.i<this.cur;const e=this.pe[z.i],k=(c?' now':'')+(z.i>this.cur?' far':'');if(e.dk!==k+e.className){e.classList.toggle('now',c);e.classList.toggle('far',z.i>this.cur);e.dk=k+e.className}}
+  update(dt){const g=this.g,F=this.fl,N=this.nt;if(!this.pl_&&!F.sky&&F.T>5&&F.T<12){this.pl_=1;for(let i=0;i<3;i++)this.a.st.plane('szturm',V(64,0,22+i*31),V(1,0,.06*(i-1)),1.5+i*.42)}if(N?.guest)this.take_in();F.update(dt);for(const e of g.ai.list)if(!e.far&&e.alive)e.far=this.far0()[e.team===this.def?0:1];super.update(dt);
+    for(const z of this.z){const c=this.op(z),fa=!c&&z.own!==this.atk;if(!c)z.m.on=0;z.ring.visible=z.in.visible=!fa;const e=this.pe[z.i],k=(c?' now':'')+(fa?' far':'');if(e.dk!==k+e.className){e.classList.toggle('now',c);e.classList.toggle('far',fa);e.dk=k+e.className}}
     if(!N?.guest&&!this.a.done){this.barrage(dt);if((this.stf-=dt)<=0){this.stf=.5;this.staff()}}
-    if(!g.pl.alive&&g.pl.team===this.atk&&this.cur<2){const w=this.a.dead<=.35&&!F.free()?1:0;if(this.wq!==w){this.wq=w;$('rsp').textContent=w?'Czekasz na następną barkę':'Barka za'}}
+    if(!g.pl.alive&&g.pl.team===this.atk&&this.ride()){const w=this.a.dead<=.35&&!F.free()?1:0;if(this.wq!==w){this.wq=w;$('rsp').textContent=w?this.tx.ww:this.tx.w}}
     // brodzenie spowalnia boty
     for(const e of g.ai.list)if(e.alive&&!e.bt)e.wet=e.p.y<WL-.3?.62:e.p.y<WL?.8:1}
   // wsparcie z okrętów: salwa w obsadzone gniazdo albo skupisko obrońców, z dala od swoich
@@ -54,13 +64,13 @@ export const desantClass=Dom=>class Desant extends Dom{
   staff(){const g=this.g,T=this.fl.T,x0=this.z[Math.min(3,this.cur)].p.x-14,L=g.ai.list.filter(e=>e.alive&&!e.net&&!e.veh&&!e.bt&&e.team===this.def);const max=Math.max(2,Math.ceil(this.a.size*.36));let n=g.veh.list.filter(v=>v.d.fix&&v.drv&&v.drv!=='player'&&!v.dead&&v.p.x>=x0).length;for(const v of g.veh.list){if(!v.d.fix||v.dead||v.gone||v.drv||v.team!==2||!this.vt(v,this.def)||v.p.x<x0||v.p.x>x0+75)continue;let e=L.find(q=>q.ride===v);if(!e){if(n>=max)continue;let bd=T<4?1e9:34;for(const q of L){if(q.ride)continue;const d=q.p.distanceTo(v.p);if(d<bd){bd=d;e=q}}if(!e)continue;e.ride=v;e.rideT=11;e.think=0}n++;if(T<4||g.veh.gap(v,e.p)<1.9&&Math.abs(e.p.y-v.p.y)<1.4){e.ride=null;e.far=95;L.splice(L.indexOf(e),1);g.veh.board(e,v)}else if((e.rideT-=.5)<=0)e.ride=null}}
   // --- odrodzenie ---
   wait(t){return t===this.atk?this.cur<2?2.4:2.8:(this.cur<2?4.6:5.6)+5*this.wear}
-  may(b){return b.team!==this.atk||this.cur>1||this.fl.free()}
-  back(){return this.g.pl.team!==this.atk||this.cur>1||this.a.dead>.3||this.fl.free()}
+  may(b){return b.team!==this.atk||!this.ride()||this.fl.free()}
+  back(){return this.g.pl.team!==this.atk||!this.ride()||this.a.dead>.3||this.fl.free()}
   picker(){this.g.in.now.clear();this.wq=-1}
   picking(){}
   choose(){}
   zoneFor(t){const R=this.w.map.sp4[t===this.atk?'a':'o'];return R[Math.min(3,this.cur)]}
-  comeback(...q){const t=q[0],me=q.length>1,w=this.w,n=w.nav;if(t===this.atk&&this.cur<2){const c=this.fl.seat(me?'player':null);if(c)return c;for(let i=0;i<20;i++){const c=n.cell(V(rnd(19,23),-.7,rnd(8,104)));if(c>=0)return{p:n.pos(c).clone()}}}
+  comeback(...q){const t=q[0],me=q.length>1,w=this.w,n=w.nav;if(t===this.atk&&this.ride()){const c=this.fl.seat(me?'player':null);if(c)return c;if(this.land)return{p:this.land({id:0})};for(let i=0;i<20;i++){const c=n.cell(V(rnd(19,23),-.7,rnd(8,104)));if(c>=0)return{p:n.pos(c).clone()}}}
     let r=this.zoneFor(t);if(!r)return{p:this.a.spot(t)};if(Array.isArray(r[0]))r=pick(r);const F=this.g.ai.list.filter(e=>e.alive&&e.team!==t);let b=null,bs=-1e9;for(let i=0;i<26;i++){const x=rnd(r[0],r[2]),z=rnd(r[1],r[3]),c=n.id(x,z,0);if(c<0||!n.ok(c)||w.reach&&!w.reach.has(c)||w.map.inside(x,z))continue;const p=n.pos(c).clone();let d=40,see=0;for(const e of F){const l=e.p.distanceTo(p);d=Math.min(d,l);if(l<34&&see<2&&w.clear(V(p.x,p.y+1.5,p.z),e.eye()))see++}const s=d-see*10+rnd(7);if(s>bs){bs=s;b=p}}return{p:b||this.a.spot(t)}}
   board(e,c){if(c?.boat){this.fl.board(e,c);return true}return false}
   // --- boty ---

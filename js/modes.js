@@ -9,7 +9,7 @@ import {ic} from './icons.js';
 import {PAY} from './vault.js';
 import {Shop} from './shop.js';
 import {duelClass} from './duel.js';
-import {desantClass} from './desant.js';
+import {desantClass} from './desant.js';import {zrzutClass} from './zrzut.js';
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),$=i=>document.getElementById(i),flat=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 // g = cele do wyboru, d = domyślny cel, u = jednostka w opisie
 // tryby z jedną klasą broni: ta sama broń dla gracza i botów, bez granatów, serii, pojazdów i wydarzeń
@@ -28,6 +28,7 @@ export const mmss=t=>{t=Math.max(0,Math.round(t));return Math.floor(t/60)+':'+St
 // x = dwa dodatkowe punkty na dużych mapach, daleko od pozostałych; z = punkty A, B, C; A i B = miejsca na bombę; atk i def = strona atakująca i broniąca
 export const PLACE={
   desant:{x:[[99.5,56]],z:[[31,56],[57,56],[141,56]],atk:[64,46],def:[128,58]},
+  kotlina:{x:[[86,94]],z:[[34,30],[142,34],[88,55]],atk:[60,60],def:[88,62]},
   atol:{x:[[99.5,56]],z:[[31,56],[57,56],[141,56]],atk:[64,46],def:[128,58]},
   fiord:{x:[[99.5,56]],z:[[31,56],[57,56],[141,56]],atk:[64,46],def:[128,58]},
   kompleks:{z:[[-6,20],[25,12],[48,24]],s:[[33,21],[30,-6]],atk:[-7,12],def:[49,14]},
@@ -307,5 +308,5 @@ class Waves extends Mode{
     if((this.ut=(this.ut||0)-dt)<=0){this.ut=.25;$('mpos').textContent=this.gap>0?`Fala ${this.n+1} z ${a.goal} za chwilę, życia ${this.lives}`:`Fala ${this.n} z ${a.goal}, wrogów ${this.rest}, życia ${this.lives}`}
     if(!g.pl.alive&&this.ok===false)$('rsp').textContent='Wracasz z następną falą'}
 }
-const Duel=duelClass(Mode),Desant=desantClass(Dom);
-export const makeMode=(m,a)=>m==='obr'?new Waves(a):m==='duel'?new Duel(a):m==='conq'?new Conq(a):m==='des'?new Desant(a):m==='tags'?new Tags(a):m==='dom'?new Dom(a):m==='bomb'?new Bomb(a):null;
+const Duel=duelClass(Mode),Desant=desantClass(Dom),Zrzut=zrzutClass(Desant);
+export const makeMode=(m,a)=>m==='obr'?new Waves(a):m==='duel'?new Duel(a):m==='conq'?new Conq(a):m==='des'?new(a.g.w.map.loty?Zrzut:Desant)(a):m==='tags'?new Tags(a):m==='dom'?new Dom(a):m==='bomb'?new Bomb(a):null;
