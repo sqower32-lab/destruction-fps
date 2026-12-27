@@ -8,12 +8,15 @@ const fit=(P,[x0,z0,x1,z1],lv,l)=>{for(const[t,dx,dz,r=0,y=0]of l)P(t,dx<0?x1+dx
 const put=(P,l,y=0)=>{for(const[t,x,z,r=0,h=y]of l)P(t,x,h,z,r)};
 // duży model z kolizją dokładnie po jego siatce; nb = pudełka dla botów
 const solid=(w,K,n,x,y,z,ry=0,s=1,nb,lay='metal')=>{K.big(n,x,y,z,ry,s);w.addTri(A.big[n],new THREE.Matrix4().compose(new THREE.Vector3(x,y,z),new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),ry),new THREE.Vector3(s,s,s)),{t:'s',lay});for(const b of nb||[])w.nav.boxes.push(b)};
-// dwuspadowy dach: sam obraz, spada razem z domem; ax = kierunek kalenicy
+// dwuspadowy dach, spada razem z domem; ax = kierunek kalenicy
 export function gable(w,x0,z0,x1,z1,y,h,ax,t,o=.4,lay='brick',end='plaster',et=[1.1,1.06,.98]){const b=w.batch,st=b.i.length,X=ax==='x';x0-=o;x1+=o;z0-=o;z1+=o;const m=X?(z0+z1)/2:(x0+x1)/2,q=(a,c,d,e,l,tt,uv)=>{const u=c.map((v,i)=>v-a[i]),v=d.map((s,i)=>s-a[i]);let n=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]];const k=Math.hypot(...n)||1;n=n.map(s=>s/k);b.quad(a,c,d,e,n,L[l],tt,uv);b.quad(e,d,c,a,n.map(s=>-s),L[l],tt.map(s=>s*.7),uv)};
   const sl=Math.hypot(h,X?(z1-z0)/2:(x1-x0)/2),uv=p=>[(X?p[0]:p[2])/2,(p[1]-y)/h*sl/2];
   if(X){q([x0,y,z1],[x1,y,z1],[x1,y+h,m],[x0,y+h,m],lay,t,uv);q([x1,y,z0],[x0,y,z0],[x0,y+h,m],[x1,y+h,m],lay,t,uv);for(const x of[x0+o,x1-o])q([x,y,z0+o],[x,y,z1-o],[x,y+h*.96,m],[x,y+h*.96,m],end,et,p=>[p[2]/2,p[1]/2])}
   else{q([x1,y,z1],[x1,y,z0],[m,y+h,z0],[m,y+h,z1],lay,t,uv);q([x0,y,z0],[x0,y,z1],[m,y+h,z1],[m,y+h,z0],lay,t,uv);for(const z of[z0+o,z1-o])q([x0+o,y,z],[x1-o,y,z],[m,y+h*.96,z],[m,y+h*.96,z],end,et,p=>[p[0]/2,p[1]/2])}
-  (w.trim=w.trim||[]).push({range:[st,b.i.length-st],b:[x0,y,z0,x1,y+.5,z1],lay})}
+  // kolider: obie połacie i szczyty, żeby dach zatrzymywał gracza i pociski
+  const e0=X?x0+o:z0+o,e1=X?x1-o:z1-o,E=(e,c,Y)=>X?[e,Y,c]:[c,Y,e],lo=X?z0:x0,hi=X?z1:x1,pv=[...E(X?x0:z0,lo,y),...E(X?x1:z1,lo,y),...E(X?x0:z0,hi,y),...E(X?x1:z1,hi,y),...E(X?x0:z0,m,y+h),...E(X?x1:z1,m,y+h),...E(e0,lo+o,y),...E(e0,hi-o,y),...E(e0,m,y+h*.96),...E(e1,lo+o,y),...E(e1,hi-o,y),...E(e1,m,y+h*.96)];
+  const col=w.addTri([new Float32Array(pv),new Uint32Array([0,1,5,0,5,4,2,3,5,2,5,4,6,7,8,9,10,11])],null,{t:'s',lay});
+  (w.trim=w.trim||[]).push({range:[st,b.i.length-st],b:[x0,y,z0,x1,y+.5,z1],lay,col})}
 
 // ---------------------------------------------------------------- Zapora wodna
 function buildZapora(w,nav){
