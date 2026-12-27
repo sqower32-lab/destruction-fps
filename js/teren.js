@@ -8,8 +8,8 @@ import {clamp} from './util.js';
 import {CI} from './cinesh.js';
 import {SKYR,RFD,skyU} from './morze.js';
 const TA=10;   // numer barwy wokseli należących do terenu, żeby lej nie kasował ścian
-const mat=(tx,s1,B)=>patch(new THREE.MeshStandardMaterial({roughness:1,metalness:0}),{key:'dunes',uniforms:{uA:U.uA,uN:U.uN,uBc:{value:tx.c},uBn:{value:tx.n},uS1:{value:s1},uGb:{value:new THREE.Vector4(B.x0,B.z0,1/(B.x1-B.x0),1/(B.z1-B.z0))},uTd:U.uTime,...skyU()},
-  fpars:()=>SKYR+(CI.on?RFD:'')+`varying vec3 vNg_;varying float vB_;float wtS_=0.;vec3 wnS_=vec3(0.,1.,0.);uniform highp sampler2DArray uA,uN,uBc,uBn;uniform sampler2D uS1;uniform vec4 uGb;uniform float uTd;
+const mat=(tx,s1,B,o={})=>patch(new THREE.MeshStandardMaterial({roughness:1,metalness:0}),{key:'dunes',uniforms:{uA:U.uA,uN:U.uN,uBc:{value:tx.c},uBn:{value:tx.n},uS1:{value:s1},uGb:{value:new THREE.Vector4(B.x0,B.z0,1/(B.x1-B.x0),1/(B.z1-B.z0))},uTd:U.uTime,uSw:{value:o.snow||0},uGr:{value:new THREE.Vector3(...(o.grass||[1,1,1]))},uSa:{value:new THREE.Vector3(...(o.sand||[1,1,1]))},...skyU()},
+  fpars:()=>SKYR+(CI.on?RFD:'')+`varying vec3 vNg_;varying float vB_;float wtS_=0.;vec3 wnS_=vec3(0.,1.,0.);uniform highp sampler2DArray uA,uN,uBc,uBn;uniform sampler2D uS1;uniform vec4 uGb;uniform float uTd,uSw;uniform vec3 uGr,uSa;
 vec4 nr_;vec3 lc_;
 void lay_(highp sampler2DArray C,highp sampler2DArray N,vec2 uv,vec2 dx,vec2 dy,float i,vec3 t,float w){if(w<.004)return;vec3 c=textureGrad(C,vec3(uv,i),dx,dy).rgb*t;vec4 n=textureGrad(N,vec3(uv,i),dx,dy);lc_=mix(lc_,c,w);nr_=mix(nr_,n,w);}
 float hb_(float w,float n){return smoothstep(.30,.70,w+(n-.5)*.6*(1.-abs(w*2.-1.)));}
@@ -17,12 +17,13 @@ float hb_(float w,float n){return smoothstep(.30,.70,w+(n-.5)*.6*(1.-abs(w*2.-1.
   map:`{vec2 p_=vWP.xz,su=clamp((p_-uGb.xy)*uGb.zw,.002,.998);vec3 a_=texture(uS1,su).rgb;
 float m0=texture(uA,vec3(p_*.0131,0.)).g,m1=texture(uA,vec3(p_*.071+.3,4.)).g,nz=clamp(m1*2.2,0.,1.),sl=1.-abs(vNg_.y),far=smoothstep(18.,90.,length(vViewPosition));
 vec2 u0=p_/3.1,dx=dFdx(u0),dy=dFdy(u0);
-vec3 gt=mix(vec3(1.18,1.06,.70),vec3(.86,.94,.62),smoothstep(.16,.42,m0))*mix(.80,1.16,smoothstep(.1,.5,m1));lc_=textureGrad(uBc,vec3(u0,0.),dx,dy).rgb;nr_=textureGrad(uBn,vec3(u0,0.),dx,dy);{vec2 u1=p_/13.7+.37;lc_=mix(lc_,textureGrad(uBc,vec3(u1,0.),dFdx(u1),dFdy(u1)).rgb*1.05,.35+.4*far);}lc_*=gt;
+vec3 gt=mix(vec3(1.18,1.06,.70),vec3(.86,.94,.62),smoothstep(.16,.42,m0))*mix(.80,1.16,smoothstep(.1,.5,m1));lc_=textureGrad(uBc,vec3(u0,0.),dx,dy).rgb;nr_=textureGrad(uBn,vec3(u0,0.),dx,dy);{vec2 u1=p_/13.7+.37;lc_=mix(lc_,textureGrad(uBc,vec3(u1,0.),dFdx(u1),dFdy(u1)).rgb*1.05,.35+.4*far);}lc_*=gt*uGr;
 lay_(uBc,uBn,u0,dx,dy,1.,mix(vec3(.92,.86,.76),vec3(1.22,1.10,.92),m1),hb_(a_.g,nz));
-{float s_=hb_(a_.r,nz);if(s_>.004){vec2 q=p_/4.3,q2=p_.yx/11.7+.21;vec3 c=mix(textureGrad(uA,vec3(q,${L.sand}.),dFdx(q),dFdy(q)).rgb,textureGrad(uA,vec3(q2,${L.sand}.),dFdx(q2),dFdy(q2)).rgb,.34+.36*far)*vec3(1.03,1.05,1.07)*mix(.88,1.16,m1)*mix(.90,1.08,smoothstep(.15,.45,m0));lc_=mix(lc_,c,s_);nr_=mix(nr_,textureGrad(uN,vec3(q,${L.sand}.),dFdx(q),dFdy(q)),s_);
+{float s_=hb_(a_.r,nz);if(s_>.004){vec2 q=p_/4.3,q2=p_.yx/11.7+.21;vec3 c=mix(textureGrad(uA,vec3(q,${L.sand}.),dFdx(q),dFdy(q)).rgb,textureGrad(uA,vec3(q2,${L.sand}.),dFdx(q2),dFdy(q2)).rgb,.34+.36*far)*vec3(1.03,1.05,1.07)*mix(.88,1.16,m1)*mix(.90,1.08,smoothstep(.15,.45,m0))*uSa;lc_=mix(lc_,c,s_);nr_=mix(nr_,textureGrad(uN,vec3(q,${L.sand}.),dFdx(q),dFdy(q)),s_);
 nr_.y+=s_*(1.-far)*.075*sin(p_.x*8.5+sin(p_.y*.9+m0*9.)*1.6+m1*5.);}}
 lay_(uA,uN,p_/4.,dFdx(p_)/4.,dFdy(p_)/4.,${L.asphalt}.,vec3(1.72,1.56,1.30)*mix(.85,1.15,m1),smoothstep(.38,.60,a_.b+(nz-.5)*.22));
 {float rk=smoothstep(.15,.33,sl+(nz-.5)*.10)*(1.-.75*a_.r*(1.-smoothstep(.25,.45,sl)));if(rk>.004){vec2 ru=(abs(vNg_.x)>abs(vNg_.z)?vWP.zy:vWP.xy)/3.4;vec2 d1=dFdx(p_)/3.4+vec2(0.,dFdx(vWP.y)/3.4),d2=dFdy(p_)/3.4+vec2(0.,dFdy(vWP.y)/3.4);float st=sin(vWP.y*5.2+m0*9.+vWP.x*.2)*.5+.5;lay_(uBc,uBn,ru,d1,d2,1.,mix(vec3(.96,.84,.66),vec3(1.34,1.18,.92),st*.5+m1*.7),rk);}}
+if(uSw>0.){float sn=uSw*smoothstep(-.42,.10,vWP.y+(nz-.5)*.5)*(1.-smoothstep(.20,.42,sl))*(1.-.62*smoothstep(.30,.75,a_.g+(nz-.5)*.5))*(1.-.82*smoothstep(.4,.7,a_.b));lay_(uA,uN,p_/5.,dFdx(p_)/5.,dFdy(p_)/5.,${L.snow}.,vec3(.72,.77,.86)*mix(.84,1.10,m1),sn);}
 float bn=smoothstep(.12,.80,vB_+(nz-.5)*.45*step(.02,vB_));lc_*=mix(vec3(1.),vec3(.36,.31,.27)*mix(.8,1.3,m1),bn);nr_.b=mix(nr_.b,.97,bn);
 float wt=smoothstep(.10,-.50,vWP.y+(m0-.3)*.6+(m1-.25)*.18)*a_.r;lc_*=mix(vec3(1.),vec3(.50,.50,.52),wt);nr_.b=mix(nr_.b,.24,wt*.85);nr_.xy=mix(nr_.xy,vec2(.5),wt*.45);
 wtS_=wt*mix(.45,1.,smoothstep(.10,.34,texture(uA,vec3(p_.yx*.021+.4,4.)).g+m1*.35))*(1.-.6*bn);
@@ -41,7 +42,7 @@ export class Dunes extends Land{
       const d=u<1?-D*Math.pow(1-u*u,1.25):D*.24*(1-((u-1.2)/.2)**2),y=Math.max(-1.62,clamp(H[p]+d,H0[p]-1.5,H0[p]+.34));if(Math.abs(y-H[p])>.004){H[p]=y;ch=1}this.burn[p]=Math.max(this.burn[p],b*235*clamp(1.35-u))}
     return ch?[i0,k0,i1,k1]:null}
   nrm(i,k,o,p){const H=this.H,nx=this.nx,nz=this.nz,s=this.s,g=(a,b)=>H[clamp(a,0,nx-1)+clamp(b,0,nz-1)*nx],x=(g(i-1,k)-g(i+1,k))/(2*s),z=(g(i,k-1)-g(i,k+1))/(2*s),l=127/Math.hypot(x,1,z);o[p]=x*l;o[p+1]=l;o[p+2]=z*l}
-  build(nav,o){const w=this.w,B=this.B,s=this.s,nx=this.nx,nz=this.nz;this.nav=nav;nav.land=(x,z)=>this.at(x,z);const m=this.mat=mat(o.tx,this.s1=this.paint(o.paint),B);this.group=new THREE.Group();this.CH=[];
+  build(nav,o){const w=this.w,B=this.B,s=this.s,nx=this.nx,nz=this.nz;this.nav=nav;nav.land=(x,z)=>this.at(x,z);const m=this.mat=mat(o.tx,this.s1=this.paint(o.paint),B,o);this.group=new THREE.Group();this.CH=[];
     const geo=(P,N,A,I)=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(P,3));g.setAttribute('normal',new THREE.InterleavedBufferAttribute(new THREE.InterleavedBuffer(N,4),3,0,true));g.setAttribute('aB',new THREE.BufferAttribute(A,1,true));g.setIndex(new THREE.BufferAttribute(new Uint16Array(I),1));g.computeBoundingBox();g.computeBoundingSphere();const q=new THREE.Mesh(g,m);q.layers.set(1);q.matrixAutoUpdate=false;this.group.add(q);return q};
     const C=48;for(let k0=0;k0<nz-1;k0+=C)for(let i0=0;i0<nx-1;i0+=C){const W=Math.min(nx-1,i0+C)-i0+1,D=Math.min(nz-1,k0+C)-k0+1,c={i0,k0,W,D,P:new Float32Array(W*D*3),N:new Int8Array(W*D*4),A:new Uint8Array(W*D)},I=[];this.put(c,0,0,W-1,D-1);for(let k=0;k<D-1;k++)for(let i=0;i<W-1;i++){const p=i+k*W;I.push(p,p+W,p+1,p+1,p+W,p+W+1)}c.m=geo(c.P,c.N,c.A,I);c.m.geometry.boundingSphere.radius+=1.5;this.CH.push(c)}
     // otoczenie poza mapą: rzadka siatka co 4 m, wsunięta pod krawędź gęstej

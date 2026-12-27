@@ -28,6 +28,8 @@ export const mmss=t=>{t=Math.max(0,Math.round(t));return Math.floor(t/60)+':'+St
 // x = dwa dodatkowe punkty na dużych mapach, daleko od pozostałych; z = punkty A, B, C; A i B = miejsca na bombę; atk i def = strona atakująca i broniąca
 export const PLACE={
   desant:{x:[[99.5,56]],z:[[31,56],[57,56],[141,56]],atk:[64,46],def:[128,58]},
+  atol:{x:[[99.5,56]],z:[[31,56],[57,56],[141,56]],atk:[64,46],def:[128,58]},
+  fiord:{x:[[99.5,56]],z:[[31,56],[57,56],[141,56]],atk:[64,46],def:[128,58]},
   kompleks:{z:[[-6,20],[25,12],[48,24]],s:[[33,21],[30,-6]],atk:[-7,12],def:[49,14]},
   kopalnia:{z:[[20,31],[52,32],[84,40]],s:[[63,14],[60,52]],atk:[6,34],def:[92,34]},
   port:{z:[[10,28],[40,26],[72,24]],s:[[58,14],[56,47]],atk:[2,28],def:[80,28]},
