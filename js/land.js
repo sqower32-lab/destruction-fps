@@ -23,7 +23,7 @@ export const landMat=(tx,s1,s2,B,snow)=>patch(new THREE.MeshStandardMaterial({ro
   uniforms:{uA:U.uA,uN:U.uN,uBc:{value:tx.c},uBn:{value:tx.n},uS1:{value:s1},uS2:{value:s2},uGb:{value:new THREE.Vector4(B.x0,B.z0,1/(B.x1-B.x0),1/(B.z1-B.z0))},uSnow:{value:snow}},
   fpars:`varying vec3 vNg_;uniform highp sampler2DArray uA,uN,uBc,uBn;uniform sampler2D uS1,uS2;uniform vec4 uGb;uniform float uSnow;
 vec4 nr_;vec3 lc_;
-void lay_(highp sampler2DArray C,highp sampler2DArray N,vec2 uv,vec2 dx,vec2 dy,float i,vec3 t,float w){if(w<.004)return;vec3 c=textureGrad(C,vec3(uv,i),dx,dy).rgb*t;vec4 n=textureGrad(N,vec3(uv,i),dx,dy);lc_=mix(lc_,c,w);nr_=mix(nr_,n,w);}
+void lay_(highp sampler2DArray C,highp sampler2DArray N,vec2 uv,vec2 dx,vec2 dy,float i,vec3 t,float w){if(w<.004)return;vec4 k_=textureGrad(C,vec3(uv,i),dx,dy);vec3 c=k_.rgb*t;vec4 n=textureGrad(N,vec3(uv,i),dx,dy);if(k_.a<.996)n.b=k_.a;lc_=mix(lc_,c,w);nr_=mix(nr_,n,w);}
 float hb_(float w,float n){return smoothstep(.30,.70,w+(n-.5)*.5*(1.-abs(w*2.-1.)));}
 `,
   map:`{vec2 p_=vWP.xz,su=(p_-uGb.xy)*uGb.zw;vec3 a_=texture(uS1,su).rgb,b_=texture(uS2,su).rgb,g_=normalize(cross(dFdx(vWP),dFdy(vWP)));if(g_.y<0.)g_=-g_;
@@ -36,7 +36,7 @@ lay_(uBc,uBn,p_.yx/5.2,dFdx(p_.yx)/5.2,dFdy(p_.yx)/5.2,3.,mix(vec3(1.),vec3(1.12
 lay_(uA,uN,p_/4.3,dFdx(p_)/4.3,dFdy(p_)/4.3,${L.sand}.,vec3(1.02,.98,.90)*mix(.9,1.12,m1),hb_(a_.r,nz));
 lay_(uBc,uBn,u0,dx,dy,1.,mix(vec3(.94),vec3(1.16),m1),hb_(a_.g,nz));
 {float rk=smoothstep(.20,.34,sl+(nz-.5)*.10);vec2 ru=abs(vNg_.x)>abs(vNg_.z)?vWP.zy:vWP.xy;ru=mix(p_,ru,step(.42,sl))/5.4;vec2 d1=dFdx(p_)/5.4+vec2(0.,dFdx(vWP.y)/5.4),d2=dFdy(p_)/5.4+vec2(0.,dFdy(vWP.y)/5.4);if(rk>.004){vec3 rc=textureGrad(uA,vec3(ru,${L.rock}.),d1,d2).rgb,r2=textureGrad(uA,vec3(ru.yx*.23+.4,${L.rock}.),d1.yx*.23,d2.yx*.23).rgb;rc=mix(rc,r2*1.05,.40+.25*far);float ll=dot(rc,vec3(.3,.55,.15)),st=sin(vWP.y*1.35+m0*9.+vWP.x*.05)*.5+.5;
-rc=mix(vec3(ll),rc,.30)*vec3(1.02,1.03,1.06)*mix(.80,1.26,st*.6+m1*.8)*mix(vec3(1.),vec3(.80,.90,.70),smoothstep(.30,.10,sl+m0*.12-.06));lc_=mix(lc_,rc,rk);nr_=mix(nr_,textureGrad(uN,vec3(ru,${L.rock}.),d1,d2),rk);}}
+rc=mix(vec3(ll),rc,.30)*vec3(1.02,1.03,1.06)*mix(.80,1.26,st*.6+m1*.8)*mix(vec3(1.),vec3(.80,.90,.70),smoothstep(.30,.10,sl+m0*.12-.06));lc_=mix(lc_,rc,rk);{vec4 n_=textureGrad(uN,vec3(ru,${L.rock}.),d1,d2);float k_=textureGrad(uA,vec3(ru,${L.rock}.),d1,d2).a;if(k_<.996)n_.b=k_;nr_=mix(nr_,n_,rk);}}}
 lay_(uA,uN,p_/5.,dFdx(p_)/5.,dFdy(p_)/5.,${L.snow}.,vec3(1.),smoothstep(uSnow,uSnow+5.,vWP.y+(nz-.5)*7.)*(1.-smoothstep(.34,.52,sl)));
 lay_(uA,uN,p_/4.,dFdx(p_)/4.,dFdy(p_)/4.,${L.asphalt}.,vec3(1.75,1.72,1.70)*mix(.85,1.15,m1),smoothstep(.42,.58,a_.b+(nz-.5)*.10)*(1.-smoothstep(6.6,7.6,vWP.y)));   // nad tunelem droga nie wychodzi na skałę
 diffuseColor.rgb=lc_;}`,

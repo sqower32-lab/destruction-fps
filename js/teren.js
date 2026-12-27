@@ -11,7 +11,7 @@ const TA=10;   // numer barwy wokseli należących do terenu, żeby lej nie kaso
 const mat=(tx,s1,B,o={})=>patch(new THREE.MeshStandardMaterial({roughness:1,metalness:0}),{key:'dunes',uniforms:{uA:U.uA,uN:U.uN,uBc:{value:tx.c},uBn:{value:tx.n},uS1:{value:s1},uGb:{value:new THREE.Vector4(B.x0,B.z0,1/(B.x1-B.x0),1/(B.z1-B.z0))},uTd:U.uTime,uSw:{value:o.snow||0},uGr:{value:new THREE.Vector3(...(o.grass||[1,1,1]))},uSa:{value:new THREE.Vector3(...(o.sand||[1,1,1]))},...skyU()},
   fpars:()=>SKYR+(CI.on?RFD:'')+`varying vec3 vNg_;varying float vB_;float wtS_=0.;vec3 wnS_=vec3(0.,1.,0.);uniform highp sampler2DArray uA,uN,uBc,uBn;uniform sampler2D uS1;uniform vec4 uGb;uniform float uTd,uSw;uniform vec3 uGr,uSa;
 vec4 nr_;vec3 lc_;
-void lay_(highp sampler2DArray C,highp sampler2DArray N,vec2 uv,vec2 dx,vec2 dy,float i,vec3 t,float w){if(w<.004)return;vec3 c=textureGrad(C,vec3(uv,i),dx,dy).rgb*t;vec4 n=textureGrad(N,vec3(uv,i),dx,dy);lc_=mix(lc_,c,w);nr_=mix(nr_,n,w);}
+void lay_(highp sampler2DArray C,highp sampler2DArray N,vec2 uv,vec2 dx,vec2 dy,float i,vec3 t,float w){if(w<.004)return;vec4 k_=textureGrad(C,vec3(uv,i),dx,dy);vec3 c=k_.rgb*t;vec4 n=textureGrad(N,vec3(uv,i),dx,dy);if(k_.a<.996)n.b=k_.a;lc_=mix(lc_,c,w);nr_=mix(nr_,n,w);}
 float hb_(float w,float n){return smoothstep(.30,.70,w+(n-.5)*.6*(1.-abs(w*2.-1.)));}
 `,
   map:`{vec2 p_=vWP.xz,su=clamp((p_-uGb.xy)*uGb.zw,.002,.998);vec3 a_=texture(uS1,su).rgb;
@@ -19,7 +19,7 @@ float m0=texture(uA,vec3(p_*.0131,0.)).g,m1=texture(uA,vec3(p_*.071+.3,4.)).g,nz
 vec2 u0=p_/3.1,dx=dFdx(u0),dy=dFdy(u0);
 vec3 gt=mix(vec3(1.18,1.06,.70),vec3(.86,.94,.62),smoothstep(.16,.42,m0))*mix(.80,1.16,smoothstep(.1,.5,m1));lc_=textureGrad(uBc,vec3(u0,0.),dx,dy).rgb;nr_=textureGrad(uBn,vec3(u0,0.),dx,dy);{vec2 u1=p_/13.7+.37;lc_=mix(lc_,textureGrad(uBc,vec3(u1,0.),dFdx(u1),dFdy(u1)).rgb*1.05,.35+.4*far);}lc_*=gt*uGr;
 lay_(uBc,uBn,u0,dx,dy,1.,mix(vec3(.92,.86,.76),vec3(1.22,1.10,.92),m1),hb_(a_.g,nz));
-{float s_=hb_(a_.r,nz);if(s_>.004){vec2 q=p_/4.3,q2=p_.yx/11.7+.21;vec3 c=mix(textureGrad(uA,vec3(q,${L.sand}.),dFdx(q),dFdy(q)).rgb,textureGrad(uA,vec3(q2,${L.sand}.),dFdx(q2),dFdy(q2)).rgb,.34+.36*far)*vec3(1.03,1.05,1.07)*mix(.88,1.16,m1)*mix(.90,1.08,smoothstep(.15,.45,m0))*uSa;lc_=mix(lc_,c,s_);nr_=mix(nr_,textureGrad(uN,vec3(q,${L.sand}.),dFdx(q),dFdy(q)),s_);
+{float s_=hb_(a_.r,nz);if(s_>.004){vec2 q=p_/4.3,q2=p_.yx/11.7+.21;vec3 c=mix(textureGrad(uA,vec3(q,${L.sand}.),dFdx(q),dFdy(q)).rgb,textureGrad(uA,vec3(q2,${L.sand}.),dFdx(q2),dFdy(q2)).rgb,.34+.36*far)*vec3(1.03,1.05,1.07)*mix(.88,1.16,m1)*mix(.90,1.08,smoothstep(.15,.45,m0))*uSa;lc_=mix(lc_,c,s_);{vec4 n_=textureGrad(uN,vec3(q,${L.sand}.),dFdx(q),dFdy(q));float k_=textureGrad(uA,vec3(q,${L.sand}.),dFdx(q),dFdy(q)).a;if(k_<.996)n_.b=k_;nr_=mix(nr_,n_,s_);}
 nr_.y+=s_*(1.-far)*.075*sin(p_.x*8.5+sin(p_.y*.9+m0*9.)*1.6+m1*5.);}}
 lay_(uA,uN,p_/4.,dFdx(p_)/4.,dFdy(p_)/4.,${L.asphalt}.,vec3(1.72,1.56,1.30)*mix(.85,1.15,m1),smoothstep(.38,.60,a_.b+(nz-.5)*.22));
 {float rk=smoothstep(.15,.33,sl+(nz-.5)*.10)*(1.-.75*a_.r*(1.-smoothstep(.25,.45,sl)));if(rk>.004){vec2 ru=(abs(vNg_.x)>abs(vNg_.z)?vWP.zy:vWP.xy)/3.4;vec2 d1=dFdx(p_)/3.4+vec2(0.,dFdx(vWP.y)/3.4),d2=dFdy(p_)/3.4+vec2(0.,dFdy(vWP.y)/3.4);float st=sin(vWP.y*5.2+m0*9.+vWP.x*.2)*.5+.5;lay_(uBc,uBn,ru,d1,d2,1.,mix(vec3(.96,.84,.66),vec3(1.34,1.18,.92),st*.5+m1*.7),rk);}}

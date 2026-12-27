@@ -21,10 +21,10 @@ export class Eyes{
     this.bobA=damp(this.bobA,!o.air&&!o.slide?clamp(o.v/5):0,8,dt);this.bob+=dt*(run?10.6:8.2)*clamp(o.v/4,.4,1.2);wp.work=o.work||null;wp.t+=dt;wp.stT+=dt;wp.cd-=dt;if(wp.st==='pump'&&wp.stT>(d.bolt?.78:.5)||wp.st!=='pump')wp.st='idle';wp.spr=damp(wp.spr,run?1:0,9,dt);wp.ads=clamp(wp.ads+(o.near&&wp.st!=='pump'?1:-1)*dt/d.ads);const S=smooth(wp.ads);
     // bot bez broni pokazuje puste dłonie, a ranny patrzy tuż znad ziemi
     const H=wp.hands,ba=!!H&&!!(o.bare||o.dn);if(H&&H.on!==ba)H.set(ba);this.dn=damp(this.dn||0,o.dn?1:0,this.new?999:7,dt);
-    const by=Math.abs(Math.sin(this.bob))*-.036*this.bobA*(1-S*.75),bx=Math.cos(this.bob)*.02*this.bobA*(1-S*.75),s=Math.sin(this.cy),q=Math.cos(this.cy);c.position.set(o.x+q*bx-s*lerp(.10,.52,this.dn),o.y+lerp(1.64-.52*o.cr-.35*o.sl,.66,this.dn)+by,o.z-s*bx-q*lerp(.10,.52,this.dn));c.rotation.set(clamp(this.ct+this.kp,-1.4,1.4),this.cy,0,'YXZ');
+    const by=Math.abs(Math.sin(this.bob))*-.036*this.bobA*(1-S*.75),bx=Math.cos(this.bob)*.02*this.bobA*(1-S*.75),s=Math.sin(this.cy),q=Math.cos(this.cy);c.position.set(o.x+q*bx-s*lerp(.10,.52,this.dn),o.y+lerp(1.64-.52*o.cr-.35*o.sl-.58*(o.pn||0),.66,this.dn)+by,o.z-s*bx-q*lerp(.10,.52,this.dn));c.rotation.set(clamp(this.ct+this.kp,-1.4,1.4),this.cy,0,'YXZ');
     const fv=lerp(g.fov*(c.aspect<1?1.12:1),d.fov,S);if(this.new||Math.abs(c.fov-fv)>.02){c.fov=this.new?fv:damp(c.fov,fv,22,dt);c.updateProjectionMatrix()}this.new=0;c.updateMatrixWorld();
     // animacje dłoni czytają stan gracza, więc na czas ich liczenia podstawiony jest stan bota
-    const k={alive:p.alive,gr:p.gr,slide:p.slide,cr:p.cr,mant:p.mant,lean:p.lean,bob:p.bob,bobA:p.bobA,v:p.v},n=[i.lx,i.ly,i.fire];Object.assign(p,{alive:true,gr:!o.air,slide:o.slide?1:0,cr:o.cr,mant:null,lean:0,bob:this.bob,bobA:this.bobA,v:this.v.set(Math.cos(o.a)*o.v,0,-Math.sin(o.a)*o.v)});i.lx=-angDiff(y0,this.cy);i.ly=-(this.ct-t0);i.fire=wp.cd>0;
+    const k={alive:p.alive,gr:p.gr,slide:p.slide,cr:p.cr,pr:p.pr,mant:p.mant,lean:p.lean,bob:p.bob,bobA:p.bobA,v:p.v},n=[i.lx,i.ly,i.fire];Object.assign(p,{alive:true,gr:!o.air,slide:o.slide?1:0,cr:o.cr,pr:o.pn||0,mant:null,lean:0,bob:this.bob,bobA:this.bobA,v:this.v.set(Math.cos(o.a)*o.v,0,-Math.sin(o.a)*o.v)});i.lx=-angDiff(y0,this.cy);i.ly=-(this.ct-t0);i.fire=wp.cd>0;
     if(ba){H.mode=o.dn?'down':'idle';H.update(dt,1)}else{if(slow)wp.va.update(dt,S,d);wp.dangle?.(dt)}Object.assign(p,k);[i.lx,i.ly,i.fire]=n;g.rend.focus=0;return true}
   muzzle(){return this.g.wp.muzzle()}
   // błysk z lufy trzymanej broni, odrzut i zamek

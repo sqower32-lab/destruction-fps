@@ -42,6 +42,7 @@ export class Soldier{
     if(this.rag){this.ragUpdate(dt);return}const C=A.soldier.clips,P=this.ps;this.t+=dt;
     if(o.down&&!this.dead){this.downed(dt,o);return}if(o.emo&&!this.dead){this.emote(dt,o.emo.k,o.emo.t);return}this.emk=null;
     if(this.dead){const d=this.dead;d.t+=dt;P.put(d.c,d.t,1);P.from(this.old,1-smooth(d.t/.16));P.fk();this.write();return}
+    if(o.prone){this.prone_(dt,o);return}if(this.pnT!==undefined){this.old.copy(this.last);this.pnT=undefined;this.pn=0;this.bl=.5}
     this.cr=damp(this.cr,o.crouch?1:0,9,dt);this.spd=damp(this.spd,o.speed,10,dt);this.aim=damp(this.aim,o.aim,9,dt);this.pit=damp(this.pit,o.pitch||0,10,dt);this.sl=damp(this.sl,o.slide?1:0,13,dt);this.wk=damp(this.wk,o.work?1:0,8,dt);this.kick=damp(this.kick,0,13,dt);
     // lot i lądowanie
     if(o.air){if(!this.fly){this.fly=1;this.airT=0}this.airT+=dt;this.air=damp(this.air,1,16,dt)}else{if(this.fly){this.fly=0;this.land=Math.min(1,.45+this.airT*.7)}this.air=damp(this.air,0,18,dt)}this.land=damp(this.land,0,7.5,dt);
@@ -79,6 +80,13 @@ export class Soldier{
     for(const[l,z,g]of[[LIMB.legL,-1,s],[LIMB.legR,1,-s]])P.ik(l,_t.set(-.50+.12*g*m,.075+Math.max(0,(z<0?c:-c))*.045*m,.125*z),_q.setFromAxisAngle(Z,-2.55),_v.set(.55,-1,.12*z));
     const R=_t.set(.66-.13*s*m,.055+Math.max(0,-c)*.07*m,.19);P.ik(LIMB.armR,R,WHR,_v.set(-.5,.25,.6));_t.set(.60+.13*s,.055+Math.max(0,c)*.07,-.19);_t.lerp(_v.set(.27,.41,-.015),1-m);P.ik(LIMB.armL,_t,WHL,_v.set(-.5,.1,-.6));
     if(k<1)P.from(this.old,1-k);P.fk();(this.last??=new Pose()).copy(P);this.write()}
+  // leżenie na brzuchu: broń zostaje tam, gdzie przy celowaniu na stojąco względem głowy, a reszta ciała kładzie się za nią
+  prone_(dt,o){const P=this.ps,C=A.soldier.clips,q=P.q,wi=ID.weapon;if(this.pnT===undefined){this.old.copy(P);this.pnT=0;this.pm_=0}this.pnT+=dt;const v=o.speed||0,T=this.t,k=smooth(this.pnT/.42),m=this.pm_=damp(this.pm_,v>.15?1:0,6,dt);this.pn=k;this.cr=damp(this.cr,1,9,dt);this.spd=damp(this.spd,v,10,dt);this.pit=damp(this.pit,clamp(o.pitch||0,-.35,.6),10,dt);this.kick=damp(this.kick,0,13,dt);this.ph=(this.ph+v*dt/1.1)%1;const a=this.ph*6.283,s=Math.sin(a);
+    P.begin();P.mix(C.idle,0,1);P.put(C.aim,T,1,UP);if(this.act){const c=this.act;c.t+=dt*c.sp;P.put(c.c,c.t,clamp(Math.min(c.t*7,(c.c.T-c.t)*6)),UP);if(c.t>=c.c.T)this.act=null}this.hitT+=dt;P.fk();const hd=P.p[ID.head],W=_wq.copy(P.w[wi]),D=_wd.copy(P.p[wi]).sub(hd);
+    P.hp.set(-.70,.17+.012*Math.abs(s)*m,.03*s*m);P.turn(0,Z,-1.46);P.turn(0,Y,.10*s*m);P.turn(1,Z,.34);P.turn(2,Z,.44+.012*Math.sin(T*1.7));P.turn(ID.neck,Z,.26);P.turn(ID.head,Z,.34+this.pit*.4);for(const[i,z,g]of[[LIMB.legL.a,-1,s],[LIMB.legR.a,1,-s]]){P.turn(i,Y,z*(.20+.22*Math.max(0,g)*m));P.turn(i,Z,.02)}
+    P.fk();const R=_q.setFromAxisAngle(Z,this.pit-this.kick*.02),p=PA[wi],at=_t.copy(D).applyQuaternion(R).add(P.p[ID.head]);at.x+=.02-this.kick*.03;at.y=Math.max(at.y,.20);P.wp.copy(at.sub(P.p[p]).applyQuaternion(_r.copy(P.w[p]).invert()));q[wi].copy(P.w[p]).invert().multiply(R.multiply(W));P.fk();
+    for(const l of[LIMB.legL,LIMB.legR]){const f=P.p[l.c];if(f.y<.06){_t.copy(f);_t.y=.07;P.ik(l,_t)}}
+    if(k<1){P.from(this.old,1-k);P.fk()}this.hands();P.fk();(this.last??=new Pose()).copy(P);this.write()}
   // dłonie dociśnięte do chwytu i łoża, chyba że klip właśnie je prowadzi (magazynek, granat)
   hands(){const P=this.ps,wi=ID.weapon;for(const c of['R','L']){const g=c==='R'?P.gr:P.gl;if(g<.02)continue;const l=LIMB['arm'+c],G=GRIP[c];_t.copy(G.p);if(c==='L')_t.add(this.hold);_t.applyQuaternion(P.w[wi]).add(P.p[wi]);_q.multiplyQuaternions(P.w[wi],G.q);if(g<.98){_t.lerp(P.p[l.c],1-g);_q.slerp(P.w[l.c],1-g)}P.ik(l,_t,_q)}}
   write(){const P=this.ps;for(let i=0;i<B.length;i++)this.bones[i].quaternion.copy(P.q[i]);this.bones[0].position.copy(P.hp);if(!this.dropped&&this.wk>.45){const c=ID.chest;this.gun.position.set(-.19,.06,0).applyQuaternion(P.w[c]).add(P.p[c]);this.gun.quaternion.copy(P.w[c]).multiply(SLING)}else if(!this.dropped){const w=ID.weapon;this.gun.position.copy(P.p[w]);this.gun.quaternion.copy(P.w[w])}}
@@ -103,6 +111,6 @@ export class Soldier{
 }
 // gotowa kula otaczająca: bez niej three przeliczało na procesorze skórę każdej nowej postaci
 const BS=new THREE.Sphere(V(0,1,0),2.2);
-const _q=Q(),_r=Q(),_s=Q(),_v=V(),_t=V();
+const _q=Q(),_r=Q(),_s=Q(),_v=V(),_t=V(),_wq=Q(),_wd=V();
 const SLING=Q().setFromRotationMatrix(new THREE.Matrix4().makeBasis(V(0,.8,.6),V(0,.6,-.8),V(-1,0,0))),WHL=Q().setFromEuler(new THREE.Euler(.2,.15,-.75)),WHR=Q().setFromEuler(new THREE.Euler(-.2,-.15,-.75));
 Soldier.prototype.G=[];

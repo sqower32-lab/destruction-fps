@@ -2,13 +2,14 @@
 <html lang="pl">
 <head>
 <meta charset="utf-8">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 fill=%27%230c2632%27/%3E%3Cpath d=%27M7 6h9a10 10 0 0 1 0 20H7zm5 5v10h4a5 5 0 0 0 0-10z%27 fill=%27%23ffd21f%27/%3E%3C/svg%3E"><title>Destruction FPS</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 fill=%27%230c2632%27/%3E%3Cpath d=%27M7 6h9a10 10 0 0 1 0 20H7zm5 5v10h4a5 5 0 0 0 0-10z%27 fill=%27%23ffd21f%27/%3E%3C/svg%3E"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="ikona180.png"><title>Destruction FPS</title>
 <script>
 /* język: wybrany przyciskiem, a za pierwszym razem taki jak w przeglądarce */
 (()=>{let l=null;try{l=localStorage.getItem('dfps-lang')}catch(e){}if(!l&&/^dfps-(pl|en)$/.test(window.name))l=window.name.slice(5);try{if(!l&&localStorage.getItem('destruction-fps-v1'))l='pl'}catch(e){}if(l!=='pl'&&l!=='en')l=/^pl/i.test(navigator.language||'pl')?'pl':'en';window.LANG=l;if(l==='en'){document.documentElement.lang='en';document.documentElement.className='trw'}})();
 </script>
 <style>.trw body{visibility:hidden}</style>
 <meta name="claude:search" content="Gra FPS 3D w przeglądarce z destrukcją otoczenia: dynamiczne, zręcznościowe walki, w których gracz wybija dziury w ścianach, wysadza fragmenty budynków i przechodzi przez wyrwy. Cztery mapy: kompleks, pustynna kopalnia, port o zmierzchu i zimowe osiedle. Pojazdy: łazik z karabinem, spychacz i czołg, które taranują ściany. Szybkie mecze z botami: drużynowy i każdy na każdego, z seriami zabójstw, ślizgami i odradzaniem. Stropy i dach zapadają się po podcięciu ścian. Menu uzbrojenia z klasami, dodatkami do broni, perkami i nagrodami za serie. Monety za granie, a za nie skrzynki ze skinami na broń i rękawice, z jawnymi szansami i kolekcją. Punkty za triki takie jak 360, noscope i kolateral oraz efekty zabójstw do wyboru. Są też fale i poligon. Można grać z kolegą zaproszonym przez udostępnienie strony: razem przeciw botom albo przeciwko sobie. Realistyczna, ciemna oprawa, sterowanie myszą i klawiaturą lub dotykiem. Strzelanka, pierwszoosobowa, Three.js, fizyka.">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Destruction FPS"><meta name="theme-color" content="#0c2632">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <link rel="stylesheet" href="css/style.css?v=3040dec68f81">
 <link rel="stylesheet" href="css/br.css?v=fd90f91b4893">
@@ -42,12 +43,14 @@
 
 <div id="cht" hidden><ul id="chp"></ul><ol id="chl" aria-live="polite" aria-label="Czat"></ol><div id="chw"><button id="chs" title="Do kogo piszesz"></button><input id="chin" maxlength="120" aria-label="Wiadomość" autocomplete="off" enterkeyhint="send"><button class="b" id="chg">Wyślij</button></div></div>
 <div id="shop" hidden></div><i id="shcur" hidden></i>
-<div id="tbar" hidden><p>Przeciągnij przycisk w wygodne miejsce. Dotknij go, żeby zmienić rozmiar.</p><label><span id="tnm">Rozmiar</span><input type="range" id="tsz" min=".7" max="1.6" step=".05" value="1" disabled></label><div><button class="b" id="trst">Domyślny układ</button><button class="b go" id="tok">Gotowe</button></div></div><div id="touch">
+<div id="tbar" hidden><div class="seg" id="tpre" role="group" aria-label="Gotowy układ"><button data-v="std">Standardowy</button><button data-v="big">Duże przyciski</button><button data-v="claw">Na cztery palce</button><button data-v="left">Dla leworęcznych</button></div><p>Przeciągnij przycisk w wygodne miejsce. Dotknij go, żeby zmienić rozmiar.</p><label><span id="tnm">Rozmiar</span><input type="range" id="tsz" min=".7" max="1.6" step=".05" value="1" disabled></label><div><button class="b" id="trst">Domyślny układ</button><button class="b go" id="tok">Gotowe</button></div></div><div id="touch">
   <div id="stick"><i></i></div>
   <button data-a="fire" aria-label="Strzał"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><path d="M12 2v6M12 16v6M2 12h6M16 12h6"/></svg></button>
   <button data-a="ads" aria-label="Celowanie"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="3"/><circle cx="12" cy="12" r="1.2"/></svg></button>
   <button data-a="jump" aria-label="Skok lub wspinanie"><svg viewBox="0 0 24 24"><path d="M5 14l7-8 7 8M5 20l7-8 7 8"/></svg></button>
   <button data-a="crouch" aria-label="Kucanie lub ślizg"><svg viewBox="0 0 24 24"><path d="M5 4l7 8 7-8M5 11l7 8 7-8"/></svg></button>
+  <button data-a="prone" aria-label="Leżenie"><svg viewBox="0 0 24 24"><circle cx="18.500" cy="11" r="2.200"/><path d="M15.500 14.500L10 13l-7 3.500M13 14l3 3.500h5M2 20.500h20"/></svg></button>
+  <button data-a="fire2" aria-label="Drugi przycisk strzału"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><path d="M12 2v6M12 16v6M2 12h6M16 12h6"/></svg></button>
   <button data-a="reload" aria-label="Przeładowanie"><svg viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-2.2-5.1M19 3v5h-5"/></svg></button>
   <button data-a="bash" aria-label="Drzwi lub wyłamanie"><svg viewBox="0 0 24 24"><path d="M6 21V4l9-1v19M15 5h3v16M12 12v1M3 21h18"/></svg></button>
   <button data-a="grenade" aria-label="Granat"><svg viewBox="0 0 24 24"><circle cx="11" cy="14" r="6.5"/><path d="M9 7.5V4h4v3.5M13 5l5 2v5"/></svg></button>
@@ -72,6 +75,7 @@
 
 <section class="scr" id="menu" hidden><div class="col">
   <h1>Destruction FPS</h1>
+  <div id="bk" hidden><p>Przerwany mecz: <b id="bkt"></b></p><button class="b go" id="bkgo">Wróć do meczu</button><button class="b" id="bkno">Nie wracaj</button></div>
   <div class="modes" role="group" aria-label="Tryb gry"><button data-mode="des" class="new">Desant</button><button data-mode="zom">Zombie</button><button data-mode="br">Battle Royale</button><button data-mode="team">Drużynowy</button><button data-mode="dom">Dominacja</button><button data-mode="bomb">Bomba</button><button data-mode="tags">Nieśmiertelniki</button><button data-mode="ffa">Każdy na każdego</button><button data-mode="snip">Snajperki</button><button data-mode="pist">Pistolety</button><button data-mode="duel">Arena 1v1</button><button data-mode="conq">Podbój</button><button data-mode="waves">Fale</button><button data-mode="sandbox">Poligon</button></div>
   <div class="seg" id="zmos" role="group" aria-label="Rodzaj gry w Zombie" hidden><button data-zmo="fale">Fale</button><button data-zmo="inf">Zarażenie</button></div>
   <p id="mdesc"></p>
@@ -140,11 +144,11 @@
 <script>
 window.fail=e=>{const m=document.getElementById('lmsg'),l=document.getElementById('load');if(window.failed)return;window.failed=1;console.error(e);document.querySelectorAll('.scr').forEach(s=>s.hidden=s!==l);document.body.className='menu';const en=window.LANG==='en';m.textContent=en?/webgl|context/i.test(String(e))?'This browser does not provide WebGL 2, which the game needs. Try Chrome, Edge or Safari on another device.':'The game stopped because of an error: '+(e&&e.message||e)+'. Refresh the page to try again.':/webgl|context/i.test(String(e))?'Ta przeglądarka nie udostępnia WebGL 2, którego gra potrzebuje. Spróbuj w Chrome, Edge lub Safari na innym urządzeniu.':'Gra zatrzymała się przez błąd: '+(e&&e.message||e)+'. Odśwież stronę, żeby spróbować ponownie.'};
 addEventListener('error',e=>{if(e.target&&e.target.tagName==='SCRIPT')window.fail(new Error('nie udało się pobrać plików gry'))},true);
-/*SIZES*/window.SIZES={hi:38737502,lo:21359812};/*END*/
+/*SIZES*/window.SIZES={hi:42249988,lo:23764118,mid:33190033};/*END*/
 </script>
 <script type="module">
 /* VER wpisuje tools/ver.py przy wgrywaniu na stronę: skróty treści plików i wersja pamięci podręcznej (sw.js). Bez niej gra ładuje się zwyczajnie. */
-const V=window.VER=/*VER*/{"sw":"ea5aae21bd18","pl":"?v=92ec98d45fda","en":"?v=05f2614d63c3","boot":"?v=c9090455b4b8"}/*END*/,en=window.LANG==='en';
+const V=window.VER=/*VER*/{"sw":"662e6744adc3","pl":"?v=850d60b493de","en":"?v=18087e8fcae3","boot":"?v=fb865b278dac"}/*END*/,en=window.LANG==='en';
 /* przy drugiej wizycie wszystko, co się nie zmieniło, przychodzi z pamięci urządzenia */
 const keep=async()=>{const S=navigator.serviceWorker;if(!V?.sw||!S)return;const u='sw.js?v='+V.sw,ok=()=>S.controller?.scriptURL.endsWith(u);if(ok())return;const r=await S.register(u);if(ok()||r.active?.scriptURL.endsWith(u))return;await Promise.race([new Promise(f=>S.addEventListener('controllerchange',()=>ok()&&f())),new Promise(f=>setTimeout(f,3000))])};
 keep().catch(()=>{}).then(()=>import(en?'./js/en/boot.js'+(V?.boot||''):window.__TEST!==undefined&&!window.__PAK?'./js/main.js':'./js/pl/main.js'+(V?.pl||''))).catch(e=>{document.documentElement.classList.remove('trw');window.fail(e)});

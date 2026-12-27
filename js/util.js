@@ -14,3 +14,9 @@ const EL={};export const el=i=>{const e=EL[i];return e&&e.isConnected?e:EL[i]=do
 
 // telefon albo tablet, także wtedy, gdy przeglądarka udaje komputer albo źle opisuje ekran dotykowy
 export const onPhone=()=>{const n=navigator,m=q=>matchMedia(q).matches;if(/Android|iPhone|iPad|iPod/i.test(n.userAgent)||n.userAgentData?.mobile)return true;if(!(n.maxTouchPoints>0))return false;return m('(pointer:coarse)')&&!m('(any-pointer:fine)')||Math.min(screen.width,screen.height)<=620};
+
+// Profil grafiki na pierwsze uruchomienie, po nazwie układu graficznego; później i tak pilnuje tego dynamiczna rozdzielczość
+export const bestQ=(mobile,name)=>{let r=name||'';if(!r)try{const c=document.createElement('canvas').getContext('webgl2'),e=c.getExtension('WEBGL_debug_renderer_info');r=String(c.getParameter(e?e.UNMASKED_RENDERER_WEBGL:c.RENDERER));c.getExtension('WEBGL_lose_context')?.loseContext()}catch(e){}
+  const m=navigator.deviceMemory||8,n=navigator.hardwareConcurrency||4,num=x=>+((r.match(x)||[])[1]||0);
+  if(mobile){const a=num(/Adreno[^0-9]*(\d{3})/i),g=num(/Mali-G(\d+)/i),x=num(/Xclipse[^0-9]*(\d+)/i);if((a>=730&&a<900||/Immortalis/i.test(r)||g>=715&&g<1000||x>=920)&&m>=6)return'high';if(/Apple/i.test(r)||a>=640||g>=76&&g<100||g>=610||x>=530)return'medium';return n>=8&&m>=6&&!/PowerVR|Adreno|Mali/i.test(r)?'medium':'low'}
+  if(/swiftshader|llvmpipe|basic render/i.test(r))return'low';if(/RTX (30[789]0|40[6-9]0|50\d0)|RX (6[89]\d\d|7[789]\d\d|90\d\d)|Apple M\d+ (Pro|Max|Ultra)/i.test(r))return'ultra';if(/Intel/i.test(r)&&!/Arc/i.test(r)||/Radeon\(TM\) (Vega \d+ )?Graphics/i.test(r))return'medium';return'high'};
