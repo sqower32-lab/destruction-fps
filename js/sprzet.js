@@ -38,6 +38,8 @@ export class Gear{
   // ================================================================ młot
   // dwa uderzenia w to samo miejsce robią przejście w cegle i drewnie, w betonie potrzeba trzech
   smash(){const g=this.g,w=this.w,pl=g.pl;w.fresh();pl.recTP-=.035;pl.tilt.v+=.5;w.noise?.(pl.p,12,'step',true);let hit=null;for(const[a,b]of[[0,0],[.16,0],[-.16,0],[0,-.28],[.3,0],[-.3,0]]){const d=V(a,b,-1).applyQuaternion(g.rend.cam.quaternion).normalize(),h=w.ray(pl.eye,d,2.35,GRP.qBullet);if(!h)continue;if(h.data.t==='enemy'){if(h.data.e.team===pl.team)continue;g.onHit(h.data.e.hurt(180,{part:'torso',dir:d,point:h.point,from:pl.p,melee:1,by:'player'}),false);w.fx?.blood(h.point,d);w.audio?.thud?.(h.point,0);return}if(!hit)hit={h,d}}
+    // środek dziury jest już pusty, ale brzegi nadal nie puszczają: cios idzie w to, o co zaczepia ciało
+    if(!hit){const f=V(0,0,-1).applyQuaternion(g.rend.cam.quaternion).setY(0).normalize();let bt=2.1;for(const s of[-.30,.30,0])for(const y of[.18,.55,1.0,1.55]){const h=w.ray(V(pl.p.x-f.z*s,pl.p.y+y,pl.p.z+f.x*s),f,bt,GRP.qBullet);if(h&&h.data.t!=='enemy'){hit={h,d:f};bt=h.t}}}
     if(!hit){w.audio?.swing?.();return}const{h,d}=hit,D=h.data;w.audio?.thud?.(h.point,1);w.shake=Math.max(w.shake,.16);if(D.t==='glass'){w.breakGlass(D.g,h.point,d);return}
     if(D.t==='p'){const p=D.p,l=p.loc(h.point),k={wood:1.9,drywall:2.6,brick:1.22,concrete:1.0,metal:.8}[p.m]||1,s=Math.sign(l[2])||1;if(p.door&&!p.door.broken&&Math.abs(p.door.to)<.2)w.useDoor(p.door,pl.p,true);
       // dziura sięga od kolan do głowy, żeby dało się przejść
