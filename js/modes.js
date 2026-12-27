@@ -178,7 +178,7 @@ class Dom extends Mode{
 }
 
 // ---------------------------------------------------------------- Bomba: rundy bez odradzania, podłożenie i rozbrojenie, zmiana stron co 5 rund
-const T_BUY=5,T_ROUND=100,T_BOMB=40,T_PLANT=3.2,T_DEFUSE=5.5,HALF=5;
+const T_BUY=5,T_ROUND=100,T_BOMB=30,T_PLANT=3.2,T_DEFUSE=5.5,HALF=5;
 const PH=['buy','live','plant','post'],ST=['none','held','down','planted','gone','safe'],hum=b=>b==='player'||!!b?.net;
 class Bomb extends Mode{
   constructor(a){super(a);this.rounds=1;this.g.pl.nohop=1;this.g.pl.nopk=1;this.nt=a.nt;const Q=BPL[this.w.map.id],P={s:[Q[0],Q[1]],atk:Q[2],def:Q[3]},r=this.w.map.big?5.5:5;this.sites=P.s.map((q,i)=>{const p=this.snap(...q);return{l:'AB'[i],i,p,r,ring:this.ring(p,r,.2,[2.2,1.35,.16],.5),m:this.mark('AB'[i],'gold'),heat:-99}});this.base=[P.atk,P.def].map(q=>this.snap(...q));this.bk=this.mark(ic('c4'),'gold');this.n=0;this.bomb={st:'none',p:V(),pr:0,df:0};this.log=[];this.sum=0;const e=$('pts');e.hidden=false;e.className='rd';this.g.dev&&(this.off=1);if(this.g.space)this.g.space.off=1;this.shop=new Shop(this);this.g.pl.noreg=1}

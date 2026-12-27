@@ -38,6 +38,12 @@ Object.assign(P,{
   // --- trafienia ---
   hit(kill,head){hit0.call(this,kill,head);if(!this.on)return;if(head)this.cue(kill?'hk':'hh',2,.55,(r,o)=>{for(const[f,g]of[[2637,.16],[3951,.10],[5274,.05]])r.t(o,{f:f*rnd(.995,1.005),d:kill?.5:.22,g});r.n(o,{type:'highpass',f:5200,d:.03,g:.25})},this.src(null),{rate:1});if(kill)this.cue('kt',3,.34,(r,o)=>{r.t(o,{f:140,f2:44,d:.2,g:.7});r.n(o,{type:'bandpass',f:420,q:1.4,d:.09,g:.6});r.n(o,{type:'bandpass',f:2400,q:2,d:.03,g:.25,at:.05})},this.src(null),{g:.65})},
   hitMat(p,m){mat0.call(this,p,m);if(!this.on||m==='soft'||m==='wood'||Math.random()>.15)return;const t=this.c.currentTime;if((this.riT||0)>t)return;this.riT=t+.14;this.cue('rico',5,.75,(r,o)=>{const f=rnd(1500,3300);r.t(o,{f,f2:f*rnd(.34,.62),d:rnd(.28,.6),g:.13,a:.004});r.t(o,{type:'triangle',f:f*1.5,f2:f*.7,d:.3,g:.05});r.n(o,{type:'bandpass',f:f*1.3,f2:f*.6,q:7,d:.34,g:.34})},this.src(p,7),{g:1.9})},
+  // --- hak, młot, tarcza ---
+  whip(){if(this.on)this.cue('whip',2,.8,(r,o)=>{r.n(o,{type:'highpass',f:2200,d:.05,g:.8});r.n(o,{br:1,f:700,f2:140,d:.18,g:1.0});r.t(o,{type:'triangle',f:210,f2:70,d:.12,g:.8});for(let i=0;i<16;i++)r.n(o,{type:'bandpass',f:2600+i*60,q:6,d:.018,g:.35*(1-i/20),at:.06+i*.034})},this.src(null),{g:.8})},
+  hook(p){if(this.on)this.cue('hook',2,.6,(r,o)=>{for(const[f,g]of[[820,.22],[1930,.14],[3150,.08]])r.t(o,{f,d:.30,g});r.n(o,{type:'bandpass',f:2400,q:1.2,d:.05,g:1.1});r.n(o,{br:1,f:420,d:.14,g:.9})},this.src(p,9))},
+  thud(p,k){if(this.on)this.cue('thud'+(k?1:0),3,.7,(r,o)=>{r.t(o,{f:k?96:80,f2:34,d:.26,g:1.5});r.n(o,{br:1,f:k?640:380,f2:90,d:.24,g:1.3});if(k){r.n(o,{type:'bandpass',f:1500,q:.8,d:.06,g:.9});for(const f of[610,1380])r.t(o,{f:f*rnd(.96,1.04),d:.22,g:.09})}else r.n(o,{type:'lowpass',f:900,d:.10,g:.8})},this.src(p,8))},
+  shieldHit(){if(this.on)this.cue('shl',4,.5,(r,o)=>{const f=rnd(380,520);for(const[k,g]of[[1,.26],[2.31,.16],[3.87,.09]])r.t(o,{f:f*k,d:.26/k**.3,g});r.n(o,{type:'bandpass',f:2300,q:1.1,d:.035,g:1.1});r.n(o,{br:1,f:360,d:.10,g:.9})},this.src(null),{g:.8})},
+  swing(){if(this.on)this.cue('swg',2,.35,(r,o)=>{r.n(o,{type:'bandpass',f:420,f2:1100,q:1.3,d:.20,g:.8,a:.07});r.n(o,{br:1,f:300,d:.2,g:.6,a:.06})},this.src(null),{g:.8})},
   // --- ruch i oporządzenie ---
   gear(g=1,k=0){if(this.on)this.cue('ge'+k,4,.3,(r,o)=>{r.n(o,{type:'bandpass',f:rnd(1500,2300),q:.8,d:.10,g:.20,a:.02});r.n(o,{type:'bandpass',f:520,q:.9,d:.12,g:.28,a:.015});for(let i=0;i<(k?4:2);i++)r.t(o,{type:'triangle',f:rnd(2600,4600),d:.03,g:.035,at:rnd(.01,.14)})},this.src(null),{g})},
   adsClick(o){if(this.on)this.cue(o?'adi':'ado',3,.16,(r,q)=>{r.n(q,{type:'bandpass',f:o?1700:1200,q:1.2,d:.06,g:.24,a:.012});r.n(q,{type:'bandpass',f:o?3300:2500,q:6,d:.018,g:.4,at:o?.055:.02})},this.src(null),{g:1})},
@@ -64,7 +70,7 @@ Object.assign(P,{
     if(me){if(S.gr&&!p.gr&&p.v.y>3)this.gear(1.3,1);S.gr=p.gr;if(p.slide>0){if((S.sl=(S.sl||0)-dt)<=0){S.sl=.17;this.scrape(p.surf)}}else S.sl=0;if(p.sprint&&p.gr){if((S.ge=(S.ge??.3)-dt)<=0){S.ge=.58;this.gear(.8)}}else S.ge=.3;
       const ads=(g.wp.ads||0)>.45;if(ads!==!!S.ads){S.ads=ads;if(g.wp.cur)this.adsClick(ads)}const A=g.wp.a,D=g.wp.d,m=A?.mag;if(D&&S.wk===g.wp.cur&&m<S.mg&&D.mag>5&&m<=D.mag*.25)this.lastRounds(1-m/(D.mag*.25));S.wk=g.wp.cur;S.mg=m;
       if(p.hp<36&&!p.god){if((S.hb=(S.hb||0)-dt)<=0){S.hb=.62+.5*p.hp/36;this.heart()}}else S.hb=0}
-    const v=Math.hypot(p.v.x,p.v.y,p.v.z);this.rush(!p.alive||p.veh||a?.st?.ride?0:p.zip?.85:p.chute?.42:p.gr?0:clamp((v-11)/22));
+    const v=Math.hypot(p.v.x,p.v.y,p.v.z);this.rush(!p.alive||p.veh||a?.st?.ride?0:p.zip||p.hk?.s==='pull'?.85:p.chute?.42:p.gr?0:clamp((v-11)/22));
     // mecz: ostatnie sekundy
     if(a&&!a.md?.rounds&&!a.br&&!a.zom&&a.time<1e4&&!a.done){const n=Math.ceil(a.time);if(n!==S.tm){if(n<=10&&n>0&&S.tm>n)this.tock(n<=3);if(S.tm>n&&n===60)this.say('Została minuta');if(S.tm>n&&n===30)this.say('Trzydzieści sekund');S.tm=n}}
     // miejsce i daleka bitwa

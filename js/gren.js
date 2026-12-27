@@ -6,7 +6,7 @@ import {M} from './render.js';
 import {A} from './assets.js';
 import {WEAPONS} from './config.js';
 import {clamp,rnd} from './util.js';
-const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),$=i=>document.getElementById(i);
+const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),$=i=>document.getElementById(i),_p=V();
 const R_=3.7,LIFE=15;   // promień i czas zasłony dymnej
 export const NADES=['frag','flash','smk'],NNAME={frag:'Granat odłamkowy',flash:'Granat błyskowy',smk:'Granat dymny'};
 export {SIDE};   // broń boczna: zajmuje drugie miejsce w pasie
@@ -29,13 +29,21 @@ export class Gren{
     if(pl.alive&&!(g.god)){const d=pl.eye.distanceTo(q);if(d<24&&see(pl.eye)){const c=q.clone().sub(pl.eye).normalize().dot(pl.fwd),k=pow(d,c);if(k>.08){this.bl=Math.max(this.bl,k*3.1);this.b0=this.bl;w.audio?.ring?.(k)}}}
     for(const e of g.ai.list){if(!e.alive||e.team===tm&&e!==by)continue;const o=e.eye(),d=o.distanceTo(q);if(d>22||!see(o))continue;const a=Math.cos(e.yaw)*(q.x-o.x)/d-Math.sin(e.yaw)*(q.z-o.z)/d,k=pow(d,a);if(k>.15){e.blind=Math.max(e.blind||0,k*3.2);e.see=false;e.s.hit?.('hit_f')}}}
   // --- broń na ziemi ---
-  near(){const g=this.g,pl=g.pl;if(!pl.alive||pl.veh||g.dev?.ctl)return null;let b=null,bd=1.75;for(const e of g.ai.list){const s=e.s;if(e.alive||!s.dropped||s.gone||!s.gun.visible||e.deadT<.35)continue;const q=s.gun.position,d=Math.hypot(q.x-pl.p.x,q.z-pl.p.z);if(d<bd&&Math.abs(q.y-pl.p.y)<1.3){bd=d;b=s}}return b}
-  hint(){const s=this.near();if(!s)return'';const k=s.pk||s.kind,own=this.g.wp.belt.includes(k);return own?`zabierz amunicję: ${WEAPONS[k].name}`:`podnieś: ${WEAPONS[k].name}`}
+  near(){const g=this.g,pl=g.pl;if(!pl.alive||pl.veh||g.dev?.ctl)return null;let b=null,bd=1.75,c=null,cd=.34;const o=pl.eye,f=pl.fwd;for(const e of g.ai.list){const s=e.s;if(e.alive||!s.dropped||s.gone||!s.gun.visible||e.deadT<.35)continue;const q=s.gun.position,d=Math.hypot(q.x-pl.p.x,q.z-pl.p.z);if(d>4)continue;if(d<bd&&Math.abs(q.y-pl.p.y)<1.3){bd=d;b=s}
+      // broń, na którą patrzysz, wygrywa z najbliższą i da się ją wziąć z dalsza
+      const t=(q.x-o.x)*f.x+(q.y-o.y)*f.y+(q.z-o.z)*f.z;if(t>.3&&t<3.6){const m=Math.hypot(o.x+f.x*t-q.x,o.y+f.y*t-q.y,o.z+f.z*t-q.z);if(m<cd&&(t<1.6||this.w.sees(o,_p.copy(q).setY(q.y+.12)))){cd=m;c=s}}}this.aim=c;return c||b}
+  // --- trafiona broń odskakuje, wybuch ją rozrzuca, a but potrąca ---
+  guns(fn){for(const e of this.g.ai.list){const s=e.s;if(!e.alive&&s?.gb&&s.dropped&&!s.gone&&s.gun.visible)fn(s,s.gb,s.gun.position)}}
+  kick(b,x,y,z,sp){b.wakeUp();const v=b.linvel();b.setLinvel({x:v.x*.3+x,y:Math.max(0,v.y*.3)+y,z:v.z*.3+z},true);b.setAngvel({x:rnd(-sp,sp),y:rnd(-sp,sp),z:rnd(-sp,sp)},true)}
+  shot(a,b){const w=this.w,dx=b.x-a.x,dy=b.y-a.y,dz=b.z-a.z,l=Math.hypot(dx,dy,dz)||1;this.guns((s,gb)=>{let m=9;for(const u of[-.28,-.05,.18,.42]){_p.set(u,0,0).applyQuaternion(s.gun.quaternion).add(s.gun.position);const t=clamp(((_p.x-a.x)*dx+(_p.y-a.y)*dy+(_p.z-a.z)*dz)/(l*l));m=Math.min(m,Math.hypot(a.x+dx*t-_p.x,a.y+dy*t-_p.y,a.z+dz*t-_p.z))}if(m>.15)return;const k=rnd(3.6,5.4);this.kick(gb,dx/l*k+rnd(-.8,.8),rnd(2.6,4.2),dz/l*k+rnd(-.8,.8),16);w.fx?.sparks?.(s.gun.position.clone(),V(-dx/l,.6,-dz/l),8,4);w.audio?.hitMat?.(s.gun.position,'metal')})}
+  boom(p,e){const R=(e.r||5)*1.25;this.guns((s,gb,q)=>{const x=q.x-p.x,y=q.y-p.y,z=q.z-p.z,d=Math.hypot(x,y,z);if(d>R)return;const k=(1-d/R)*13+1.5,n=Math.max(.3,Math.hypot(x,z));this.kick(gb,x/n*k*.7+rnd(-1,1),k*.62+1.2,z/n*k*.7+rnd(-1,1),20)})}
+  feet(dt){if((this.ft=(this.ft||0)-dt)>0)return;this.ft=.08;const p=this.g.pl,sp=Math.hypot(p.v.x,p.v.z);if(!p.alive||p.veh||!p.gr||sp<2.5)return;this.guns((s,gb,q)=>{const d=Math.hypot(q.x-p.p.x,q.z-p.p.z);if(d<.36&&Math.abs(q.y-p.p.y)<.35&&Math.hypot(gb.linvel().x,gb.linvel().z)<1.5)this.kick(gb,p.v.x*.34,rnd(.6,1.1),p.v.z*.34,5)})}
+  hint(){const s=this.near();if(!s)return'';const k=s.pk||s.kind,own=this.g.wp.belt.includes(k);return own?`zabierz amunicję: ${WEAPONS[k].name}`:`podnieś broń: ${WEAPONS[k].name}`}
   take(){const g=this.g,wp=g.wp,s=this.near();if(!s||wp.st==='throw'||wp.st==='charge')return false;const k=s.pk||s.kind;if(k==='bazooka'&&!wp.belt.includes(k)&&g.arena?.bzOk&&!g.arena.bzOk(1)){g.ui.toast('Bazooki mają już 3 osoby w drużynie');return true}const c=wp.cfg[k],am=s.am||{mag:Math.max(1,Math.ceil(c.mag*rnd(.4,.95))),res:Math.ceil(c.mag*rnd(1,2))},iv=wp.inv[k];g.audio.mech('mag');
     if(wp.belt.includes(k)){iv.res=Math.min(c.reserve*1.5|0,iv.res+am.mag+am.res);s.gun.visible=false;g.ui.toast('Zabrana amunicja');return true}
     const sd=SIDE.has(k),i=wp.belt.findIndex(x=>SIDE.has(x)===sd&&x!=='bazooka'&&x!=='launcher'),old=i>=0?wp.belt[i]:null,B=wp.belt=wp.belt.slice();if(old){B[i]=k;const o=wp.inv[old];s.am={mag:o.mag,res:o.res};s.pk=old;s.gun.geometry=A.wpn[old].geo.low||A.wpn[old].geo.body;s.gun.material=M.gun[old]}else{B.unshift(k);s.gun.visible=false}
     iv.mag=Math.min(c.mag,am.mag);iv.res=am.res;A.gun(k);g.ui.slots(B,wp.cfg);wp.st='idle';wp.equip(k);g.arena?.md?.shop?.picked(k,old);return true}
-  update(dt,play){const w=this.w;for(const s of[...this.sm]){s.t+=dt;s.k=1-Math.pow(1-clamp(s.t/1.1),3);const u=s.m.material.uniforms;u.uK.value=.12+.88*s.k;u.uW.value+=dt;u.uA.value=clamp(s.t*2.2)*clamp((LIFE-s.t)/2.6);if(s.t>LIFE){this.sm.splice(this.sm.indexOf(s),1);w.scene.remove(s.m);s.m.geometry.dispose();s.m.material.dispose()}}
+  update(dt,play){const w=this.w;if(play)this.feet(dt);for(const s of[...this.sm]){s.t+=dt;s.k=1-Math.pow(1-clamp(s.t/1.1),3);const u=s.m.material.uniforms;u.uK.value=.12+.88*s.k;u.uW.value+=dt;u.uA.value=clamp(s.t*2.2)*clamp((LIFE-s.t)/2.6);if(s.t>LIFE){this.sm.splice(this.sm.indexOf(s),1);w.scene.remove(s.m);s.m.geometry.dispose();s.m.material.dispose()}}
     if(this.bl>0){this.bl=Math.max(0,this.bl-dt);if(!this.g.pl.alive&&!this.g.arena?.md?.sv)this.bl=Math.min(this.bl,.3)}const o=play?Math.min(1,this.bl*.85):0;if(this.bo!==o){this.bo=o;this.el.style.opacity=o.toFixed(3)}}
   clear(){for(const s of this.sm){this.w.scene.remove(s.m);s.m.geometry.dispose();s.m.material.dispose()}this.sm=[];this.bl=0}
 }
