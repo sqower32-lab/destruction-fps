@@ -1,4 +1,5 @@
 // Lista map: wymiary, klimat, opis, miejsca w menu, pojazdy i funkcja budująca. Kompleks jest w map.js.
+import {LOBS} from './lobspots.js';
 import * as THREE from 'three';
 import {buildKompleks} from './map.js';
 import {kit,F1,WH} from './mapkit.js';
@@ -147,7 +148,7 @@ export const MAPS={
     env:{al:8,sun:[.42,.62,-.48],col:[2.5,2.4,2.35],lo:[.74,.78,.86],hi:[.60,.66,.78],gl:[.3,.28,.26],gr:[.55,.57,.62]},sky:{kH:[.76,.83,.95],kZ:[.40,.50,.66],kG:[.35,.32,.28],kC:[.92,.94,.98],kD:[.62,.66,.74],kS:[.58,.62,.69],kP:[.18,.9,0,0],kF:[.80,.83,.90,2.6]},
     veh:[{k:'buggy',x:1,z:28,yaw:0},{k:'buggy',x:80,z:32,yaw:PI},{k:'dozer',x:40,z:59,yaw:P2},{k:'tank',x:40,z:2.6,yaw:-P2}]},...MAPS2,...MAPS3,...MAPS4,...MAPS5,...MAPS6,...MAPS9,...MAPS13,...MAPS12,...MAPS10,...MAPS11,...MAPS14,...MAPS8,...MAPS7,...MAPBR,...ZMAPS};
 export const mapOf=id=>MAPS[id]||MAPS.kompleks;
-export function mapInfo(id,w){const D=mapOf(id),B=D.box;return{...D,id:MAPS[id]?id:'kompleks',inside:(x,z)=>(B||w.houses||[]).some(b=>x>b[0]&&x<b[2]&&z>b[1]&&z<b[3])}}
+export function mapInfo(id,w){const D=mapOf(id),B=D.box;return{...D,lob:LOBS[id]||D.lob,id:MAPS[id]?id:'kompleks',inside:(x,z)=>(B||w.houses||[]).some(b=>x>b[0]&&x<b[2]&&z>b[1]&&z<b[3])}}
 // punkty startowe dla map bez ręcznej listy: rozsiane po dojściu z głównego startu, na obu poziomach
 // wielka mapa: zalanie siatki od głównej drogi bez milionów obiektów w pamięci
 function flood(w){const N=w.nav,NX=N.NX,n=N.N,S=new Uint8Array(n*2),s=w.map.spawn,q0=N.cell(new THREE.Vector3(s.x,s.y,s.z)),Q=new Int32Array(n*2);let a=0,b=1;Q[0]=q0;S[q0]=1;const h=N.h;while(a<b){const q=Q[a++],l=q>=n?1:0,i=q%n,x=i%NX;for(const d of[1,-1,NX,-NX]){const k=i+d;if(k<0||k>=n||d===1&&x===NX-1||d===-1&&!x)continue;for(let L=0;L<2;L++){const m=k+L*n;if(S[m]||!N.ok(m)||Math.abs(h[m]-h[q])>.48)continue;S[m]=1;Q[b++]=m}}}return{has:q=>S[q]===1,add:q=>{S[q]=1},delete:q=>{S[q]=0},size:b,map:S}}

@@ -38,6 +38,9 @@ const fitMat={};
 export function fitOf(id,team){const F=FITS[id];if(!F?.c)return null;const k=id+team;if(fitMat[k])return fitMat[k];return fitMat[k]=M.outfit(F.c.map(C),team,F)}
 // nakrycia głowy wiszą na kości głowy; model dociąga się, gdy jest pierwszy raz potrzebny
 let HP=null,ICE=null;const HG={},hats=()=>HP||=fetch('assets/hats.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{for(const k in d)HG[k]=geo(d[k]);return HG}).catch(()=>{HP=null;return HG});
+// nakrycie głowy do portretu; pierwsze użycie dociąga modele
+export const hatOf=id=>{const h=FITS[id]?.hat;if(!h)return null;if(!HG[h])hats();return HG[h]||null};
+export const hatRdy=id=>FITS[id]?.hat?hats():null;
 function hat(s,id){if(s.hat){s.hat.removeFromParent();s.hat=null}const h=FITS[id]?.hat;if(!h||s.sp)return;const put=()=>{if(s.fit!==id||s.hat||!HG[h])return;const m=s.hat=new THREE.Mesh(HG[h],M.world);m.layers.set(2);m.castShadow=true;if(FITS[id].g){const q=new THREE.Mesh(HG[h],ICE||=new THREE.MeshBasicMaterial({color:new THREE.Color(.10,.62,1.15),transparent:true,opacity:.55,blending:THREE.AdditiveBlending,depthWrite:false}));q.layers.set(0);q.scale.setScalar(1.012);m.add(q)}s.bones[ID.head].add(m)};HG[h]?put():hats().then(put)}
 // me: 1 = postać gracza, 2 = podgląd w menu, który widać zawsze; reszta według Ustawień
 const WS=new Set(),put_=s=>{const[id,me]=s.wr,t=s.team>1?1:s.team,m=me===2||seen(VIS.m,me)?fitOf(id,t):null;s.fit=m?id:null;s.hi.material=s.lo.material=m||M.team[t];hat(s,s.fit)},gone=s=>s.gone||!s.root.parent;

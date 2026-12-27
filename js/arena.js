@@ -12,7 +12,7 @@ import {MATCH,ONLY,goalOf,makeMode} from './modes.js';
 import {dsOf,tickets} from './desant.js';
 import {kinds} from './arms.js';
 import {WEAPONS} from './config.js';
-import {photo} from './photo.js';
+import {photo,botLook} from './photo.js';import {SKINS,VIS} from './skins.js';
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),$=i=>document.getElementById(i),g_=a=>a.g.wp;
 export const NAMES=['Żbik','Rdza','Kometa','Borsuk','Iskra','Młynarz','Szpak','Turbo','Gwóźdź','Pixel','Lis','Zgrzyt','Bazalt','Orkan','Cegła','Ryś','Kruszec','Dym','Jastrząb','Śruba','Piorun','Wydra','Kowal','Grom','Sopel','Łoś','Trotyl','Bufor','Mamut','Zefir','Skaza','Tytan','Puma','Krater','Wiking','Kret','Sokół','Rygiel','Drzazga','Mors','Kwarc','Harpun','Jeż','Wicher','Dratwa','Bizon','Kowadło','Świder','Korba','Czapla','Mufa','Opal','Żuraw','Taran','Szczupak','Zapalnik','Bocian','Nit','Węgorz','Klin','Sztorm','Kuna','Gwizd','Beton','Tarcza','Rosomak','Ołów'];
 // długość meczu do wyboru w menu; limit czasu rośnie razem z celem
@@ -50,9 +50,11 @@ export class Arena{
   // bilans pojedynków: [ja jego, on mnie]
   vs(k){const m=this.h2h??=new Map();let q=m.get(k);if(!q)m.set(k,q=[0,0]);return q}
   // karta po śmierci: zdjęcie, broń, ile mu zostało i ile dostał ode mnie
+  // skórki, w których gra ten, kto Cię zabił: u ludzi z ich profilu, u botów z imienia
+  lookOf(k){if(!k?.hu){const b=botLook(k?.name);return{fit:VIS.m===2?b.fit:null,gun:VIS.w===2?b.gun:null}}const N=this.nt,d=N?.L.peers.get(N.cfg?.P[k.pid]?.[3])?.d;return{fit:VIS.m===2&&typeof d?.f==='string'?d.f:null,gun:VIS.w===2&&typeof d?.sk==='string'&&Object.hasOwn(SKINS,d.sk)&&d.sk!=='none'?d.sk:null}}
   card(e,k,kw,who){const g=this.g,h=e?.alive&&!e.veh&&e.max?Math.max(1,Math.round(e.hp/e.max*100)):0,S=[];$('rby').textContent=k&&e?'Zabił Cię':'Koniec życia';$('rwho').textContent=who;$('rgun').innerHTML=kw&&kw!=='boom'?CAR.has(kw)?ic(kw):sil(kw)+`<span>${esc(WEAPONS[kw]?.name||'')}</span>`:kw?ic('boom')+'<span>Wybuch</span>':'';
     if(e&&k){if(h)S.push(['Zostało mu',h,'hpx']);const d=Math.round(e.dl?.get?.('player')?.[0]||e.lo_||0);S.push(['Zadałeś mu',d]);if(e.p)S.push(['Odległość',Math.max(1,Math.round(e.p.distanceTo(g.pl.p)))+' m']);const v=this.vs(k);S.push(['Ty i on',v[0]+':'+v[1]])}$('rst').innerHTML=S.map(([a,b,c])=>`<div${c?` class="${c}"`:''}><dt>${a}</dt><dd>${b}</dd></div>`).join('');
-    let ok=false;try{ok=!!e&&!e.veh&&!!k&&photo(g,e,$('rph'))}catch(x){console.warn('photo',x)}$('resp').classList.toggle('solo',!ok);$('rbar').style.setProperty('--v',0)}
+    let ok=false;try{$('rph').classList.remove('on');ok=!!e&&!e.veh&&!!k&&photo(g,e,$('rph'),this.lookOf(k),()=>$('resp').classList.add('solo'))}catch(x){console.warn('photo',x)}$('resp').classList.toggle('solo',!ok);$('rbar').style.setProperty('--v',0)}
   killed(e,o){const v=e.prof,k=this.nm(o.by);if(!v)return;if(k?.me&&!v.me)this.vs(v)[0]++;this.nt?.killed(e,o);v.deaths++;v.str=0;v.t=this.md?.wait?.(v.team)??(this.md?.comeback?5:2.2);v.e=null;if(k&&k.team!==v.team||k&&this.ffa&&k!==v){k.str=(k.str||0)+1;k.top=Math.max(k.top||0,k.str);if(o.part==='head')k.hs=(k.hs||0)+1}if(k){if(!k.me){k.kills++;k.pts+=100}if(!this.ffa&&!this.md&&k.team!==v.team)this.team[k.team]++}this.md?.killed(v,k,e.p);const hd=o.part==='head',far=k&&!k.me&&o.by?.p?.distanceTo(e.p)>24;if(k&&!k.me&&(this.ffa||k.team!==v.team)){const q=this.g.rep.ks.get(k),n=q&&this.g.w.time-q.tl<5?q.ks.length:0;this.g.rep.kill(o.by,e,100+(hd?50:0)+(far?75:0)+50*Math.min(n,4),[...(hd?['Głowa']:[]),...(far?['Daleki strzał']:[]),...(n?[['Podwójne','Potrójne','Poczwórne','Demolka'][Math.min(3,n-1)]]:[])],o)}// asysta: co najmniej 25 obrażeń w ostatnich 8 sekundach, zanim dobił kto inny
     for(const[b,[d,t]]of e.dl||[]){const q=this.nm(b);if(!q||q===k||q===v||d<25||this.g.w.time-t>8||!this.ffa&&q.team===v.team)continue;q.ass++;q.pts+=50;if(this.nt?.host)this.nt.assist(q,d,v);if(q.me)this.g.tricks.assist(d,v.name)}
     const r=k?.me?this.g.tricks.score(e,o,this.rows().reduce((n,x)=>n+x.kills,0)===0):null;this.addFeed(k,v,o.part==='head',r?.tag,[o.st,o.boom&&this.g.w.xw?.st,o.vk,o.boom&&this.g.w.vk].find(x=>typeof x==='string')||(o.crush?'fall':o.boom?'boom':o.melee?'fist':k?.me?g_(this).cur:o.by?.kind));if(!r)return;this.g.rep.kill('player',e,r.pts,r.names,o);
