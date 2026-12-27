@@ -31,6 +31,7 @@ const blank=(k,s='')=>{for(const[n,c]of[['col','#2a2c2e'],['orm','#ff9060'],['nr
 // widoczne części modyfikacji broni
 export const modLoad=()=>A.modP||=fetch('assets/mods.json').then(r=>r.json()).then(d=>{A.mods={};for(const k in d)A.mods[k]=geo(d[k]);return A.mods}).catch(()=>{A.modP=null});
 export const modeLoad=()=>A.modeP||=fetch('assets/mode.json').then(r=>r.json()).then(d=>{const o={};for(const k in d)o[k]=geo(d[k]);return A.mode=o}).catch(()=>{A.modeP=null});
+export const ksLoad=()=>A.ksP||=fetch('assets/ks.json').then(r=>r.json()).then(d=>{for(const v of Object.values(d)){v.geo={};for(const k in v.nodes)v.geo[k]=geo(v.nodes[k]);v.nodes=null}return A.ks=d}).catch(()=>{A.ksP=null});
 export const airLoad=()=>A.airP||=fetch('assets/air.json').then(r=>r.json()).then(d=>{for(const v of Object.values(d)){v.geo={};for(const k in v.nodes)v.geo[k]=geo(v.nodes[k]);v.nodes=null}return A.air=d}).catch(()=>{A.airP=null});
 // rekwizyty i duże modele jednej mapy: dociągają się raz, przy jej pierwszym wczytaniu
 const MP={};

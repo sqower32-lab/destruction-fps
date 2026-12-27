@@ -8,7 +8,7 @@ const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),num=(v,a,b)=>Number.isFinite(v)?
 // n: ile sztuk na życie, use: działa od razu w dłoni, ttl: ile sekund stoi, r: zasięg
 export const EQ={
   c4:{t:'Ładunek C4',d:'Przyklejasz go do ściany, a po chwili robi w niej wyłom.',n:3,i:'chg'},
-  med:{t:'Zastrzyk',d:'Od razu oddaje 70 zdrowia, także w trakcie wymiany ognia.',n:2,i:'q_med',use:1,at:.62,T:1.05},
+  med:{t:'Zastrzyk',d:'Od razu oddaje 70 zdrowia, także w trakcie wymiany ognia.',n:2,i:'q_med',use:1,at:.62,T:1.20},
   plate:{t:'Płyta pancerza',d:'Dokłada 50 pancerza, w sumie najwyżej 75.',n:2,i:'q_plate',use:1,at:.74,T:1.20},
   ammo:{t:'Skrzynka z amunicją',d:'Stoi 45 sekund. Ty i koledzy uzupełniacie z niej naboje i granaty.',n:1,i:'q_ammo',ttl:45,r:2.4,c:[2.1,1.5,.25],m:'#ffd21f'},
   medb:{t:'Apteczka polowa',d:'Stoi 30 sekund i leczy całą drużynę w promieniu 4 metrów.',n:1,i:'q_medb',ttl:30,r:4,c:[.25,2.1,.7],m:'#5dffa8'},

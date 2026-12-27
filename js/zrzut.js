@@ -7,9 +7,10 @@ export const zrzutClass=Des=>class Zrzut extends Des{
   fleet_(){return new Wing(this.g,this.w.map.loty,this)}
   ride(){return true}
   get wk(){return this.a.size>=20?13:6}
-  get tx(){return{t:'Desant z powietrza',a:'Lecicie nad dolinę. Zdobądźcie trzy punkty, potem dwór',o:'Nadlatują samoloty. Brońcie trzech punktów i dworu',a2:'Teraz Wy skaczecie nad dolinę',o2:'Teraz bronicie doliny',sw:'Zamiana stron: teraz bronicie doliny',sw2:'Zamiana stron: teraz atakujecie z powietrza',ww:'Czekasz na następny samolot',w:'Samolot za',s:'Samolot zestrzelony',cap:'Zdobywasz punkt',few:'Za dużo obrońców przy punkcie',def:'Bronisz punktu',lose:'Tracimy punkt',war:'Wyrównana walka o punkt'}}
+  get tx(){return{t:'Desant z powietrza',a:'Lecicie nad dolinę. Zdobądźcie trzy punkty, potem dwór',o:'Nadlatują samoloty. Brońcie trzech punktów i dworu',a2:'Teraz Wy skaczecie nad dolinę',o2:'Teraz bronicie doliny',sw:'Zamiana stron: teraz bronicie doliny',sw2:'Zamiana stron: teraz atakujecie z powietrza',ww:'Czekasz na następny samolot',w:'Samolot za',tr:'Samolot',s:'Samolot zestrzelony',cap:'Zdobywasz punkt',few:'Za dużo obrońców przy punkcie',def:'Bronisz punktu',lose:'Tracimy punkt',war:'Wyrównana walka o punkt'}}
   op(z){return z.own===this.def&&(this.cur<3?z.i<3:z.i===3)}
   nx(){return this.z.filter(z=>z.own===this.atk).length}
+  pts(){return this.cur<4?this.z.filter(z=>z.i<3&&z.own===this.atk).map(z=>z.i):[]}
   capT(z){return z.i===3?36:34}
   nxt(z,us){return this.cur===3?us?'Został dwór w środku doliny':'Cofnąć się do dworu, to ostatnia linia':us?this.cur===2?'Jeszcze jeden punkt i zostaje dwór':'Jeszcze dwa punkty i zostaje dwór':'Brońcie pozostałych punktów'}
   pos(){return(this.hf?`2. połowa (${this.sc.join(':')}), `:'1. połowa, ')+(this.cur<3?`zdobyte punkty ${this.cur} z 3`:this.cur<4?`ostatni cel: ${this.sek.n[3]}`:'dolina zdobyta')}
@@ -24,7 +25,7 @@ export const zrzutClass=Des=>class Zrzut extends Des{
   stand(e){const q=e.pst;return!!q&&q.e===e&&flat(e.p,q.p)<1.5}
   hold(e){const z=e.zone&&this.op(e.zone)?e.zone:this.near(e.p);return z&&flat(e.p,z.p)<z.r+3?{p:z.p,r:z.r*.85}:null}
   chase(e,K){if(e.pst)return false;const z=e.zone||this.near(e.p);if(flat(e.p,z.p)<z.r)return false;return e.p.distanceTo(K)<17&&Math.random()<.5}
-  wait(t){return t===this.atk?1.8:this.cur<3?3.6+4*this.wear:(4.4+5*this.wear)*(this.a.size>=20?1.8:1)}
+  wait(t){return t===this.atk?this.pts().length?3.2:1.8:this.cur<3?3.6+4*this.wear:(4.4+5*this.wear)*(this.a.size>=20?1.8:1)}
   zoneFor(t){return this.w.map.sp4[t===this.atk?'a':'o'][this.cur<3?0:1]}
   // gdy zostaje sam dwór, dalsze działka i gniazda zostają bez obsady
   vt(v,team){const p=v.pad;if(team===this.def&&this.cur>=3&&flat(v.p,this.z[3].p)>34)return false;return(p.tm==='a'?this.atk:p.tm==='o'?this.def:team)===team}

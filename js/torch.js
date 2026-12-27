@@ -20,7 +20,7 @@ export class Torch{
   // ile światła pada na punkt; latarki i błyski strzałów dolicza AI
   lum(p){const o=this.w.gi.at(p.x,p.y+1,p.z,_o);return(o[0]+o[1]+o[2])/3}
   reset(){this.on=false;this.k=0;$('tor').classList.remove('on')}
-  update(dt,play){const g=this.g,w=this.w,p=g.pl,cam=w.rend.cam;let n=1;const me=play&&p.alive&&!p.veh&&!g.dev.ctl&&!g.arena?.st.mis;
+  update(dt,play){const g=this.g,w=this.w,p=g.pl,cam=w.rend.cam;let n=1;const me=play&&p.alive&&!p.veh&&!g.dev.ctl&&!g.arena?.st.fpv;
     this.k=damp(this.k,this.on&&me?1:0,this.on?22:30,dt);const show=play&&(this.dark||this.on);if(this.sh!==show){this.sh=show;$('tor').hidden=!show;document.body.classList.toggle('dark',show)}
     if(this.k>.01){const f=p.fwd,r=V(-f.z,0,f.x).normalize(),pos=V(p.eye.x+r.x*.16+f.x*.25,p.eye.y-.12+f.y*.25,p.eye.z+r.z*.16+f.z*.25);this.dir.lerp(f,1-Math.exp(-17*dt)).normalize();if((this.rt=(this.rt||0)-dt)<=0){this.rt=.05;const h=w.ray(p.eye,this.dir,42,GRP.qSight);this.hit=damp(this.hit,h?h.t:42,14,.05);this.hc=h?1:0}
       this.set(0,pos,this.dir,46,this.k*(w.map.zom?6:13));const b=Math.max(.4,this.hit-.5);U.uFB.value.set(p.eye.x+this.dir.x*b,p.eye.y+this.dir.y*b,p.eye.z+this.dir.z*b,this.k*this.hc*2.4/(1+this.hit*this.hit*.03))}else{U.uFB.value.w=0;U.uFC.value[0].set(0,0,0,CI)}
