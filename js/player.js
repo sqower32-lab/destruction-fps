@@ -53,7 +53,7 @@ export class Player{
     if(this.claw&&this.climb(dt,f,r,mx,mz))return;
     // leżenie: dwa razy trudniej trafić i zauważyć, celniejszy strzał, ale powolne czołganie
     if(!this.claw&&!this.dn&&!this.tar&&!this.kneel&&!this.noprone)i.lieT=performance.now();else if(i.prone)i.lie(false);
-    if(i.prone&&(this.slide>0||!this.gr&&this.air>.4||this.chute))i.lie(false);if(i.prone&&(i.hit('jump')||i.sprint&&mz>.45)){i.uncrouch();i.now.delete('jump');i.jumpHeld=false}if(!i.prone&&this.pr>.05&&this.h<1.02&&!this.dn&&!this.canKneel()){i.prone=true;i.crouch=false;i.mark?.()}
+    if(this.slide>0&&i.cT)i.cT=performance.now()-260;if(i.prone&&(this.slide>0||!this.gr&&this.air>.4||this.chute))i.lie(false);if(!i.prone)this.prS=i.sprint;else if(!i.sprint)this.prS=false;if(i.prone&&(i.hit('jump')||i.sprint&&!this.prS&&mz>.45)){i.uncrouch();i.now.delete('jump');i.jumpHeld=false}if(!i.prone&&this.pr>.05&&this.h<1.02&&!this.dn&&!this.canKneel()){i.prone=true;i.crouch=false;i.mark?.()}
     const pr0=this.pr||0;this.pr=damp(pr0,i.prone?1:0,i.prone?7.5:8.5,dt);if(i.prone&&pr0<.5&&this.pr>=.5){w.audio?.step(this.p,this.surf||'ground',.9);w.fx?.dust(this.p.clone(),[.5,.46,.4],2,.35)}
     // postawa: autosprint, ślizg z impulsem prędkości, ślizg po lądowaniu
     const wantCr=i.crouch||this.kneel||i.prone,sp=Math.hypot(this.v.x,this.v.z),jp=i.hit('jump'),st=this.set||{};this.sprint=(i.sprint||st.auto!==false)&&mz>.45&&!wantCr&&!this.aiming&&!this.noSprint&&!this.stX;this.tire(dt,this.sprint&&sp>4);this.slCd=Math.max(0,(this.slCd||0)-dt);
