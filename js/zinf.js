@@ -1,6 +1,7 @@
 // Zarażenie: drugi tryb Zombie. Dwunastu ocalałych, po chwili dwoje z nich zmienia się w zombie. Kto zginie, wstaje po stronie zarażonych.
 // Ocaleni wygrywają, jeśli ktokolwiek dotrwa do końca czasu, a zarażeni, gdy nie zostanie nikt. Broń, zastrzyki i skrzynki działają jak w falach.
 import * as THREE from 'three';
+import {lvOf} from './photo.js';
 import {Apo} from './apo.js';
 import {ZK} from './zombie.js';
 import {WEAPONS,GRP} from './config.js';
@@ -122,7 +123,7 @@ export class Infect extends Apo{
   why(){const y=this.you,n=this.surv().length;return this.side==='s'?y.inf?`Dotrwało ${n} z ${this.all.length}. Tym razem ocaleni byli lepsi.`:`Dotrwało ${n} z ${this.all.length}, a Ty razem z nimi.`:y.inf?'Zarażeni dopadli wszystkich, a Ty razem z nimi.':'Zarażeni dopadli wszystkich.'}
   tstats(){const y=this.you;return[['Strona na koniec',y.inf?'zarażeni':'ocaleni'],['Przetrwany czas',mm(y.inf?y.tz:TROUND-this.tl_)],['Zarażone osoby',y.zar],['Zabite zombie',y.kills],['Zarażenia innych',this.all.reduce((a,b)=>a+b.zar,0)-y.zar],['Czas gry',mm(this.lt)]]}
   rows(){return this.all.slice().sort((a,b)=>b.tot-a.tot||a.inf-b.inf)}
-  board(){return`<table><thead><tr><th>Gracz</th><th>Strona</th><th>Zab.</th><th>Zaraził</th></tr></thead><tbody>${this.rows().map(x=>`<tr class="${x.me?'me':''}"><td>${esc(x.name)}</td><td>${x.inf?'zarażony':'ocalały'}</td><td>${x.kills}</td><td>${x.zar}</td></tr>`).join('')}</tbody></table>`}
+  board(){return`<table><thead><tr><th>Gracz</th><th>Poz.</th><th>Strona</th><th>Zab.</th><th>Zaraził</th></tr></thead><tbody>${this.rows().map(x=>`<tr class="${x.me?'me':''}"><td>${esc(x.name)}</td><td class="lv"><b>${lvOf(this.g,x)}</b></td><td>${x.inf?'zarażony':'ocalały'}</td><td>${x.kills}</td><td>${x.zar}</td></tr>`).join('')}</tbody></table>`}
   update(dt){const y=this.you,pl=this.g.pl;if(this.nt?.guest&&!this.fin){if(this.on)this.tl_=Math.max(0,this.tl_-dt);else this.t0=Math.max(0,this.t0-dt)}super.update(dt);for(const k in this.pot)if((this.pot[k]-=dt)<=0){delete this.pot[k];this.potOn(k,0);this.g.audio.uiTick?.(500)}if(this.nt)for(const b of this.bots)if(b.cam&&b.e?.T)b.e.T.zsafe=true;if(y.inf&&!pl.alive&&!this.fin&&(y.rs-=dt)<=0)this.me_(null);this.zs.update();this.zc.frame(dt);if(this.nt){this.masks(dt);if(this.nt.host&&!this.fin&&(this.jt=(this.jt||0)-dt)<=0){this.jt=2;this.nt.info(this.on?this.tl_:this.t0)}}const n=Math.ceil(this.on?this.tl_:this.t0);if(n!==this.cn){this.cn=n;if(n>0&&(n<=5||this.on&&n===30)){this.g.audio.uiTick?.(n<=3?1100:800);if(n===30)this.g.ui.toast('Jeszcze 30 sekund')}}
     if((this.mv=(this.mv||0)-dt)<=0){this.mv=.4;if(this.exit)this.left=0}}
   end(){if(this.ended)return;const pl=this.g.pl;this.fin=1;this.zs.end();this.zc.end();this.pot={};super.end();pl.team=0;pl.claw=null;pl.jk=1;pl.zsafe=false;document.body.classList.remove('zinf','zinf_');this.g.wp.gloves(this.g.set.gl0||this.g.lo?.cur?.gl)}

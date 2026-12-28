@@ -6,10 +6,13 @@ import {Soldier} from './soldier.js';
 import {ID} from './skel.js';
 import {FITS,fitOf,hatOf,hatRdy} from './career.js';
 import {SKINS} from './skins.js';
+import {CHARMS} from './charms.js';
 const S=720,V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z);let c3=null,rt=null,o8=null,cam=null,sc2=null,c2=null,mt=null,no=0;
 // boty też mają swoje skórki; wynikają z imienia, więc u wszystkich graczy są takie same
-const FK=Object.keys(FITS).filter(k=>FITS[k].c),SK=Object.keys(SKINS).filter(k=>k!=='none');
-export const botLook=n=>{let h=7;for(const c of String(n))h=(h*31+c.charCodeAt(0))>>>0;return{fit:h%100<45?FK[(h>>>7)%FK.length]:null,gun:(h>>>3)%100<60?SK[(h>>>11)%SK.length]:null}};
+const FK=Object.keys(FITS).filter(k=>FITS[k].c),SK=Object.keys(SKINS).filter(k=>k!=='none'),CK=Object.keys(CHARMS);
+export const botLook=n=>{let h=7;for(const c of String(n))h=(h*31+c.charCodeAt(0))>>>0;return{fit:h%100<45?FK[(h>>>7)%FK.length]:null,gun:(h>>>3)%100<60?SK[(h>>>11)%SK.length]:null,charm:(h>>>5)%100<55?CK[(h>>>13)%CK.length]:null,lv:1+Math.round(Math.pow((h>>>9)%1000/1000,1.7)*46)}};
+// poziom konta na tablicy wyników: własny, kolegi z sieci albo wynikający z imienia bota
+export const lvOf=(g,x)=>{if(x.me)return g.car?.at().n||1;if(x.hu){const N=g.net,d=N?.L.peers.get(N.cfg?.P[x.pid]?.[3])?.d;return d?.lv>0?Math.min(200,d.lv|0):'–'}return botLook(x.name).lv};
 const post=()=>{mt=new THREE.ShaderMaterial({uniforms:{t:{value:rt.texture},rim:{value:new THREE.Vector3()},px:{value:1/S}},vertexShader:'varying vec2 v;void main(){v=vec2(uv.x,1.-uv.y);gl_Position=vec4(position.xy,0.,1.);}',
   fragmentShader:`uniform sampler2D t;uniform vec3 rim;uniform float px;varying vec2 v;float ex;
   vec3 tm(vec2 p){vec4 a=texture2D(t,p);vec3 c=a.rgb*ex;c=c*(2.51*c+.03)/(c*(2.43*c+.59)+.14);return pow(clamp(c,0.,1.),vec3(1./2.2));}

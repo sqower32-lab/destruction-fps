@@ -1,39 +1,14 @@
-// Finały sekretów. Uruchomienie ostatniej konsoli nagle zmienia mecz w polowanie: kto ją włączył, musi przetrwać pół minuty,
-// jego drużyna go osłania, a wszyscy pozostali na niego idą. Dopiero potem mapa robi swoje, na każdej coś innego.
+// Finały sekretów, na każdej mapie coś innego. Na Atomówce ostatnia konsola nagle zmienia mecz w polowanie: kto ją włączył, musi przetrwać
+// pół minuty, jego drużyna go osłania, a wszyscy pozostali na niego idą. Dopiero potem spada bomba i kończy mecz.
 import * as THREE from 'three';
 import {A} from './assets.js';
 import {M,SKYU,U} from './render.js';
 import {clamp,rnd,lerp,smooth,damp,pick} from './util.js';
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),flat=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z),r1=v=>+v.toFixed(1),UP=V(0,1,0),_c=V();
-const RG=new THREE.RingGeometry(.94,1,64).rotateX(-Math.PI/2),WL=new THREE.CylinderGeometry(1,1,3,40,1,true).translate(0,1.5,0);
+const RG=new THREE.RingGeometry(.94,1,64).rotateX(-Math.PI/2);
 const add=(c,o)=>new THREE.MeshBasicMaterial({color:new THREE.Color(...c),transparent:true,opacity:o,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide,forceSinglePass:true});
-// k: stoj = zostań w kręgu (r1 = krąg maleje), kula = krąg wędruje, dwa = na zmianę między dwoma miejscami, nies = dostarcz na drugi koniec, biegaj = nie daj się złapać
-export const HUNT={
-  zapora:{k:'stoj',r:7,n:'Śluza się otwiera',o:'Zostań przy sterowaniu, aż śluza ruszy'},
-  atom:{k:'biegaj',n:'Kod nadany z góry',o:'Masz przy sobie nadajnik. Przeżyj, a bomba spadnie'},
-  kompleks:{k:'dwa',r:3.2,n:'Rozruch rdzenia',o:'Biegaj między dwoma stykami, gdy zmieniają kolor'},
-  kopalnia:{k:'kula',r:4.6,n:'Lont się pali',o:'Idź za iskrą, bo bez Ciebie zgaśnie'},
-  metro:{k:'biegaj',n:'Klucz motorniczego',o:'Klucz jest u Ciebie. Nie oddaj go nikomu'},
-  budowa:{k:'stoj',r:9,r1:4,n:'Żuraw bez hamulca',o:'Trzymaj sterowanie. Krąg robi się coraz mniejszy'},
-  port:{k:'nies',r:4,n:'Lewy ładunek',o:'Zanieś plombę do drugiego dźwigu'},
-  platforma:{k:'dwa',r:3.2,n:'Gorące zawory',o:'Odkręcaj na zmianę dwa zawory'},
-  zatoka:{k:'kula',r:5,n:'Światło latarni',o:'Trzymaj się w snopie światła'},
-  uzdro:{k:'stoj',r:6,n:'Źródło bulgocze',o:'Pilnuj pompy, aż źródło wybije'},
-  osiedle:{k:'kula',r:4.6,n:'Gaz idzie rurami',o:'Idź razem z gazem wzdłuż rury'},
-  noc:{k:'biegaj',n:'Ostatni bezpiecznik',o:'Bezpiecznik jest u Ciebie. Miasto czeka, aż zgaśnie'},
-  klasztor:{k:'kula',r:5,sp:1.15,n:'Procesja',o:'Idź powoli w procesji i nie wychodź z kręgu'},
-  browar:{k:'dwa',r:3.2,n:'Ciśnienie w kadzi',o:'Dokręcaj na zmianę dwie kadzie'},
-  dzungla:{k:'nies',r:4,n:'Skradziony posążek',o:'Odnieś posążek na ołtarz'},
-  ksiezyc:{k:'stoj',r:8,n:'Antena namierza rój',o:'Zostań przy antenie, aż namierzy cel'},
-  kosmodrom:{k:'dwa',r:3.2,n:'Dwa klucze',o:'Przekręcaj klucze na zmianę'},
-  orbita:{k:'stoj',r:8,r1:3.5,n:'Odłączanie modułu',o:'Pole ochronne się kurczy. Zostań w środku'},
-  mars:{k:'nies',r:4,n:'Filtr do kopuły',o:'Donieś filtr do drugiej śluzy'},
-  lotnisko:{k:'biegaj',n:'Halo, wieża',o:'Prowadzisz samolot przez radio. Przeżyj, a wyląduje'},
-  baza:{k:'stoj',r:6,n:'Znacznik laserowy',o:'Podświetlaj cel dla własnej artylerii'},
-  rafineria:{k:'kula',r:4.6,n:'Iskra w rurociągu',o:'Prowadź iskrę do zbiorników'},
-  medyna:{k:'nies',r:4,n:'Dzban z piaskiem',o:'Zanieś dzban na drugi koniec miasta'},
-  lodowiec:{k:'stoj',r:8,r1:3.5,n:'Dogasa ogień',o:'Ciepło ucieka. Zostań przy ogniu'},
-  reaktor:{k:'dwa',r:3.2,n:'Pręty sterujące',o:'Wysuwaj na zmianę dwa pręty'}};
+// tylko tam, gdzie finał kończy mecz: na pozostałych mapach ostatnia konsola od razu odpala finał, a gra toczy się dalej
+export const HUNT={atom:{n:'Kod nadany z góry',o:'Masz przy sobie nadajnik. Przeżyj, a bomba spadnie'}};
 // nazwa i opis tego, co dzieje się po udanym polowaniu
 export const FINN={
   prad:['Wyładowania','Uciekaj z niebieskich kręgów, zaraz uderzy prąd'],metan:['Metan wycieka','Strzał może wywołać wybuch'],dzwig:['Żurawie lecą','Uważaj na linię czerwonych kręgów'],
@@ -42,41 +17,31 @@ export const FINN={
   piwo:['Kadź pękła','Piwo po kolana, a w głowie się kręci'],zarod:['Zarodniki','Gdy zrobi się zielono, wejdź pod dach'],meteor:['Rój meteorytów','Nie zatrzymuj się na otwartym'],
   wir:['Stacja wiruje','Co chwilę wszystkich ciągnie na jedną stronę'],pyl:['Burza magnetyczna','Pył i pioruny aż do końca meczu'],samolot:['Awaryjne lądowanie','Samolot spada na płytę lotniska'],
   salwa:['Własna artyleria','Salwa spada co kilkanaście sekund'],lancuch:['Reakcja łańcuchowa','Zbiorniki wybuchają jeden po drugim'],mroz:['Wielki mróz','Na dworze zamarzasz. Grzej się w budynkach']};
-const LIM=80,HOLD=30;
+const HOLD=30;
 export function finals(Quest){Object.assign(Quest.prototype,{
   // ================================================================ polowanie
   opId(){return this.by??-1},
   // kto uruchomił konsolę: {p, me, team, name}
   op(){const g=this.g,n=g.net,b=this.by;if(!n?.on||b<0||b===n.pid){const p=g.pl;return p.alive?{p:p.p,me:1,team:p.team,e:p,name:g.set.nick||'Ty'}:null}const q=n.prof(b),e=q?.e;return e?.alive?{p:e.p,me:0,team:q.team,e,name:q.name}:null},
-  // drugie miejsce: jak najdalej od konsoli albo tuż obok, zależnie od zadania
-  far_(near){const E=this.E.p,L=[...this.O,...this.W,...this.F].map(s=>s.p).filter(p=>Math.abs(p.y-E.y)<4&&flat(p,E)>9);L.sort((a,b)=>flat(a,E)-flat(b,E));return(near?L.find(p=>flat(p,E)>11):L[Math.min(L.length-1,Math.floor(L.length*.8))])||E},
-  hunt0(by){const H=HUNT[this.id];if(!H)return false;this.by=by;const E=this.E.p;this.sg={t:HOLD,a:0,j:0,r:H.r||0,p:E.clone(),q:0,no:0};if(H.k==='kula'){const L=this.w.nav.path(E,this.far_());this.sg.L=L?.length>1?L:null}return true},
+  hunt0(by){if(!HUNT[this.id])return false;this.by=by;this.sg={t:HOLD,a:0,r:0,p:this.E.p.clone(),no:0,on:1};return true},
   // stan polowania dla kolegów
   sgs(){const S=this.sg;return[r1(S.t),r1(S.p.x),r1(S.p.y),r1(S.p.z),r1(S.r||0),S.on?1:0]},
   hin(s){const a=s[9],n=this.w.time+clamp(+s[10]||0,0,60);this.cdE=s[10]>0?n:0;this.rk_=s[11]|0;if(!Array.isArray(a)){this.sg=null;return}const S=this.sg||={a:0,p:V()};S.t=clamp(+a[0]||0,0,60);S.p.set(+a[1]||0,+a[2]||0,+a[3]||0);S.r=clamp(+a[4]||0,0,20);S.on=a[5]?1:0},
-  huntUp(dt){const S=this.sg,H=HUNT[this.id],E=this.E.p;if(!S)return;S.a+=dt;const o=this.op();
-    if(!o){if((S.no+=dt)>.35)this.huntEnd(0);return}S.no=0;let on=true;const d=p=>flat(p,o.p)+Math.max(0,Math.abs(p.y-o.p.y)-2)*3;
-    if(H.k==='stoj'){S.r=H.r1?lerp(H.r1,H.r,S.t/HOLD):H.r;on=d(S.p)<S.r}
-    else if(H.k==='dwa'){this.B_??=this.far_(1);S.p.copy(S.j%2?this.B_:E);on=d(S.p)<H.r;const lim=HOLD-(S.j+1)*5;if(S.t<=lim&&S.j<5){S.j++;S.p.copy(S.j%2?this.B_:E)}}
-    else if(H.k==='kula'){const L=S.L,v=(H.sp||1.7)*dt;if(L){let i=S.j;const q=L[i];if(q){const l=flat(q,S.p);if(l<=v+.05){S.p.copy(q);S.j=Math.min(L.length-1,i+1)}else if(d(S.p)<H.r){S.p.x+=(q.x-S.p.x)/l*v;S.p.z+=(q.z-S.p.z)/l*v;S.p.y=damp(S.p.y,q.y,6,dt)}}}on=d(S.p)<H.r}
-    else if(H.k==='nies'){this.B_??=this.far_();S.p.copy(this.B_);S.r=H.r;if(S.t<=1.2&&d(S.p)>H.r){S.t=1.2;on=false}}
-    if(on)S.t-=dt;S.on=on?1:0;if(S.t<=0){this.huntEnd(1);return}if(S.a>LIM){this.huntEnd(0,1);return}if((this.sp_=(this.sp_||0)-dt)<=0){this.sp_=.5;this.push()}},
-  huntEnd(ok,late){const g=this.g,a=g.arena;this.sg=null;this.rk_=ok?1:late?3:2;const n=Math.max(3,Math.round((a?.goal||50)*.06)),y=this.by,pr=g.net?.on&&y>=0?g.net.prof(y):a?.you,tm=pr?.team??0;
+  huntUp(dt){const S=this.sg;if(!S)return;S.a+=dt;if(!this.op()){if((S.no+=dt)>.35)this.huntEnd(0);return}S.no=0;S.t-=dt;if(S.t<=0){this.huntEnd(1);return}if((this.sp_=(this.sp_||0)-dt)<=0){this.sp_=.5;this.push()}},
+  huntEnd(ok){const g=this.g,a=g.arena;this.sg=null;this.rk_=ok?1:2;const n=Math.max(3,Math.round((a?.goal||50)*.06)),y=this.by,pr=g.net?.on&&y>=0?g.net.prof(y):a?.you,tm=pr?.team??0;
     if(a&&!a.ffa&&a.team.length===2&&tm<2){const w=ok?tm:1-tm;if(a.md?.tix)a.team[1-w]=Math.max(1,a.team[1-w]-n*2);else a.team[w]=Math.max(a.team[w],Math.min(a.goal-1,a.team[w]+n));g.net?.on&&g.net.score()}if(pr)pr.pts=(pr.pts||0)+(ok?500:0);
-    if(ok){this.ft=this.D.f==='nuke'?24:0;this.push(1)}else{this.cdE=g.w.time+12;this.push()}},
+    if(ok){this.ft=24;this.push(1)}else{this.cdE=g.w.time+12;this.push()}},
   // boty: swoi idą osłaniać, wrogowie polują
   hunt(e){const S=this.sg;if(!S)return null;const o=this.op();if(!o||e.p===o.p||e===o.e)return null;const n=this.w.nav,mate=e.team===o.team;if(!mate)return flat(e.p,o.p)>2?{p:o.p,t:.9,look:o.p}:null;if(e.see&&Math.random()<.7)return null;const a=e.id*2.4+Math.floor(S.a/6),r=3.5+e.id%4*1.4,q=n.cell(V(o.p.x+Math.cos(a)*r,o.p.y,o.p.z+Math.sin(a)*r));return q>=0?{p:n.pos(q),t:1.4}:null},
   hot(x){const o=this.sg&&this.op();return!!o&&(x===o.e||x.bot===o.e)},
   // co widać: krąg, słup światła i komunikaty dla każdej strony
   huntShow(o,s){const g=this.g,H=HUNT[this.id],p=this.op();if(s[9]&&!o[9]){const me=p?.me,mt=p&&!g.arena?.ffa&&p.team===g.pl.team;g.ui.banner(me?H.n:mt?'Osłaniajcie: '+(p?.name||''):'Polowanie: '+(p?.name||''),me?H.o:mt?'Pół minuty. Wszyscy wrogowie idą na niego':'Zabij go, zanim minie pół minuty');g.audio.alarm?.();g.audio.siren?.(this.E.p.clone().setY(this.E.p.y+8));if(me){g.pl.armor=75;g.pl.hp=100;setTimeout(()=>g.ui.toast('Dostajesz kevlar. Wszyscy widzą Cię na mapie'),2600)}this.gfx()}
-    if(!s[9]&&o[9]){this.gfxOff();if(s[5]<0){g.ui.banner(s[11]===3?'Czas minął':'Polowanie skończone','Konsolę można uruchomić jeszcze raz');g.audio.chime?.(0)}else{g.audio.trick?.(3,false);if(p?.me)g.earn?.(60,'obj')}}},
-  gfx(){if(this.zr)return;const m=this.zr=new THREE.Mesh(RG,add([2.6,1.9,.2],.8)),w=this.zw=new THREE.Mesh(WL,add([.5,.36,.04],.16)),b=this.zb=new THREE.Mesh(new THREE.CylinderGeometry(.10,.10,40,8,1,true).translate(0,20,0),add([2.6,.5,.2],.30));for(const x of[m,w,b]){x.renderOrder=22;x.frustumCulled=false;this.w.scene.add(x)}},
-  gfxOff(){for(const k of['zr','zw','zb'])if(this[k]){this[k].removeFromParent();this[k].material.dispose();this[k]=null}},
-  huntDraw(dt){const S=this.sg;if(!S||!this.zr)return;const H=HUNT[this.id],o=this.op(),z=H.k!=='biegaj',r=S.r||H.r||4,c=S.on?[.4,2.8,1]:[3,1.2,.2];(this.zp??=S.p.clone()).lerp(S.p,Math.min(1,dt*(this.zp.distanceTo(S.p)>6?60:8)));this.zr.visible=this.zw.visible=z;if(z){this.zr.position.copy(this.zp).setY(this.zp.y+.10);this.zr.scale.setScalar(r);this.zw.position.copy(this.zp);this.zw.scale.set(r,1,r);this.zr.material.color.setRGB(...c);this.zw.material.color.setRGB(...c.map(v=>v*.2));this.zr.material.opacity=.6+.25*Math.sin(this.w.time*6)}
-    const me=o?.me;this.zb.visible=!!o&&!me;if(o){this.zb.position.copy(o.p);const mt=!this.g.arena?.ffa&&o.team===this.g.pl.team;this.zb.material.color.setRGB(...(mt?[.3,1.4,3]:[3,.5,.2]));if(H.k==='nies'||H.k==='biegaj')if(Math.random()<dt*14)this.w.fx?.add(V(o.p.x+rnd(-.3,.3),o.p.y+rnd(.6,1.7),o.p.z+rnd(-.3,.3)),V(0,rnd(.4,1.2),0),{ty:2,life:.6,s0:.04,s1:.01,c:[5,3.2,.5],drag:.4,sp:0})}
-    if(H.k==='kula'&&Math.random()<dt*40)this.w.fx?.sparks(V(this.zp.x,this.zp.y+.25,this.zp.z),UP,2,3)},
-  huntMark(){const S=this.sg,o=this.op();if(!S||!o)return[];const z=HUNT[this.id].k!=='biegaj';return o.me?z?[{p:S.p,m:'cel',k0:1}]:[]:[{p:o.p,m:'cel'}]},
-  huntText(){const S=this.sg,H=HUNT[this.id],o=this.op(),me=o?.me,mt=o&&!this.g.arena?.ffa&&o.team===this.g.pl.team;return[me?'Polują na Ciebie':mt?'Osłaniaj: '+o.name:o?'Zabij: '+o.name:'Polowanie',me?S.on?H.n:H.o:H.n,Math.ceil(Math.max(0,S.t))+' s']},
+    if(!s[9]&&o[9]){this.gfxOff();if(s[5]<0){g.ui.banner('Polowanie skończone','Konsolę można uruchomić jeszcze raz');g.audio.chime?.(0)}else{g.audio.trick?.(3,false);if(p?.me)g.earn?.(60,'obj')}}},
+  gfx(){if(this.zb)return;const b=this.zb=new THREE.Mesh(new THREE.CylinderGeometry(.10,.10,40,8,1,true).translate(0,20,0),add([2.6,.5,.2],.30));b.renderOrder=22;b.frustumCulled=false;this.w.scene.add(b)},
+  gfxOff(){if(this.zb){this.zb.removeFromParent();this.zb.geometry.dispose();this.zb.material.dispose();this.zb=null}},
+  huntDraw(dt){const S=this.sg,o=this.op();if(!S||!this.zb)return;this.zb.visible=!!o&&!o.me;if(!o)return;this.zb.position.copy(o.p);const mt=!this.g.arena?.ffa&&o.team===this.g.pl.team;this.zb.material.color.setRGB(...(mt?[.3,1.4,3]:[3,.5,.2]));if(Math.random()<dt*14)this.w.fx?.add(V(o.p.x+rnd(-.3,.3),o.p.y+rnd(.6,1.7),o.p.z+rnd(-.3,.3)),V(0,rnd(.4,1.2),0),{ty:2,life:.6,s0:.04,s1:.01,c:[5,3.2,.5],drag:.4,sp:0})},
+  huntMark(){const o=this.sg&&this.op();return o&&!o.me?[{p:o.p,m:'cel'}]:[]},
+  huntText(){const S=this.sg,H=HUNT[this.id],o=this.op(),me=o?.me,mt=o&&!this.g.arena?.ffa&&o.team===this.g.pl.team;return[me?'Polują na Ciebie':mt?'Osłaniaj: '+o.name:o?'Zabij: '+o.name:'Polowanie',H.n,Math.ceil(Math.max(0,S.t))+' s']},
   huntMap(dot){const o=this.sg&&this.op();if(o&&!o.me)dot(o.p,!this.g.arena?.ffa&&o.team===this.g.pl.team?'#5bb8ff':'#ff5a45',0,5+1.6*Math.sin(this.w.time*7));if(this.rv>0)for(const e of this.g.ai.list)if(e.alive&&e.team!==this.g.pl.team)dot(e.p,'#ff5a45',0,3.6)},
   // ================================================================ zapowiedziane uderzenia
   // miejsce losuje gospodarz, a krąg i efekt widzą wszyscy
@@ -119,4 +84,4 @@ export function finals(Quest){Object.assign(Quest.prototype,{
   s_salwa(){},u_salwa(dt,T){this.every(T,dt,15,()=>{const c=this.g.ev.crowd();this.g.audio.siren?.(c.clone().setY(9));for(let i=0;i<8;i++){const p=this.g.ev.open(c,13);if(p)this.strike(p,2.8+i*.32,'salwa','shell',3.6)}})},
   s_lancuch(){this.et=2},u_lancuch(dt,T){this.every(T,dt,T<20?4:10,()=>{const p=this.mob();if(p)this.strike(p,2.6,'lancuch','pal',5.5)})},
   s_mroz(){this.g.ev.perm='snow';this.cz=0},u_mroz(dt,T){const g=this.g,p=g.pl,w=this.w,out=p.alive&&!p.veh&&!w.map.inside(p.p.x,p.p.z)&&!this.pz.some(q=>flat(q,p.p)<4);this.cz=clamp((this.cz||0)+(out?dt/14:-dt/4));if(p.alive){p.v.x*=1-this.cz*.9*dt;p.v.z*=1-this.cz*.9*dt}if(this.cz>=1&&(this.ct=(this.ct||0)-dt)<=0){this.ct=1;if(p.hp>25)this.hitMe(6,'mroz');g.ui.toast('Zamarzasz. Wejdź do budynku')}if(this.cz>.4&&Math.random()<dt*5)w.fx?.add(p.eye.clone().addScaledVector(p.fwd,.35).setY(p.eye.y-.12),p.fwd.clone().multiplyScalar(.7).setY(.15),{life:1.1,s0:.04,s1:.32,c:[.9,.94,1],a:.22,drag:1.6});if(this.host)for(const e of g.ai.list)if(!e.net)e.wet=e.alive&&!w.map.inside(e.p.x,e.p.z)?.85:1},
-  finEnd(){this.sg=null;this.gfxOff();this.zp=null;this.B_=null;this.zs=[];this.jt=[];this.pz=[];this.rv=0;this.et=undefined;this.pn=null;this.pe=0;this.cz=0;this.res=0;if(this.dk){this.dk=0;const w=this.g.pw;if(w?.t>100)w.t=.1}}})}
+  finEnd(){this.sg=null;this.gfxOff();this.zs=[];this.jt=[];this.pz=[];this.rv=0;this.et=undefined;this.pn=null;this.pe=0;this.cz=0;this.res=0;if(this.dk){this.dk=0;const w=this.g.pw;if(w?.t>100)w.t=.1}}})}

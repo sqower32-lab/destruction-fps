@@ -56,7 +56,7 @@ export const duelClass=Mode=>class Duel extends Mode{
   update(dt){const g=this.g,a=this.a,G=this.nt?.guest,Z=G&&this.nt.zs?.[0]==='d'?this.nt.zs:null;if(!this.n){if(!G)this.next();return}this.t-=dt;if(Z&&Z[1]===this.n){if(this.nt.zt!==Z){this.nt.zt=Z;this.t=Z[3]/10}}if(G)this.t=Math.max(.01,this.t);if(this.ph==='live')this.rt+=dt;if(this.ph!=='buy'&&!$('dcard').hidden&&(this.ph==='post'||this.rt>.4))$('dcard').hidden=true;this.bo.update(dt);this.keepIn();
     if(this.ph==='buy'){if(G?Z&&Z[1]===this.n&&Z[2]>0:this.t<=0){this.ph='live';if(!G)this.t=T_FIGHT;for(const e of g.ai.list)e.think=rnd(.35);this.bo.live();g.audio.uiTick(980)}}
     else if(G){if(this.ph==='live'&&Z&&Z[1]===this.n&&Z[2]>1)this.ph='post'}
-    else if(this.ph==='live'){const L=this.D.filter(d=>!d.w);if(this.D.every(d=>d.w||!d.p.some(x=>x.me||x.hu))&&L.length&&this.t>T_REST)this.t=T_REST;if(this.t<=0)for(const d of L){const[x,y]=d.p,h=this.hp(x)-this.hp(y);this.settle(d,h>.001?x:h<-.001?y:pick(d.p),'Czas minął, wygrywa zdrowszy')}if(this.D.every(d=>d.w)){this.ph='post';this.t=2.6;this.top=[a.you,...a.bots].sort((x,y)=>y.ob-x.ob)[0]}}
+    else if(this.ph==='live'){const L=this.D.filter(d=>!d.w);if(this.D.every(d=>d.w||!d.p.some(x=>x.me||x.hu))&&L.length&&this.t>T_REST)this.t=T_REST;if(this.t<=0)for(const d of L){const[x,y]=d.p,h=this.hp(x)-this.hp(y);this.settle(d,h>.001?x:h<-.001?y:pick(d.p),'Czas minął, wygrywa zdrowszy')}if(this.D.every(d=>d.w)){this.ph='post';this.t=3.8;this.top=[a.you,...a.bots].sort((x,y)=>y.ob-x.ob)[0]}}
     else if(this.t<=0){if(this.top.ob>=a.goal)this.over=1;else{this.ladder();this.next()}return}
     if((this.pt=(this.pt||0)-dt)<=0){this.pt=.3;this.pips()}this.spec(dt)}
   // nikt nie wyskoczy ze swojej areny

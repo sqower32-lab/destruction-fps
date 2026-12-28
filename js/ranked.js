@@ -9,7 +9,7 @@ import {ic,sil} from './icons.js';
 import {clamp,lerp,rnd,rng,esc} from './util.js';
 const $=i=>document.getElementById(i),N0=(v,a=0,b=1e9)=>Number.isFinite(v)?clamp(v,a,b):0,I=v=>Math.round(v).toLocaleString('pl-PL').replace(/\u00a0/g,' '),dec=(v,n=1)=>v.toFixed(n).replace('.',','),pct=(a,b)=>b?Math.round(a/b*100)+'%':'brak';
 const pl=(n,a,b,c)=>`${n} ${n===1?a:n%10>1&&n%10<5&&(n%100<12||n%100>14)?b:c}`;
-export const RQ={duel:{t:'Arena 1v1',m:['duel']},team:{t:'Drużynowe',m:['team','dom','bomb','tags']},br:{t:'Battle Royale',m:['br']}},KEYS=Object.keys(RQ);
+export const RQ={duel:{t:'Arena 1v1',m:['duel']},team:{t:'Bomba',m:['bomb']},br:{t:'Battle Royale',m:['br']}},KEYS=Object.keys(RQ);
 export const qOf=m=>KEYS.find(k=>RQ[k].m.includes(m))||null;
 // rangi: nazwa, od ilu punktów, barwa
 const T=[['Rekrut',0,'#8fa3a8'],['Brąz',700,'#bf7a43'],['Srebro',900,'#c9d4d8'],['Złoto',1100,'#f2c13c'],['Platyna',1300,'#58cfbd'],['Diament',1500,'#6fb0ff'],['Mistrz',1750,'#b983ff'],['Legenda',2000,'#ff6a50']],DV=['III','II','I'],PLC=5,START=1000;

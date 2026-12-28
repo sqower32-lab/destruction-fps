@@ -1,5 +1,6 @@
 // Apokalipsa: przebieg gry. Fale, punkty, broń i jej ulepszenia, zastrzyki, wzmocnienia, powalenie i ratowanie, wydarzenia, koniec gry.
 import * as THREE from 'three';
+import {lvOf} from './photo.js';
 import {A,airLoad} from './assets.js';
 import {M,U,SKYU} from './render.js';
 import {WEAPONS,DIFF} from './config.js';
@@ -116,7 +117,7 @@ export class Apo{
   bitten(z,d){}
   armor(z,o){if(o?.by==='player')this.earn(20,'hit')}
   spawned(z){}
-  killed(z,o){if(!z.zom)return this.killed_(z,o);const k=o.self?null:this.nm(o.by),y=this.you,hd=o.part==='head',w=this.w;this.nt?.died(z,o);this.kl++;this.cnt[z.kind]=(this.cnt[z.kind]||0)+1;if(k){k.kills++;if(hd)k.hs++;const p=z.boss?0:z.k.pts+(hd&&!o.trap?40:0)+(o.melee?70:0);if(k.me){this.g.stat.kills++;this.g.ka?.ev('zk');this.earn(o.trap?p*.5:p,'kill');if(hd)this.g.stat.heads+=0}else{k.pts+=p;k.tot+=p}}
+  killed(z,o){if(!z.zom)return this.killed_(z,o);const k=o.self?null:this.nm(o.by),y=this.you,hd=o.part==='head',w=this.w;this.nt?.died(z,o);this.kl++;this.cnt[z.kind]=(this.cnt[z.kind]||0)+1;if(k){k.kills++;if(hd)k.hs++;const p=z.boss?0:z.k.pts+(hd&&!o.trap?40:0)+(o.melee?70:0);if(k.me){this.g.ul?.kill(this.g.wp.cur,{x:z.p.x,y:z.p.y+1,z:z.p.z});this.g.stat.kills++;this.g.ka?.ev('zk');this.earn(o.trap?p*.5:p,'kill');if(hd)this.g.stat.heads+=0}else{k.pts+=p;k.tot+=p}}
     const guest=!!this.nt?.guest;
     if(z.boss){this.stats.boss++;this.g.ka?.ev('boss');for(const b of this.all){if(b.me)this.earn(z.k.pts,'boss');else{b.pts+=z.k.pts;b.tot+=z.k.pts}}if(!guest){this.S.drop('mag',z.p);this.S.drop(pick(['x2','czacha','mlot']),V(z.p.x+1.4,z.p.y,z.p.z))}if(this.maxP<7)this.maxP++;this.free++;this.gotC4('Boss zostawił ładunek C4');this.g.ui.banner(`${z.name||z.k.t} pokonany`,'Darmowe losowanie w skrzyni i miejsce na dodatkowy zastrzyk')}
     else if(!guest&&this.dropN<4&&!z.nod&&Math.random()<.030+(this.x2>0?-.01:0)){const L=Object.keys(POW).filter(k=>this.inf?k!=='czacha'&&k!=='bomba'&&k!=='mlot':k!=='mlot'||this.S.bars.L.some(b=>b.n<4));this.dropN++;this.S.drop(pick(L),z.p)}
@@ -208,7 +209,7 @@ export class Apo{
   mvp(){return this.rows()[0]}
   why(){return(this.won?this.fz?.ph===4?this.fz.D.end+'. ':'Śmigłowiec zabrał Was z miasta umarłych. ':this.why_==='boom'?'Zabił Cię wybuch. ':'Horda okazała się liczniejsza. ')+(this.rec?'To nowy rekord tej mapy.':`Rekord tej mapy: ${this.g.set.zr?.[this.w.map.id]?.w||0}.`)+(this.quest?.fin?' Tajna misja ukończona.':'')}
   tstats(){const y=this.you,T=this.all.reduce((a,b)=>a+b.tot,0);return[['Fale',this.done_],['Zabite zombie',y.kills],['Trafienia w głowę',y.hs],['Punkty',y.tot],...(this.sq>1?[['Punkty drużyny',T],['Uratowani',y.res]]:[]),['Bossowie',this.stats.boss],['Naprawione deski',this.stats.fix],['Czas',`${Math.floor(this.lt/60)}:${String(Math.floor(this.lt%60)).padStart(2,'0')}`]]}
-  board(){return`<table><thead><tr><th>Gracz</th><th>Zab.</th><th>Głowy</th><th>Rat.</th><th>Pkt</th></tr></thead><tbody>${this.rows().map(x=>`<tr class="${x.me?'me':''}"><td>${esc(x.name)}${x.alive?'':' (nie żyje)'}</td><td>${x.kills}</td><td>${x.hs}</td><td>${x.res}</td><td>${x.tot}</td></tr>`).join('')}</tbody></table>`}
+  board(){return`<table><thead><tr><th>Gracz</th><th>Poz.</th><th>Zab.</th><th>Głowy</th><th>Rat.</th><th>Pkt</th></tr></thead><tbody>${this.rows().map(x=>`<tr class="${x.me?'me':''}"><td>${esc(x.name)}${x.alive?'':' (nie żyje)'}</td><td class="lv"><b>${lvOf(this.g,x)}</b></td><td>${x.kills}</td><td>${x.hs}</td><td>${x.res}</td><td>${x.tot}</td></tr>`).join('')}</tbody></table>`}
   // ================================================================ pętla
   update(dt){const g=this.g,pl=g.pl,host=!this.nt?.guest;this.t+=dt;if(!this.fin)this.lt+=dt;if(this.x2>0)this.x2-=dt;if(this.czT>0)this.czT-=dt;if(this.sale>0)this.sale-=dt;
     if((!this.inf||this.perks.includes('reg'))&&pl.alive&&!pl.dn&&pl.hp<this.maxHp&&this.t-(this.hurtT??-9)>4)pl.hp=Math.min(this.maxHp,pl.hp+(this.inf?28:45)*dt);

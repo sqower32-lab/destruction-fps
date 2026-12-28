@@ -17,8 +17,8 @@ export const LV=800,MAX=30,COST=10000,STEP=600,OVER=150;
 const BX=[['wood','Skrzynka drewniana'],['steel','Skrzynka stalowa'],['charm','Skrzynka z breloczkiem'],['stat','Skrzynka StatTrak'],['gold','Złota skrzynka']];
 // c = monety, b = skrzynka (n sztuk), s = skin, rękawice albo breloczek, f = strój, e = emotka
 const WINTER={
-  f:[{c:150},{b:0},0,{c:200},{s:'k_plat'},0,{b:2},0,{c:250},{f:'polarnik'},{b:0,n:2},{s:'c_pie'},0,{b:1},{s:'k_pier'},0,{c:300},{b:3},0,{f:'zima'},{b:1},{c:400},0,{b:2},{e:'brawo'},{b:1,n:2},{c:500},{b:4},0,{s:'k_szron'}],
-  p:[{s:'k_swet'},{b:1,n:2},{s:'c_bal'},{b:2,n:2},{s:'g_swet'},{c:500},{f:'sweter'},{b:3,n:2},{s:'k_lask'},{e:'kozak'},{b:4},{s:'c_dzw'},{b:1,n:3},{f:'mikolaj'},{s:'k_krys'},{b:4},{f:'renifer'},{c:700},{s:'g_lod'},{e:'salto'},{b:4,n:2},{s:'k_wilk'},{b:3,n:3},{s:'c_pla'},{f:'yeti'},{b:4,n:2},{e:'aniolek'},{s:'k_znak'},{b:4,n:3},{f:'krol',s:'k_zam'}]};
+  f:[{c:150},{b:0},0,{c:200},{s:'k_plat'},0,{b:2},0,{c:250},{f:'polarnik'},{b:0,n:2},{s:'c_pie'},0,{b:1},{s:'k_pier'},0,{c:300},{b:1},0,{f:'zima'},{b:1},{c:400},0,{b:2},{e:'brawo'},{b:1,n:2},{c:500},{b:4},0,{s:'k_szron'}],
+  p:[{s:'k_swet'},{b:1,n:2},{s:'c_bal'},{b:2,n:2},{s:'g_swet'},{c:500},{f:'sweter'},{b:1,n:2},{s:'k_lask'},{e:'kozak'},{b:4},{s:'c_dzw'},{b:1,n:3},{f:'mikolaj'},{s:'k_krys'},{b:4},{f:'renifer'},{c:700},{s:'g_lod'},{e:'salto'},{b:4,n:2},{s:'k_wilk'},{b:1,n:3},{s:'c_pla'},{f:'yeti'},{b:4,n:2},{e:'aniolek'},{s:'k_znak'},{b:4,n:3},{f:'krol',s:'k_zam'}]};
 // pozostałe pory roku: strój sezonu, skrzynki i monety
 const OTHER=f=>({f:Array.from({length:MAX},(_,i)=>i===9?{f}:i%3===2?0:i%3?{b:[0,2,1,3][i%4]}:{c:150+i*12}),p:Array.from({length:MAX},(_,i)=>i%5===4?{b:4,n:1+(i>14)}:i%2?{b:[1,2,3][i%3],n:2+(i>18)}:{c:350+i*15})});
 export const rewards=k=>k===0?WINTER:OTHER(['zima','wiosna','lato','jesien'][k]);
@@ -36,7 +36,7 @@ export const STG=[
   ['Szturm',{c:200},[['c2',3,'Zrób podwójne zabójstwo %n razy'],['wb',3,'Zabij %n żołnierzy przez ścianę'],['top',1,'Dojdź do najlepszej dziesiątki w Battle Royale, a w drużynie do trójki']]],
   ['Łowca',{b:1},[['zk',120,'Zabij %n zombie'],['row',5,'Zabij %n żołnierzy w jednym życiu'],['foe',3,'Zemścij się %n razy na tym, kto Cię zabił']]],
   ['Burzyciel',{b:2},[['crush',2,'Przygnieć gruzem %n żołnierzy'],['raze',2,'Zawal %n całe budynki, na przykład na mapie Osiedle'],['boom',8,'Zabij %n żołnierzy wybuchem']]],
-  ['Strzelec',{b:3},[['noscope',3,'Zabij %n żołnierzy ze snajperki bez celowania'],['long',10,'Zabij %n żołnierzy z ponad 24 metrów'],['last',3,'Zabij %n żołnierzy ostatnim nabojem w magazynku']]],
+  ['Strzelec',{b:1},[['noscope',3,'Zabij %n żołnierzy ze snajperki bez celowania'],['long',10,'Zabij %n żołnierzy z ponad 24 metrów'],['last',3,'Zabij %n żołnierzy ostatnim nabojem w magazynku']]],
   ['Zaraza',{c:400},[['zar',8,'Zaraź %n ocalałych w Zarażeniu'],['surv',1,'Przetrwaj Zarażenie do końca jako ocalały'],['boss',1,'Pokonaj bossa w Zombie']]],
   ['Akrobata',{b:4},[['spin',2,'Zabij %n żołnierzy po pełnym obrocie 360'],['wall',3,'Zabij %n żołnierzy w locie po odbiciu od ściany'],['edge',3,'Zabij %n żołnierzy, mając najwyżej 20 zdrowia']]],
   ['Weteran',{b:4,n:2},[['c3',3,'Zrób potrójne zabójstwo %n razy'],['row',10,'Zabij %n żołnierzy w jednym życiu'],['wmax',15,'Odeprzyj %n. falę w Zombie']]],
