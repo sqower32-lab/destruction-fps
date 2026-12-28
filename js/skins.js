@@ -47,7 +47,9 @@ const px=(()=>{const t=new THREE.DataTexture(new Uint8Array([0,0,0,255]),1,1);t.
 export const patUrl=n=>`assets/skin/${n}.jpg`;
 function tex(u){let c=cache.get(u);if(c)return c;const t=new THREE.Texture();t.flipY=false;t.colorSpace=THREE.NoColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=4;c={t,ok:false};c.p=new Promise(r=>{const i=new Image();i.onload=()=>{t.image=i;t.needsUpdate=true;c.ok=true;r(true)};i.onerror=()=>{cache.delete(u);r(false)};i.src=u});cache.set(u,c);return c}
 // maska malowania jest czwartą częścią obrazu z teksturami broni
-const mask=w=>{const u='maska '+w;let c=cache.get(u);if(c)return c;const t=new THREE.Texture();t.flipY=false;t.colorSpace=THREE.NoColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=4;c={t,ok:false};c.p=A.mask(w).then(i=>{t.image=i;t.needsUpdate=true;c.ok=true;return true}).catch(()=>{cache.delete(u);return false});cache.set(u,c);return c};
+const mask=w=>{if(w==='kn')return{t:px,ok:true,p:Promise.resolve(true)};const u='maska '+w;let c=cache.get(u);if(c)return c;const t=new THREE.Texture();t.flipY=false;t.colorSpace=THREE.NoColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=4;c={t,ok:false};c.p=A.mask(w).then(i=>{t.image=i;t.needsUpdate=true;c.ok=true;return true}).catch(()=>{cache.delete(u);return false});cache.set(u,c);return c};
+// noże nie mają maski: pokrywa je to, co model oznaczył warstwą; wzór jest gęstszy, bo nóż jest mały
+export const KNV='varying float vKm;'+'varying vec3 vOP,vON;\n',KNM='vKm=step(63.5,lay);vLay=lay-64.*vKm;vOP=position*2.3;vON=normal;';
 export const PX1=px,patTex=n=>{const c=tex(patUrl(n));return c.p.then(ok=>ok?c.t:null)};
 // --- materiał ---
 // uKw: x = błysk po zabójstwie, y = seria w tym życiu od 0 do 1. Własna broń dostaje wartości z gry, cudza i leżąca stałe

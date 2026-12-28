@@ -4,7 +4,7 @@ import {METAL,QUALITY} from './config.js';
 import {A,WTEX,LAZY} from './assets.js';
 import {SUN,SUNCOL,B,ENV} from './gi.js';
 import {clamp,damp} from './util.js';
-import {skinU,SKP,SKF,SKV,SKM,PX1,patTex,paint,KW} from './skins.js';
+import {skinU,SKP,SKF,SKV,SKM,KNV,KNM,PX1,patTex,paint,KW} from './skins.js';
 import {CI,CU,PARS,TILE,CSHD,WPARS,REFL,CARP,CARV,CARF,CONE,NC,SURF as SURF_C,LIGHT as LIGHT_C} from './cinesh.js';
 export const U={uGI0:{value:null},uGI1:{value:null},uGIo:{value:new THREE.Vector3()},uGIs:{value:new THREE.Vector3()},uSh:{value:null},uShM:{value:new THREE.Matrix4()},uShT:{value:1/2048},uSh2:{value:null},uShM2:{value:new THREE.Matrix4()},uSh2K:{value:0},uGIk:{value:1},uDayC:{value:new THREE.Vector3(1,1,1)},uNLc:{value:new THREE.Vector3()},uSun:{value:SUN.clone()},uSunC:{value:new THREE.Vector3(...SUNCOL)},uTime:{value:0},uA:{value:null},uN:{value:null},uMet:{value:METAL},uVM:{value:1},uFr:{value:0},uEx:{value:1.3},uPk:{value:0},
   // latarki (pozycja i zasięg, kierunek i brzeg stożka, barwa i środek stożka), odbite światło latarki, mokra nawierzchnia, najbliższe latarnie
@@ -117,6 +117,9 @@ float sk_=smoothstep(.10,.16,l_)*smoothstep(1.35,1.6,a_.r/max(a_.b,.004));vec3 k
   M.vm={};M.gun={};M.show={};M.paint={};for(const w of WTEX){const u=M.paint[w]=skinU(KW),o={uniforms:{...u,uTime:U.uTime,uEx:U.uEx},fpars:SKP,fn:SKF};M.vm[w]=chr(w,'vm',{},{...o,vpars:SKV+'uniform float uVM;\n',pv:VMAIN+VM,vmain:SKM});M.show[w]=chr(w,'show',{},{...o,vpars:SKV,vmain:SKM});const lz=LAZY.includes(w),g3=chr(lz?w+'3':w,'chr');/* pierwsze użycie dociąga tekstury broni z cudzych rąk */lz?Object.defineProperty(M.gun,w,{get(){A.gun3(w);return g3},enumerable:true}):M.gun[w]=g3}
   // broń w rękach kolegi z jego skinem; jeden materiał na parę broń i skin
   const SG=new Map();M.skinned=(w,id)=>{const k=w+'|'+id;let m=SG.get(k);if(!m){const u=skinU();m=chr(w,'show',{},{uniforms:{...u,uTime:U.uTime,uEx:U.uEx},fpars:SKP,fn:SKF,vpars:SKV,vmain:SKM});m.rdy=paint(u,w,id);SG.set(k,m)}return m};
+  // nóż: polerowana stal z gęstym szlifem, skin tylko na częściach oznaczonych w modelu; kn = widok z oczu, knife() = nóż na postaci i na ziemi
+  {const F='float br_=fract(sin(floor(vOP.x*1500.)*12.9898)*43758.5)*.10*(1.-smoothstep(.2,.9,fwidth(vOP.x)*1500.));if(metalnessFactor>.5){roughnessFactor=clamp(roughnessFactor*.42+.06+br_,.10,.6);metalnessFactor=1.;}'+SKF.replace('texture(uMk,vMapUv).rgb','vec3(vKm,0.,.5)'),mk=(u,vm)=>tint2(worldMat({},vm?'kn':'knS',{uniforms:{...u,uTime:U.uTime,uEx:U.uEx},vpars:KNV+(vm?'uniform float uVM;\n':''),pv:vm?VMAIN+VM:undefined,vmain:KNM,fpars:'varying float vKm;'+SKP,fn:F})),G=new Map();
+    M.kn=mk(M.paint.kn=skinU(KW),1);M.knife=id=>{id=id||'none';let m=G.get(id);if(!m){const u=skinU();m=mk(u);m.rdy=paint(u,'kn',id);G.set(id,m)}return m}}
   // breloczki i moduł licznika wiszą na broni, więc liczą się tak jak ona
   M.charm=tint2(worldMat({},'charm',{vpars:'uniform float uVM;\n',pv:VMAIN+VM,fn:'roughnessFactor=clamp(roughnessFactor*.62,.10,1.);metalnessFactor*=.92;'}));
   // szyby samochodów: ciemniejsze, z niebem odbitym mocniej pod kątem

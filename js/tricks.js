@@ -29,7 +29,7 @@ export class Tricks{
     if(own&&pl.alive&&!pl.veh){if(!pl.gr&&!pl.zg&&T-(pl.wjT??-9)<1.1)m('wall');else if(pl.slide>0)m('slide');else if(!pl.gr&&!pl.zg)m('air');if(Math.hypot(pl.v.x,pl.v.z)>11)m('fast');if(pl.hp<=20)m('edge');if(hand&&pl.p.y-e.p.y>2.4)m('high');if(s?.last)m('last');if(hand&&o.dir&&Math.abs(angDiff(e.yaw,Math.atan2(o.dir.z,-o.dir.x)))>2.2)m('back')}
     if(this.foe&&this.foe===e.prof){m('foe');this.foe=null}if(first)m('first');
     this.combo=T-this.ct<4?this.combo+1:1;this.ct=T;if(this.combo>1){M.push(['','','Podwójne','Potrójne','Poczwórne','Demolka'][Math.min(5,this.combo)]);pts+=50*(this.combo-1)}
-    const mul=M.length>=6?2:M.length>=4?1.5:1;pts=Math.round(pts*mul/5)*5;const tier=v>=3?3:v>=2?2:v>=1?1:0,kk=o.kw||s?.k||(o.boom&&g.w.xw?.k),xw=g.w.xw;
+    const mul=M.length>=6?2:M.length>=4?1.5:1;pts=Math.round(pts*mul/5)*5;const tier=v>=3?3:v>=2?2:v>=1?1:0,kk=o.kw||s?.k||(o.boom&&g.w.xw?.k),xw=g.w.xw;if(o.kn&&own)g.vault.track(o.kn);
     // misje na skiny: co dokładnie zaliczyła broń tym zabójstwem
     if(kk&&own&&!(pl.veh&&!o.kw)){g.lev?.add(kk,pts);const S=new Set(xw?.nade?['nade']:['kill',...K.map(k=>k==='coll'?'dbl':SPIN.some(q=>q[1]===k)?'spin':k==='wall'||k==='slide'||k==='air'?'move':k)]);if(!xw?.nade){if(o.boom&&xw&&++xw.n===2)S.add('dbl');if(s&&!s.snip&&s.ads<.4)S.add('hip');if(pl.p.distanceTo(e.p)<5)S.add('near')}xw?.nade?g.vault.mis.put(kk,S):(g.vault.mis.kill(kk,S),g.vault.track(kk))}
     // zadania z karnetu; w Battle Royale samo zabójstwo zgłasza elim, bo powalony może umrzeć później
@@ -40,7 +40,7 @@ export class Tricks{
     g.earn?.(PAY.kill,'kill');g.earn?.((o.part==='head'?PAY.head:0)+PAY.trick[tier],'trick');if(o.wreck)g.earn?.(PAY.veh,'veh');
     // nagroda za trudny trik: adrenalina i szybsza seria
     if(tier>=2&&pl.alive){pl.adr=Math.max(pl.adr||0,tier>2?7:4);if(tier>2)pl.hp=100}
-    if(e.prof?.name&&!g.arena?.br&&!g.arena?.zom)g.ui.elim(e.prof.name,o.part==='head');this.show(pts,tier>=2?M.filter(x=>!title.split(' ').includes(x)):M,tier,tier>=2?title:'',mul);const p={x:e.p.x,y:e.p.y+(e.hop||0)+1.05,z:e.p.z};g.w.fx.kill(g.set.kfx,p,{head:o.part==='head',tier});g.ul?.kill(kk,p);if(tier>=2)g.w.fx.trick(p,tier);
+    if(e.prof?.name&&!g.arena?.br&&!g.arena?.zom)g.ui.elim(e.prof.name,o.part==='head');this.show(pts,tier>=2?M.filter(x=>!title.split(' ').includes(x)):M,tier,tier>=2?title:'',mul);const p={x:e.p.x,y:e.p.y+(e.hop||0)+1.05,z:e.p.z};g.w.fx.kill(g.set.kfx,p,{head:o.part==='head',tier});g.ul?.kill(o.kn||kk,p);if(tier>=2)g.w.fx.trick(p,tier);
     g.audio.medal(Math.min(6,this.combo+(M.length>1?1:0)));if(tier>=2)g.audio.trick(tier,g.set.horn);return{pts,tier,tag:title,names:M.filter(Boolean),inc:o.tur||g.w.xw?.st||o.st?0:tier>2?2:1}}
   assist(d,n){const pts=d>=70?75:50;this.pts+=pts;this.g.earn?.(PAY.assist,'assist');this.show(pts,['Asysta: '+n],0,'',1);this.g.audio.chime?.(1)}
   show(pts,M,tier,title,mul){const ui=this.g.ui;this.txt=[title,...M].filter(Boolean).join(' ');if(ui&&!this.g.arena?.zom){ui.gain(pts,mul);if(tier<2){ui.medals(M);return}}const d=document.createElement('div');d.className='t'+tier;d.innerHTML=`${title?`<em>${esc(title)}</em>`:''}${this.g.arena?.zom?`<b>+${pts}${mul>1?`<small>×${String(mul).replace('.',',')}</small>`:''}</b>`:''}<p>${M.map(x=>`<span>${esc(x)}</span>`).join('')}</p>`;const p=$('pops');p.replaceChildren(d);clearTimeout(this.to);this.to=setTimeout(()=>d.remove(),tier>=2?2600:1700)}

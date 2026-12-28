@@ -292,3 +292,6 @@ body.omen::after{animation:omn 2.1s ease-in both}body.omen2::after{background:#f
 @keyframes ulh{to{background-position:-260% 0}}
 @media(prefers-reduced-motion:reduce){body.omen2::after{animation:none;opacity:0}#got.r6 h2{animation:none}}
 #board .lv b{display:inline-block;min-width:26px;padding:1px 5px;text-align:center;background:rgba(255,210,31,.16);color:var(--tape);font-weight:800}
+#amo.kn #mag,#amo.kn #res,#amo.kn #pips{visibility:hidden}
+.wl.kl{grid-template-columns:repeat(3,minmax(0,1fr))}.wl.kl button{font-size:15.500px;padding:9px 10px}.wl.kl .sil{height:34px}.kb{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+@media(max-width:430px){#loadout #lotab button{font-size:13px;letter-spacing:-.03em;padding:4px 0}}

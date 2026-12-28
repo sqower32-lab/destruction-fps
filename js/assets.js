@@ -55,7 +55,7 @@ export async function loadAll(onBytes,size,wsize=size){
   for(const w of LAZY){blank(w);blank(w,'3')}
   // pełny model i ostre tekstury: tylko dla broni, którą gracz ma w rękach albo w podglądzie
   const mesh=async k=>{const q=A.wpn[k];if(q.ok)return;const d=await(await fetch(`assets/wpn/g/${k}.json`)).json();for(const n in d)q.geo[n]=geo(d[n],false);q.ok=1;A.onGun?.(k)};
-  A.gun=k=>LAZY.includes(k)?GOT[k]||=Promise.all([sheet(k,D).then(b=>put(b,k)),mesh(k)]).catch(e=>{console.warn('gun',k,e);GOT[k]=null}):Promise.resolve();
+  A.gun=k=>k?.[1]==='_'?A.knL?.():LAZY.includes(k)?GOT[k]||=Promise.all([sheet(k,D).then(b=>put(b,k)),mesh(k)]).catch(e=>{console.warn('gun',k,e);GOT[k]=null}):Promise.resolve();
   // broń w rękach innych: mniejsze tekstury, osobne od tych z widoku z oczu
   A.gun3=k=>LAZY.includes(k)?GOT3[k]||=sheet(k,'512').then(b=>put(b,k,'3')).catch(()=>{GOT3[k]=null}):Promise.resolve();
   // sam zapas w pamięci przeglądarki, bez dekodowania: późniejszy zakup w sklepie nie czeka na sieć
