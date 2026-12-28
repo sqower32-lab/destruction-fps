@@ -13,7 +13,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <link rel="stylesheet" href="css/style.css?v=a4f64949364b">
 <link rel="stylesheet" href="css/br.css?v=fd90f91b4893">
-<link rel="stylesheet" href="css/zom.css?v=712dd40e1f4d"><link rel="stylesheet" href="css/karnet.css"><link rel="stylesheet" href="css/hud.css"><link rel="stylesheet" href="css/chaos.css">
+<link rel="stylesheet" href="css/zom.css?v=712dd40e1f4d"><link rel="stylesheet" href="css/karnet.css"><link rel="stylesheet" href="css/hud.css"><link rel="stylesheet" href="css/chaos.css"><link rel="stylesheet" href="css/warsztat.css">
 <script type="importmap">{"imports":{"three":"./js/lib/three.module.min.js?v=08fd7545d13d","rapier":"./js/lib/rapier.es.js?v=b9f252644ebf"}}</script>
 <link rel="modulepreload" href="./js/lib/three.module.min.js?v=08fd7545d13d">
 <link rel="modulepreload" href="./js/lib/rapier.es.js?v=b9f252644ebf">
@@ -36,7 +36,7 @@
   <div id="cap" hidden><b id="capt"></b><i id="capb"></i></div><div id="spec" hidden></div><div id="mic"><svg viewBox="0 0 24 24"><path d="M12 2a3.500 3.500 0 0 1 3.500 3.500v6a3.500 3.500 0 0 1-7 0v-6A3.500 3.500 0 0 1 12 2zM5 11h2.200a4.800 4.800 0 0 0 9.600 0H19a7 7 0 0 1-5.900 6.900V22h-2.200v-4.100A7 7 0 0 1 5 11z"/></svg></div><div id="tape" hidden></div>
   <ul id="feed"></ul><div id="pops"></div><div id="gain"></div><div id="med"></div><ul id="elim"></ul><div id="tg"><b id="tgn"></b><i><i id="tgb"></i></i></div>
   <div id="resp" hidden><canvas id="rph" width="176" height="176"></canvas><div class="rc"><span id="rby"></span><b id="rwho"></b><span id="rgun"></span><dl id="rst"></dl></div><p class="rb"><i id="rbar"></i><span id="rsp">Odrodzenie za</span> <i id="rtime"></i></p><div id="rsel" hidden></div></div><div id="dcard" hidden></div><div id="board" class="board" hidden></div>
-  <div id="fpsc" hidden></div><div id="wv" hidden></div>
+  <div id="rng" hidden></div><div id="fpsc" hidden></div><div id="wv" hidden></div>
 </div>
 
 <div id="rep" hidden><p><b>Najlepsza akcja</b><span id="rpn"></span></p><strong id="rps"></strong><ul id="rpk"></ul><button class="b" id="rpx">Pomiń <kbd>Spacja</kbd></button><i id="rpb"></i></div>
@@ -91,7 +91,7 @@
   <div class="seg gfx" role="group" aria-label="Grafika"><span>Grafika</span><button data-gfx="perf">Wydajność</button><button data-gfx="bal">Normalna</button><button data-gfx="max">Maksymalna</button><button data-gfx="kino" class="pc">Ultra</button><button data-gfx="super" class="pc">Super Ultra</button></div><p id="gfxn" hidden></p>
   <div class="seg" id="langm" role="group" aria-label="Język"><button data-lang="pl" lang="pl">Polski</button><button data-lang="en" lang="en">English</button></div>
   <div class="stick two"><button class="b go" id="start">Graj</button><button class="b" id="bnet">Z kolegą</button></div></div>
-  <button class="kit" id="blo" aria-label="Zmień uzbrojenie"></button>
+  <div class="kitw"><button class="kit" id="blo" aria-label="Zmień uzbrojenie"></button><button id="bws"><span class="i" data-ic="kit"></span>Warsztat<small>Części, wykończenia, strzelnica</small></button></div>
   <button id="bkar"><span class="i" data-ic="bilet"></span><span class="kbt"><strong>Karnet</strong><small></small><i class="kpb"></i></span><em hidden></em></button>
   <p class="licz" id="licz" hidden></p>
   <nav class="util"><div class="seg" id="langs" role="group" aria-label="Język"><button data-lang="pl" lang="pl" aria-label="Polski">PL</button><button data-lang="en" lang="en" aria-label="English">EN</button></div><button class="b" id="bbox"><span class="i" data-ic="wood"></span><span class="lb">Skrzynki</span><b id="bbn"></b></button><button class="b" id="bcar"><span class="i" data-ic="star"></span><span class="lb">Kariera</span><b id="bcl"></b></button><button class="b" id="brk"><span id="brkl"></span><span class="lb">Ranking</span></button><button class="b" id="bset"><span class="i" data-ic="gear"></span>Ustawienia</button><button class="b" id="bctl"><span class="i" data-ic="keys"></span>Sterowanie</button><button class="b" id="bsec"><span class="i" data-ic="eye"></span>Sekrety</button><button class="b" id="bfull" data-full hidden><span class="i"></span><span class="lb">Pełny ekran</span></button></nav>
@@ -101,7 +101,7 @@
   <div id="nop" hidden><div class="seg" id="nmo" role="group" aria-label="Tryb"></div><button class="b" id="bcx3" hidden>Ustawienia Chaosu</button><div class="maps" id="nmp" role="group" aria-label="Mapa"></div><div class="maps" id="nzm" role="group" aria-label="Mapa Zombie" hidden></div><div class="seg" id="nzi" role="group" aria-label="Rodzaj gry w Zombie" hidden></div><div class="seg" id="nbr" role="group" aria-label="Wielkość drużyn w Battle Royale" hidden></div><div class="seg" id="nvs" role="group" aria-label="Drużyny"></div><div class="seg" id="nvh" role="group" aria-label="Pojazdy"></div><div class="seg" id="nzg" role="group" aria-label="Nieważkość"></div><div class="seg" id="nbo" role="group" aria-label="Boty"></div><div class="seg" id="ngl" role="group" aria-label="Punkty do wygranej"></div><div class="seg" id="ndf" role="group" aria-label="Poziom botów"></div><div class="seg" id="nrk" role="group" aria-label="Rodzaj meczu"></div><div class="seg" id="ntd" role="group" aria-label="Pora dnia"></div></div>
   <div class="stick two"><button class="b go" id="ngo">Załóż mecz</button><button class="b" id="nback">Wróć</button></div></div></section>
 
-<section class="scr" id="pause" hidden><div class="col"><h2>Pauza</h2><p id="rkw" hidden>To mecz rankingowy. Wyjście do menu liczy się jak przegrana.</p><button class="b go" id="resume">Wróć do gry</button><div class="btns"><button class="b" id="blo2">Uzbrojenie: <span class="cn"></span></button><button class="b" id="bcx2" hidden>Panel Chaosu</button><button class="b" id="bset2">Ustawienia</button><button class="b" id="bctl2">Sterowanie</button><button class="b" id="bsec2">Sekrety</button><button class="b" id="bfull2" data-full hidden><span class="i"></span><span class="lb">Pełny ekran</span></button><button class="b" id="bups2" hidden>Ulepszenia Areny</button><button class="b" id="restart">Od nowa</button><button class="b" id="tomenu">Menu główne</button><button class="b" id="addenemy" hidden>Dodaj przeciwnika</button><button class="b" id="addev" hidden>Wybierz wydarzenie</button></div></div><aside id="ptk" aria-label="Zadania z karnetu"></aside></section>
+<section class="scr" id="pause" hidden><div class="col"><h2>Pauza</h2><p id="rkw" hidden>To mecz rankingowy. Wyjście do menu liczy się jak przegrana.</p><button class="b go" id="resume">Wróć do gry</button><button class="b" id="bws2" hidden>Wróć do warsztatu</button><div class="btns"><button class="b" id="blo2">Uzbrojenie: <span class="cn"></span></button><button class="b" id="bcx2" hidden>Panel Chaosu</button><button class="b" id="bset2">Ustawienia</button><button class="b" id="bctl2">Sterowanie</button><button class="b" id="bsec2">Sekrety</button><button class="b" id="bfull2" data-full hidden><span class="i"></span><span class="lb">Pełny ekran</span></button><button class="b" id="bups2" hidden>Ulepszenia Areny</button><button class="b" id="restart">Od nowa</button><button class="b" id="tomenu">Menu główne</button><button class="b" id="addenemy" hidden>Dodaj przeciwnika</button><button class="b" id="addev" hidden>Wybierz wydarzenie</button></div></div><aside id="ptk" aria-label="Zadania z karnetu"></aside></section>
 
 <section class="scr" id="chaos" hidden aria-label="Chaos"><div class="col"><h2>Chaos</h2><div class="seg" id="cxtabs" role="group" aria-label="Dział panelu"></div><div id="cxbody"></div><div class="stick"><button class="b go" data-c="back">Gotowe</button></div></div></section>
 
@@ -109,6 +109,13 @@
   <h2>Uzbrojenie</h2><div class="seg" id="locls" role="group" aria-label="Klasa"></div><p id="lodesc"></p><div class="seg" id="lotab" role="group" aria-label="Dział klasy"></div>
   <div id="lobody"></div><p id="lonote" hidden>Zmiany w klasie zaczną działać po najbliższym odrodzeniu.</p><span id="cname" hidden></span>
   <div class="stick"><button class="b go" id="lback">Gotowe</button></div></div></section>
+
+<section class="scr" id="warsztat" hidden aria-label="Warsztat">
+  <div id="wsv" aria-hidden="true"></div>
+  <aside id="wsa"><h1>Warsztat</h1><div class="seg" id="wscl" role="group" aria-label="Klasa"></div><input id="wsq" type="search" placeholder="Szukaj broni" aria-label="Szukaj broni" autocomplete="off"><div id="wsf" role="group" aria-label="Rodzaj broni"></div><div id="wsl"></div></aside>
+  <header id="wsn"></header>
+  <aside id="wsb"><div id="wst" role="group" aria-label="Część broni"></div><div id="wsopt"></div><div id="wsst"></div></aside>
+  <footer id="wsc"><button class="b" data-w="back:1">Wróć do menu</button><button class="b" id="wsu" data-w="undo:1">Cofnij zmianę</button><button class="b" data-w="fac:1">Fabryczna</button><button class="b" data-w="sv:1">Zapisz zestaw</button><button class="b" data-w="in:1">Obejrzyj</button><button class="b" id="wsw_" data-w="wear:1">Noś w tej klasie</button><button class="b go" data-w="go:1">Testuj broń</button></footer></section>
 
 <section class="scr" id="crates" hidden aria-label="Skrzynki"><div class="col">
   <h2>Skrzynki</h2><div class="cards" id="crb" role="group" aria-label="Rodzaj skrzynki"></div><div id="crp"></div>
@@ -151,7 +158,7 @@ addEventListener('error',e=>{if(e.target&&e.target.tagName==='SCRIPT')window.fai
 </script>
 <script type="module">
 /* VER wpisuje tools/ver.py przy wgrywaniu na stronę: skróty treści plików i wersja pamięci podręcznej (sw.js). Bez niej gra ładuje się zwyczajnie. */
-const V=window.VER=/*VER*/{"sw":"beb263eec7a4","pl":"?v=f2e550bcd608","en":"?v=a24aa12e74b6","boot":"?v=1cb76588c051"}/*END*/,en=window.LANG==='en';
+const V=window.VER=/*VER*/{"sw":"3fde66a6c64a","pl":"?v=a3a681fa043c","en":"?v=3683baefd103","boot":"?v=2bb900db8eb5"}/*END*/,en=window.LANG==='en';
 /* przy drugiej wizycie wszystko, co się nie zmieniło, przychodzi z pamięci urządzenia */
 const keep=async()=>{const S=navigator.serviceWorker;if(!V?.sw||!S)return;const u='sw.js?v='+V.sw,ok=()=>S.controller?.scriptURL.endsWith(u);if(ok())return;const r=await S.register(u);if(ok()||r.active?.scriptURL.endsWith(u))return;await Promise.race([new Promise(f=>S.addEventListener('controllerchange',()=>ok()&&f())),new Promise(f=>setTimeout(f,3000))])};
 keep().catch(()=>{}).then(()=>import(en?'./js/en/boot.js'+(V?.boot||''):window.__TEST!==undefined&&!window.__PAK?'./js/main.js':'./js/pl/main.js'+(V?.pl||''))).catch(e=>{document.documentElement.classList.remove('trw');window.fail(e)});

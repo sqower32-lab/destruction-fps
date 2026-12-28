@@ -6,7 +6,7 @@ import {M} from './render.js';
 import {A} from './assets.js';
 import {WEAPONS} from './config.js';
 import {clamp,rnd} from './util.js';
-import {SKINS,VIS,skin} from './skins.js';
+import {SKINS,VIS,skin,gunLook,cutLook} from './skins.js';
 import {CHARMS,CG,SPOT,loadCharms,side} from './charms.js';
 import {botLook} from './photo.js';
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),$=i=>document.getElementById(i),_p=V();
@@ -42,14 +42,14 @@ export class Gren{
   boom(p,e){const R=(e.r||5)*1.25;this.guns((s,gb,q)=>{const x=q.x-p.x,y=q.y-p.y,z=q.z-p.z,d=Math.hypot(x,y,z);if(d>R)return;const k=(1-d/R)*13+1.5,n=Math.max(.3,Math.hypot(x,z));this.kick(gb,x/n*k*.7+rnd(-1,1),k*.62+1.2,z/n*k*.7+rnd(-1,1),20)})}
   feet(dt){if((this.ft=(this.ft||0)-dt)>0)return;this.ft=.08;const p=this.g.pl,sp=Math.hypot(p.v.x,p.v.z);if(!p.alive||p.veh||!p.gr||sp<2.5)return;this.guns((s,gb,q)=>{const d=Math.hypot(q.x-p.p.x,q.z-p.p.z);if(d<.36&&Math.abs(q.y-p.p.y)<.35&&Math.hypot(gb.linvel().x,gb.linvel().z)<1.5)this.kick(gb,p.v.x*.34,rnd(.6,1.1),p.v.z*.34,5)})}
   // skin i breloczek poległego: u kolegi prawdziwe, u bota wynikają z imienia
-  look(e){const s=e.s,pr=e.prof,N=this.g.net,ok=(D,x)=>typeof x==='string'&&Object.hasOwn(D,x)?x:'none';if(VIS.w!==2)return{p:'none',c:'none'};if(pr?.hu){const d=N?.L.peers.get(N.cfg?.P[pr.pid]?.[3])?.d;return{p:ok(SKINS,s.gid||d?.sk),c:ok(CHARMS,d?.ch)}}const b=botLook(e.name||pr?.name);return{p:ok(SKINS,b.gun),c:ok(CHARMS,b.charm)}}
+  look(e){const s=e.s,pr=e.prof,N=this.g.net,ok=(D,x)=>typeof x==='string'&&Object.hasOwn(D,x)?x:'none';if(VIS.w!==2)return{p:'none',c:'none'};if(pr?.hu){const d=N?.L.peers.get(N.cfg?.P[pr.pid]?.[3])?.d;return{p:s.gid||gunLook(d?.sk,d?.pc),c:ok(CHARMS,d?.ch)}}const b=botLook(e.name||pr?.name);return{p:ok(SKINS,b.gun),c:ok(CHARMS,b.charm)}}
   // wygląd leżącej broni: malowanie i breloczek położony na boku
   dress(s,k,l){s.lk=l;const m=s.gun,skn=l.p!=='none';m.geometry=A.wpn[k].geo.low||A.wpn[k].geo.body;m.material=skn?(A.gun(k),M.skinned(k,l.p)):M.gun[k];s.chg_?.removeFromParent();s.chg_=null;if(l.c!=='none'&&SPOT[k])loadCharms().then(()=>{if(s.gone||s.lk!==l||!CG[l.c])return;const S=SPOT[k],c=s.chg_=new THREE.Mesh(CG[l.c],M.charm);c.position.set(S.c[0],S.c[1]-.012,(S.c[2]??side(k,A.wpn[k].geo,...S.c)-.010));c.rotation.set(0,Math.PI,0);m.add(c)})}
   // czy leżąca broń wygląda inaczej niż ta sama w rękach
-  odd(s,k){const w=this.g.wp,l=s.lk;return!!l&&(l.p!==(w.pid[k]||'none')||l.c!==(w.acc[k]||'none'))}
+  odd(s,k){const w=this.g.wp,l=s.lk;return!!l&&(l.p!==w.lookNow(k)||l.c!==(w.acc[k]||'none'))}
   hint(){const s=this.near();if(!s)return'';const k=s.pk||s.kind,l=s.lk,n=l&&l.p!=='none'?` „${skin(l.p).t}”`:'',own=this.g.wp.belt.includes(k);if(own&&this.odd(s,k))return`zamień broń: ${WEAPONS[k].name}${n}`;return own?`zabierz amunicję: ${WEAPONS[k].name}`:`podnieś broń: ${WEAPONS[k].name}${n}`}
   take(){const g=this.g,wp=g.wp,s=this.near();if(!s||wp.st==='throw'||wp.st==='charge')return false;const k=s.pk||s.kind;if(k==='bazooka'&&!wp.belt.includes(k)&&g.arena?.bzOk&&!g.arena.bzOk(1)){g.ui.toast('Bazooki mają już 3 osoby w drużynie');return true}const c=wp.cfg[k],am=s.am||{mag:Math.max(1,Math.ceil(c.mag*rnd(.4,.95))),res:Math.ceil(c.mag*rnd(1,2))},iv=wp.inv[k];g.audio.mech('mag');
-    const wear=(o,l)=>{const mine={p:wp.pid[o]||'none',c:wp.acc[o]||'none'};this.dress(s,o,mine);if(l){wp.outfit(k,{...(wp.models[k].want||wp.cls_.att[k]),paint:l.p,charm:l.c,raw:0});wp.lent=1}},L=s.lk;
+    const wear=(o,l)=>{const mine={p:wp.lookNow(o),c:wp.acc[o]||'none'};this.dress(s,o,mine);if(l){wp.outfit(k,{...(wp.models[k].want||wp.cls_.att[k]),paint:cutLook(l.p)[0],pc:cutLook(l.p)[1],charm:l.c,raw:0});wp.lent=1}},L=s.lk;
     // ta sama broń: zamiana malowania i breloczka, a naboje i tak się przydadzą
     if(wp.belt.includes(k)&&this.odd(s,k)){iv.res=Math.min(c.reserve*1.5|0,iv.res+am.mag+am.res);s.am={mag:1,res:0};wear(k,L);wp.st='idle';wp.equip(k,true);g.ui.toast(`Masz broń: ${WEAPONS[k].name}${L.p!=='none'?` „${skin(L.p).t}”`:''}`);return true}
     if(wp.belt.includes(k)){iv.res=Math.min(c.reserve*1.5|0,iv.res+am.mag+am.res);s.gun.visible=false;g.ui.toast('Zabrana amunicja');return true}

@@ -6,6 +6,7 @@ import {KNIVES,isKnife,nameOf} from './noze.js';
 import {clamp,esc} from './util.js';
 import {ic,sil,coin} from './icons.js';
 import {MIS} from './missions.js';
+import {fixPc} from './wyk.js';
 import {EQ} from './kit.js';
 import {one,STC} from './vault.js';
 import {rewards,STG} from './karnet.js';
@@ -62,7 +63,7 @@ export const CLASSES=()=>[
   C('Snajper','sniper',{muzzle:'none',mag:'none',stock:'light',rail:'none'},'pistol',{muzzle:'none',mag:'ext',rail:'laser'},['feet','scav','ghost'],['radar','turret','swarm'],'mina')];
 // zapis z pamięci przeglądarki może być niepełny, więc każde pole jest sprawdzane
 export function fixClasses(a,has=()=>true){const D=CLASSES();return D.map((d,i)=>{const c=a?.[i]||d,o={name:d.name,p:PRIMARY.includes(c.p)?c.p:d.p,s:SECOND.includes(c.s)?c.s:c.s==='launcher'?'bazooka':d.s,att:{},perks:d.perks.map((v,j)=>c.perks?.[j]in PERKS[j].l?c.perks[j]:v),eq:EQ[c.eq]?c.eq:d.eq,st:Array.isArray(c.st)&&c.st.length===3&&new Set(c.st).size===3&&c.st.every(k=>k in STREAKS&&!STREAKS[k].all)?c.st:d.st};for(const k of ALLW){const q=o.att[k]=fixAtt(k,c.att?.[k]||d.att[k]);if(!has(q.paint,k))q.paint='none';if(!has(q.charm))q.charm='none'}o.kn=isKnife(c.kn)&&has(c.kn)?c.kn:'n_kiel';o.kp={};for(const k in KNIVES){const p=c.kp?.[k];o.kp[k]=p in SKINS&&!BASE.includes(p)&&has(p,k)?p:'none'}return o})}
-const fixAtt=(k,a={})=>({sight:allow(k,'sight').includes(a.sight)?a.sight:NATIVE[k]||'none',...Object.fromEntries(Object.keys(SLOT).filter(s=>s!=='sight').map(s=>[s,allow(k,s).includes(a[s])?a[s]:s==='stock'&&a.rail==='light'&&allow(k,s).includes('light')?'light':'none'])),paint:a.paint in SKINS?a.paint:'none',charm:a.charm in CHARMS?a.charm:'none'});
+const fixAtt=(k,a={})=>({sight:allow(k,'sight').includes(a.sight)?a.sight:NATIVE[k]||'none',...Object.fromEntries(Object.keys(SLOT).filter(s=>s!=='sight').map(s=>[s,allow(k,s).includes(a[s])?a[s]:s==='stock'&&a.rail==='light'&&allow(k,s).includes('light')?'light':'none'])),paint:a.paint in SKINS?a.paint:'none',charm:a.charm in CHARMS?a.charm:'none',pc:fixPc(a.pc)});
 // parametry broni po uwzględnieniu dodatków i perków
 export function tune(k,att,pk={}){const c={...WEAPONS[k]},w=SWAP[NATIVE[k]+'>'+att?.sight];if(w){Object.assign(c,w.s);for(const q in w.m)c[q]*=w.m[q]}for(const s in SLOT){const a=ATT[s][att?.[s]||'none']||{};for(const q in a.m||{})if(c[q]!==undefined)c[q]*=a.m[q];if(a.cap){c.mag=Math.max(1,Math.round(c.mag*a.cap));c.reserve=Math.round(c.reserve*Math.max(1,a.cap*.85))}if(a.quiet){c.quiet=1;const n=c.snd;c.snd={...n,crack:n.crack*.12,len:n.len*.6,tail:n.tail*.3,punch:n.punch*.55}}if(a.laser)c.laser=1;if(a.ap)c.ap=1}{const b=WEAPONS[k],lim=(q,lo,hi)=>{if(c[q])c[q]=Math.min(b[q]*hi,Math.max(b[q]*lo,c[q]))};lim('dmg',.68,b.bolt?1.8:1.55);if(b.bolt&&c.dmg>=b.dmg*1.45)c.ohk=1;lim('rpm',.7,1.32);lim('ads',.42,1.9);lim('reload',.4,1.7);lim('reloadEmpty',.4,1.7);lim('sprint',.84,1.2);lim('kick',.35,2)}if(k==='smg'||WEAPONS[k].quiet)c.quiet=1;if(pk.hands)for(const q of['reload','reloadEmpty','switchT','ads'])if(c[q])c[q]*=.75;if(pk.demo)c.struct*=1.9;return c}
 export const perkSet=c=>Object.fromEntries(c.perks.map(p=>[p,1]));
@@ -84,7 +85,9 @@ export class Loadout{
   card(){const c=this.cur;$('blo').innerHTML=`<strong>${esc(c.name)}<small>Zmień uzbrojenie</small></strong><div class="g"><div><em>${sil(c.p)}</em><span>${esc(WEAPONS[c.p].name)}</span></div><div><em>${sil(c.s)}</em><span>${esc(WEAPONS[c.s].name)}</span></div></div><div class="x">${`<span title="${esc(EQ[c.eq].t)}">${ic(EQ[c.eq].i)}</span>`}${c.perks.map((k,i)=>`<span title="${esc(PERKS[i].l[k].t)}">${ic(k)}</span>`).join('')}${c.st.map(k=>`<span title="${esc(STREAKS[k].t)}">${ic(k)}</span>`).join('')}</div>`;const e=$('blo').querySelectorAll('.sil');fill(e[0],c.att[c.p].paint);fill(e[1],c.att[c.s].paint)}
   // klasa różni się od gotowego zestawu? (skiny się nie liczą)
   get changed(){const c=this.cur,d=CLASSES()[this.g.set.ci],a=(k,q)=>Object.keys(SLOT).map(s=>q?.[s]||(s==='sight'?NATIVE[k]:0)||'none').join();return c.p!==d.p||c.s!==d.s||c.eq!==d.eq||c.perks.join()!==d.perks.join()||[...c.st].sort().join()!==[...d.st].sort().join()||[d.p,d.s].some(k=>a(k,c.att[k])!==a(k,d.att[k]))}
-  restore(){const g=this.g,c=this.cur,d=fixClasses()[g.set.ci];for(const k in d.att)d.att[k].paint=c.att[k].paint;d.kn=c.kn;d.kp=c.kp;g.set.cls[g.set.ci]=d}
+  restore(){const g=this.g,c=this.cur,d=fixClasses()[g.set.ci];for(const k in d.att){d.att[k].paint=c.att[k].paint;d.att[k].pc=c.att[k].pc}d.kn=c.kn;d.kp=c.kp;g.set.cls[g.set.ci]=d}
+  // fabryczne ustawienia jednej broni, dla warsztatu
+  stock(k){return fixAtt(k,{})}
   get cur(){return this.g.set.cls[this.g.set.ci]}
   get wk(){if(this.tab==='z')return this.kz||this.cur.kn;if(this.tab==='n'&&this.sw==='l')return'launcher';return(this.tab==='n'?this.sw:this.tab)==='s'?this.cur.s:this.cur.p}
   open(){loadCharms();modLoad();this.on=true;this.try=null;this.g.ui.show('loadout');this.draw()}

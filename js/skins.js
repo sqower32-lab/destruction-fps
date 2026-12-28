@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import {CHARMS} from './charms.js';
 import {ACC} from './acc.js';
+import {fixPc,partU,PTV,PTM,PTP,PTF,setParts,partDef,tag} from './wyk.js';
 import {A} from './assets.js';
 // rzadkości; p = szanse w skrzynce drewnianej i stalowej (w procentach), dup = części za duplikat, cost = koszt złożenia
 export const RAR=[{k:'zw',t:'Zwykły',pl:'Zwykłe',c:'#b9c8cc',p:[62.89,0,52,0,0],dup:30,cost:300},{k:'rz',t:'Rzadki',pl:'Rzadkie',c:'#35d0ac',p:[28,73.91,30,0,0],dup:60,cost:700},{k:'ep',t:'Epicki',pl:'Epickie',c:'#c98bff',p:[9,25,13,0,98.01],dup:400,cost:25000},{k:'le',t:'Legendarny',pl:'Legendarne',c:'#ff8f3a',p:[.1,.99,5,0,1],dup:5000,cost:100000},{k:'se',t:'Sekretny',pl:'Sekretne',c:'#3dffd0',p:[0,0,0,0,0],dup:0},{k:'ka',t:'Z karnetu',pl:'Z karnetu',c:'#7fd4ff',p:[0,0,0,0,0],dup:0},{k:'ul',t:'Ultralegendarny',pl:'Ultralegendarne',c:'#ff2f5e',p:[.01,.1,0,0,.99],dup:25000,cost:1000000}];
@@ -38,7 +39,9 @@ export const GLOVES={
 // biały skafander: tylko na mapach, na których nosi go gracz
 const HID={g_zara:S('Zarażone',-1,'crack',5,['#5e7040','#7d8c58','#3c1a14','#8a3a22'],{r4:X(.72),w:0,all:1}),g_kosm:S('Skafander',-1,null,1,['#dfe2e4'],{r4:X(.8),w:0,all:1})};
 export const BASE=['none','night','sand','ember','ice','gold'];
-export const skin=id=>SKINS[id]||GLOVES[id]||HID[id]||CHARMS[id]||ACC[id]||SKINS.none,isGlove=id=>id in GLOVES&&id!=='none';
+// wygląd broni jako jeden napis: skin, a po kratce wykończenia części
+export const cutLook=id=>{const i=String(id||'none').indexOf('#');return i<0?[id||'none','']:[id.slice(0,i),id.slice(i+1)]},gunLook=(sk,pc)=>{const s=typeof sk==='string'&&Object.hasOwn(SKINS,sk)?sk:'none',p=typeof pc==='string'?fixPc(pc):'';return p?s+'#'+p:s};
+export const skin=id=>SKINS[id]||(typeof id==='string'&&id.includes('#')?SKINS[cutLook(id)[0]]:0)||GLOVES[id]||HID[id]||CHARMS[id]||ACC[id]||SKINS.none,isGlove=id=>id in GLOVES&&id!=='none';
 export const POOL=[0,1,2,3,4,5,6].map(r=>r===4||r===5?[]:[...Object.keys(SKINS),...Object.keys(GLOVES)].filter(k=>skin(k).r===r)),TOTAL=POOL.reduce((a,l)=>a+l.length,0);
 // od najrzadszej: kolejność losowania i wyświetlania
 export const RORD=[6,3,2,1,0],top_=r=>r===3||r===6;
@@ -54,16 +57,18 @@ export const PX1=px,patTex=n=>{const c=tex(patUrl(n));return c.p.then(ok=>ok?c.t
 // --- materiał ---
 // uKw: x = błysk po zabójstwie, y = seria w tym życiu od 0 do 1. Własna broń dostaje wartości z gry, cudza i leżąca stałe
 export const KW={value:new THREE.Vector4(0,.2,0,0)},KW0={value:new THREE.Vector4(.12,.55,0,0)};
-export const skinU=kw=>({uKw:kw||KW0,uMk:{value:px},uPt:{value:px},uSk:{value:new THREE.Vector4()},uSc:{value:[0,1,2,3].map(()=>new THREE.Color())},uSm:{value:new THREE.Vector4()},uSr:{value:new THREE.Vector4()},uSg:{value:new THREE.Vector3()}});
+export const skinU=kw=>({uKw:kw||KW0,uMk:{value:px},uPt:{value:px},uSk:{value:new THREE.Vector4()},uSc:{value:[0,1,2,3].map(()=>new THREE.Color())},uSm:{value:new THREE.Vector4()},uSr:{value:new THREE.Vector4()},uSg:{value:new THREE.Vector3()},...partU()});
+// osobne wykończenia części: mats = materiały tej broni, k = model, s = zapis z ośmiu pól
+export function paintParts(u,mats,k,s,off='0.'){const on=setParts(u,s)&&(k==='att'||tag(k));for(const m of mats)partDef(m,on,off);if(!on)return Promise.resolve(true);const q=mask(k),go=()=>{if(q.ok&&!u.uSk.value.x)u.uMk.value=q.t;return q.ok};return q.ok?Promise.resolve(go()):q.p.then(go)}
 // w = nazwa modelu (maska), zwraca obietnicę gotowości, żeby ujawnienie skina czekało na tekstury
 // co widać według Ustawień: 2 = wszystkie skiny, 1 = tylko moje, 0 = żadne; w = broń i rękawice, m = postacie
 export const VIS={w:2,m:2},seen=(v,me)=>v===2||v===1&&!!me;
 export function paint(u,w,id){const s=skin(id);u.id=id;if(s.r===-1&&!s.c){u.uSk.value.x=0;return Promise.resolve(true)}const m=mask(w),p=s.pt?tex(patUrl(s.pt)):null,go=()=>{if(u.id!==id)return true;u.uMk.value=m.ok?m.t:px;u.uPt.value=p?.ok?p.t:px;s.c.length<4?u.uSc.value.forEach(c=>c.set(s.c[0])):s.c.forEach((c,i)=>u.uSc.value[i].set(c));u.uSm.value.set(...s.m);u.uSr.value.set(...s.r4);u.uSg.value.set(s.g,s.w,s.chip||0);u.uSk.value.set(s.all?2:1,s.s,s.fx,s.pt?1:0);return m.ok&&(!p||p.ok)};
   if(m.ok&&(!p||p.ok))return Promise.resolve(go());if(!u.uSk.value.x||u.uMk.value!==m.t)u.uSk.value.x=0;return Promise.all([m.p,p?.p]).then(go)}
 export const SKP=`uniform sampler2D uMk,uPt;uniform vec4 uSk,uSm,uSr;uniform vec3 uSc[4],uSg;uniform vec4 uKw;uniform float uTime,uEx;varying vec3 vOP,vON;
-vec3 sP(vec3 p,vec3 w){return texture(uPt,vec2(p.x,-p.y)).rgb*w.z+texture(uPt,p.xz+.37).rgb*w.y+texture(uPt,p.zy+.61).rgb*w.x;}
+${PTP}vec3 sP(vec3 p,vec3 w){return texture(uPt,vec2(p.x,-p.y)).rgb*w.z+texture(uPt,p.xz+.37).rgb*w.y+texture(uPt,p.zy+.61).rgb*w.x;}
 `;
-export const SKV='varying vec3 vOP,vON;\n',SKM='vOP=position;vON=normal;';
+export const SKV='varying vec3 vOP,vON;\n'+PTV,SKM='vOP=position;vON=normal;'+PTM;
 // malowanie tylko tam, gdzie maska pozwala: polimer, okładziny i metal obudowy; muszki, magazynowe naboje i guma zostają bez zmian
 export const SKF=`if(uSk.x>0.){vec3 m_=texture(uMk,vMapUv).rgb;float mn=smoothstep(.35,.65,m_.r),dt=m_.b*2.;if(uSk.x>1.5){dt=.35+3.2*sqrt(dot(diffuseColor.rgb,vec3(.3,.5,.2)));mn=1.;}vec3 w_=pow(abs(vON),vec3(6.));w_/=dot(w_,vec3(1.));vec3 p_=vOP*uSk.y;int fx=int(uSk.z+.5);vec3 V_=normalize(vViewPosition);float fr=clamp(dot(normal,V_),0.,1.);
 if(fx==5)p_.xy+=(V_.xy-normal.xy*fr)*.16+uTime*vec2(.006,.003);if(fx==6){vec3 a_=sP(p_*vec3(.5,1.,1.)+vec3(uTime*.05,0.,0.),w_);p_+=vec3(a_.r*.35+uTime*.03,a_.g*.30-uTime*.02,0.);}
@@ -92,7 +97,7 @@ if(fx==18){float s_=pow(.5+.5*sin(vOP.x*7.+vOP.y*3.-uTime*1.5),20.);c_=mix(uSc[1
 if(fx==19){float f_=pow(max(0.,sin(uTime*(1.9+q.g*2.6)+q.g*31.)),26.);c_=mix(uSc[0],uSc[1],q.r);e_=mix(uSc[2],uSc[3],smoothstep(.45,.9,q.b))*pow(q.b,1.35)*(.28+.5*lv+3.4*f_+3.8*fl)+uSc[2]*q.r*(f_*.25+fl*.18)+uSc[2]*pow(1.-fr,4.)*(.10+.20*lv);}}
 else e_*=1.+1.2*uKw.x;
 float we=smoothstep(1.45,1.9,dt)*uSg.y;c_*=mix(1.,clamp(dt*1.15,.25,1.45),.8)*mix(.52,.8,mt);c_=mix(c_,vec3(.42,.41,.40),we);mt=mix(mt,.9,we);rg=mix(rg,.34,we)+(roughnessFactor-.5)*.28;
-diffuseColor.rgb=mix(diffuseColor.rgb,c_,mn);metalnessFactor=mix(metalnessFactor,mt,mn);roughnessFactor=mix(roughnessFactor,clamp(rg,.07,1.),mn);totalEmissiveRadiance+=e_*uSg.x*mn*min(1.,1.6/uEx);}`;
+diffuseColor.rgb=mix(diffuseColor.rgb,c_,mn);metalnessFactor=mix(metalnessFactor,mt,mn);roughnessFactor=mix(roughnessFactor,clamp(rg,.07,1.),mn);totalEmissiveRadiance+=e_*uSg.x*mn*min(1.,1.6/uEx);}`+PTF;
 // --- miniatury: wzór pokolorowany na małej kanwie, w kształcie sylwetki broni ---
 const th=new Map(),im=new Map(),load=n=>{if(!im.has(n))im.set(n,new Promise((r,x)=>{const i=new Image();i.onload=()=>r(i);i.onerror=x;i.src=patUrl(n)}));return im.get(n)};
 const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));

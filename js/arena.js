@@ -12,7 +12,7 @@ import {MATCH,ONLY,goalOf,makeMode} from './modes.js';
 import {dsOf,tickets} from './desant.js';
 import {kinds} from './arms.js';
 import {WEAPONS} from './config.js';
-import {photo,botLook,lvOf} from './photo.js';import {SKINS,VIS} from './skins.js';
+import {photo,botLook,lvOf} from './photo.js';import {SKINS,VIS,gunLook} from './skins.js';
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),$=i=>document.getElementById(i),g_=a=>a.g.wp;
 export const NAMES=['Żbik','Rdza','Kometa','Borsuk','Iskra','Młynarz','Szpak','Turbo','Gwóźdź','Pixel','Lis','Zgrzyt','Bazalt','Orkan','Cegła','Ryś','Kruszec','Dym','Jastrząb','Śruba','Piorun','Wydra','Kowal','Grom','Sopel','Łoś','Trotyl','Bufor','Mamut','Zefir','Skaza','Tytan','Puma','Krater','Wiking','Kret','Sokół','Rygiel','Drzazga','Mors','Kwarc','Harpun','Jeż','Wicher','Dratwa','Bizon','Kowadło','Świder','Korba','Czapla','Mufa','Opal','Żuraw','Taran','Szczupak','Zapalnik','Bocian','Nit','Węgorz','Klin','Sztorm','Kuna','Gwizd','Beton','Tarcza','Rosomak','Ołów'];
 // długość meczu do wyboru w menu; limit czasu rośnie razem z celem
@@ -51,7 +51,7 @@ export class Arena{
   vs(k){const m=this.h2h??=new Map();let q=m.get(k);if(!q)m.set(k,q=[0,0]);return q}
   // karta po śmierci: zdjęcie, broń, ile mu zostało i ile dostał ode mnie
   // skórki, w których gra ten, kto Cię zabił: u ludzi z ich profilu, u botów z imienia
-  lookOf(k){if(!k?.hu){const b=botLook(k?.name);return{fit:VIS.m===2?b.fit:null,gun:VIS.w===2?b.gun:null}}const N=this.nt,d=N?.L.peers.get(N.cfg?.P[k.pid]?.[3])?.d;return{fit:VIS.m===2&&typeof d?.f==='string'?d.f:null,gun:VIS.w===2&&typeof d?.sk==='string'&&Object.hasOwn(SKINS,d.sk)&&d.sk!=='none'?d.sk:null}}
+  lookOf(k){if(!k?.hu){const b=botLook(k?.name);return{fit:VIS.m===2?b.fit:null,gun:VIS.w===2?b.gun:null}}const N=this.nt,d=N?.L.peers.get(N.cfg?.P[k.pid]?.[3])?.d;return{fit:VIS.m===2&&typeof d?.f==='string'?d.f:null,gun:VIS.w===2&&d&&gunLook(d.sk,d.pc)!=='none'?gunLook(d.sk,d.pc):null}}
   card(e,k,kw,who){const g=this.g,h=e?.alive&&!e.veh&&e.max?Math.max(1,Math.round(e.hp/e.max*100)):0,S=[];$('rby').textContent=k&&e?'Zabił Cię':'Koniec życia';$('rwho').textContent=who;$('rgun').innerHTML=kw&&kw!=='boom'?CAR.has(kw)?ic(kw):sil(kw)+`<span>${esc(WEAPONS[kw]?.name||'')}</span>`:kw?ic('boom')+'<span>Wybuch</span>':'';
     if(e&&k){if(h)S.push(['Zostało mu',h,'hpx']);const d=Math.round(e.dl?.get?.('player')?.[0]||e.lo_||0);S.push(['Zadałeś mu',d]);if(e.p)S.push(['Odległość',Math.max(1,Math.round(e.p.distanceTo(g.pl.p)))+' m']);const v=this.vs(k);S.push(['Ty i on',v[0]+':'+v[1]])}$('rst').innerHTML=S.map(([a,b,c])=>`<div${c?` class="${c}"`:''}><dt>${a}</dt><dd>${b}</dd></div>`).join('');
     let ok=false;try{$('rph').classList.remove('on');ok=!!e&&!e.veh&&!!k&&photo(g,e,$('rph'),this.lookOf(k),()=>$('resp').classList.add('solo'))}catch(x){console.warn('photo',x)}$('resp').classList.toggle('solo',!ok);$('rbar').style.setProperty('--v',0)}

@@ -8,7 +8,7 @@ import {clamp,lerp,smooth} from './util.js';
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),$=i=>document.getElementById(i);
 export const TOD={zmiana:'Zmienna',rano:'Rano',dzien:'Dzień',zachod:'Zachód',noc:'Noc'};
 // na Księżycu nie ma pogody, a Zajezdnia jest nocą z założenia
-export const todOk=m=>!m.night&&!m.space&&!m.suit&&!m.zom;
+export const todOk=m=>!m.room&&!m.night&&!m.space&&!m.suit&&!m.zom;
 // areny nie mają latarni, więc noc z poziomu Ultra zamienia się tam w zachód
 export const todOf=(s,m)=>!todOk(m)?null:m.hid&&s.tod0&&s.tod==='noc'?'zachod':TOD[s.tod]?s.tod:'zmiana';
 // dodatkowe latarnie: x, z, obrót wysięgnika, wysokość podłoża
