@@ -36,6 +36,13 @@ export class Soldier{
   recoil(k=1){this.kick=Math.min(1.6,this.kick+k)}
   // poza kierowcy liczona raz: biodra w punkcie zero, stopy przed fotelem, dłonie na kierownicy; hd = dłonie [x,y,±z]
   sit(hd=[.40,.24,.13],lg=[.50,-.24,.13]){const P=this.ps;P.begin();P.mix(A.soldier.clips.idle,0,1);P.hp.set(0,0,0);P.turn(0,Z,.10);P.turn(1,Z,-.06);P.fk();for(const[l,z]of[[LIMB.legL,-lg[2]],[LIMB.legR,lg[2]]])P.ik(l,_t.set(lg[0],lg[1],z),_q.identity(),_v.set(.32,.55,z*.6));for(const[l,z]of[[LIMB.armL,-1],[LIMB.armR,1]])P.ik(l,_t.set(hd[0],hd[1],hd[2]*z),_q.setFromAxisAngle(Z,.5),_v.set(.10,-.10,.34*z));this.write();this.gun.visible=false;this.root.visible=true}
+  // motocyklista liczony co klatkę: dłonie na skręcającej kierownicy, ciało do wnętrza zakrętu, głowa w pionie, przy dużej prędkości pochylony nad bak
+  // o: ln pochylenie (+ w prawo), k schowanie 0..1, st kąt kierownicy, b hamowanie -1..1, air w powietrzu, ft podparcie nogą, y ugięcie, hd uchwyt [x,y,z], fk oś widelca
+  ride(o){const P=this.ps,h=clamp(o.ln/.62,-1,1),k=o.k*(1-o.ft),F=o.ft,u=o.air;P.begin();P.mix(A.soldier.clips.idle,0,1);P.hp.set(-.03-.07*k-.05*u+.03*o.b,o.y+.15*u,h*.085-.02*F);
+    P.turn(0,Z,-.10-.16*k-.06*u);P.turn(1,Z,-.13-.20*k+.05*F-.06*o.b);P.turn(2,Z,-.08-.14*k+.03*F);P.turn(0,X,h*.07+.03*F);P.turn(1,X,h*.11+.04*F);P.turn(2,X,h*.07+.03*F);const H=ID.head;P.fk();P.turn(H,Z,.16+.40*k);P.turn(H,X,-o.ln*.55-h*.25-.06*F);P.turn(H,Y,-h*.34+o.st*.4*F);P.fk();
+    for(const[l,z]of[[LIMB.legL,-1],[LIMB.legR,1]]){const f=z<0?F:0,in_=clamp(h*z);_t.set(o.lg[0]*(1-f)+.12*f,o.lg[1]*(1-f)-.795*f,z*(o.lg[2]*(1-f)+.35*f));P.ik(l,_t,_q.setFromAxisAngle(Z,-.10*(1-f)),_v.set(.62,.30,z*(.16+.42*in_+.10*f)))}
+    const c=Math.cos(o.st),s=Math.sin(o.st);for(const[l,z]of[[LIMB.armL,-1],[LIMB.armR,1]]){const x=o.hd[0]-o.fk,w=o.hd[2]*z;_t.set(o.fk+x*c+w*s,o.hd[1],-x*s+w*c);P.ik(l,_t,_q.setFromAxisAngle(Y,o.st+z*.25).multiply(_s.setFromAxisAngle(Z,.28+.25*k)),_v.set(-.10,-.16+.20*k,z*(.40+.10*k)))}
+    this.write();this.gun.visible=false}
   stand(){this.gun.visible=true;this.root.scale.setScalar(1);this.root.rotation.set(0,this.root.rotation.y,0)}
   // o: speed, dir (kierunek ruchu względem frontu, + w lewo), crouch, aim 0..1, pitch, air, slide
   update(dt,o,far){

@@ -16,7 +16,7 @@ const T=(t,hp,m,vmax,acc,off,fc,wb,y,top,cam,n,x={})=>({t,w:'',hp,arm:.75,bk:1.6
 export const CARS={
   hatch:T('Hatchback „Bąk”',330,1.15,23,10,.62,1.0,2.38,.95,1.44,[6.0,2.45],4),sedan:T('Sedan „Szpak”',360,1.35,25.5,10.5,.58,1.15,2.68,.93,1.40,[6.4,2.45],4),suv:T('SUV „Ryś”',450,1.8,23.5,10,.80,1.45,2.76,1.15,1.72,[6.8,2.8],4),van:T('Dostawczy „Muł”',480,2.0,19.5,8,.60,1.4,3.36,1.18,2.05,[7.6,3.2],2),
   pickup:T('Pickup „Wół”',450,1.8,22,10,.78,1.5,3.17,1.17,1.76,[7.2,2.9],2),teren:T('Terenowy „Kozioł”',480,1.9,20.5,11,.95,1.6,2.56,1.25,1.92,[6.8,3.0],4),jeep:T('Jeep wojskowy „Dzik”',500,1.7,21.5,11.5,.92,1.5,2.34,1.12,1.80,[6.4,2.8],4),
-  moto:T('Motocykl „Osa”',170,.42,30,14,.70,.55,1.54,.75,1.75,[5.0,2.1],1,{moto:1,ram:36,tk:.10,leg:[.16,-.50,.20],grip:8,arm:1}),eks:T('Prototyp „Widmo”',950,1.7,33,19,1,0,2.34,1.12,1.80,[6.6,2.9],2,{hop:1,arm:.5,ram:220,loss:.5,grip:9}),truck:T('Ciężarówka „Tur-6”',900,6,15.5,6,.62,2.4,4.48,1.66,2.56,[10.5,4.6],2,{n:6,arm:.45,ram:260,loss:.5,grip:8})};
+  moto:T('Motocykl „Osa”',170,.42,30,14,.70,.55,1.54,.75,1.75,[5.0,2.1],1,{moto:1,ram:36,tk:.10,leg:[.16,-.50,.20],grip:10.5,arm:1}),eks:T('Prototyp „Widmo”',950,1.7,33,19,1,0,2.34,1.12,1.80,[6.6,2.9],2,{hop:1,arm:.5,ram:220,loss:.5,grip:9}),truck:T('Ciężarówka „Tur-6”',900,6,15.5,6,.62,2.4,4.48,1.66,2.56,[10.5,4.6],2,{n:6,arm:.45,ram:260,loss:.5,grip:8})};
 const BOX={hatch:[[.0,.58,0,1.84,.34,.83],[-.35,1.18,0,1.20,.28,.72]],sedan:[[0,.57,0,2.16,.34,.86],[-.32,1.14,0,1.06,.27,.75]],suv:[[0,.74,0,2.22,.38,.93],[-.62,1.42,0,1.55,.33,.82]],van:[[-.05,.76,0,2.50,.42,.96],[-.55,1.62,0,1.98,.48,.88]],pickup:[[-.1,.78,0,2.50,.36,.94],[.12,1.45,0,.86,.32,.82]],teren:[[0,.84,0,2.04,.38,.90],[-.58,1.58,0,1.44,.38,.84]],jeep:[[0,.80,0,1.84,.32,.88],[-.45,1.40,0,.95,.26,.70]],moto:[[-.10,.62,0,.95,.30,.18],[-.15,1.0,0,.45,.15,.16]],truck:[[.0,.95,0,3.18,.36,1.10],[2.28,1.92,0,.85,.62,1.02],[-.98,2.0,0,2.18,.90,1.10]]};
 // kolory lakieru
 const PAL=[[1.05,.16,.12],[.14,.32,.82],[1.0,1.0,1.02],[.10,.105,.12],[.92,.66,.12],[.18,.44,.24],[.55,.57,.60],[.62,.30,.10],[.30,.52,.62],[.44,.14,.18]],OLV=[.36,.40,.24],SAND=[.72,.60,.38];
@@ -64,7 +64,13 @@ export class Cars{
   sway(v,dt){const h=clamp(dt,.004,.05),b=v.bs??={p:0,r:0,vp:0,vr:0,v:v.vf,y:v.yaw,a:0};if(!v.nr.visible||v.d.moto){b.v=v.vf;b.y=v.yaw;return}b.a=damp(b.a,clamp((v.vf-b.v)/h,-16,16),14,h);const w=clamp(angDiff(b.y,v.yaw)/h,-3,3);b.v=v.vf;b.y=v.yaw;const P=v.dead?0:clamp(b.a*.0052,-.05,.045),L=v.dead?0:clamp(v.vf*w*.0046,-.055,.055);b.vp+=((P-b.p)*95-b.vp*9)*h;b.vr+=((L-b.r)*80-b.vr*8)*h;b.p+=b.vp*h;b.r+=b.vr*h;v.bd.rotation.set(b.r,0,b.p);
     const s=Math.abs(v.hb?0:v.vf),u=v.mat2.uw;if(u){u.uWb.value=smooth(clamp((s-6)/8,0,1));u.uWx.value.set(0,0,1).applyQuaternion(v.root.quaternion)}}
   pose(v,dt){this.sway(v,dt);if(v.inT>0)v.inT=Math.max(0,v.inT-dt);if(v.dt>0)v.dt-=dt;const o=v.dt>0?Math.sin(Math.min(1,v.dt/.9)*PI):0;for(let i=0;i<v.dr.length;i++){const k=(v.ds||0)===i?o:0;v.dr[i].rotation.y=(k*1.15)}if(v.sw)v.sw.rotation.set(0,0,0),v.sw.rotateOnAxis(SWX,-(v.steer||0)*3.2);if(v.fk)v.fk.rotation.y=(v.steer||0)*.9;
-    if(v.d.moto){const om=v.vf*Math.tan(v.st*.3)/v.d.wb,l=v.drv?-clamp(v.vf*om*.055,-.62,.62):-.16;v.ln=damp(v.ln??l,l,6,dt);v.root.quaternion.multiply(_q.setFromAxisAngle(XA,v.ln));if(!v.drv)v.root.position.y-=.02}}
+    if(v.d.moto)this.moto(v,dt)}
+  // motocykl kładzie się tyle, ile wynika z prędkości i prawdziwego skrętu; przy ruszaniu odrywa przód, przy hamowaniu nurkuje, a na postoju opiera się na nodze
+  moto(v,dt){const h=clamp(dt,.004,.05),b=v.mb??={y:v.yaw,v:v.vf,w:0,a:0},D=v.drv&&!v.dead,air=v.gr<.2&&v.vel.lengthSq()>4?1:0;b.w=damp(b.w,clamp(angDiff(b.y,v.yaw)/h,-3,3),12,h);b.a=damp(b.a,clamp((v.vf-b.v)/h,-24,18),9,h);b.y=v.yaw;b.v=v.vf;const sp=Math.abs(v.vf);
+    v.ft=damp(v.ft??0,D&&sp<1.4&&!air?1:0,sp<1.4?6:11,dt);const l=v.dead||!D?-.16:-clamp(Math.atan(v.vf*b.w/9.8)*.92,-.80,.80)*(1-v.ft)-.10*v.ft;v.ln=damp(v.ln??l,l,8,dt);
+    const wl=D&&!air?b.a>4&&v.thr>.5?.17*clamp((b.a-4)/8)*clamp(1.25-sp/17):b.a<-7?-.055*clamp((-b.a-7)/12):0:0;v.wp=damp(v.wp||0,wl,wl?7:5,dt);v.au=damp(v.au||0,air,air?7:9,dt);
+    const r=v.root;r.quaternion.multiply(_q.setFromAxisAngle(XA,v.ln));if(Math.abs(v.wp)>.002){const x=v.wp>0?v.s.wh[1][0]:v.s.wh[0][0],c=Math.cos(v.wp),s=Math.sin(v.wp);r.position.add(_a.set(x-x*c,-x*s,0).applyQuaternion(r.quaternion));r.quaternion.multiply(_q.setFromAxisAngle(ZA,v.wp))}if(!v.drv)r.position.y-=.02}
+  rider(v,m){const b=v.mb,s=v.s,sp=Math.abs(v.vf),c=v.comp;RD.ln=v.ln;RD.k=smooth(clamp((sp-9)/15));RD.st=(v.steer||0)*.9;RD.b=clamp(-b.a/16,-1,1);RD.air=v.au;RD.ft=v.ft;RD.y=clamp((.12-(c[0]+c[2])/2)*.35,-.03,.05)+(sp>3?Math.sin(this.t*31)*.0025:0);RD.hd=v.d.crew.hd;RD.fk=s.at.fork[0]-s.seat[0];RD.lg=v.d.leg;m.ride(RD)}
   // --- trafienia: opony i szyby ---
   hit(v,o){const l=_a.copy(o.point).sub(v.cp).applyQuaternion(_q.copy(v.cq).invert());for(let i=0;i<v.s.wh.length&&i<4;i++){const q=v.s.wh[i];if(!v.flat[i]&&Math.hypot(l.x-q[0],l.y-q[1])<v.s.r+.06&&Math.abs(l.z-q[2])<.42&&(v.fh[i]-=30)<=0){v.flat[i]=1;this.w.audio?.uiTick;this.w.fx?.puff(o.point,UP,[.5,.5,.5],1.4);this.w.audio?.hiss?.(o.point);if(v.crew.includes('player'))this.g.ui.toast('Przebita opona');this.R.nt?.car(v)}}
     if(v.gl_&&l.y>v.d.crew.y&&(v.hp<v.d.hp*.72||(v.gh=(v.gh||0)+1)>2))this.smash(v)}
@@ -146,4 +152,4 @@ export class Cars{
 }
 // zastępczy kierowca dla auta prowadzonego przez dalekiego bota
 const ghost=(b,R)=>({ghost:1,net:1,alive:1,team:b.team,prof:b,name:b.name,hp:100,k:{armor:1},s:{root:{visible:false,position:V(),rotation:V()},stand(){}},hurt(d,o){if(!b.alive)return false;b.hp-=b.vest?b.vest.soak(d,o.part==='head'):d;if(b.hp<=0){R.elim(b,R.nm(o.by),R.w3(o.by),o.part==='head');return true}return false}});
-const _a=V(),_q=new THREE.Quaternion(),XA=V(1,0,0),SWX=V(-.47,.88,0).normalize();
+const _a=V(),_q=new THREE.Quaternion(),XA=V(1,0,0),ZA=V(0,0,1),RD={},SWX=V(-.47,.88,0).normalize();
