@@ -43,6 +43,7 @@ const P={
 const LINE=new Set(['chg']);
 for(const k of['hatch','sedan','suv','van','pickup','teren','jeep'])P[k]=P.auto;
 P.eks=P.auto;
+for(const[a,b]of[['prad','bolt'],['metan','boom'],['kont','dzwig'],['pozar','fire'],['gazo','fire'],['zarod','smk'],['samolot','jet'],['salwa','shell'],['lancuch','boom'],['mroz','storm']])P[a]=P[b];
 export const ic=(n,c='')=>`<svg class="ic ${c}" viewBox="0 0 24 24" aria-hidden="true"><path ${LINE.has(n)?'fill="none" stroke="currentColor" stroke-width="2.200" stroke-linejoin="round"':'fill="currentColor" fill-rule="evenodd"'} d="${P[n]||P.none}"/></svg>`;
 // kwota w monetach
 export const coin=n=>`<span class="cn_">${ic('coin')}${String(n).replace(/\B(?=(\d{3})+(?!\d))/g,'\u202f')}</span>`;

@@ -5,6 +5,7 @@ import {M} from './render.js';
 import {ZK} from './zombie.js';
 import {Z as ZG} from './zrend.js';
 import {plate,GLOW} from './zstuff.js';
+import {Final,FN} from './zfinal.js';
 import {clearLine} from './gi.js';
 import {clamp,damp,lerp,rnd,pick,smooth,angDiff} from './util.js';
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),D2=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z),UP=V(0,1,0),_t=V(),$=i=>document.getElementById(i),RY={s:0,n:Math.PI,e:Math.PI/2,w:-Math.PI/2};
@@ -64,7 +65,7 @@ let WG=null;
 // ================================================================ tajna misja
 export const QREW={zmiasto:'z_miasto',zbaza:'z_baza',zszpital:'z_szpital',zoboz:'z_oboz',zreaktor:'z_reaktor'};
 export class Quest{
-  constructor(Z,D){this.Z=Z;this.D=D;this.i=0;this.obj=[];this.known=0;this.c=0;this.fin=0;this.G=new THREE.Group();Z.w.scene.add(this.G);this.pl=(D.plates||[]).map(p=>this.plate(p));this.step()}
+  constructor(Z,D){this.Z=Z;this.D=D;this.i=0;this.obj=[];this.known=0;this.c=0;this.fin=0;this.G=new THREE.Group();Z.w.scene.add(this.G);this.pl=(D.plates||[]).map(p=>this.plate(p));const F=FN[Z.w.map.id];if(F&&!Z.inf)Z.fz=new Final(Z,F);this.step()}
   // kolejność i miejsca wynikają z ziarna gry, więc u wszystkich są takie same
   mix(L,k){let s=(this.Z.seed+k*7919)>>>0;const o=L.slice();for(let i=o.length-1;i>0;i--){s=Math.imul(s^s>>>15,1597334677)+12345>>>0;const j=s%(i+1);[o[i],o[j]]=[o[j],o[i]]}return o}
   get s(){return this.D.steps[this.i]}
@@ -100,21 +101,25 @@ export class Quest{
   // strzał w świecący cel
   shot(o,dir,end){if(this.s?.k!=='shoot')return;for(const q of this.obj)if(q.shot&&!q.off){const d=q.p.clone().sub(o),t=d.dot(dir);if(t<0||d.addScaledVector(dir,-t).length()>.45||end&&o.distanceTo(end)<t-.6)continue;this.Z.nt?.quest('s',q.j);this.boom(q.j);break}}
   boom(j){const q=this.obj.find(q=>q.shot&&q.j===j&&!q.off);if(!q)return;q.off=1;q.m.removeFromParent();this.Z.w.fx?.sparks(q.p,UP,20,6);this.Z.g.audio.uiTick?.(1200);this.n=this.s.at.length;this.learn();this.did()}
-  map(dot){if(!this.known||!this.s)return;const s=this.s;if(s.k==='use'||s.k==='soul')dot({x:s.at[0],y:s.at[1],z:s.at[2]},'#d6a2ff',0,5.4);else if(s.k==='take'&&this.i>0||s.k==='seq')for(const o of this.obj)if(!o.off)dot(o.p,'#d6a2ff',0,4.6)}
+  // pierwszy ślad trzeba znaleźć samemu: dopiero z bliska słychać szelest i widać iskierki
+  clue(dt){const Z=this.Z,g=Z.g;if(this.known||this.i||Z.inf)return;for(const o of this.obj){if(!o.j&&o.j!==0||!o.p||o.off)continue;const d=o.p.distanceTo(g.pl.eye);if(d<14){if(d<9&&Math.random()<dt*12)Z.w.fx?.add(V(o.p.x+rnd(-.35,.35),(o.y??o.p.y)+rnd(-.1,.5),o.p.z+rnd(-.35,.35)),V(rnd(-.1,.1),rnd(.2,.7),rnd(-.1,.1)),{ty:2,life:1.1,s0:.035,s1:.008,c:[5,3.6,1.2],drag:.3,sp:0});if((this.ct=(this.ct||0)-dt)<=0){this.ct=rnd(1.8,3);const a=g.audio;if(a.on)a.cue('z_kart',3,.7,(r,q)=>{for(let i=0;i<5;i++)r.n(q,{type:'highpass',f:rnd(2600,5200),d:rnd(.03,.09),g:.32,at:i*.09+rnd(0,.05)});r.t(q,{f:1318,d:.5,g:.07,at:.1});r.t(q,{f:1760,d:.5,g:.05,at:.22})},a.src(o.p,4,30),{})}}}}
+  map(dot){this.Z.fz?.map(dot);if(!this.known||!this.s)return;const s=this.s;if((s.k==='use'||s.k==='soul')&&this.close)dot({x:s.at[0],y:s.at[1],z:s.at[2]},'#d6a2ff',0,5.4)}
+  // miejsce kroku widać na mapie dopiero z bliska
+  get close(){const a=this.s?.at,p=this.Z.g.pl.p;return!!a&&Math.hypot(a[0]-p.x,a[2]-p.z)<14&&Math.abs(a[1]-p.y)<3}
   // --- płyty naciskowe: cały skład musi stanąć na nich jednocześnie ---
   plate(p){const m=this.mesh('dysza',p[0],p[1]+.01,p[2],1.5);const g=new THREE.Mesh(new THREE.RingGeometry(.44,.54,28).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:new THREE.Color(.4,.9,1.4),transparent:true,opacity:.8}));g.layers.set(0);g.position.set(p[0],p[1]+.09,p[2]);this.G.add(g);return{p:V(p[0],p[1],p[2]),g,on:0}}
   plates(){if(this.pd||!this.pl.length)return;const Z=this.Z,need=Math.min(this.pl.length,Z.sq),L=Z.men();let n=0;for(const q of this.pl){q.on=L.some(t=>Math.abs(t.p.y-q.p.y)<.9&&D2(t.p,q.p)<.75);if(q.on)n++;q.g.material.color.setRGB(...(q.on?[.6,5,1.2]:[.4,.9,1.4]))}if(n>=need&&!Z.nt?.guest){Z.nt?.plates();this.platesOn()}}
   platesOn(){if(this.pd)return;const Z=this.Z;{this.pd=1;Z.stats.sec++;for(const q of this.pl)q.g.material.color.setRGB(5,3.6,.6);Z.earn(2000,'dev');Z.free+=2;Z.g.ui.banner(Z.sq>1?'Wspólny sekret':'Sekret odkryty','2000 punktów i dwa darmowe losowania');Z.g.audio.trick?.(2,false)}}
-  update(dt){const t=this.Z.t;for(const o of this.obj)if(o.k==='q'&&o.y!==undefined&&!o.off){o.m.rotation.y+=dt*.9;o.m.position.y=o.y+.04*Math.sin(t*2+o.j)}else if(o.shot&&!o.off)o.m.rotation.y+=dt*2;if((this.pt=(this.pt||0)-dt)<=0){this.pt=.2;this.plates()}if(this.s?.k==='soul'&&this.sm&&this.known&&Math.random()<dt*8){const p=this.s.at;this.Z.w.fx?.sparks(V(p[0],p[1]+1.5,p[2]),UP,2,2)}}
+  update(dt){const t=this.Z.t;this.clue(dt);this.Z.fz?.update(dt);for(const o of this.obj)if(o.k==='q'&&o.y!==undefined&&!o.off){o.m.rotation.y+=dt*.9;o.m.position.y=o.y+.04*Math.sin(t*2+o.j)}else if(o.shot&&!o.off)o.m.rotation.y+=dt*2;if((this.pt=(this.pt||0)-dt)<=0){this.pt=.2;this.plates()}if(this.s?.k==='soul'&&this.sm&&this.known&&Math.random()<dt*8){const p=this.s.at;this.Z.w.fx?.sparks(V(p[0],p[1]+1.5,p[2]),UP,2,2)}}
   // --- ukończenie: broń, unikalny zastrzyk, kamuflaż i osiągnięcie ---
-  win(){if(this.fin)return;this.fin=1;const Z=this.Z,g=Z.g,y=Z.you,id=QREW[Z.w.map.id],v=g.vault.v;Z.ui.quest(null);Z.earn(5000,'gift');Z.maxP=9;if(Z.g.pl.alive){if(!Z.perks.includes('uni'))Z.addPerk('uni');Z.give('coil',1,{k:'coil',lv:3,el:'prad',sp:'„Gromobój”'})}if(id&&!v.own.includes(id)){v.own.push(id);g.save();g.ui.unlock('coil',id,this.D.skin||'Kamuflaż z tajnej misji',`Nagroda za misję „${this.D.t}”`)}g.ui.banner(this.D.done||'Tajna misja ukończona','Gromobój, Drugie Serce, kamuflaż i 5000 punktów');g.audio.trick?.(3,false);const p=g.pl.p;for(let i=0;i<60;i++){const a=i/60*18.8;Z.w.fx?.add(V(p.x+Math.cos(a)*(1+i*.03),p.y+.1+i*.04,p.z+Math.sin(a)*(1+i*.03)),V(0,3,0),{ty:2,life:1.2,s0:.03,c:[2.4,1.2,6],g:0,drag:1})}g.set.zq={...(g.set.zq||{}),[Z.w.map.id]:1};g.save()}
-  end(){this.clean();this.G.removeFromParent()}
+  win(){if(this.fin)return;this.fin=1;const Z=this.Z,g=Z.g,y=Z.you,id=QREW[Z.w.map.id],v=g.vault.v;Z.ui.quest(null);Z.earn(5000,'gift');Z.maxP=9;if(Z.g.pl.alive){if(!Z.perks.includes('uni'))Z.addPerk('uni');Z.give('coil',1,{k:'coil',lv:3,el:'prad',sp:'„Gromobój”'})}if(id&&!v.own.includes(id)){v.own.push(id);g.save();g.ui.unlock('coil',id,this.D.skin||'Kamuflaż z tajnej misji',`Nagroda za misję „${this.D.t}”`)}g.ui.banner(this.D.done||'Tajna misja ukończona','Gromobój, Drugie Serce, kamuflaż i 5000 punktów');g.audio.trick?.(3,false);const p=g.pl.p;for(let i=0;i<60;i++){const a=i/60*18.8;Z.w.fx?.add(V(p.x+Math.cos(a)*(1+i*.03),p.y+.1+i*.04,p.z+Math.sin(a)*(1+i*.03)),V(0,3,0),{ty:2,life:1.2,s0:.03,c:[2.4,1.2,6],g:0,drag:1})}g.set.zq={...(g.set.zq||{}),[Z.w.map.id]:1};g.save();Z.fz?.open()}
+  end(){this.clean();this.G.removeFromParent();this.Z.fz?.end();this.Z.fz=null}
 }
 // ================================================================ ewakuacja
 export class Exit{
-  constructor(Z){this.Z=Z;const D=Z.D,w=Z.w;this.from=8;this.ok=!!D.lz&&!!D.radio;this.on=0;this.st='';if(!this.ok)return;const q=D.radio;this.lz=V(D.lz[0],D.lz[2]||0,D.lz[1]);this.lz.y=w.floorAt?.(this.lz.x,this.lz.y+1,this.lz.z)??this.lz.y;this.r=D.lzr||5;Z.S.put('radio',q);Z.S.col(q.x,q.y||0,q.z,.34,.4,.25,q.r||0);this.o=Z.S.add({k:'radio',p:Z.S.off(q,0,.5).setY((q.y||0)+.9),r:2,hold:2,n:'Wzywasz śmigłowiec',hint:()=>this.on?null:Z.wave<this.from?{t:`Radiostacja. Ewakuacja od fali ${this.from}`}:this.cool>Z.t?{t:'Radiostacja stygnie'}:{t:'Wezwij ewakuację',h:1},act:()=>{if(this.on||Z.wave<this.from||this.cool>Z.t)return false;this.call();return true}})}
+  constructor(Z){this.Z=Z;const D=Z.D,w=Z.w;this.from=8;this.ok=!!D.lz&&!!D.radio;this.on=0;this.st='';if(!this.ok)return;const q=D.radio;this.lz=V(D.lz[0],D.lz[2]||0,D.lz[1]);this.lz.y=w.floorAt?.(this.lz.x,this.lz.y+1,this.lz.z)??this.lz.y;this.r=D.lzr||5;Z.S.put('radio',q);Z.S.col(q.x,q.y||0,q.z,.34,.4,.25,q.r||0);this.o=Z.S.add({k:'radio',p:Z.S.off(q,0,.5).setY((q.y||0)+.9),r:2,hold:2,n:'Wzywasz śmigłowiec',hint:()=>this.on||Z.fz?.on?null:Z.wave<this.from?{t:`Radiostacja. Ewakuacja od fali ${this.from}`}:this.cool>Z.t?{t:'Radiostacja stygnie'}:{t:'Wezwij ewakuację',h:1},act:()=>{if(this.on||Z.fz?.on||Z.wave<this.from||this.cool>Z.t)return false;this.call();return true}})}
   get hold(){return this.on}
-  call(net){const Z=this.Z;this.on=1;this.st='call';this.t=80;Z.st_='run';Z.exitN=1;Z.g.ui.banner('Ewakuacja wezwana','Śmigłowiec będzie za 80 sekund. Idzie na Was wielka horda');Z.g.audio.siren?.(this.lz.clone().setY(8));if(!net)Z.nt?.exit('call');this.ring=Z.g.ev.ring(this.lz,this.r,[.6,5,1.4]);this.ring.material.opacity=.7;}
+  call(net,T=80){const Z=this.Z;T=clamp(+T||80,10,80);this.on=1;this.st='call';this.t=T;Z.st_='run';Z.exitN=1;if(T===80)Z.g.ui.banner('Ewakuacja wezwana','Śmigłowiec będzie za 80 sekund. Idzie na Was wielka horda');Z.g.audio.siren?.(this.lz.clone().setY(8));if(!net)Z.nt?.exit('call',T);this.ring=Z.g.ev.ring(this.lz,this.r,[.6,5,1.4]);this.ring.material.opacity=.7;}
   // w czasie czekania horda nie ma końca
   feed(){const Z=this.Z;if(Z.queue.length<10)for(let i=0;i<10;i++)Z.queue.push(pick(['zw','zw','bie','bie','wsp','pel',Z.wave>9?'pan':'zw',Math.random()<.2?'czo':'wyb']));Z.tac='okr'}
   heli(){const s=this.Z.w.scene,g=this.h=new THREE.Group(),h=A.air?.heli;if(h){const b=new THREE.Mesh(h.geo.body,M.world);b.layers.set(2);g.add(b);for(const[n,k]of[['rotor',0],['tail',1]]){const m=new THREE.Mesh(h.geo[n],M.world);m.layers.set(2);m.position.set(...h.at[n]||[0,2,0]);g.add(m);this[n]=m}}s.add(g)}

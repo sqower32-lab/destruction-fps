@@ -238,7 +238,7 @@ export class Renderer{
       #endif
       // mgła zależna od odległości i wysokości
       #if CINE>0
-      if(z>.62){vec3 D=normalize(P-cp);float hz=exp(-max(0.,D.y)*5.),sky=step(.99999,z),f=1.-exp(-max(0.,d-5.)*.001*kF.w*cK.x*exp(-max(0.,P.y-2.)*.012));c=mix(c,kF.rgb*(.5+.35*max(0.,D.y+.3))+cG*hz,mix(min(f,.97),hz*cK.y,sky));}c+=texture2D(tVL,vUv).rgb;
+      if(z>.62){vec3 D=normalize(P-cp);float hz=exp(-max(0.,D.y)*5.),sky=step(.99999,z),f=1.-exp(-max(0.,d-5.+2.6*cK.w)*.001*kF.w*cK.x*exp(-max(0.,P.y-2.)*.012));c=mix(c,kF.rgb*(.5+.35*max(0.,D.y+.3))*(1.+.3*cK.w)+cG*hz,mix(min(f,.985),max(hz*cK.y,.96*cK.w),sky));}c+=texture2D(tVL,vUv).rgb;
       #if CINE>1
       // poziome smugi na najjaśniejszych światłach, jak w obiektywie filmowym
       {vec3 s=vec3(0.);for(int i=-6;i<7;i++){float t=float(i)+j-.5;s+=texture2D(tSt,vUv+vec2(t*.017,0.)).rgb*exp(-t*t*.055);}c+=s*vec3(.30,.55,1.)*.010;}

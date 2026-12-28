@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import {U,SKYU,M} from './render.js';
 import {NC,NS,CI,BLACK,CONE,TOPS,TX,TY} from './cinesh.js';
 import {City,CITY} from './city.js';
-import {clamp,damp,rng} from './util.js';
+import {clamp,damp,rng,lerp,smooth} from './util.js';
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),_a=V(),_b=V(),_u=V(),_f=V(),_m=new THREE.Matrix4(),_q=new THREE.Quaternion(),_c=new THREE.Color(),_p4=new THREE.Vector4(),_q4=new THREE.Vector4(),_pl=new THREE.Plane(),UP=V(0,1,0),ZERO=new THREE.Matrix4().makeScale(0,0,0);
 const T={};let TP=null,DC=null;
 // tekstury poziomu Ultra dociągają się dopiero, gdy ktoś go włączy
@@ -106,7 +106,7 @@ ${TOPS}
   dry(c,eye){c.getWorldDirection(_f);const h=Math.hypot(_f.x,_f.z)||1;return eye.x>38&&_f.x/h>.72||eye.x>116&&eye.y<7||eye.x>56&&eye.y<1.2}
   // klatka: światła, dachy, potem scena widziana spod jezdni
   pre(c,dt){const r=this.r,R=r.r,nk=this.nk??1,O=r.mCo.uniforms;this.update(dt);if(this.full){if(this.top&&this.t-this.topT>.45||!U.uTopM.value.z)this.topDraw()}this.pick(c);
-    const ev=(this.g.ev?.wk||0);O.cK.value.set((this.full?1.9+2.2*nk:1.2)/Math.max(1,SKYU.kF.value.w*.7),this.city?.85*nk:.4*nk,1.18,0);O.cG.value.set(.060,.046,.058).multiplyScalar(nk*(this.city?.2+.8*this.ck:.35));r.mVL.uniforms.uVK.value.set(.0115,.0026,.0020,.0008);
+    /* zwykła mgła mapy jest tu przytłumiona, ale burza piaskowa, zamieć i strefa muszą zasłonić widok tak samo jak na niższej grafice */const fw=SKYU.kF.value.w,sw=smooth(clamp((fw-4)/10));O.cK.value.set(lerp((this.full?1.9+2.2*nk:1.2)/Math.max(1,fw*.7),1.5,sw),this.city?.85*nk:.4*nk,1.18,sw);O.cG.value.set(.060,.046,.058).multiplyScalar(nk*(this.city?.2+.8*this.ck:.35));r.mVL.uniforms.uVK.value.set(.0115,.0026,.0020,.0008);
     if(this.rn){const u=this.rn.material.uniforms,a=.013+.10*(1-nk);u.uAm.value.set(a,a*1.08,a*1.3);u.uPx.value=2*Math.tan(c.fov*Math.PI/360)/r.H;this.rn.visible=this.sp?this.sp.visible=true:true}
     this.fr=(this.fr||0)+1;if(this.csh)this.shadows(dt);const eye=_b.setFromMatrixPosition(c.matrixWorld),Y=U.uRfY.value=this.sea?this.w.sea?.o.y??0:0;if(this.cc){const h=[];for(const o of[...c.children,this.rn,this.sp])if(o?.visible){o.visible=false;h.push(o)}this.env(eye);for(const o of h)o.visible=true}const S2=r.q.cine>1,done=()=>this.tiles(c,r.W,r.H);if(!this.rf||eye.y<Y+.12||eye.y>45||this.off||this.sea&&this.dry(c,eye)){U.uRfK.value=0;done();return}
     // odbicie na Ultra odświeża się co drugą klatkę, chyba że kamera szybko się obraca; na Super Ultra w każdej

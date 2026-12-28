@@ -87,10 +87,12 @@ export class ZNet{
   hold(b){const T=this.Z.t;if(T<this.hv)return;this.hv=T+.35;this.send('Zv',this.id(b))}
   quest(k,j,i=this.Z.quest.i){this.send('ZQ',i,k,j||0)}
   plates(){if(this.host)this.send('ZP')}
-  exit(k){if(k==='call'||this.host&&k!=='land')this.send('ZE',k)}
+  exit(k,a){if(k==='call'||this.host&&k!=='land')this.send('ZE',k,a||0)}
+  // finał misji: s = stan od gospodarza, a = działanie gracza, b = wybuch pary
+  fin(k,a,j){if(k==='a'||this.host)this.send('ZM',k,a??0,j||0)}
   over(w){if(this.host)this.send('Zz',w?1:0)}
   // wszystko, co już się wydarzyło, dla kogoś, kto dołączył później
-  full(){if(!this.host)return;const Z=this.Z,S=Z.S,Q=Z.quest;this.send('ZF',Z.wave,Z.st_==='run'?1:0,r2(Math.max(0,Z.bt)),S.bars.L.map(b=>S.bars.mask(b)),S.doors.map((o,i)=>o.open?i:-1).filter(i=>i>=0),this.gens().map((o,i)=>o.on?i:-1).filter(i=>i>=0),Q?[Q.i,Q.fin?1:0]:0,S.bxI??0,S.drops.map(o=>[o.k,r2(o.g.position.x),r2(o.g.position.y-.8),r2(o.g.position.z),o.id]),Z.maxP,Z.exit.on?1:0);for(const b of Z.all)if(this.own(b))this.me(b);for(const z of Z.boss.list)this.boss(z)}
+  full(){if(!this.host)return;const Z=this.Z,S=Z.S,Q=Z.quest;this.send('ZF',Z.wave,Z.st_==='run'?1:0,r2(Math.max(0,Z.bt)),S.bars.L.map(b=>S.bars.mask(b)),S.doors.map((o,i)=>o.open?i:-1).filter(i=>i>=0),this.gens().map((o,i)=>o.on?i:-1).filter(i=>i>=0),Q?[Q.i,Q.fin?1:0]:0,S.bxI??0,S.drops.map(o=>[o.k,r2(o.g.position.x),r2(o.g.position.y-.8),r2(o.g.position.z),o.id]),Z.maxP,Z.exit.on?1:0);Z.fz?.ph&&Z.fz.push();for(const b of Z.all)if(this.own(b))this.me(b);for(const z of Z.boss.list)this.boss(z)}
   // ================= co klatkę =================
   update(dt){if(!this.on)return;if((this.ht-=dt)<=0){this.ht=.05;this.flush()}if((this.yt-=dt)<=0){this.yt=3;const y=this.Z.you,k=[y.kills,y.hs,y.res,y.tot].join();if(k!==this.yk){this.yk=k;this.send('Zy',y.kills,y.hs,y.res,y.tot)}}}
   // ================= odbiór =================
@@ -109,7 +111,8 @@ export class ZNet{
     if(k==='Zq'){if(S.bx&&S.bxP[e[1]]){S.bs=null;S.lidT=0;S.clearShow();S.bn=0;S.bxI=e[1];S.boxPut()}return}
     if(k==='Zm'){S.mine(at(e,1),x);return}
     if(k==='ZQ'){Z.quest?.net(e[1],e[2],e[3],x);return}
-    if(k==='ZE'){const X=Z.exit;if(!X.ok)return;if(e[1]==='call'){if(!X.on&&!X.h)X.call(1)}else if(host&&(e[1]==='win'||e[1]==='lost')&&X.st!=='go')X.leave(e[1]==='win',1);return}
+    if(k==='ZM'){const F=Z.fz;if(!F)return;if(e[1]==='a'){if(this.host)F.do_(String(e[2]),e[3]|0)}else if(host&&!this.host){if(e[1]==='s')F.net(e[2]);else if(e[1]==='b'){F.burst();if(g.pl.alive&&!g.pl.dn)g.pl.hurt(45,null,'boom')}}return}
+    if(k==='ZE'){const X=Z.exit;if(!X.ok)return;if(e[1]==='call'){if(!X.on&&!X.h)X.call(1,e[2])}else if(host&&(e[1]==='win'||e[1]==='lost')&&X.st!=='go')X.leave(e[1]==='win',1);return}
     if(this.host){
       if(k==='Zh'&&Array.isArray(e[1]))for(const q of e[1]){const z=this.find(q[0]);if(!z)continue;const fl=q[3],wi=q[1];z.hurt(num(q[2],0,60000),{by:this.src(x),part:wi>2?'weak':PT[wi]||'torso',wi:wi>2?Math.min(z.wk.length-1,wi-3):undefined,dir:V(num(q[4],-100,100)/100||.01,.05,num(q[5],-100,100)/100).normalize(),point:z.eye(V()),boom:fl&1?.8:0,melee:fl&2?1:0,heavy:!!(fl&4),dot:fl&8?1:0})}
       else if(k==='Zs'){const z=this.find(e[1]);if(z&&['frz','shk','slow','brn'].includes(e[2])){z[e[2]]=num(e[3],0,4);if(e[2]==='brn')z.brnBy=this.src(x)}}

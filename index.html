@@ -13,7 +13,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <link rel="stylesheet" href="css/style.css?v=3040dec68f81">
 <link rel="stylesheet" href="css/br.css?v=fd90f91b4893">
-<link rel="stylesheet" href="css/zom.css?v=92ff8e491af1"><link rel="stylesheet" href="css/karnet.css"><link rel="stylesheet" href="css/hud.css">
+<link rel="stylesheet" href="css/zom.css?v=712dd40e1f4d"><link rel="stylesheet" href="css/karnet.css"><link rel="stylesheet" href="css/hud.css">
 <script type="importmap">{"imports":{"three":"./js/lib/three.module.min.js?v=08fd7545d13d","rapier":"./js/lib/rapier.es.js?v=b9f252644ebf"}}</script>
 <link rel="modulepreload" href="./js/lib/three.module.min.js?v=08fd7545d13d">
 <link rel="modulepreload" href="./js/lib/rapier.es.js?v=b9f252644ebf">
@@ -126,7 +126,7 @@
   <p>Na telefonie: lewa połowa ekranu to ruch (przeciągnij daleko w górę, żeby biec), prawa to rozglądanie. Palcem na przycisku strzału też możesz celować. Przy celowaniu przez lunetę po lewej pojawia się przycisk wstrzymania oddechu.</p>
   <div class="stick"><button class="b go" id="cback">Gotowe</button></div></div></section>
 
-<section class="scr" id="secrets" hidden><div class="col"><h2>Sekrety</h2><p id="secd"></p><div id="secl" role="group" aria-label="Mapa"></div><div id="secp"></div><div class="seg"><button id="secon"></button></div><p>Znacznik prowadzi do najbliższego symbolu i pokazuje symbole na minimapie. Symbole nie działają w Bombie i na Arenie.</p><dl class="keys" id="secr"></dl>
+<section class="scr" id="secrets" hidden><div class="col"><h2>Sekrety</h2><p id="secd"></p><div id="secl" role="group" aria-label="Mapa"></div><div id="secp"></div><dl class="keys" id="secr"></dl>
   <div class="stick two"><button class="b go" id="secgo">Szukaj na Poligonie</button><button class="b" id="secback">Gotowe</button></div></div></section>
 
 <section class="scr" id="evsel" hidden><div class="col"><h2>Wydarzenia</h2><p>Wybierz, co ma się stać na mapie. Zacznie się po kilku sekundach.</p><div id="evl"></div><div class="stick"><button class="b go" id="evback">Wróć</button></div></div></section>
@@ -148,7 +148,7 @@ addEventListener('error',e=>{if(e.target&&e.target.tagName==='SCRIPT')window.fai
 </script>
 <script type="module">
 /* VER wpisuje tools/ver.py przy wgrywaniu na stronę: skróty treści plików i wersja pamięci podręcznej (sw.js). Bez niej gra ładuje się zwyczajnie. */
-const V=window.VER=/*VER*/{"sw":"4476deb765db","pl":"?v=9f43b9d37721","en":"?v=5475a815cf0e","boot":"?v=fb865b278dac"}/*END*/,en=window.LANG==='en';
+const V=window.VER=/*VER*/{"sw":"19c642825612","pl":"?v=0905887573b5","en":"?v=73b9dbedfc75","boot":"?v=fb865b278dac"}/*END*/,en=window.LANG==='en';
 /* przy drugiej wizycie wszystko, co się nie zmieniło, przychodzi z pamięci urządzenia */
 const keep=async()=>{const S=navigator.serviceWorker;if(!V?.sw||!S)return;const u='sw.js?v='+V.sw,ok=()=>S.controller?.scriptURL.endsWith(u);if(ok())return;const r=await S.register(u);if(ok()||r.active?.scriptURL.endsWith(u))return;await Promise.race([new Promise(f=>S.addEventListener('controllerchange',()=>ok()&&f())),new Promise(f=>setTimeout(f,3000))])};
 keep().catch(()=>{}).then(()=>import(en?'./js/en/boot.js'+(V?.boot||''):window.__TEST!==undefined&&!window.__PAK?'./js/main.js':'./js/pl/main.js'+(V?.pl||''))).catch(e=>{document.documentElement.classList.remove('trw');window.fail(e)});
