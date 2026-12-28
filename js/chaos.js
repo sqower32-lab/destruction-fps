@@ -17,7 +17,7 @@ import {clamp,damp,lerp,smooth,rnd,pick,rng} from './util.js';
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),flat=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z),r2=v=>+v.toFixed(2),I4=new THREE.Matrix4(),UP=V(0,1,0);
 const num=(x,a,b)=>Number.isFinite(x)?clamp(x,a,b):a;
 // ustawienia gospodarza; zapisują się razem z resztą ustawień gry
-export const CFG0={iv:15,dur:1,max:3,lv:4,rep:12,cat:{},off:[],w:{},solo:[],ban:{},vote:0,tie:0,cmd:'!vote',tw:''};
+export const CFG0={iv:15,dur:1,max:3,lv:4,rep:12,cat:{},off:[],w:{},solo:[],ban:{},vote:0,tie:0};
 export const cfgOf=s=>{const c=s.cx&&typeof s.cx==='object'?s.cx:{};return s.cx={...CFG0,...c,cat:{...c.cat},w:{...c.w},ban:{...c.ban},off:[...(c.off||[])],solo:[...(c.solo||[])]}};
 const FM={},AURA={},auraMat=(c,o,thru)=>AURA[c+'|'+o+thru]||=new THREE.MeshBasicMaterial({color:new THREE.Color(...c),transparent:true,opacity:o,blending:THREE.AdditiveBlending,depthWrite:false,depthTest:!thru,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-4});
 export const glow=(c,o=1)=>new THREE.MeshBasicMaterial({color:new THREE.Color(...c),transparent:true,opacity:o,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide,forceSinglePass:true});
@@ -27,12 +27,12 @@ const GREEN=()=>GREEN.m||=M.outfit([[.045,.105,.030],[.030,.065,.022],[.060,.030
 export function chaosClass(Mode){return class Chaos extends Mode{
   constructor(a){super(a);const g=this.g;this.nt=a.nt;this.cfg=cfgOf(g.set);this.X=[];this.hist=[];this.log=[];this.seq=0;this.t=this.iv=Math.min(12,this.cfg.iv);this.lvk=1;this.str=0;this.locked={};this.T=null;this.lift={};this.stt=new Map();this.pool=[];this.fast=0;this.G0=this.w.grav;this.go=1;
     a.you.pid??=0;a.bots.forEach((b,i)=>b.pid??=i+1);for(const q of[a.you,...a.bots])this.base(q);
-    this.post=new Post(g.rend);this.vote=new Vote(this);this.hud_=new ChaosHud(this);g.ev&&(g.ev.off=1,g.ev.quiet=1,g.ev.gst=!this.host);g.cxm=this;
+    this.post=new Post(g.rend);this.vote=new Vote(this);this.hud_=new ChaosHud(this);g.ev&&(g.ev.off=1,g.ev.quiet=1,g.ev.gst=!this.host);g.cxm=this;if(this.host)g.live.hold('match',1);
     const me=this;g.ai.hk=(e,d,o)=>me.hurtBot(e,d,o);g.pl.cv=(d,f,k,s,h)=>me.hurtMe(d,f,k,s,h);this.calc();document.body.classList.add('chaos')}
   get host(){return!this.nt?.guest}
   get solo(){return!this.nt}
   base(q){if(q.bt===undefined)q.bt=q.team}
-  end(){this.closed=1;for(const x of[...this.X])this.stop(x,1);this.vote.end();this.hud_.end();const g=this.g;Object.assign(CX,DEF);CX.inp=null;g.ai.hk=null;g.ai.vis=99;g.pl.cv=null;this.calc(1);this.post.end();g.rend.post=null;if(g.ev){g.ev.off=0;g.ev.quiet=0;g.ev.gst=0;g.ev.visC=99;g.ev.cw_=null}if(g.day)g.day.cu=null;g.pl.sc=1;g.pl.slowK=1;g.pl.tall=0;g.pl.big=1;g.pl.gk=1;g.pl.noreg=0;g.cxm=null;this.splats&&(this.w.scene.remove(this.splats),this.splats.dispose());document.body.classList.remove('chaos');super.end()}
+  end(){this.closed=1;this.g.live.hold('match',0);for(const x of[...this.X])this.stop(x,1);this.vote.end();this.hud_.end();const g=this.g;Object.assign(CX,DEF);CX.inp=null;g.ai.hk=null;g.ai.vis=99;g.pl.cv=null;this.calc(1);this.post.end();g.rend.post=null;if(g.ev){g.ev.off=0;g.ev.quiet=0;g.ev.gst=0;g.ev.visC=99;g.ev.cw_=null}if(g.day)g.day.cu=null;g.pl.sc=1;g.pl.slowK=1;g.pl.tall=0;g.pl.big=1;g.pl.gk=1;g.pl.noreg=0;g.cxm=null;this.splats&&(this.w.scene.remove(this.splats),this.splats.dispose());document.body.classList.remove('chaos');super.end()}
   // ---------------------------------------------------------------- kto gra
   abs(q){return this.nt?this.nt.cfg.P[q.pid]?.[1]??9:q.bt}
   prof(pid){const a=this.a;return a.you.pid===pid?a.you:a.bots.find(b=>b.pid===pid)}
@@ -44,13 +44,14 @@ export function chaosClass(Mode){return class Chaos extends Mode{
   // za kogo odpowiada ten komputer: ja za siebie, gospodarz także za boty
   own(x){return x.me||this.host&&!x.e.net}
   // ---------------------------------------------------------------- losowanie
-  can(E,force){if(E.map&&!E.map(this))return false;if(this.nt&&E.solo1)return false;if(force)return true;const c=this.cfg;return E.lv<=c.lv&&c.cat[E.c]!==0&&!c.off.includes(E.id)&&!(this.locked[E.id]>performance.now())&&!this.hist.slice(-Math.max(0,c.rep)).includes(E.id)}
+  can(E,force){if(E.map&&!E.map(this))return false;if(this.nt&&E.solo1)return false;if(force)return true;const c=this.cfg;if(this.g.live.locked(E))return false;return E.lv<=c.lv&&c.cat[E.c]!==0&&!c.off.includes(E.id)&&!(this.locked[E.id]>performance.now())&&!this.hist.slice(-Math.max(0,c.rep)).includes(E.id)}
   fits(E){const c=this.cfg;return!this.X.some(x=>clash(x.E,E)||c.solo.includes(E.id)||c.solo.includes(x.id))}
   weight(E,vote){const b=vote&&E.ra===4?3:RAR[E.ra][1];return b*(this.cfg.w[E.id]??1)*(E.lv>=3?1+.12*this.str:1)}
   draw(n=1,vote){const L=[...REG.values()].filter(E=>this.can(E)&&this.fits(E)&&this.weight(E,vote)>0),o=[];while(o.length<n&&L.length){let s=0;for(const E of L)s+=this.weight(E,vote);let q=rnd(s),i=L.findIndex(E=>(q-=this.weight(E,vote))<0);o.push(L.splice(i<0?L.length-1:i,1)[0])}return o}
   sched(dt){if(!this.go||this.a.time<4)return;const c=this.cfg;
     if(this.vote.on){this.t=this.vote.t;return}
-    if((this.t-=dt)>0){if(c.vote&&this.t<=Math.min(c.iv-1,12)&&!this.vote.done)this.vote.open();return}
+    if(this.vote.extra(dt))return;
+    if((this.t-=dt)>0){if(c.vote&&this.t<=Math.min(c.iv-1,this.g.live.cfg.vt)&&!this.vote.done)this.vote.open();return}
     this.vote.done=0;this.next()}
   next(){const c=this.cfg;if(this.X.length>=c.max){const o=this.X.filter(x=>!x.now).sort((a,b)=>a.t-b.t)[0];if(o&&this.X.length>=c.max)this.stop(o)}
     const n=c.lv>=5&&Math.random()<.35?2:1;let k=0;for(let i=0;i<n;i++)for(const E of this.draw(3)){if(this.X.length>=c.max)break;if(this.fire(E.id)){k++;break}}
@@ -220,11 +221,11 @@ export function chaosClass(Mode){return class Chaos extends Mode{
   cast(x,k,d){if(!this.host){this.nt.L.send(['Cq',x.n,k,d]);return}this.net_(['Cv',x.n,k,d]);this.got_(x,k,d)}
   cast_(x,k,d){if(this.host)this.cast(x,k,d);else{this.nt.L.send(['Cq',x.n,k,d]);this.try_(x,'net',k,d)}}
   got_(x,k,d){if(k==='mobs'){x.d={...(x.d||{}),m:d};for(const[pid,m]of d||[]){const q=this.nt?this.nt.pf[pid]:this.prof(pid);if(q){q.mob=m;q.bt=9;q.team=9;if(q.e){q.e.lk=0;q.e.team=9}}}return}this.try_(x,'net',k,d)}
-  net(k,e,h,host){const X=n=>this.X.find(x=>x.n===n);if(k==='Cq'){if(!this.host)return;const x=X(e[1]);if(x&&typeof e[2]==='string'&&x.E.req)this.try_(x,'req',h,e[2],e[3]);return}if(k==='CV'){if(this.host)this.vote.cast('g'+h,e[1]|0);return}if(!host||this.host)return;
+  net(k,e,h,host){const X=n=>this.X.find(x=>x.n===n);if(k==='Cq'){if(!this.host)return;const x=X(e[1]);if(x&&typeof e[2]==='string'&&x.E.req)this.try_(x,'req',h,e[2],e[3]);return}if(k==='CV'){if(this.host)this.vote.guest(h,e[1]|0);return}if(!host||this.host)return;
     if(k==='Cs'){const id=String(e[2]);if(!REG.has(id)||X(e[1]))return;for(const x of[...this.X])if(x.id===id)this.stop(x);this.begin({n:e[1],id,T:num(e[3],5,120),t:num(e[4],0,120),seed:e[5]|0,d:e[6],by:e[7]||0},e[4]<e[3]-1)}
     else if(k==='Ce'){const x=X(e[1]);if(x)this.stop(x)}else if(k==='Ct'){this.t=this.iv=num(e[1],0,60);this.str=e[2]|0}else if(k==='Cm')this.msg(String(e[1]),Array.isArray(e[2])?e[2]:[])
     else if(k==='Cv'){const x=X(e[1]);if(x)this.got_(x,String(e[2]),e[3])}else if(k==='Cp'){if(this.mine(e[1]))this.tp({me:1,e:this.g.pl,p:this.g.pl.p,pid:e[1],prof:this.a.you},V(num(e[2],-600,600),num(e[3],-60,300),num(e[4],-600,600)),num(e[5],0,60),e[6])}
-    else if(k==='Cw')this.vote.net(e)}
+    else if(k==='Cw')this.vote.net(e);else if(k==='Cl'){if(e[1]==='p')this.hud_.goal(e[2],e[3],e[4]);else this.hud_.live(e.slice(1))}}
   // spóźniony dostaje wszystko, co właśnie trwa
   full(){for(const x of this.X)this.net_(['Cs',x.n,x.id,x.T,r2(x.t),x.seed,x.d,x.by]);this.net_(['Ct',r2(this.t),this.str]);for(const x of this.X)x.E.full?.(this,x)}
   join(b){this.base(b);this.reteam()}

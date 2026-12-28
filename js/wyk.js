@@ -2,6 +2,7 @@
 // Model korpusu dzieli się na bryły, z których go zbudowano, więc granice części wypadają dokładnie tam, gdzie w modelu.
 import * as THREE from 'three';
 import {A} from './assets.js';
+import {SKINS} from './skins.js';
 export const PN=['Korpus','Lufa','Łoże','Chwyt','Kolba','Magazynek','Zamek','Dodatki'];
 // reguły na bryłę: [część, środek x od, do, środek y od, do]; pierwsza pasująca wygrywa, reszta to korpus. xm = bryła sięgająca dalej niż to miejsce jest lufą
 const RULE={rifle:[[4,-1,-.13],[3,-.13,-.05,-.2,-.04],[1,.45,1],[2,.17,.45]],shotgun:[[4,-1,-.115],[2,.14,.6,-.05,.003],[1,.14,1,.003,.1]],smg:[[4,-1,-.13],[3,-.08,-.02,-.2,-.045],[1,.17,1]],pistol:[],launcher:[[4,-1,-.1],[3,-.13,-.06,-.2,-.05],[2,.19,.26,-.2,-.01],[1,.12,1]],
@@ -24,16 +25,23 @@ function mark(k,G,low){const P=G.attributes.position,n=P.count,I=G.index.array,i
 // c = barwy, k = rodzaj wzoru, r = szorstkość, m = metal, w = przetarcia na krawędziach
 const F=(t,c,k,r,m,w=.35,o)=>({t,c,k,r,m,w,...o});
 export const FIN={
-  czern:F('Matowa czerń',['#15171a'],0,.84,0,.3),grafit:F('Grafit',['#3d434a'],0,.5,.55,.5),metal:F('Metalik',['#a9b0b8'],0,.27,1,0),szczot:F('Stal szczotkowana',['#b7bcc1'],1,.36,1,0),
+  czern:F('Matowa czerń',['#15171a'],0,.84,0,.3),grafit:F('Grafit',['#3d434a'],0,.5,.55,.5),metal:F('Metalik',['#a9b0b8'],0,.27,1,0,{p:300}),szczot:F('Stal szczotkowana',['#b7bcc1'],1,.36,1,0,{p:300}),
   piasek:F('Piaskowe',['#b99a68'],0,.78,0,.55),oliwka:F('Zieleń wojskowa',['#434c32'],0,.8,0,.5),szary:F('Szary',['#7d848a'],0,.7,0,.5),bialy:F('Białe',['#dfe3e2'],0,.62,0,.6),
-  les:F('Kamuflaż leśny',['#3a4628','#5c4e30','#1d2417'],2,.8,0,.4),pust:F('Kamuflaż pustynny',['#c4a673','#93744a','#dcc79a'],2,.8,0,.4),zima:F('Kamuflaż zimowy',['#dde3e5','#9fadb3','#6c7b83'],2,.75,0,.4),miasto:F('Kamuflaż miejski',['#8b9297','#4b5258','#23272b'],2,.72,0,.4),
-  geo:F('Geometryczne',['#1b3a44','#2d6270','#e0a51f'],3,.42,.25,.3),geo2:F('Mozaika trójkątów',['#24262a','#5b6067','#b9372a'],3,.42,.25,.3),zuzyte:F('Zużyte',['#3b4348','#5a4433','#8d8f90'],4,.62,.25,1),
-  czerw:F('Czerwony lakier',['#a51d17'],0,.24,.35,.2),pomar:F('Pomarańczowy lakier',['#d9631a'],0,.26,.3,.2),nieb:F('Niebieski lakier',['#1d4f9c'],0,.24,.4,.2),turk:F('Turkusowy lakier',['#14837f'],0,.26,.35,.2),fiol:F('Fioletowy lakier',['#5a2a8c'],0,.24,.4,.2),
-  braz:F('Stary mosiądz',['#a8773a','#6b4a24','#d9ac62'],5,.34,1,.0),orzech:F('Orzech',['#6a3f22','#3b2012','#8d5a33'],6,.44,0,.1),hart:F('Stal hartowana',['#c79a4a','#5a2f8c','#2f6fb8'],7,.22,1,0,{full:1})};
-export const isFin=f=>f in FIN;
+  les:F('Kamuflaż leśny',['#3a4628','#5c4e30','#1d2417'],2,.8,0,.4,{p:300}),pust:F('Kamuflaż pustynny',['#c4a673','#93744a','#dcc79a'],2,.8,0,.4,{p:300}),zima:F('Kamuflaż zimowy',['#dde3e5','#9fadb3','#6c7b83'],2,.75,0,.4,{p:300}),miasto:F('Kamuflaż miejski',['#8b9297','#4b5258','#23272b'],2,.72,0,.4,{p:300}),
+  geo:F('Geometryczne',['#1b3a44','#2d6270','#e0a51f'],3,.42,.25,.3,{p:500}),geo2:F('Mozaika trójkątów',['#24262a','#5b6067','#b9372a'],3,.42,.25,.3,{p:500}),zuzyte:F('Zużyte',['#3b4348','#5a4433','#8d8f90'],4,.62,.25,1,{p:500}),
+  czerw:F('Czerwony lakier',['#a51d17'],0,.24,.35,.2,{p:400}),pomar:F('Pomarańczowy lakier',['#d9631a'],0,.26,.3,.2,{p:400}),nieb:F('Niebieski lakier',['#1d4f9c'],0,.24,.4,.2,{p:400}),turk:F('Turkusowy lakier',['#14837f'],0,.26,.35,.2,{p:400}),fiol:F('Fioletowy lakier',['#5a2a8c'],0,.24,.4,.2,{p:400}),
+  braz:F('Stary mosiądz',['#a8773a','#6b4a24','#d9ac62'],5,.34,1,.0,{p:900}),orzech:F('Orzech',['#6a3f22','#3b2012','#8d5a33'],6,.44,0,.1,{p:900}),hart:F('Stal hartowana',['#c79a4a','#5a2f8c','#2f6fb8'],7,.22,1,0,{full:1})};
+// barwy skina: „~nazwa”. Ma je każdy, komu ten skin wypadł, i może nimi malować części dowolnej broni. Świecące skiny dają żyły światła.
+const KP={camo:2,digi:2,tiger:2,splash:2,topo:2,snow:2,rust:4,crack:4,damast:5,waves:5},SF=new Map();
+export const skFin=f=>{f=String(f);if(f[0]!=='~')return null;if(SF.has(f))return SF.get(f);const i=f.slice(1),s=Object.hasOwn(SKINS,i)?SKINS[i]:null;let q=null;if(s&&s.r>=0){const lum=h=>{const n=parseInt(h.slice(1),16);return(n>>16)*.3+(n>>8&255)*.59+(n&255)*.11},C=s.c.length>3?s.c:[s.c[0],s.c[0],s.c[0],s.c[0]],gl=s.g>1||s.fx>=3,a=v=>(v[0]+v[1]+v[2])/3;q=gl?{t:s.t,c:[C[0],C[1],lum(C[2])>40?C[2]:C[3]],k:8,r:Math.max(.2,a(s.r4)),m:a(s.m),w:Math.min(3,Math.max(.8,s.g)),sk:i,ra:s.r}:{t:s.t,c:[C[0],C[1],C[2]],k:KP[s.pt]||3,r:a(s.r4),m:a(s.m),w:.2,sk:i,ra:s.r}}SF.set(f,q);return q};
+export const fin=f=>Object.hasOwn(FIN,f)?FIN[f]:skFin(f),isFin=f=>!!fin(f);
+// które barwy gracz ma: proste za darmo, farby za monety, barwy skina razem ze skinem
+export const hasFin=(g,f)=>{const q=fin(f);return!q||f==='none'?true:q.sk?g.vault.has(q.sk):q.full?true:!q.p||!!g.set.ws?.fin?.includes(f)};
+// farby, których ktoś używał, zanim trzeba było je kupować, zostają jego
+export function oldFin(set){const w=set.ws;if(!w||Array.isArray(w.fin))return;const L=new Set(),ad=s=>pcArr(s).forEach(f=>FIN[f]?.p&&L.add(f));for(const c of set.cls||[])for(const k in c.att||{})ad(c.att[k]?.pc);for(const k in w.sets||{})for(const q of Array.isArray(w.sets[k])?w.sets[k]:[])ad(q.a?.pc);w.fin=[...L]}
 // zapis: osiem pól po przecinku, puste = fabryczne
 export const pcArr=s=>{const a=String(s||'').split(',');return PN.map((_,i)=>isFin(a[i])?a[i]:'')},fixPc=s=>{const a=pcArr(s);return a.some(Boolean)?a.join():''};
-export const css=f=>{const q=FIN[f];if(!q)return'repeating-linear-gradient(135deg,rgba(168,191,197,.30) 0 5px,rgba(168,191,197,.10) 5px 10px)';const[a,b=a,c=b]=q.c;return q.k===1?`repeating-linear-gradient(0deg,${a} 0 2px,#8d9297 2px 3px)`:q.k===7?`linear-gradient(90deg,${a},${b} 45%,${c} 75%,#9fb4bd)`:q.k===0?q.m>.5?`linear-gradient(125deg,#e9edf0,${a} 38%,#5d646b 62%,${a})`:a:q.k===3?`conic-gradient(from 45deg at 50% 50%,${a} 0 25%,${b} 0 50%,${a} 0 75%,${c} 0)`:`radial-gradient(circle at 26% 34%,${b} 0 24%,transparent 25%),radial-gradient(circle at 74% 66%,${c} 0 22%,transparent 23%),radial-gradient(circle at 64% 16%,${b} 0 15%,transparent 16%),${a}`};
+export const css=f=>{const q=fin(f);if(!q)return'repeating-linear-gradient(135deg,rgba(168,191,197,.30) 0 5px,rgba(168,191,197,.10) 5px 10px)';const[a,b=a,c=b]=q.c;return q.k===1?`repeating-linear-gradient(0deg,${a} 0 2px,#8d9297 2px 3px)`:q.k===7?`linear-gradient(90deg,${a},${b} 45%,${c} 75%,#9fb4bd)`:q.k===0?q.m>.5?`linear-gradient(125deg,#e9edf0,${a} 38%,#5d646b 62%,${a})`:a:q.k===8?`linear-gradient(118deg,transparent 0 30%,${c} 33% 36%,transparent 39% 62%,${c} 65% 67%,transparent 70%),linear-gradient(28deg,transparent 0 47%,${c} 50% 52%,transparent 55%),linear-gradient(140deg,${a},${b})`:q.k===3?`conic-gradient(from 45deg at 50% 50%,${a} 0 25%,${b} 0 50%,${a} 0 75%,${c} 0)`:`radial-gradient(circle at 26% 34%,${b} 0 24%,transparent 25%),radial-gradient(circle at 74% 66%,${c} 0 22%,transparent 23%),radial-gradient(circle at 64% 16%,${b} 0 15%,transparent 16%),${a}`};
 // --- materiał: dodatkowy kod tylko w broni, która ma pomalowaną choć jedną część ---
 const V4=()=>Array.from({length:8},()=>new THREE.Vector4());
 export const partU=()=>({uPa:{value:V4()},uPb:{value:V4()},uPc:{value:V4()},uPw:{value:new Float32Array(8)}});
@@ -55,11 +63,13 @@ if(k_==4){float n1=n3_(p_*46.)*.6+n3_(p_*120.)*.4,s_=n3_(vec3(p_.x*16.+p_.y*60.,
 if(k_==5){float n1=n3_(p_*34.)*.6+n3_(p_*95.)*.4;c_=mix(c_,b_.rgb,smoothstep(.45,.75,n1));c_=mix(c_,g_.rgb,smoothstep(.62,.30,n1)*.5);rg+=(n1-.4)*.4;}
 if(k_==6){float w_=n3_(vec3(p_.x*5.,p_.y*26.,p_.z*26.))*2.6+p_.y*36.,r_=.5+.5*sin(w_*7.),s_=n3_(vec3(p_.x*28.,p_.y*900.,p_.z*900.));c_=mix(c_,b_.rgb,smoothstep(.35,.95,r_)*.8);c_=mix(c_,g_.rgb,smoothstep(.7,.1,r_)*.35);c_*=.80+.36*s_;rg+=.12*s_;}
 if(k_==7){float t_=clamp(vOP.x*1.15+.32+.13*n3_(p_*17.)+vOP.y*.9,0.,1.);c_=mix(vec3(.50,.52,.54),c_,smoothstep(.05,.25,t_));c_=mix(c_,vec3(.42,.12,.25),smoothstep(.25,.42,t_));c_=mix(c_,b_.rgb,smoothstep(.40,.55,t_));c_=mix(c_,g_.rgb,smoothstep(.55,.72,t_));c_=mix(c_,vec3(.45,.62,.66),smoothstep(.78,1.,t_));c_*=.92+.16*n3_(vec3(p_.x*20.,p_.y*1200.,p_.z*1200.));}
+vec3 em_=vec3(0.);if(k_==8){float n_=n3_(p_*31.)+.45*n3_(p_*74.+5.),l_=smoothstep(.075,.012,abs(n_-.72));c_=mix(c_,b_.rgb,smoothstep(.55,1.0,n3_(p_*12.+3.)+.25*n3_(p_*40.)));c_=mix(c_,g_.rgb,l_);em_=g_.rgb*(l_*wk*(.62+.38*sin(uTime*1.7+p_.x*13.+n_*4.))+.05*wk*smoothstep(.35,.0,abs(n_-.72)))*min(1.,1.6/uEx);wk=0.;}
 float we=smoothstep(1.40,1.9,dt)*wk;c_*=mix(1.,clamp(dt*1.15,.30,1.4),.75)*mix(1.,.86,mt);c_=mix(c_,vec3(.44,.43,.42),we);mt=mix(mt,.9,we);rg=mix(rg,.34,we)+(roughnessFactor-.5)*.22;
-diffuseColor.rgb=mix(diffuseColor.rgb,c_,mn);metalnessFactor=mix(metalnessFactor,mt,mn);roughnessFactor=mix(roughnessFactor,clamp(rg,.08,1.),mn);totalEmissiveRadiance*=1.-mn;}}
+diffuseColor.rgb=mix(diffuseColor.rgb,c_,mn);metalnessFactor=mix(metalnessFactor,mt,mn);roughnessFactor=mix(roughnessFactor,clamp(rg,.08,1.),mn);totalEmissiveRadiance=totalEmissiveRadiance*(1.-mn)+em_*mn;}}
 #endif
 `;
 const _c=new THREE.Color();
 // wpisuje wykończenia do parametrów materiału; zwraca, czy cokolwiek jest pomalowane
-export function setParts(u,s){const a=pcArr(s);let n=0;a.forEach((f,i)=>{const q=FIN[f];if(!q){u.uPa.value[i].w=0;return}n++;const[c,d=c,e=d]=q.c;_c.set(c);u.uPa.value[i].set(_c.r,_c.g,_c.b,q.k+1);_c.set(d);u.uPb.value[i].set(_c.r,_c.g,_c.b,q.r);_c.set(e);u.uPc.value[i].set(_c.r,_c.g,_c.b,q.m);u.uPw.value[i]=q.w});return n>0}
-export const partDef=(m,on,o='0.')=>{const h=m.defines?.PRT;if(!!h===!!on)return;m.defines={...m.defines};on?m.defines.PRT=o:delete m.defines.PRT;m.needsUpdate=true};
+export function setParts(u,s){const a=pcArr(s);let n=0;a.forEach((f,i)=>{const q=fin(f);if(!q){u.uPa.value[i].w=0;return}n++;const[c,d=c,e=d]=q.c;_c.set(c);u.uPa.value[i].set(_c.r,_c.g,_c.b,q.k+1);_c.set(d);u.uPb.value[i].set(_c.r,_c.g,_c.b,q.r);_c.set(e);u.uPc.value[i].set(_c.r,_c.g,_c.b,q.m);u.uPw.value[i]=q.w});return n>0}
+// keep = materiał z warsztatu: kod malowania zostaje w nim na stałe, żeby pierwsze malowanie nie czekało na przygotowanie programu
+export const partDef=(m,on,o='0.')=>{on=on||m.keep;const h=m.defines?.PRT;if(!!h===!!on)return;m.defines={...m.defines};on?m.defines.PRT=o:delete m.defines.PRT;m.needsUpdate=true};

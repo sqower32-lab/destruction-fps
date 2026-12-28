@@ -307,6 +307,8 @@ export class Renderer{
     const V=[],t=this.main,sh=this.shS,vp=[t.viewport.clone(),sh.viewport.clone()],om=s.overrideMaterial,lm=c.layers.mask,sm=this.sun.layers.mask;s.traverse(o=>{if(!o.isLight&&(!o.visible||o.frustumCulled)){V.push(o,o.visible,o.frustumCulled);o.visible=true;o.frustumCulled=false}});
     try{for(const q of[this.shS,this.shRT]){r.setRenderTarget(q);r.clear()}c.layers.mask=-1;s.updateMatrixWorld();t.viewport.set(0,0,4,4);sh.viewport.set(0,0,4,4);r.setRenderTarget(t);r.render(s,c);s.overrideMaterial=M.depth;this.sun.layers.mask=30;r.setRenderTarget(sh);r.render(s,this.sun)}
     finally{t.viewport.copy(vp[0]);sh.viewport.copy(vp[1]);this.shDirty=true;s.overrideMaterial=om;c.layers.mask=lm;this.sun.layers.mask=sm;for(let i=0;i<V.length;i+=3){V[i].visible=V[i+1];V[i].frustumCulled=V[i+2]}r.setRenderTarget(null);X.traverse(o=>o.dispose?.());g.dispose();h.dispose()}}
+  // programy pojedynczych brył z wyprzedzeniem: [siatka, materiał]
+  async prep(L){const X=new THREE.Group();for(const[g,m]of L)if(g&&m)X.add(new THREE.Mesh(g,m));this.r.setRenderTarget(this.main);try{const r=this.r;if(r.getContext().getExtension('KHR_parallel_shader_compile'))await Promise.race([r.compileAsync(X,this.cam,this.scene),new Promise(f=>setTimeout(f,6000))]);else r.compile(X,this.cam,this.scene)}catch(e){}this.r.setRenderTarget(null)}
   q2(m,t){this.tri.material=m;this.r.setRenderTarget(t);this.r.render(this.fs,this.oc)}
   // all = przerysuj też nieruchome bryły; potem kopia głębi i na nią ruchome
   shadow(all){const s=this.scene,r=this.r,p=r.properties,gl=r.getContext(),S=this.q.shadow,o=s.overrideMaterial;s.overrideMaterial=M.depth;
