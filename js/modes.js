@@ -8,7 +8,7 @@ import {clamp,rnd,pick,esc} from './util.js';
 import {ic} from './icons.js';
 import {PAY} from './vault.js';
 import {Shop} from './shop.js';
-import {duelClass} from './duel.js';
+import {duelClass} from './duel.js';import {chaosClass} from './chaos.js';
 import {desantClass} from './desant.js';import {zrzutClass} from './zrzut.js';
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),$=i=>document.getElementById(i),flat=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 // g = cele do wyboru, d = domyślny cel, u = jednostka w opisie
@@ -16,7 +16,7 @@ const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),$=i=>document.getElementById(i),
 export const ONLY={snip:['sniper','sl','sw'],pist:['pistol','revolver','de','sc','mp']};
 export const MATCH={
   snip:{t:'Tylko snajperki',g:[25,50,100],d:25,u:'zabójstw'},pist:{t:'Tylko pistolety',g:[25,50,100,200],d:50,u:'zabójstw'},
-  team:{t:'Drużynowy',g:[25,50,100,200,500],d:50,u:'zabójstw'},ffa:{t:'Każdy na każdego',g:[25,50,100],d:50,u:'zabójstw'},
+  chaos:{t:'Chaos',g:[25,50,100,200],d:50,u:'punktów'},team:{t:'Drużynowy',g:[25,50,100,200,500],d:50,u:'zabójstw'},ffa:{t:'Każdy na każdego',g:[25,50,100],d:50,u:'zabójstw'},
   tags:{t:'Nieśmiertelniki',g:[25,50,100,200,500],d:50,u:'punktów',col:'Zeb.'},dom:{t:'Dominacja',g:[100,200,500],d:200,u:'punktów',col:'Przej.'},conq:{t:'Podbój',g:[100,200,500],d:200,u:'biletów',col:'Przej.'},bomb:{t:'Bomba',g:[10],d:10,u:'wygranych rund',col:'Bomba'},
   des:{t:'Desant',g:[0],d:0,u:'biletów',col:'Sekt.'},obr:{t:'Fale',g:[5,10,15],d:10,u:'fal'},duel:{t:'Arena 1 na 1',g:[15,30,50],d:30,u:'punktów',col:'Areny'},br:{t:'Battle Royale',g:[50],d:50,u:'graczy'},zom:{t:'Zombie',g:[20],d:20,u:'fal'}};
 // tryb z własną mapą
@@ -308,5 +308,5 @@ class Waves extends Mode{
     if((this.ut=(this.ut||0)-dt)<=0){this.ut=.25;$('mpos').textContent=this.gap>0?`Fala ${this.n+1} z ${a.goal} za chwilę, życia ${this.lives}`:`Fala ${this.n} z ${a.goal}, wrogów ${this.rest}, życia ${this.lives}`}
     if(!g.pl.alive&&this.ok===false)$('rsp').textContent='Wracasz z następną falą'}
 }
-const Duel=duelClass(Mode),Desant=desantClass(Dom),Zrzut=zrzutClass(Desant);
-export const makeMode=(m,a)=>m==='obr'?new Waves(a):m==='duel'?new Duel(a):m==='conq'?new Conq(a):m==='des'?new(a.g.w.map.loty?Zrzut:Desant)(a):m==='tags'?new Tags(a):m==='dom'?new Dom(a):m==='bomb'?new Bomb(a):null;
+const Duel=duelClass(Mode),Desant=desantClass(Dom),Zrzut=zrzutClass(Desant),Chaos=chaosClass(Mode);
+export const makeMode=(m,a)=>m==='obr'?new Waves(a):m==='duel'?new Duel(a):m==='conq'?new Conq(a):m==='des'?new(a.g.w.map.loty?Zrzut:Desant)(a):m==='chaos'?new Chaos(a):m==='tags'?new Tags(a):m==='dom'?new Dom(a):m==='bomb'?new Bomb(a):null;

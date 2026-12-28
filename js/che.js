@@ -1,0 +1,38 @@
+// Chaos E: obraz i dźwięk. fx = filtry nakładane na gotowy obraz (chfx.js), snd = dźwięki tworzone w trakcie efektu.
+import * as THREE from 'three';
+import {E,cat} from './cx.js';
+import {rnd,pick,rng,clamp} from './util.js';
+cat('E');
+const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z);
+E('vhs','tv','Stara kaseta','Obraz jak z kasety wideo sprzed lat',{fx:{vhs:1},g:'post',T:35});
+E('pixel','pixel','Pikseloza','Świat z wielkich kwadratów',{fx:{pix:1},g:'post',lv:2,T:25});
+E('bw','cam','Czarno-biały film','Zniknęły wszystkie kolory',{fx:{bw:1},g:'post',T:40});
+E('invert','swap','Negatyw','Kolory są odwrócone',{fx:{inv:1},g:'post',lv:2,T:22});
+E('toon','charm','Kreskówka','Grube kontury i płaskie kolory',{fx:{toon:1},g:'post',T:40});
+E('thermal','flame','Termowizja','Zimne ściany, gorące postacie',{fx:{therm:1},g:'post see aura',lv:2,T:30,aura:()=>[[5,5,5],1,0]});
+E('nightvis','eye','Noktowizja','Zielony obraz z noktowizora',{fx:{nv:1},g:'post',T:35});
+E('motionblur','cam','Rozmazany ruch','Każdy obrót kamery rozmazuje obraz',{p:{mb:3.4},T:35});
+E('fisheye','eye','Rybie oko','Obraz wygina się jak w wizjerze drzwi',{fx:{fish:1},p:{fov:1.18},g:'post',lv:2,T:28});
+E('mirror','swap','Lustro','Obraz jest odbity, lewa strona to prawa',{fx:{mir:1},cls:'cx-mir',g:'post',lv:3,saf:1,T:22});
+E('camshake','quake','Drżąca kamera','Obraz trzęsie się bez przerwy',{p:{shk:.42},lv:2,saf:1,T:25});
+E('lowfov','cam','Widok z tunelu','Widzisz tylko wąski wycinek świata',{p:{fov:.66},lv:2,T:28});
+E('highfov','cam','Szeroki kąt','Widzisz prawie wszystko dookoła',{p:{fov:1.4},T:35});
+E('retro','pixel','Stara gra','Osiem kolorów i wielkie piksele jak trzydzieści lat temu',{fx:{retro:1},p:{pitch:1.15},g:'post',lv:2,T:28});
+E('glitch','tv','Zakłócenia','Obraz rwie się i rozjeżdża na kolory',{fx:{glit:1},g:'post',lv:2,saf:1,T:25});
+E('grain','cam','Ziarnisty film','Mocne ziarno jak na starej taśmie',{fx:{grain:1},g:'post',T:40});
+// --- muzyka i głosy ---
+const mute=c=>c.g.audio.beat(0),back=c=>c.g.audio.beat(c.a.done?0:1);
+const SC=[[0,3,5,7,10],[0,2,4,7,9],[0,2,3,7,8],[0,4,5,7,11],[0,1,5,6,10]],hz=n=>110*Math.pow(2,n/12);
+E('rndmusic','note','Losowa muzyka','Orkiestra gra to, co jej akurat przyjdzie do głowy',{g:'music',T:40,on:mute,off:back,snd(c,x){const a=c.g.audio;if(!a.on||!(a.vol.music>0))return;const s=x.s,T=a.c.currentTime;if(!s.r){s.r=rng(x.seed);s.sc=SC[s.r()*SC.length|0];s.sp=60/(90+s.r()*110)/2;s.k=s.r()*12|0;s.ty=['triangle','square','sawtooth'][s.r()*3|0];s.n=T+.1;s.i=0}if(s.n<T)s.n=T+.05;
+  while(s.n<T+.16){const i=s.i++,at=s.n-T,r=s.r,n=s.k+s.sc[r()*s.sc.length|0]+12*(1+(r()*2|0));if(r()<.78)a.t(a.mu,{type:s.ty,f:hz(n),d:s.sp*.9,g:s.ty==='triangle'?.30:.12,at,a:.008});if(i%4===0)a.t(a.mu,{type:'triangle',f:hz(s.k+s.sc[(i/4|0)%s.sc.length])/2,d:s.sp*3.2,g:.42,at});if(i%2)a.n(a.mu,{type:'highpass',f:6000,d:.04,g:.10,at});if(i%8===4)a.n(a.mu,{type:'bandpass',f:1700,q:.8,d:.10,g:.32,at});s.n+=s.sp}}});
+E('comedy','voice','Kreskówkowe dźwięki','Boing, klakson i smutny puzon zamiast powagi',{g:'snd',p:{pitch:1.25},T:40,hit(c,x,by,v){const a=c.g.audio;if(!a.on||(x.s.t||0)>c.w.time)return;x.s.t=c.w.time+.16;a.cue('cx_boing',3,.5,(r,o)=>{const f=rnd(170,260);for(let i=0;i<4;i++)r.t(o,{type:'triangle',f:f*(1+i*.45),f2:f*(1.8+i*.45),d:.11,g:.34,at:i*.075})},a.src(v==='player'?null:v.p,9))},kill(c,x,v){const a=c.g.audio;if(!a.on)return;const p=v.me?null:v.e?.p;if(Math.random()<.5)a.cue('cx_trom',1,1.6,(r,o)=>{[[311,0,.3],[294,.32,.3],[277,.64,.3],[262,.96,.6]].forEach(([f,at,d])=>r.t(o,{type:'sawtooth',f,f2:f*.97,d,g:.20,at,a:.03}))},a.src(p||null,18),{rate:1});else a.cue('cx_honk',1,.5,(r,o)=>{for(const at of[0,.2])for(const f of[392,494])r.t(o,{type:'square',f,d:.15,g:.12,at,a:.01})},a.src(p||null,18))}});
+E('horror','ghost','Dźwięki horroru','Szepty, bicie serca i kroki za plecami',{g:'music',lv:2,T:40,on:mute,off:back,snd(c,x,dt){const a=c.g.audio,s=x.s;if(!a.on)return;if((s.h=(s.h??0)-dt)<=0){s.h=1.05;a.cue('cx_heart',1,.6,(r,o)=>{r.t(o,{f:62,f2:40,d:.14,g:1.1});r.t(o,{f:55,f2:36,d:.16,g:.8,at:.22})},a.src(null),{rate:1,g:.7})}if((s.w=(s.w??1.5)-dt)<=0){s.w=rnd(2.2,4.6);const p=c.g.pl.p,b=rnd(6.283),q=V(p.x+Math.cos(b)*4,p.y+1.5,p.z+Math.sin(b)*4),k=Math.random();if(k<.4)a.cue('cx_whis',4,1.5,(r,o)=>{for(let i=0;i<7;i++)r.n(o,{type:'bandpass',f:rnd(1800,4200),q:4,d:rnd(.08,.2),g:rnd(.3,.7),at:i*.17+rnd(0,.05),a:.03})},a.src(q,8,false));else if(k<.65)a.creak?.(q);else if(k<.85)for(let i=0;i<4;i++)setTimeout(()=>a.on&&a.step_({x:q.x,y:q.y,z:q.z},'planks',1.2),i*430);else a.cue('cx_wail',2,2.4,(r,o)=>{r.t(o,{type:'sine',f:620,f2:210,d:2.2,g:.24,a:.5});r.t(o,{type:'triangle',f:655,f2:236,d:2.1,g:.12,a:.6})},a.src(q,22,false))}}});
+const LINE={k:['Ależ trafienie!','Tego nikt się nie spodziewał','Prosto z podręcznika','Trybuny szaleją','I po zawodach','Kto to widział'],me:['Nasz zawodnik wraca do szatni','To musiało boleć','Powtórka będzie pouczająca'],id:['Chwila ciszy przed burzą','Zawodnicy szukają się nawzajem','Pogoda dziś zmienna, nastroje też','Sędzia nie widzi przeszkód','Proszę zapiąć pasy']};
+const talk=(c,x,l,gap)=>{const T=c.w.time;if((x.s.sT||0)>T)return;x.s.sT=T+gap;const t=pick(l);c.g.audio.say?.(t,1);c.g.ui.sub?.(t)};
+E('announcer','voice','Komentator','Spiker komentuje wszystko, co robisz',{g:'talk',T:45,kill(c,x,v){if(v.me)talk(c,x,LINE.me,2);else if(Math.random()<.45)talk(c,x,LINE.k,3.2)},snd(c,x){if((x.s.sT??=c.w.time+3)<c.w.time-7)talk(c,x,LINE.id,4)}});
+E('stepecho','feet','Echo kroków','Każdy krok odbija się echem',{p:{echo:1},T:40});
+E('giantsound','voice','Dźwięki olbrzyma','Wszystkie odgłosy są niskie i ciężkie',{p:{pitch:.6},T:35});
+E('lowvoice','voice','Niskie głosy','Wszyscy mówią basem',{p:{voice:.55},T:45});
+E('highvoice','voice','Głosy z helu','Wszyscy piszczą jak po helu',{p:{voice:1.9},T:45});
+E('dramatic','note','Dramatyczna muzyka','Orkiestra gra tym mocniej, im bliżej wróg',{g:'music',T:45,on:mute,off:back,snd(c,x){const a=c.g.audio,s=x.s;if(!a.on||!(a.vol.music>0))return;const T=a.c.currentTime;if(!s.n||s.n<T)s.n=T+.05;let d=60;for(const e of c.g.ai.list)if(e.alive&&e.team!==0)d=Math.min(d,e.p.distanceTo(c.g.pl.p));const k=clamp(1-(d-6)/34);
+  while(s.n<T+.16){const i=s.i=(s.i||0)+1,at=s.n-T,b=[0,0,3,2,0,0,-2,-1][(i/8|0)%8],n=[0,7,12,7,3,7,12,15][i%8]+b;a.t(a.mu,{type:'sawtooth',f:hz(n),d:.13,g:.07+.13*k,at,a:.012});if(k>.35)a.t(a.mu,{type:'sawtooth',f:hz(n+12),d:.11,g:.09*k,at,a:.01});if(i%4===0){a.t(a.mu,{f:58,f2:36,d:.3,g:.35+.5*k,at});if(k>.6)a.n(a.mu,{type:'bandpass',f:220,q:.8,d:.16,g:.8*k,at})}if(i%32===0)for(const q of[0,3,7])a.t(a.mu,{type:'sawtooth',f:hz(b+q+12),d:1.6,g:.10,at,a:.3});s.n+=.17-.045*k}}});

@@ -44,7 +44,7 @@ export class Day{
   // długość całej doby: zwykły mecz osiem minut, wyspa ponad dwadzieścia, żeby noc wypadła na końcówkę
   get len(){return this.w.map.br?1320:480}
   get key(){return this.g.net?.on&&this.g.net.cfg?.td?this.g.net.cfg.td:todOf(this.g.set,this.D)}
-  get u(){const k=this.key;return k==='zmiana'?(this.u0+this.t/this.len)%1:AT[k]??AT.dzien}
+  get u(){if(this.cu!=null)return this.cu;const k=this.key;return k==='zmiana'?(this.u0+this.t/this.len)%1:AT[k]??AT.dzien}
   // początek meczu: na wyspie zawsze rano, na małych mapach losowo, a we wspólnej grze tak, jak u gospodarza
   start(){this.t=0;const c=this.g.net?.on?this.g.net.cfg:null;this.u0=this.w.map.br?.08:c?c.tu||0:this.g.hf0?.u0??Math.random();this.said=this.name;this.set(true)}
   get name(){const u=this.u;return u<.13||u>.93?'rano':u<.47?'dzien':u<.625?'zachod':'noc'}

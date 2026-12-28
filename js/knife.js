@@ -1,4 +1,5 @@
 // Nóż w rękach gracza: dobycie, chowanie, bieg, cięcia, pchnięcie i osobne oglądanie każdego noża. Pod F szybki cios lewą ręką, bez odkładania broni.
+import {CX} from './cx.js';
 import * as THREE from 'three';
 import {M,U} from './render.js';
 import {A,geo} from './assets.js';
@@ -78,7 +79,7 @@ export class Knife{
   // dobycie i schowanie
   set(on,then){const w=this.wp;if(this.on===!!on)return;this.on=!!on;if(on){this.fill();w.gun.visible=false;w.st='idle';w.stT=0;w.ads=0;w.pl.aiming=false;w.scoped=false;w.pl.adsK=0;w.pl.swx=w.pl.swy=0;w.dot.visible=false;document.body.classList.remove('scoped');w.pl.mob=1.12;this.g.visible=true;this.first=1;this.adW=w.in.ads;this.cd=0;this.play('draw')}else{this.g.visible=false;w.gun.visible=true;w.st='up';w.stT=0;w.ev=0;w.pl.mob=w.d.sprint;this.cl=null;this.nm='';w.L.visible=w.R.visible=true}}
   // schowaj, a potem zrób to, o co prosił gracz: zmiana broni, granat, sprzęt
-  leave(k,then){if(this.nm==='out')return;this.nx=k;this.th=then;this.play('out')}
+  leave(k,then){if(CX.mel){this.wp.w.audio?.mech('dry');return}if(this.nm==='out')return;this.nx=k;this.th=then;this.play('out')}
   // zadanie ciosu; wspólne dla wszystkich noży
   hit(d,r){const w=this.wp;return w.doBash(d,r)}
   // szybki cios spod F: lewa dłoń odrywa się od broni, tnie i wraca; T = czas od wciśnięcia

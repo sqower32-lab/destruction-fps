@@ -3,6 +3,7 @@
 // Na claude.ai strona nie może łączyć się na zewnątrz, więc widać tylko osoby online z kanału `room`.
 import {canRtc} from './rtc.js';
 const NS='destruction-fps',API='https://abacus.jasoncameron.dev/',SRV='wss://0.peerjs.com/peerjs?key=peerjs&version=1.5.4',BOSS=NS+'-online',$=i=>document.getElementById(i),rid=()=>Array.from({length:12},()=>'abcdefghijklmnopqrstuvwxyz0123456789'[Math.random()*36|0]).join('');
+const ile=n=>n===1?'wejście':n%10>1&&n%10<5&&(n%100<12||n%100>14)?'wejścia':'wejść';
 const nr=v=>Math.round(v).toLocaleString('pl-PL').replace(/\u00a0/g,' ');
 // Pierwsza otwarta karta liczy pozostałe. Każda zgłasza się co 20 s, a gdy licząca zniknie, jej miejsce zajmuje inna.
 class Hub{
@@ -30,5 +31,5 @@ export class Licznik{
   async enter(){let o=0;try{o=+localStorage.getItem('dfps-wej')||0}catch(e){}const nw=!this.view&&Date.now()-o>6e5;if(!this.view)try{localStorage.setItem('dfps-wej',Date.now())}catch(e){}this.v=await this.call('wejscia',nw);this.m=await this.call('minuty',0);this.draw()}
   tick(){const g=this.g;if(this.web&&g.state==='play'&&!document.hidden&&++this.t>=60){this.t=0;this.call('minuty',1).then(v=>{if(v)this.m=v;this.draw()})}if(!this.web&&g.state==='menu')this.draw()}
   get online(){if(this.web)return this.hub.now;const L=this.g.net?.L;return L?.st==='on'?L.peers.size+1:0}
-  draw(){const n=this.online,h=this.m/60,V=this.view,o=[n||V&&this.hub?.up?`<span><b class="on">${n}</b> online</span>`:'',this.v||V?`<span><b>${nr(this.v)}</b> wejść</span>`:'',this.m||V?`<span><b>${h<10?h.toFixed(1).replace('.',','):nr(h)}</b> h grania</span>`:''].filter(Boolean).join('<i></i>');if(o===this.o)return;this.o=o;for(const i of['licz','licz2']){const e=$(i);if(e){e.innerHTML=o;e.hidden=!o}}}
+  draw(){const n=this.online,h=this.m/60,V=this.view,o=[n||V&&this.hub?.up?`<span><b class="on">${n}</b> online</span>`:'',this.v||V?`<span><b>${nr(this.v)}</b> ${ile(this.v)}</span>`:'',this.m||V?`<span><b>${h<10?h.toFixed(1).replace('.',','):nr(h)}</b> h grania</span>`:''].filter(Boolean).join('<i></i>');if(o===this.o)return;this.o=o;for(const i of['licz','licz2']){const e=$(i);if(e){e.innerHTML=o;e.hidden=!o}}}
 }

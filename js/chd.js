@@ -1,0 +1,27 @@
+// Chaos D: pogoda, światło i pora dnia. w = pogoda gry, sky = zmiana koloru nieba i mgły, day = pora dnia.
+import * as THREE from 'three';
+import {E,cat} from './cx.js';
+import {clamp,rnd,pick} from './util.js';
+cat('D');
+const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z);
+const hue=h=>{const f=n=>{const k=(n+h*6)%6;return clamp(Math.min(k,4-k),0,1)};return[f(5),f(3),f(1)]};
+E('hsnow','snow','Śnieżyca','Gęsty śnieg zasłania widok, a pod nogami jest ślisko',{w:['snow',1],p:{vis:19,grip:.6},g:'sky wsnd',lv:3,T:35});
+E('lsnow','snow','Lekki śnieżek','Spokojnie prószy śnieg',{w:['snow',.34],g:'sky wsnd',T:45});
+E('hrain','storm','Ulewa','Leje jak z cebra, gorzej słychać kroki',{w:['rain',1],g:'sky wsnd',lv:3,T:40});
+E('acid','storm','Kwaśny deszcz','Schowaj się pod dachem, deszcz zjada zdrowie do trzydziestu punktów',{w:['rain',.9],g:'sky wsnd',lv:3,ra:1,T:28,sky:(S,k)=>S.tint([.55,1.25,.40],k*.8),ev_:.6,step(c){for(const q of c.L()){if(!c.own(q)||q.e.veh||c.w.map.inside(q.p.x,q.p.z)||q.e.hp<=30)continue;if(q.me)q.e.hurt(2.6,null,'dot',null);else q.e.hurt(2.6,{dir:V(0,-1,0),part:'torso',dot:1})}}});
+E('fog','cloud','Gęsta mgła','Widać najwyżej na kilkanaście metrów',{p:{vis:15},g:'sky',lv:3,T:35,sky:(S,k)=>S.fog(null,30,k)});
+E('colorfog','cloud','Kolorowa mgła','Mgła zmienia kolory jak w dyskotece',{p:{vis:24},g:'sky',lv:3,T:35,sky:(S,k,t)=>S.fog(hue((t*.06)%1).map(v=>.12+v*.62),17,k)});
+E('sandstorm','wind','Burza piaskowa','Piasek zasypuje oczy, a wiatr wyje',{w:['sand',1],p:{vis:18},g:'sky wsnd',lv:3,T:32});
+E('thunder','bolt','Burza z piorunami','Pioruny biją w ziemię tam, gdzie świecą kręgi',{w:['rain',1],g:'sky wsnd',lv:3,ra:1,T:32,ev_:2.2,step(c,x){if(!c.host)return;const p=c.out(null,24);if(p)c.cast(x,'b',c.xyz(p))},net(c,x,k,d){if(k!=='b'||!Array.isArray(d))return;const p=V(+d[0]||0,+d[1]||0,+d[2]||0);c.strike(x,p,1.5,3.2,'spark','bolt',[1.5,3,9]);x.f.push(()=>{});c.w.later(1.5,()=>{const w=c.w;let a=V(p.x+rnd(-5,5),36,p.z+rnd(-5,5));for(let i=1;i<=8;i++){const f=i/8,b=V(a.x+(p.x-a.x)*f+(i<8?rnd(-1.4,1.4):0),36-(36-p.y)*f,a.z+(p.z-a.z)*f+(i<8?rnd(-1.4,1.4):0));w.fx?.line(a,b,.14,[8,10,15],.35);a=b}c.g.ev.zap=1;w.audio?.explosion(p,'x')})},up:(c,x,dt)=>c.strikes(x,dt)});
+E('blackout','bolt','Zaciemnienie','Gasną wszystkie lampy, a niebo ciemnieje',{p:{vis:22},g:'sky light',lv:3,T:30,on(c,x){x.s.e={k:'dark',D:{run:x.T},t:x.T};c.g.ev.b_dark(x.s.e)},off(c,x){c.g.ev.e_dark(x.s.e)},sky:(S,k)=>S.dim(1-.93*k)});
+E('redsky','sun','Czerwone niebo','Niebo i mgła zrobiły się krwistoczerwone',{g:'sky',T:40,sky:(S,k)=>{S.tint([1,.15,.11],k*.92);S.fog([.40,.03,.02],3.2,k)}});
+E('night','moon','Nagła noc','W kilka sekund zapada noc',{day:.78,g:'sky daytime',lv:2,T:45,map:c=>!!c.g.day?.ok});
+E('daylight','sun','Nagły dzień','W kilka sekund robi się południe',{day:.28,g:'sky daytime',lv:1,T:45,map:c=>!!c.g.day?.ok&&c.g.day.name!=='dzien'});
+E('flashing','bolt','Migające światła','Światło przygasa i wraca w spokojnym rytmie',{g:'sky light',lv:2,saf:1,T:28,sky:(S,k,t)=>S.dim(1-k*.72*(.5+.5*Math.sin(t*6.2)))});
+E('neon','spark','Neonowy świat','Ciemne niebo, neonowe krawędzie i świecące postacie',{g:'sky see post aura',lv:2,ra:1,T:35,fx:{neon:1},sky:(S,k)=>S.dim(1-.6*k),aura:(c,x,e)=>[e.team?[3,.3,1.4]:[.2,2.4,2.8],.8,0]});
+E('underwater','wave','Pod wodą','Obraz faluje jak pod wodą, a dźwięki są stłumione',{p:{pitch:.8,vis:26},fx:{uw:1},g:'sky post',lv:2,T:30,sky:(S,k)=>S.fog([.03,.22,.32],9,k),up(c,x,dt){if(Math.random()<dt*14){const e=c.g.rend.cam.position;c.w.fx?.add(V(e.x+rnd(-4,4),e.y+rnd(-1.6,.4),e.z+rnd(-4,4)),V(rnd(-.1,.1),rnd(.6,1.3),rnd(-.1,.1)),{ty:4,life:rnd(1.4,2.6),s0:rnd(.01,.03),c:[.7,1.2,1.4],a:.6,drag:.1,sp:0})}}});
+E('heat','flame','Fala upału','Powietrze faluje od gorąca',{fx:{heat:1},g:'sky post',lv:1,T:35,sky:(S,k)=>S.tint([1.22,1.02,.72],k*.7)});
+E('heavywind','wind','Silny wiatr','Wiatr niesie liście i znosi kule, trudniej trafić',{p:{spread:1.7},g:'wind wsnd',lv:2,T:35,up(c,x,dt){const e=c.g.rend.cam.position,a=(x.seed%628)/100,dx=Math.cos(a),dz=Math.sin(a);if(Math.random()<dt*40){const s=rnd(-14,14);c.w.fx?.add(V(e.x-dx*12-dz*s,e.y+rnd(-1.4,4),e.z-dz*12+dx*s),V(dx*rnd(10,18),rnd(-.8,.8),dz*rnd(10,18)),{life:rnd(1,1.8),s0:rnd(.02,.05),c:pick([[.40,.26,.08],[.28,.34,.10],[.5,.16,.05]]),a:.95,drag:.1,sp:0})}},on(c){c.g.audio.weather?.(.8,'wind')},off(c){c.g.audio.weather?.(0)}});
+E('rainbow','charm','Tęczowy świat','Kolory nieba i światła płyną przez całą tęczę',{g:'sky',T:35,sky:(S,k,t)=>S.tint(hue((t*.09)%1).map(v=>.55+v*.95),k*.85)});
+E('eclipse','moon','Zaćmienie słońca','Słońce gaśnie, zostaje tylko blada poświata',{p:{vis:34},g:'sky',lv:3,ra:1,T:32,sky:(S,k,t,x)=>{const q=k*clamp(Math.min(t/5,(x.T-t)/5));S.dim(1-.9*q);S.tint([.72,.70,1.1],q*.8)}});
+E('meteors','meteor','Deszcz meteorytów','Meteoryty spadają w oznaczone kręgi i burzą mury',{g:'fv',lv:4,ra:2,T:24,ev_:1.7,step(c,x){if(!c.host)return;const p=c.out(null,30);if(p)c.cast(x,'m',c.xyz(p))},net(c,x,k,d){if(k==='m'&&Array.isArray(d))c.strike(x,V(+d[0]||0,+d[1]||0,+d[2]||0),2,5,'meteor','meteor')},up:(c,x,dt)=>c.strikes(x,dt)});

@@ -1,0 +1,23 @@
+// Chaos H: interfejs i sterowanie. cls = klasa na stronie (css/chaos.css), saf = pomijane w trybie bezpiecznym.
+import {E,cat} from './cx.js';
+import {rnd,pick,rng,clamp} from './util.js';
+cat('H');
+E('nohud','eye','Bez interfejsu','Znikają wszystkie wskaźniki, zostaje sam obraz',{cls:'cx-nohud',g:'hud',lv:2,T:28});
+E('minhud','hud','Minimalny interfejs','Zostaje tylko zdrowie i amunicja',{cls:'cx-minhud',g:'hud',T:40});
+E('rndhud','dice','Wędrujący interfejs','Wskaźniki co kilka sekund zmieniają miejsce',{g:'hud',lv:2,T:35,ev_:6,on(c,x){this.step(c,x,0)},step(c,x,k){const b=document.body.classList,n=1+((x.seed+k)%4);for(let i=1;i<5;i++)b.toggle('cx-hp'+i,i===n)},off(){for(let i=1;i<5;i++)document.body.classList.remove('cx-hp'+i)}});
+E('bighud','hud','Wielki interfejs','Wskaźniki urosły prawie dwa razy',{cls:'cx-bighud',g:'hud',T:35});
+E('tinyhud','hud','Mikroskopijny interfejs','Wskaźniki zmalały o połowę',{cls:'cx-tinyhud',g:'hud',T:35});
+// licznik amunicji kłamie: pokazuje nie to, co trzeba
+E('ammohud','ammo','Zepsuty licznik amunicji','Licznik broni skacze i pokazuje bzdury',{g:'ammohud',lv:2,T:35,cls:'cx-ammo',up(c,x,dt){if((x.s.t=(x.s.t||0)-dt)>0)return;x.s.t=.35;const u=c.g.ui,a=c.g.wp.a;for(const[i,v]of[['mag',a?.mag],['res',a?.res]]){const e=document.getElementById(i);if(!e)continue;u.c[i]=null;const s=String(v??0).padStart(2,'0');e.textContent=Math.random()<.5?s.split('').reverse().join(''):String(Math.random()*99|0)}}});
+E('invmouse','mouse','Odwrócona oś myszy','Góra to dół, a dół to góra',{g:'aimin',lv:2,saf:1,T:25,inp:(c,x,i)=>{i.ly=-i.ly}});
+E('sensroul','mouse','Ruletka czułości','Co sześć sekund inna czułość celowania',{g:'aimin',lv:2,saf:1,T:32,ev_:6,inp(c,x,i){const k=[.45,.7,1.5,2.1,1][rng(x.seed+(x.k||0)*23)()*5|0];i.lx*=k;i.ly*=k},step(c,x){c.g.ui.toast('Czułość się zmieniła')}});
+E('vibrate','spark','Wibracje','Pad albo telefon drży przy każdym strzale i wybuchu, a komputer trzęsie obrazem',{g:'shk',T:35,up(c,x,dt){const p=c.g.pl,w=c.w,k=p.shotT!==x.s.sh?.35:w.shake>.3?.8:p.lastHurt!==x.s.hu?.7:0;x.s.sh=p.shotT;x.s.hu=p.lastHurt;if(!k||(x.s.t||0)>w.time)return;x.s.t=w.time+.1;let ok=c.g.in.touch&&navigator.vibrate?.(Math.round(40+k*90));for(const g of navigator.getGamepads?.()||[])if(g?.vibrationActuator){ok=1;g.vibrationActuator.playEffect('dual-rumble',{duration:120+k*160,strongMagnitude:k,weakMagnitude:1}).catch(()=>{})}if(!ok)w.shake=Math.max(w.shake,k*.5)}});
+// zamiana klawiszy: czytelny komunikat i możliwość wyłączenia w ustawieniach (tryb bezpieczny)
+const SW=[['jump','reload','Skok zamienił się z przeładowaniem'],['grenade','bash','Granat zamienił się z ciosem'],['fire','ads','Strzał zamienił się z celowaniem'],['jump','grenade','Skok zamienił się z granatem']];
+E('keyswap','key','Pomieszane klawisze','Dwa klawisze zamieniły się miejscami',{g:'keys',lv:3,saf:1,T:24,on(c,x){x.s.w=SW[x.seed%SW.length];c.g.ui.banner('Pomieszane klawisze',x.s.w[2])},inp(c,x,i){const[a,b]=x.s.w;if(a==='fire'){const f=i.fire,h=i.now.has('fire');i.fire=i.ads;if(h)i.now.delete('fire');if(i.ads&&!x.s.a)i.now.add('fire');x.s.a=i.ads;i.ads=f;x.s.f=1;return}const A=i.now.has(a),B=i.now.has(b),hA=i.hd.has(a),hB=i.hd.has(b);i.now.delete(a);i.now.delete(b);if(A)i.now.add(b);if(B)i.now.add(a);if(a==='jump'||b==='jump')i.jumpHeld=false}});
+E('delay','timer','Opóźnione sterowanie','Ruch i celowanie reagują z opóźnieniem',{g:'aimin inp',lv:3,saf:1,T:18,inp(c,x,i){const q=x.s.q??=[],T=performance.now();q.push([T,i.lx,i.ly,i.mx,i.mz]);let lx=0,ly=0,m=null;while(q.length&&T-q[0][0]>=170){const e=q.shift();lx+=e[1];ly+=e[2];m=e}i.lx=lx;i.ly=ly;if(m){x.s.m=m}i.mx=x.s.m?.[3]||0;i.mz=x.s.m?.[4]||0}});
+E('crossshuf','cross','Losowy celownik','Celownik co chwilę zmienia kształt i kolor',{g:'cross',T:35,ev_:3,on(c,x){this.step(c,x,0)},step(c,x,k){const b=document.body.classList,n=1+((x.seed+k)%5);for(let i=1;i<6;i++)b.toggle('cx-cr'+i,i===n)},off(){for(let i=1;i<6;i++)document.body.classList.remove('cx-cr'+i)}});
+E('bigcross','cross','Ogromny celownik','Celownik zajmuje pół ekranu',{cls:'cx-bigcr',g:'cross',T:35});
+E('nocross','cross','Bez celownika','Celownik zniknął, strzelaj na wyczucie',{cls:'cx-nocr',g:'cross',lv:2,T:35});
+const V_=['Uwaga, za Tobą!','Magazynek pusty? Szkoda','Drużyna czerwonych zamawia pizzę','Prosimy nie karmić snajperów','Winda nieczynna, prosimy skakać','Zgubiono but na środku mapy','Kto zostawił włączone światło?','Trwa konserwacja grawitacji','Przypominamy o piciu wody','To nie jest ćwiczenie. A może jest','Wygrywa ten, kto wygra'];
+E('rndvoice','voice','Radiowęzeł','Głośnik co chwilę nadaje losowe komunikaty',{g:'talk',T:40,ev_:5,step(c){const t=pick(V_);c.g.audio.radio?.();c.g.audio.say?.(t,1);c.g.ui.sub?.(t)}});

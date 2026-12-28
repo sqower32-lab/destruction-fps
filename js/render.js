@@ -1,4 +1,5 @@
 // Renderer: materiały świata, cienie słońca, okluzja, smugi światła, bloom, DOF, motion blur, FXAA, skalowanie rozdzielczości.
+import {CX} from './cx.js';
 import * as THREE from 'three';
 import {METAL,QUALITY} from './config.js';
 import {A,WTEX,LAZY} from './assets.js';
@@ -323,7 +324,7 @@ export class Renderer{
     const cn=q.cine&&this.cine;if(cn)cn.pre(c,dt);r.setRenderTarget(this.main);r.render(this.scene,c);P[8]=p8;P[9]=p9;if(cn)this.q2(this.mVL,this.vl);
     if(q.ao||q.vol){this.q2(this.mAO,this.ao);const b=this.mBl.uniforms;b.tC.value=this.ao.texture;b.dir.value.set(1/this.ao.width,0);this.q2(this.mBl,this.ao2);b.tC.value=this.ao2.texture;b.dir.value.set(0,1/this.ao.height);this.q2(this.mBl,this.ao)}
     if(q.bloom){const d=this.mDn.uniforms,p=this.mUp.uniforms;let s=this.main;const nb=q.taa>1?5:4;for(let i=0;i<nb;i++){const t=this.bl[i];d.tC.value=s.texture;d.px.value.set(.5/s.width,.5/s.height).multiplyScalar(i?2:1);d.th.value=i?0:q.cine?2.3:1.7;this.q2(this.mDn,t);s=t}for(let i=nb-2;i>=0;i--){p.tC.value=s.texture;p.tB.value=this.bl[i].texture;p.px.value.set(1/s.width,1/s.height);this.q2(this.mUp,this.bu[i]);s=this.bu[i]}this.mCo.uniforms.tB.value=s.texture}
-    const o=this.mCo.uniforms;if(q.cine){o.tVL.value=this.vl.texture;o.tSt.value=this.bl[2].texture}o.tC.value=this.main.texture;o.tAO.value=this.ao.texture;if(this.fr<3){this.prevVP.copy(this.vp);this.rst=1}o.pvp.value.copy(this.prevVP);o.cvp.value.copy(this.vp);o.mb.value=this.fxs.mb*clamp(.016/Math.max(dt,.004),.3,1.2)*.30;o.foc.value=this.fxs.dof*this.focus;o.focD.value=this.focusD;o.hurt.value=this.hurt;o.expo.value=this.expo||1.28;U.uEx.value=o.expo.value/(this.rimK||1);o.flash.value=this.flash;
-    this.q2(this.mCo,this.ldr);const T=this.mTa.uniforms;T.tC.value=this.ldr.texture;T.tH.value=this.h0.texture;T.pvp.value.copy(this.prevVP);T.cvp.value.copy(this.vp);T.rst.value=this.rst;T.hp.value.set(1/this.cw,1/this.ch);this.q2(this.mTa,this.h1);this.rst=0;this.mFx.uniforms.tC.value=this.h1.texture;[this.h0,this.h1]=[this.h1,this.h0];this.mFx.uniforms.px.value.set(1/this.cw,1/this.ch);this.q2(this.mFx,null);this.prevVP.copy(this.vp);
+    const o=this.mCo.uniforms;if(q.cine){o.tVL.value=this.vl.texture;o.tSt.value=this.bl[2].texture}o.tC.value=this.main.texture;o.tAO.value=this.ao.texture;if(this.fr<3){this.prevVP.copy(this.vp);this.rst=1}o.pvp.value.copy(this.prevVP);o.cvp.value.copy(this.vp);o.mb.value=(this.fxs.mb+CX.mb)*clamp(.016/Math.max(dt,.004),.3,1.2)*.30;o.foc.value=this.fxs.dof*this.focus;o.focD.value=this.focusD;o.hurt.value=this.hurt;o.expo.value=this.expo||1.28;U.uEx.value=o.expo.value/(this.rimK||1);o.flash.value=this.flash;
+    this.q2(this.mCo,this.ldr);const T=this.mTa.uniforms;T.tC.value=this.ldr.texture;T.tH.value=this.h0.texture;T.pvp.value.copy(this.prevVP);T.cvp.value.copy(this.vp);T.rst.value=this.rst;T.hp.value.set(1/this.cw,1/this.ch);this.q2(this.mTa,this.h1);this.rst=0;this.mFx.uniforms.tC.value=this.h1.texture;[this.h0,this.h1]=[this.h1,this.h0];this.mFx.uniforms.px.value.set(1/this.cw,1/this.ch);if(this.post?.on)this.post.draw(this);else this.q2(this.mFx,null);this.prevVP.copy(this.vp);
   }
 }
