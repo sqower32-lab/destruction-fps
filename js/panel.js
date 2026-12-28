@@ -55,14 +55,14 @@ export class Panel{
     else g=banded(W,H,.25,(j,w)=>{const b=[];for(let x=.25;x<w;x+=.25)b.push(x);return b},false,0,R);
     this.g=g;this.cells=g.C;this.alive=1;const an=this.anc;this.cells.forEach((c,i)=>{c.i=i;c.hp=c.hp0=m.hp*(.75+.5*R())*(m.pattern==='voronoi'?clamp(c.area/(m.cell*m.cell),.5,1.4):1)*(this.tough||1);c.nb=[...new Set(c.T.filter(t=>t>=0))];c.eb=c.T.includes(-1);c.er=c.T.includes(-2);c.et=c.T.includes(-3);c.el=c.T.includes(-4);c.anc=!!(c.eb&&an.b||c.et&&an.t||c.er&&an.r||c.el&&an.l)});
     if(m.pattern==='sheet')this.disp=new Float32Array((Math.round(W/.25)+1)*(Math.round(H/.25)+1));
-    this.rows=[];this.meshDirty=true;
+    this.meshDirty=true;
   }
-  // nietknięty panel ma jeden kolider; na komórki dzieli się dopiero przy pierwszym ubytku
-  split(){this.w.rmCol(this.col);this.col=null;const m=this.mat,g=this.g;
-    if(m.pattern==='brick'||m.pattern==='sheet')for(let j=0;j<g.n;j++)this.rowCols(j);
-    else for(const c of this.cells)if(c.on){const s=.94,du=(c.u1-c.u0)*(1-s)/2,dvv=(c.v1-c.v0)*(1-s)/2;c.col=this.w.addCol(this.colDesc(c.u0+du,c.v0+dvv,c.u1-du,c.v1-dvv),{t:'p',p:this},this.body)}
-  }
-  rowCols(j){(this.rows[j]||[]).forEach(c=>this.w.rmCol(c));const g=this.g,r=[],q=g.br[j];let s=-1;for(let i=0;i<q.length;i++){const on=i<q.length-1&&this.cells[g.off[j]+i].on;if(on&&s<0)s=i;if(!on&&s>=0){r.push(this.w.addCol(this.colDesc(q[s],j*g.bs,q[i],Math.min(this.H,(j+1)*g.bs)),{t:'p',p:this},this.body));s=-1}}this.rows[j]=r}
+  // nietknięty panel ma jeden kolider, a po ubytku kilka dużych prostopadłościanów zamiast setek po jednym na komórkę:
+  // powierzchnia dzielona jest na drobną kratkę, a pełne kratki łączą się w jak największe prostokąty
+  split(){this.w.rmCol(this.col);this.col=null;this.bx=new Map();const m=this.mat,W=this.W,H=this.H;let s=m.pattern==='brick'?.125:m.pattern==='sheet'?.25:m.pattern==='voronoi'?m.cell*.5:.2;while(W/s*H/s>2600)s*=1.25;const nu=this.gu=Math.max(1,Math.round(W/s)),nv=this.gv=Math.max(1,Math.round(H/s)),G=this.gm=new Uint16Array(nu*nv);for(let j=0;j<nv;j++)for(let i=0;i<nu;i++)G[j*nu+i]=this.g.at((i+.5)*W/nu,(j+.5)*H/nv);this.boxes()}
+  boxes(){const nu=this.gu,nv=this.gv,G=this.gm,C=this.cells,F=new Uint8Array(nu*nv),N=new Map(),old=this.bx,du=this.W/nu,dv=this.H/nv;for(let k=0;k<F.length;k++)F[k]=C[G[k]].on?1:0;
+    for(let j=0;j<nv;j++)for(let i=0;i<nu;i++){if(!F[j*nu+i])continue;let a=i;while(a<nu&&F[j*nu+a])a++;let b=j+1;up:for(;b<nv;b++)for(let x=i;x<a;x++)if(!F[b*nu+x])break up;for(let y=j;y<b;y++)F.fill(0,y*nu+i,y*nu+a);const key=((i*256+a)*256+j)*256+b,c=old.get(key);if(c){old.delete(key);N.set(key,c)}else N.set(key,this.w.addCol(this.colDesc(i*du,j*dv,a*du,b*dv),{t:'p',p:this},this.body))}
+    for(const c of old.values())this.w.rmCol(c);this.bx=N}
   solidAt(u,v){if(!(u>=0&&v>=0))return false;if(u<0||v<0||u>this.W||v>this.H)return false;return!this.cells||this.cells[this.g.at(u,v)].on}
   cellAt(u,v){return this.cells[this.g.at(clamp(u,0,this.W),clamp(v,0,this.H))]}
   // obrażenia w promieniu; dir = kierunek uderzenia w świecie, side = strona trafienia
@@ -72,7 +72,7 @@ export class Panel{
     if(this.disp){const nu=Math.round(this.W/.25)+1,nv=Math.round(this.H/.25)+1,l=this.loc(dir,true),s=(Math.sign(l[2])||1)*Math.min(.42,(rad>.5?.34:.028)*pow),R=rad>.5?rad*1.5:.3;for(let j=0;j<nv;j++)for(let i=0;i<nu;i++){const d=Math.hypot(i*.25-u,j*.25-v)/R;if(d<1){const e=Math.min(1,Math.min(i,j,nu-1-i,nv-1-j)*.45+.25);this.disp[j*nu+i]=clamp(this.disp[j*nu+i]+s*(1-d)*(1-d)*e*(.7+.6*hash(i,j,this.id)),-.5,.5)}}}
     this.meshDirty=true;if(out.length)this.removed(out);return out;
   }
-  removed(out){if(this.lock)this.w.onLock?.(this);this.meshDirty=true;if(this.col)this.split();const rows=new Set();for(const c of out){if(c.col){this.w.rmCol(c.col);c.col=null}else rows.add(c.band)}if(this.rows.length)rows.forEach(j=>this.rowCols(j));let a=0;for(const c of this.cells)a+=c.on?c.area:0;this.alive=a/(this.W*this.H);this.w.changed(this,out)}
+  removed(out){if(this.lock)this.w.onLock?.(this);this.meshDirty=true;if(this.col)this.split();else if(this.bx)this.boxes();let a=0;for(const c of this.cells)a+=c.on?c.area:0;this.alive=a/(this.W*this.H);this.w.changed(this,out)}
   // --- siatka uszkodzonego panelu ---
   build(){
     this.meshDirty=false;K=0;const ax=this.ax,O=this.o,O0=O[0],O1=O[1],O2=O[2],T2=this.T/2,core=L[this.mat.core],id=this.id,D=this.disp,nu=D?Math.round(this.W/.25)+1:0,brick=this.mat.pattern==='brick';
@@ -103,8 +103,9 @@ export class Panel{
           for(const[s0,s1]of[[q0,q1],[q1,q2]]){const dx=s1[0]-s0[0],dy=s1[1]-s0[1],ll=Math.hypot(dx,dy)||1,px=-dy/ll*r,py=dx/ll*r,o=[[px,py,0],[0,0,r],[-px,-py,0],[0,0,-r]];for(let k=0;k<4;k++){const u=o[k],w=o[(k+1)%4],A=s0.map((x,h)=>x+u[h]),Bq=s0.map((x,h)=>x+w[h]),E=s1.map((x,h)=>x+u[h]),F=s1.map((x,h)=>x+w[h]);tri(A,E,Bq,L.rust,W1);tri(Bq,E,F,L.rust,W1)}}}}
     }
     if(!this.mesh){const g=new THREE.BufferGeometry();this.mesh=new THREE.Mesh(g,this.w.matW);this.mesh.layers.set(1);(this.group||this.w.scene).add(this.mesh);this.mesh.matrixAutoUpdate=!!this.group}
-    const g=this.mesh.geometry,n=K;g.dispose();const G=this.mesh.geometry=new THREE.BufferGeometry();G.setAttribute('position',new THREE.BufferAttribute(BP.slice(0,n*3),3));G.setAttribute('normal',new THREE.BufferAttribute(BN.slice(0,n*3),3));G.setAttribute('uv',new THREE.BufferAttribute(BU.slice(0,n*2),2));G.setAttribute('lay',new THREE.BufferAttribute(BL.slice(0,n),1));G.setAttribute('color',new THREE.BufferAttribute(BC.slice(0,n*3),3,true));if(!this.hid&&this.range){this.hid=1;this.w.batchHide(this)}this.mesh.visible=n>0;const a=this.W/2,b=this.H/2;G.boundingSphere=new THREE.Sphere(new THREE.Vector3(O0+(ax==='z'?0:a),O1+(ax==='y'?0:b),O2+(ax==='z'?a:ax==='y'?b:0)),Math.hypot(a,b)+T2+.75);
+    const g=this.mesh.geometry,n=K;g.dispose();this.w.walls?.warm(this);const G=this.mesh.geometry=new THREE.BufferGeometry();G.setAttribute('position',new THREE.BufferAttribute(BP.slice(0,n*3),3));G.setAttribute('normal',new THREE.BufferAttribute(BN.slice(0,n*3),3));G.setAttribute('uv',new THREE.BufferAttribute(BU.slice(0,n*2),2));G.setAttribute('lay',new THREE.BufferAttribute(BL.slice(0,n),1));G.setAttribute('color',new THREE.BufferAttribute(BC.slice(0,n*3),3,true));if(!this.hid&&this.range){this.hid=1;this.w.batchHide(this)}this.mesh.visible=n>0;const a=this.W/2,b=this.H/2;G.boundingSphere=new THREE.Sphere(new THREE.Vector3(O0+(ax==='z'?0:a),O1+(ax==='y'?0:b),O2+(ax==='z'?a:ax==='y'?b:0)),Math.hypot(a,b)+T2+.75);
   }
 }
 // siatka fragmentu ściany (grupa komórek) względem środka, do odpadających płyt
-export function islandGeo(p,cells){const k=new Set(cells.map(c=>c.i)),sv=p.cells.map(c=>c.on),m=p.mesh,md=p.meshDirty,gr=p.group;p.cells.forEach(c=>c.on=k.has(c.i));p.mesh=null;p.group=null;const hd=p.hid;p.hid=1;const add=p.w.scene.add;p.w.scene.add=()=>{};p.build();p.w.scene.add=add;const g=p.mesh.geometry;p.mesh=m;p.hid=hd;p.meshDirty=md;p.group=gr;p.cells.forEach((c,i)=>c.on=sv[i]);return g}
+export function islandGeo(p,cells){const W=p.w,wl=W.walls;W.walls=null;const g=island_(p,cells);W.walls=wl;return g}
+function island_(p,cells){const k=new Set(cells.map(c=>c.i)),sv=p.cells.map(c=>c.on),m=p.mesh,md=p.meshDirty,gr=p.group;p.cells.forEach(c=>c.on=k.has(c.i));p.mesh=null;p.group=null;const hd=p.hid;p.hid=1;const add=p.w.scene.add;p.w.scene.add=()=>{};p.build();p.w.scene.add=add;const g=p.mesh.geometry;p.mesh=m;p.hid=hd;p.meshDirty=md;p.group=gr;p.cells.forEach((c,i)=>c.on=sv[i]);return g}

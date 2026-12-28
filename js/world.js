@@ -1,4 +1,5 @@
 // Świat: fizyka Rapier, zbiorcza siatka, stabilność konstrukcji, odpadające płyty, szyby, drzwi, rekwizyty, eksplozje.
+import {Walls} from './scal.js';
 import * as THREE from 'three';
 import {MATS,L,GRP,G,EXPLOSIONS} from './config.js';
 import {M} from './render.js';
@@ -36,16 +37,18 @@ const Z0={x:0,y:0,z:0};
 export class World{
   constructor(R,scene,rend,q,o={}){
     this.R=R;this.scene=scene;this.rend=rend;this.q=q;this.grav=o.grav||1;this.rw=new R.World({x:0,y:-9.81*1.35*this.grav,z:0});this.rw.timestep=1/60;this.lastStep=true;
+    // wszystko, co nieruchome, należy do jednego ciała: bez tego fizyka co krok przeglądała tysiące par sąsiadujących ze sobą ścian
+    this.sb=this.rw.createRigidBody(R.RigidBodyDesc.fixed());
     // drzewo zapytań (promienie, chód gracza) to najdroższa część fizyki: buduje się co drugi krok, a od razu, gdy przybyła nieruchoma bryła albo strzela gracz
     {const q=this.rw.queryPipeline,u=q.update.bind(q),mk=this.rw.createCollider.bind(this.rw);this.qs=0;this.qd=1;q.update=c=>{if(!this.lastStep)return;if(!this.qd&&!this.qs){this.qs=1;return}u(c);this.qs=this.qd=0};this.rw.createCollider=(d,b)=>{if(!b||!b.isDynamic())this.qd=1;return mk(d,b)};this.fresh=()=>{if(this.qs||this.qd){u(this.rw.colliders);this.qs=this.qd=0}}}
     this.cols=new Map();this.panels=[];this.panes=[];this.props=[];this.doors=[];this.deco=[];this.lamps=[];this.slabs=[];this.batch=new Batch();this.matW=M.world;this.acc=0;this.time=0;this.tasks=[];this.touched=new Set();this.shake=0;this.boom=[];this.stats={broken:0,holes:0};
-    this.ray_=new R.Ray({x:0,y:0,z:0},{x:0,y:0,z:1});this.debris=new Debris(this);this.bits=new Bits(this);this.rubble=new Rubble(this);this.moving=0;
+    this.ray_=new R.Ray({x:0,y:0,z:0},{x:0,y:0,z:1});this.walls=new Walls(this);this.debris=new Debris(this);this.bits=new Bits(this);this.rubble=new Rubble(this);this.moving=0;
   }
   // --- kolidery ---
-  addCol([c,h],data,body,grp){const d=this.R.ColliderDesc.cuboid(Math.max(.005,h[0]),Math.max(.005,h[1]),Math.max(.005,h[2])).setTranslation(c[0],c[1],c[2]).setCollisionGroups(grp||GRP.world).setFriction(.8);const k=this.rw.createCollider(d,body||undefined);this.cols.set(k.handle,data);if(this.cc&&!body)this.cc.add(k);return k}
+  addCol([c,h],data,body,grp){const d=this.R.ColliderDesc.cuboid(Math.max(.005,h[0]),Math.max(.005,h[1]),Math.max(.005,h[2])).setTranslation(c[0],c[1],c[2]).setCollisionGroups(grp||GRP.world).setFriction(.8);const k=this.rw.createCollider(d,body||this.sb);this.cols.set(k.handle,data);if(this.cc&&!body)this.cc.add(k);return k}
   // kolizja o dokładnym kształcie modelu; wierzchołki liczone raz na model, a przy macierzy od razu w świecie
   tri(g){const c=this.trg||=new Map();let r=c.get(g);if(!r&&g===A.big?.zbiornik)c.set(g,r=tank(g));if(!r){const p=g.attributes.position,V_=new Float32Array(p.count*3),I=new Uint32Array(g.index?g.index.count:p.count);for(let i=0;i<p.count;i++){V_[i*3]=p.getX(i);V_[i*3+1]=p.getY(i);V_[i*3+2]=p.getZ(i)}for(let i=0;i<I.length;i++)I[i]=g.index?g.index.getX(i):i;c.set(g,r=[V_,I])}return r}
-  addTri(g,m,data,body,grp){let[P,I]=g.isBufferGeometry?this.tri(g):g;if(m){const Q=new Float32Array(P.length),v=V();for(let i=0;i<P.length;i+=3){v.set(P[i],P[i+1],P[i+2]).applyMatrix4(m);Q[i]=v.x;Q[i+1]=v.y;Q[i+2]=v.z}P=Q}const k=this.rw.createCollider(this.R.ColliderDesc.trimesh(P,I).setCollisionGroups(grp||GRP.world).setFriction(.8),body||undefined);this.cols.set(k.handle,data);return k}
+  addTri(g,m,data,body,grp){let[P,I]=g.isBufferGeometry?this.tri(g):g;if(m){const Q=new Float32Array(P.length),v=V();for(let i=0;i<P.length;i+=3){v.set(P[i],P[i+1],P[i+2]).applyMatrix4(m);Q[i]=v.x;Q[i+1]=v.y;Q[i+2]=v.z}P=Q}const k=this.rw.createCollider(this.R.ColliderDesc.trimesh(P,I).setCollisionGroups(grp||GRP.world).setFriction(.8),body||this.sb);this.cols.set(k.handle,data);return k}
   // duże modele: pudełka kolizyjne z opisu mapy zostają tylko dla botów i światła, a pociski i gracz trafiają w prawdziwy kształt
   exact(){const L=this.colls||[],bb=new THREE.Box3();for(const b of this.bigs||[]){if(NOEX.has(b.n))continue;const g=A.big[b.n];if(!g)continue;if(!g.boundingBox)g.computeBoundingBox();bb.copy(g.boundingBox).applyMatrix4(b.m);const q=L.filter(c=>c.k&&!c.used&&c.b[0]>bb.min.x-.9&&c.b[3]<bb.max.x+.9&&c.b[2]>bb.min.z-.9&&c.b[5]<bb.max.z+.9&&c.b[1]<bb.max.y&&c.b[4]>bb.min.y);if(!q.length)continue;for(const c of q){c.used=1;this.rmCol(c.k)}b.col=this.addTri(g,b.m,{t:'s',lay:q[0].lay||'metal'})}}
   // niewidzialna granica mapy: zatrzymuje graczy i pojazdy, a pociski i wzrok przez nią przechodzą
@@ -113,7 +116,7 @@ export class World{
       if(data.t==='p'&&data.p.cells){const p=data.p,ld=p.loc(d,true),lp=p.loc({x:o.x,y:o.y,z:o.z}),T=p.T/2;let best=null;if(Math.abs(ld[2])>1e-3)for(const w of[-Math.sign(ld[2])*T,0,Math.sign(ld[2])*T]){const tt=(w-lp[2])/ld[2];if(tt<-.01||tt>max)continue;if(p.solidAt(lp[0]+ld[0]*tt,lp[1]+ld[1]*tt)){best=Math.max(0,tt);break}}else best=t;
         if(best===null){for(const c of this.panelCols(p))skip.add(c);continue}const q=out(best);const nl=p.dv(0,0,-Math.sign(ld[2])||1);q.normal.set(...nl);if(p.group)q.normal.applyQuaternion(p.group.getWorldQuaternion(new THREE.Quaternion()));if(p.ax==='y'&&!p.group)q.normal.set(0,-Math.sign(d.y),0);return q}
       return out(t)}return null}
-  *panelCols(p){if(p.col)yield p.col.handle;for(const c of p.cells||[])if(c.col)yield c.col.handle;for(const r of p.rows||[])for(const c of r)yield c.handle}
+  *panelCols(p){if(p.col)yield p.col.handle;if(p.bx)for(const c of p.bx.values())yield c.handle}
   // widoczność na wyspie: powyżej wokseli rozstrzyga kształt gór i prawdziwe bryły
   clear(a,b){if(!this.land||a.y<6.4&&b.y<6.4)return clearLine(a,b);return this.hill(a,b)&&this.sees(a,b)}
   hill(a,b){const L=this.land,d=Math.hypot(b.x-a.x,b.z-a.z),n=Math.ceil(d/4);for(let i=1;i<n;i++){const t=i/n;if(L.at(a.x+(b.x-a.x)*t,a.z+(b.z-a.z)*t,L.top)>a.y+(b.y-a.y)*t)return false}return true}
@@ -222,7 +225,7 @@ export class World{
       p.lt=[t0.x,t0.y,t0.z,r0.x,r0.y,r0.z,r0.w];this.roll(p,true);this.setProp(p);const o_=this.im[p.type];if(o_?.dy)o_.ch=1;else this.rend.shMove=true;p.awake=true;if(!p.o.ghost){const t=p.body.translation();p.x=t.x;p.y=t.y;p.z=t.z}mv=1;if(p.body.translation().y<-3)this.breakProp(p)}else if(p.awake){this.net?.rest(p);p.awake=false;p.lt=null;this.roll(p,false);this.setProp(p);this.nav?.prop(p)}}
     if(bed)for(const p of nap){p.calm=0;p.body.setLinvel(Z0,false);p.body.setAngvel(Z0,false);p.body.sleep()}
     for(const k in this.im){const o=this.im[k];if(!o.ch)continue;o.ch=0;o.aw.forEach((p,i)=>o.dy.setMatrixAt(i,p.mx));o.dy.count=o.aw.length;o.dy.visible=o.aw.length>0;o.dy.instanceMatrix.needsUpdate=true}
-    this.debris.update(dt);this.bits.update(dt);this.moving=mv||mv_||this.debris.live.length>0;this.shake=Math.max(0,this.shake-dt*1.6);
+    this.walls.update();this.debris.update(dt);this.bits.update(dt);this.moving=mv||mv_||this.debris.live.length>0;this.shake=Math.max(0,this.shake-dt*1.6);
     // rozgrzewka: pęknięcia pobliskich ścian liczone po jednej na klatkę, żeby wybuch nie zaciął gry
     if(this.warm&&(this.wf=(this.wf||0)+1)%6===0){let b=null,bd=10;for(const p of this.panels)if(!p.cells){const d=Math.hypot(p.cx-this.warm.x,(p.cy-this.warm.y)*2,p.cz-this.warm.z);if(d<bd){bd=d;b=p}}if(b){b.fracture();b.meshDirty=false}}
   }

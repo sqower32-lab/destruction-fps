@@ -35,7 +35,7 @@ export class Vault{
   canSt(id,w){return id in SKINS&&id!=='none'&&!top_(skin(id).r)&&this.has(id,w)&&!this.v.st[id+'@'+w]&&!this.v.st[id]}
   track(w){const s=this.stat(w);if(!s||this.g.pm==='sandbox')return;s.n=n0(s.n+1);this.g.wp?.lcdOn?.()}
   cost(id){return isKnife(id)?KNIVES[id].cost:isAcc(id)?ACC[id].c:isCharm(id)?CCOST[skin(id).r]:id.startsWith('st_')?STC:RAR[skin(id).r]?.cost}
-  rar(t){let x=Math.random()*100;let q=[0,1,0,2,2][t];for(const r of RORD)if(r&&(x-=RAR[r].p[t])<0){q=r;break}return t<2&&q<2&&this.v.pity>=PITY-1?2:q}
+  rar(t){const f=this.g.tst?.rar(t);if(f!=null)return f;let x=Math.random()*100;let q=[0,1,0,2,2][t];for(const r of RORD)if(r&&(x-=RAR[r].p[t])<0){q=r;break}return t<2&&q<2&&this.v.pity>=PITY-1?2:q}
   open(t){const v=this.v;if(BOXES[t].off)return null;if(v.box[t]>0)v.box[t]--;else if(v.coin>=BOXES[t].price)v.coin-=BOXES[t].price;else return null;v.opened++;const r=this.rar(t);if(t<2)v.pity=r>1?0:v.pity+1;const rn=l=>l[Math.random()*l.length|0],W=[...Object.keys(MIS),...KN],ps=k=>k in SKINS&&(t===4||top_(r));let l=t===2?Object.keys(CHARMS).filter(k=>CHARMS[k].r===r):POOL[r];if(t===4){const f=l.filter(k=>ps(k)?W.some(w=>!this.has(k,w)):!this.has(k));if(f.length)l=f}
     // najpierw wzór, potem broń: najpierw taka, na której go jeszcze nie ma
     const id=rn(l),p=ps(id),wp=p?pickW(Math.random,w=>this.has(id,w)):undefined,dup=p?this.has(id,wp):this.all(id),bk=RAR[r].dup*(t===4&&!top_(r)?2:1),stt=p&&!v.st[id+'@'+wp]&&Math.random()*100<STP?1:0;if(dup)v.coin+=bk;else v.own.push(p?id+'@'+wp:id);if(stt)v.st[id+'@'+wp]={n:0,on:1};this.g.save();return{id,wp,r,dup,stt,back:dup?bk:0}}
