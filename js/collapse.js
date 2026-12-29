@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import {clamp,rnd} from './util.js';
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),TH=.56;
-export const TOPPLE=new Set(['rack','bookshelf','wardrobe','server','counter','radiator','fence','ebox','pipe']);
+export const TOPPLE=new Set(['rack','bookshelf','wardrobe','server','counter','zlew','radiator','fence','ebox','pipe']);
 export class Structure{
   constructor(w,statics){this.w=w;w.struct=this;this.stat=statics;this.queue=[];this.wait=0;this.count=0;
     const F=this.floors=w.panels.filter(p=>p.floor),W=w.panels.filter(p=>!p.floor&&!p.group);
