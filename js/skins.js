@@ -5,7 +5,7 @@ import {ACC} from './acc.js';
 import {fixPc,partU,PTV,PTM,PTP,PTF,setParts,partDef,tag} from './wyk.js';
 import {A} from './assets.js';
 // rzadkości; p = szanse w skrzynce drewnianej i stalowej (w procentach), dup = części za duplikat, cost = koszt złożenia
-export const RAR=[{k:'zw',t:'Zwykły',pl:'Zwykłe',c:'#b9c8cc',p:[62.89,0,52,0,0],dup:30,cost:300},{k:'rz',t:'Rzadki',pl:'Rzadkie',c:'#35d0ac',p:[28,73.91,30,0,0],dup:60,cost:700},{k:'ep',t:'Epicki',pl:'Epickie',c:'#c98bff',p:[9,25,13,0,98.01],dup:400,cost:25000},{k:'le',t:'Legendarny',pl:'Legendarne',c:'#ff8f3a',p:[.1,.99,4.5,0,1],dup:5000,cost:100000},{k:'se',t:'Sekretny',pl:'Sekretne',c:'#3dffd0',p:[0,0,0,0,0],dup:0},{k:'ka',t:'Z karnetu',pl:'Z karnetu',c:'#7fd4ff',p:[0,0,0,0,0],dup:0},{k:'ul',t:'Ultralegendarny',pl:'Ultralegendarne',c:'#ff2f5e',p:[.01,.1,.5,0,.99],dup:25000,cost:1000000}];
+export const RAR=[{k:'zw',t:'Zwykły',pl:'Zwykłe',c:'#b9c8cc',p:[62.89,0,52,0,0],dup:30,cost:800},{k:'rz',t:'Rzadki',pl:'Rzadkie',c:'#35d0ac',p:[28,73.91,30,0,0],dup:60,cost:2500},{k:'ep',t:'Epicki',pl:'Epickie',c:'#c98bff',p:[9,25,13,0,98.01],dup:400,cost:25000},{k:'le',t:'Legendarny',pl:'Legendarne',c:'#ff8f3a',p:[.1,.99,4.5,0,1],dup:5000,cost:100000},{k:'se',t:'Sekretny',pl:'Sekretne',c:'#3dffd0',p:[0,0,0,0,0],dup:0},{k:'ka',t:'Z karnetu',pl:'Z karnetu',c:'#7fd4ff',p:[0,0,0,0,0],dup:0},{k:'ul',t:'Ultralegendarny',pl:'Ultralegendarne',c:'#ff2f5e',p:[.01,.1,.5,0,.99],dup:25000,cost:1000000}];
 // m, r = metal i chropowatość dla barw 0..3; s = kafelków na metr; fx = efekt; g = siła świecenia; w = przetarcia do metalu
 const S=(t,r,pt,s,c,o={})=>({t,r,pt,s,c,m:[0,0,0,0],r4:[.55,.55,.55,.55],fx:0,g:0,w:.6,...o}),X=v=>[v,v,v,v];
 export const SKINS={
