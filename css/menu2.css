@@ -1,0 +1,99 @@
+/* Menu startowe, nowy układ. Wszystko wisi na body.m2, więc bez tej klasy wraca poprzednie menu. */
+.m2_{display:none}
+body.m2 .m2_{display:revert}
+body.m2 #menu{background:linear-gradient(180deg,rgba(9,30,40,.82) 0,rgba(9,30,40,.55) 64px,rgba(9,30,40,0) 150px),linear-gradient(90deg,rgba(9,30,40,.94) 0,rgba(9,30,40,.80) 30%,rgba(9,30,40,.16) 52%,rgba(9,30,40,0) 62%);padding:calc(96px + var(--sat)) max(var(--gx),4.5vw) calc(30px + var(--sab));transition:background .18s}
+body.m2 #menu:not([data-s=home]){background:linear-gradient(90deg,rgba(9,30,40,.97) 0 58%,rgba(9,30,40,.55) 78%,rgba(9,30,40,.30))}
+/* górny pas: logo i nawigacja bez pudełek */
+body.m2 #menu h1{position:absolute;left:max(var(--gx),4.5vw);top:calc(24px + var(--sat));width:auto;font-size:44px;line-height:1;visibility:visible;white-space:nowrap}
+body.m2 #menu .util{top:calc(20px + var(--sat));gap:2px;align-items:center}
+body.m2 #menu .util .b{background:none;clip-path:none;padding-inline:13px;min-height:48px;position:relative}
+body.m2 #menu .util .b::after{content:"";position:absolute;left:13px;right:13px;bottom:5px;height:3px;background:var(--tape);transform:scaleX(0);transform-origin:0 0;transition:transform .14s}
+body.m2 #menu .util .b:hover::after,body.m2 #menu .util .b:focus-visible::after{transform:none}
+body.m2 #menu #langs{margin-right:8px}
+body.m2 #licz{position:absolute;left:max(var(--gx),4.5vw);right:auto;top:calc(76px + var(--sat));background:none;padding:0;clip-path:none;margin:0}
+/* lewa kolumna */
+body.m2 #menu .col{width:min(540px,44vw);margin-block:auto 0;gap:14px;position:static}
+body.m2 #menu .col>*{display:none}
+body.m2 #menu .col>h1{display:block}
+body.m2 #menu .col>.stick{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:8px;padding:0;margin:4px 0 0}
+body.m2 #menu .col>.stick .b.go{min-height:76px;font-size:46px}
+body.m2 #menu .col>.stick .b:not(.go){min-height:76px;font-size:20px;background:var(--pan)}
+body.m2 #menu[data-s=home] .col>#bk:not([hidden]){display:grid}
+body.m2 #menu[data-s=home] .col>#m2h{display:grid;gap:14px}
+#m2h button{width:100%}
+#m2mode{display:grid;gap:8px;justify-items:start}
+#m2mode strong{font:800 calc(var(--fs,96)*1px)/.86 var(--s);overflow-wrap:break-word;max-width:100%}
+.m2x{font-weight:700;font-size:17px;line-height:1.2;color:var(--tape);white-space:nowrap}
+#m2h button:hover .m2x{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:2px}
+#m2h button:focus-visible{outline:3px solid var(--paper);outline-offset:4px;box-shadow:none}
+#m2d{margin:0;max-width:46ch;font-size:17px;line-height:1.4;color:#d3e0e2}
+#m2map{position:relative;height:clamp(104px,17vh,150px);background:linear-gradient(90deg,rgba(9,30,40,.86) 0,rgba(9,30,40,.36) 52%,rgba(9,30,40,.10)),var(--m) center/cover var(--petrol);display:flex;align-items:flex-end;justify-content:space-between;gap:14px;padding:12px 16px 13px;clip-path:var(--cut)}
+#m2map strong{font:800 40px/.95 var(--d)}#m2map .m2x{background:var(--deep);padding:5px 10px 6px}
+#m2map:disabled{cursor:default}#m2map:disabled .m2x{display:none}
+#m2rul{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 16px;align-items:baseline;padding:11px 0 12px;border-block:1px solid var(--line)}
+#m2rul b{font-weight:700;font-size:18px}#m2rul>span:nth-child(2){font-size:16px;line-height:1.3;color:var(--mute)}
+/* ekrany wyboru */
+body.m2 #menu:not([data-s=home]) .col{width:min(880px,64vw);margin-block:0 auto}
+body.m2 #menu:not([data-s=home]) .col>#m2s{display:flex;align-items:center;gap:18px;margin-bottom:4px}
+#m2s button{min-height:44px;padding:0 16px 0 12px;background:var(--soft);font-weight:700;font-size:17px;display:flex;align-items:center;gap:8px}
+#m2s button:hover{background:rgba(168,191,197,.28)}#m2s button svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:3}
+#m2s h2{font-size:54px}
+body.m2 #menu:not([data-s=home]) .col>.stick{display:none}
+body.m2 #menu[data-s=tryb] .col>#m2t{display:grid;gap:16px}
+.m2g h3{margin:0 0 7px;font:700 17px/1.2 var(--f);color:var(--mute)}
+.m2g div{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}
+.m2g button{position:relative;min-height:96px;display:grid;align-content:end;gap:3px;padding:10px 12px 11px;background:linear-gradient(0deg,rgba(9,30,40,.94) 12%,rgba(9,30,40,.30)),var(--m) center/cover var(--petrol);overflow:hidden}
+.m2g strong{font:800 27px/1 var(--d)}.m2g small{font-size:14.5px;line-height:1.2;color:#cfdcdf}
+.m2g button:hover{box-shadow:inset 0 0 0 2px var(--mute)}
+.m2g [aria-pressed=true]{box-shadow:inset 0 0 0 4px var(--tape)!important}.m2g [aria-pressed=true] strong{color:var(--tape)}
+body.m2 #menu[data-s=mapa] .col>:is(#maps,#zmaps,#mapd,#zmapd,#zmos):not([hidden]){display:grid}
+body.m2 #menu[data-s=mapa] .col>:is(#mapd,#zmapd){font-size:17px;margin:0;white-space:normal;order:-1}
+body.m2 #menu[data-s=mapa] .col>#m2s{order:-2}
+body.m2 #menu[data-s=mapa] .maps{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+body.m2 #menu[data-s=mapa] .maps button{height:98px!important}
+body.m2 #menu[data-s=mapa] .maps span{font-size:16.5px!important;padding:4px 9px 5px!important}
+body.m2 #menu[data-s=zasady] .col>:is(#rks,.duo,#tods,#bsizes,#dsizes,#brts,#zsqs,#zmos,#cxas,.opts):not([hidden]){display:grid}
+body.m2 #menu[data-s=zasady] .col>:is(#cxad,#bcx):not([hidden]){display:flex}
+body.m2 #menu[data-s=zasady] .col>#mdesc{display:block;font-size:17px;line-height:1.45;max-width:64ch;margin:0;color:#d3e0e2}
+body.m2 #menu[data-s=zasady] .col{width:min(680px,60vw)}
+body.m2 #menu[data-s=zasady] .col .seg button{min-height:46px;font-size:17px}
+body.m2 #menu[data-s=zasady] .col>.seg[aria-label]:not(#cxas),body.m2 #menu[data-s=zasady] .opts>.seg[aria-label]{position:relative;margin-top:26px}
+body.m2 #menu[data-s=zasady] .col>.seg[aria-label]:not(#cxas)::before,body.m2 #menu[data-s=zasady] .opts>.seg[aria-label]::before{content:attr(aria-label);position:absolute;left:0;top:-26px;font-weight:700;font-size:16px;color:var(--mute)}
+body.m2 #menu:not([data-s=home]) :is(.kitw,#licz){display:none}
+body.m2 #menu[data-s=zasady] .duo{position:relative;margin-top:26px}body.m2 #menu[data-s=zasady] .duo::before{content:var(--lp);position:absolute;left:0;top:-26px;font-weight:700;font-size:16px;color:var(--mute)}
+body.m2 #menu[data-s=zasady] .opts{gap:12px}
+/* prawa strona: karnet, uzbrojenie i warsztat w jednym słupku */
+body.m2 .kitw #bkar{position:static;width:100%;min-width:0;padding:10px 16px}
+body.m2 .kitw #bkar .kbt{min-width:0}body.m2 .kitw #bkar strong{font-size:20px;overflow:hidden;text-overflow:ellipsis}
+/* tablet i telefon poziomo */
+@media(max-width:1180px),(max-height:660px){
+ body.m2 #menu{padding-top:calc(66px + var(--sat));padding-bottom:calc(12px + var(--sab))}
+ body.m2 #menu h1{font-size:32px;top:calc(16px + var(--sat))}body.m2 #licz{display:none}
+ body.m2 #menu .util{top:calc(8px + var(--sat))}body.m2 #menu .util .b{padding-inline:9px}
+ body.m2 #menu .col{gap:9px;width:min(470px,52vw)}body.m2 #menu[data-s=home] .col>#m2h{gap:9px}
+ body.m2 .kitw #bkar{gap:10px;padding:9px 12px}
+ #m2d{font-size:15px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+ #m2map{height:clamp(62px,19vh,110px);padding:8px 12px 9px}#m2map strong{font-size:29px}
+ #m2rul{padding:7px 0 8px}#m2rul>span:nth-child(2){font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.m2x{font-size:15px}#m2rul b{font-size:16px}
+ body.m2 #menu .col>.stick .b.go{min-height:58px;font-size:36px}body.m2 #menu .col>.stick .b:not(.go){min-height:58px;font-size:18px}
+ #m2s h2{font-size:38px}#m2s button{min-height:42px}
+ body.m2 #menu:not([data-s=home]){background:rgba(9,30,40,.97)}body.m2 #menu:not([data-s=home]) .col{width:min(100%,900px)}.m2g div{grid-template-columns:repeat(auto-fill,minmax(180px,1fr))}.m2g button{min-height:78px}.m2g strong{font-size:23px}.m2g small{font-size:13.5px}
+ body.m2 #menu[data-s=mapa] .maps button{height:78px!important}
+}
+@media(max-height:520px){body.m2 #menu .util #langs{display:none}body.m2 #menu:not([data-s=home]) :is(h1,.util){display:none}body.m2 #menu:not([data-s=home]){padding-top:calc(12px + var(--sat))}body.m2 #menu:not([data-s=home]) .col>#m2s{position:sticky;top:calc(-12px - var(--sat));background:#0a2431;z-index:2;padding:8px 0}}
+@media(max-height:520px){body.m2 #menu[data-s=home]{background:linear-gradient(180deg,rgba(9,30,40,.82) 0,rgba(9,30,40,0) 100px),linear-gradient(90deg,rgba(9,30,40,.95) 0,rgba(9,30,40,.86) 52%,rgba(9,30,40,.18) 66%)}}
+/* telefon pionowo */
+@media(max-width:700px) and (orientation:portrait){
+ body.m2 #menu,body.m2 #menu:not([data-s=home]){padding:calc(70px + var(--sat)) 18px calc(14px + var(--sab));background:linear-gradient(0deg,rgba(9,30,40,.98) 0,rgba(9,30,40,.95) 58%,rgba(9,30,40,0) 78%)}
+ body.m2 #menu:not([data-s=home]){background:rgba(9,30,40,.97)}
+ body.m2 #menu h1{display:none!important}
+ body.m2 #menu .col,body.m2 #menu:not([data-s=home]) .col,body.m2 #menu[data-s=zasady] .col{width:100%}
+ body.m2 #menu .util{left:10px;right:10px;justify-content:space-between}body.m2 #menu .util #langs{display:none}body.m2 #menu .util .b{width:auto;min-width:34px;padding:0 5px;flex:0 0 auto}body.m2 #menu .util #bbox .i{display:none}
+ body.m2 #menu .kitw{position:static;width:100%;margin-top:14px;order:2}
+ body.m2 #menu .col>.stick{position:sticky;bottom:calc(-14px - var(--sab));padding:8px 0 calc(10px + var(--sab));background:linear-gradient(0deg,rgba(9,30,40,.98) 70%,rgba(9,30,40,0));z-index:2}
+ #m2d{display:none}body.m2 #menu .kitw{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px}body.m2 #menu .kitw #blo{grid-column:1/-1;order:1}body.m2 #menu .kitw #bkar{padding:6px 10px;order:2;gap:9px}body.m2 #menu .kitw #bws{order:3}body.m2 .kitw #bkar strong{font-size:17px}body.m2 .kitw #bkar .ic{display:none}body.m2 #menu:not([data-s=home]) .kitw{display:none}
+ #m2map{height:92px}.m2g div{grid-template-columns:repeat(2,minmax(0,1fr))}body.m2 #menu[data-s=mapa] .maps{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #m2rul>span:nth-child(2){white-space:normal}
+ body.m2 #menu:not([data-s=home]) .util{display:none}body.m2 #menu:not([data-s=home]){padding-top:calc(14px + var(--sat))}
+}
+@media(prefers-reduced-motion:reduce){body.m2 #menu,body.m2 #menu .util .b::after{transition:none}}
