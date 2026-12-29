@@ -22,7 +22,7 @@ const back=(t,s=1.4)=>{t=clamp(t)-1;return t*t*((s+1)*t+s)+1};
 export const SPRINT=fill({rifle:[-.150,-.060,.030,.150,.640,-.100,1],smg:[-.120,-.040,.020,.170,.600,-.080,1.05],shotgun:[-.150,-.055,.035,.150,.640,-.090,1],lmg:[-.165,-.075,.030,.110,.640,-.080,1.2],sniper:[-.165,-.070,.045,.130,.680,-.100,1.05],dmr:[-.155,-.062,.040,.150,.650,-.100,1],coil:[-.150,-.065,.035,.140,.620,-.090,1.05],launcher:[-.120,-.045,.030,.180,.580,-.070,1.05],bazooka:[-.060,-.050,.050,.200,.560,.200,1.25],pistol:[-.030,.010,.020,.30,.34,.22,1],revolver:[-.030,.010,.020,.30,.34,.22,1]},{sw:[-.175,-.080,.045,.110,.660,-.090,1.3],km:[-.170,-.080,.030,.100,.640,-.080,1.3]});
 export class ViewAnim{
   constructor(w){this.w=w;this.ix=new Spring(120,13);this.iy=new Spring(120,13);this.vx=new Spring(95,12);this.vy=new Spring(110,11);this.sl=this.mn=this.ins=this.air=this.fg=this.wk=0;this.p=V();this.q=Q();this.op=V();this.oq=Q();this.mode='';this.t=0}
-  inspect(){if(this.ins<.05&&this.w.st==='idle')this.insT=0,this.insOn=true}
+  inspect(){if(this.ins<.05&&this.w.st==='idle'){this.insT=0;this.insOn=true;this.w.g?.ul?.sweep(1)}}
   update(dt,s,d){
     const w=this.w,pl=w.pl,i=w.in,cur=w.cur,m=w.models[cur],n=m.nodes,p=w.pt,cam=w.rend.cam,T=w.stT,st=w.st,L=w.L,R=w.R,t=this.t+=dt,hip=1-s,pis=SIDE.has(cur),pk=pis&&!KICK[cur],gl=p.gripL[0];
     w.scoped=!!d.scope&&s>(d.bolt?.8:.9)&&pl.alive;w.scT=w.scoped?(w.scT||0)+dt:0;w.root.visible=pl.alive&&!w.scoped;

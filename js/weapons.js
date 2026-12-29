@@ -10,7 +10,7 @@ import {Torch} from './torch.js';
 import {clamp,damp,lerp,smooth,Spring,rnd,gauss,keys} from './util.js';
 import {open_,tune,perkSet,NATIVE} from './loadout.js';
 import {paint,paintParts,gunLook,isGlove} from './skins.js';
-import {CG,loadCharms,SPOT,side,Lcd} from './charms.js';
+import {CG,loadCharms,SPOT,side,Lcd,chMat} from './charms.js';
 import {Arm} from './hands.js';
 import {tag} from './wyk.js';
 import {Wrist} from './acc.js';
@@ -67,7 +67,7 @@ export class Weapons{
   band(t){const C={heavy:[1.7,.16,.10],ap:[1.7,1.3,.15],hollow:[.20,.60,1.7],light:[.35,1.45,.45],sport:[1.6,.55,.08]}[t],k='band_'+t;if(!A.mods[k]){const q=A.mods[k]=A.mods.band.clone(),n=q.attributes.position.count,c=new Uint8Array(n*4);for(let i=0;i<n;i++)c.set([C[0]*127,C[1]*127,C[2]*127,255],i*4);q.setAttribute('color',new THREE.BufferAttribute(c,4,true))}return A.mods[k]}
   // przypina breloczek i licznik do broni k; id = podgląd breloczka, którego gracz jeszcze nie ma
   hang(k,id=this.acc[k],st=this.g.vault?.stat(k)?.on){const g=this.models[k],S=SPOT[k],need=id!=='none'||st;if(!g?.ok)return;this.chm.visible=this.stm.visible=false;if(!need||!S)return;if(!CG.stat){loadCharms().then(()=>{if(CG.stat&&this.cur===k)this.hang(k,id,st)});return}
-    const b=A.wpn[k].geo;if(id!=='none'&&CG[id]){const m=this.chm;m.geometry=CG[id];g.add(m);m.position.set(S.c[0],S.c[1],(S.c[2]??side(k,b,...S.c)-.0075));m.visible=true;this.cpT=0}
+    const b=A.wpn[k].geo;if(id!=='none'&&CG[id]){const m=this.chm;m.geometry=CG[id];m.material=chMat(id);g.add(m);m.position.set(S.c[0],S.c[1],(S.c[2]??side(k,b,...S.c)-.0075));m.visible=true;this.cpT=0}
     if(st){const m=this.stm;m.geometry=CG.stat;g.add(m);m.position.set(S.t[0],S.t[1],(S.t[2]??side(k,b,...S.t)-.0060*S.s));m.rotation.set(-.20,Math.PI+.34,0,'YXZ');m.scale.setScalar(S.s);m.visible=true;this.lcdOn()}}
   lcdOn(){this.lcd.set(this.g.vault?.stat(this.cur)?.n||0)}
   charmOn(k,id){this.hang(k,id)}
@@ -77,7 +77,7 @@ export class Weapons{
     const n=Math.min(6,Math.max(1,Math.ceil(dt/.006))),h=dt/n,dm=Math.pow(.10,h);for(let i=1;i<=n;i++){const q=_cB.copy(this.cpA).lerp(a,i/n),vx=(p.x-o.x)*dm,vy=(p.y-o.y)*dm,vz=(p.z-o.z)*dm;o.copy(p);p.x+=vx-ax*h*h;p.y+=vy-(5.2+ay)*h*h;p.z+=vz-az*h*h;const d=_cD.copy(p).sub(q);if(d.y>L*.35)d.y=L*.35;p.copy(q).addScaledVector(d,L/Math.max(d.length(),1e-5))}this.cpA.copy(a);
     const d=_cD.copy(p).sub(a).divideScalar(L).applyQuaternion(_cQ.invert());if(d.z>-.06){d.z=-.06;d.normalize()}this.cpW=damp(this.cpW,clamp(d.x*1.8,-1.1,1.1),4,dt);m.quaternion.setFromUnitVectors(_dn,d).multiply(_cR.setFromAxisAngle(_up,Math.PI+.35+this.cpW))}
   // sam breloczek w dużym powiększeniu, do ekranu wygranej
-  showCharm(id,dt,o={}){const c=this.rend.cam,as=c.aspect,vf=34,D=as<1?.80/as:1,hh=D*Math.tan(vf*Math.PI/360),t=this.t+=dt,m=this.big,k=o.k??1;this.root.visible=true;this.gun.visible=this.R.visible=this.L.visible=false;if(!CG[id]){loadCharms();return}m.geometry=CG[id];m.material=M.charm;m.visible=true;m.scale.setScalar((as<1||o.sh?6.2:4.5)*Math.max(.001,k));m.position.set(as<1?0:hh*as*(o.cx??0),as<1?hh*(o.cy??.42)+.15:o.y??(o.sh?.15:.295),-D);m.rotation.set(Math.sin(t*1.7)*.10,-.6+t*.7+(o.spin||0),Math.sin(t*1.3)*.13);U.uVM.value=Math.tan(c.fov*Math.PI/360)/Math.tan(vf*Math.PI/360)}
+  showCharm(id,dt,o={}){const c=this.rend.cam,as=c.aspect,vf=34,D=as<1?.80/as:1,hh=D*Math.tan(vf*Math.PI/360),t=this.t+=dt,m=this.big,k=o.k??1;this.root.visible=true;this.gun.visible=this.R.visible=this.L.visible=false;if(!CG[id]){loadCharms();return}m.geometry=CG[id];m.material=chMat(id);m.visible=true;m.scale.setScalar((as<1||o.sh?6.2:4.5)*Math.max(.001,k));m.position.set(as<1?0:hh*as*(o.cx??0),as<1?hh*(o.cy??.42)+.15:o.y??(o.sh?.15:.295),-D);m.rotation.set(Math.sin(t*1.7)*.10,-.6+t*.7+(o.spin||0),Math.sin(t*1.3)*.13);U.uVM.value=Math.tan(c.fov*Math.PI/360)/Math.tan(vf*Math.PI/360)}
   // wyposażenie z klasy w menu
   showKit(id,dt){const c=this.rend.cam,as=c.aspect,vf=34,D=as<1?.80/as:1,hh=D*Math.tan(vf*Math.PI/360),t=this.t+=dt,m=this.big,G=A.kit?.[id];this.root.visible=true;this.gun.visible=this.R.visible=this.L.visible=false;m.visible=!!G||id==='c4';if(!m.visible)return;m.geometry=G||A.wpn.charge.geo.body;const mt=G?M.charm:M.vm.charge;m.material=mt;if(!m.geometry.boundingBox)m.geometry.computeBoundingBox();const b=m.geometry.boundingBox,s=(as<1?.30:.34)/Math.max(b.max.x-b.min.x,b.max.y-b.min.y,b.max.z-b.min.z);m.scale.setScalar(s);m.rotation.set(.32,t*.7,id==='med'?.55:0);const o=V((b.min.x+b.max.x)/2,(b.min.y+b.max.y)/2,(b.min.z+b.max.z)/2).multiplyScalar(s).applyEuler(m.rotation);m.position.set(as<1?0:hh*as*.46,as<1?hh*.62:hh*.20,-D).sub(o);U.uVM.value=Math.tan(c.fov*Math.PI/360)/Math.tan(vf*Math.PI/360)}
   // szybka kolimatora: wymiary i rodzaj kropki

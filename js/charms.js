@@ -2,8 +2,11 @@
 import {fill} from './arms.js';
 import * as THREE from 'three';
 import {geo} from './assets.js';
-export const CHARMS={c_nab:{t:'Nabój',r:0},c_kos:{t:'Kostka do gry',r:0},c_opo:{t:'Opona',r:0},c_kac:{t:'Kaczuszka',r:1},c_jez:{t:'Jeż',r:1},c_bec:{t:'Beczka paliwa',r:1},c_dyn:{t:'Dynamit',r:2},c_cza:{t:'Czaszka',r:2},c_kor:{t:'Korona',r:3},c_dia:{t:'Diament',r:3},c_bal:{t:'Bałwanek',r:5},c_pie:{t:'Piernik',r:5},c_dzw:{t:'Dzwonek',r:5},c_pla:{t:'Płatek śniegu',r:5}};
-export const isCharm=id=>id in CHARMS,CCOST=[120,300,800,1800];
+import {M} from './render.js';
+export const CHARMS={c_nab:{t:'Nabój',r:0},c_kos:{t:'Kostka do gry',r:0},c_opo:{t:'Opona',r:0},c_kac:{t:'Kaczuszka',r:1},c_jez:{t:'Jeż',r:1},c_bec:{t:'Beczka paliwa',r:1},c_dyn:{t:'Dynamit',r:2},c_cza:{t:'Czaszka',r:2},c_kor:{t:'Korona',r:3},c_dia:{t:'Diament',r:3},c_kle:{t:'Klepsydra',r:3,gl:1},c_mie:{t:'Miecz runiczny',r:3,gl:1},c_oko:{t:'Smocze oko',r:3,gl:1},c_czd:{t:'Czarna dziura',r:6,gl:1,ul:'dysk'},c_rea:{t:'Serce reaktora',r:6,gl:1,ul:'rdzen'},c_fen:{t:'Feniks',r:6,gl:1,ul:'zar'},c_bal:{t:'Bałwanek',r:5},c_pie:{t:'Piernik',r:5},c_dzw:{t:'Dzwonek',r:5},c_pla:{t:'Płatek śniegu',r:5}};
+export const isCharm=id=>id in CHARMS,CCOST=[120,300,800,1800,,,60000];
+// świecące breloczki mają osobny materiał; vm = widok z oczu
+export const chMat=(id,vm=1)=>CHARMS[id]?.gl?vm?M.charmX:M.charmW:vm?M.charm:M.world;
 export const chImg=id=>new URL(`assets/ui/ch_${id.replace('c_','')}.png`,document.baseURI).href;
 let P=null;export const CG={};
 export const loadCharms=()=>P||=fetch('assets/charms.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{for(const k in d)CG[k==='stat'?k:'c_'+k]=geo(d[k]);return CG}).catch(()=>{P=null;return CG});

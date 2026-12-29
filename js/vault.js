@@ -6,7 +6,7 @@ import {ACC,isAcc} from './acc.js';
 import {KNIVES,isKnife,KNP} from './noze.js';
 export const PITY=20;   // najpóźniej po tylu skrzynkach wypada co najmniej epicki skin
 export const STP=10,STC=10000;   // szansa na StatTrak przy skinie do jednej broni i cena licznika
-export const BOXES=[{k:'wood',t:'Drewniana',d:'Skiny i rękawice, głównie zwykłe.',price:150},{k:'steel',t:'Stalowa',d:'Co najmniej rzadki skin.',price:500},{k:'charm',t:'Z breloczkiem',d:'Breloczek do dowolnej broni.',price:200},{k:'stat',t:'StatTrak',d:'',price:400,off:1},{k:'gold',t:'Złota',d:'Co najmniej epicki skin do jednej, wylosowanej broni. Najpierw te, których nie masz.',price:1200}];
+export const BOXES=[{k:'wood',t:'Drewniana',d:'Skiny i rękawice, głównie zwykłe.',price:500},{k:'steel',t:'Stalowa',d:'Co najmniej rzadki skin.',price:1000},{k:'charm',t:'Z breloczkiem',d:'Breloczek do dowolnej broni.',price:800},{k:'stat',t:'StatTrak',d:'',price:400,off:1},{k:'gold',t:'Złota',d:'Co najmniej epicki skin do jednej, wylosowanej broni. Najpierw te, których nie masz.',price:15000}];
 // ile monet za co: stawki widać na ekranie wyników
 // skin przypisany do jednej broni ma w zapisie postać „id@broń”; skiny zdobyte wcześniej bez dopisku pasują nadal do wszystkich
 export const one=id=>id in SKINS&&top_(skin(id).r);

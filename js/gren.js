@@ -7,7 +7,7 @@ import {A} from './assets.js';
 import {WEAPONS} from './config.js';
 import {clamp,rnd} from './util.js';
 import {SKINS,VIS,skin,gunLook,cutLook} from './skins.js';
-import {CHARMS,CG,SPOT,loadCharms,side} from './charms.js';
+import {CHARMS,CG,SPOT,loadCharms,side,chMat} from './charms.js';
 import {botLook} from './photo.js';
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),$=i=>document.getElementById(i),_p=V();
 const R_=3.7,LIFE=15;   // promień i czas zasłony dymnej
@@ -44,7 +44,7 @@ export class Gren{
   // skin i breloczek poległego: u kolegi prawdziwe, u bota wynikają z imienia
   look(e){const s=e.s,pr=e.prof,N=this.g.net,ok=(D,x)=>typeof x==='string'&&Object.hasOwn(D,x)?x:'none';if(VIS.w!==2)return{p:'none',c:'none'};if(pr?.hu){const d=N?.L.peers.get(N.cfg?.P[pr.pid]?.[3])?.d;return{p:s.gid||gunLook(d?.sk,d?.pc),c:ok(CHARMS,d?.ch)}}const b=botLook(e.name||pr?.name);return{p:ok(SKINS,b.gun),c:ok(CHARMS,b.charm)}}
   // wygląd leżącej broni: malowanie i breloczek położony na boku
-  dress(s,k,l){s.lk=l;const m=s.gun,skn=l.p!=='none';m.geometry=A.wpn[k].geo.low||A.wpn[k].geo.body;m.material=skn?(A.gun(k),M.skinned(k,l.p)):M.gun[k];s.chg_?.removeFromParent();s.chg_=null;if(l.c!=='none'&&SPOT[k])loadCharms().then(()=>{if(s.gone||s.lk!==l||!CG[l.c])return;const S=SPOT[k],c=s.chg_=new THREE.Mesh(CG[l.c],M.charm);c.position.set(S.c[0],S.c[1]-.012,(S.c[2]??side(k,A.wpn[k].geo,...S.c)-.010));c.rotation.set(0,Math.PI,0);m.add(c)})}
+  dress(s,k,l){s.lk=l;const m=s.gun,skn=l.p!=='none';m.geometry=A.wpn[k].geo.low||A.wpn[k].geo.body;m.material=skn?(A.gun(k),M.skinned(k,l.p)):M.gun[k];s.chg_?.removeFromParent();s.chg_=null;if(l.c!=='none'&&SPOT[k])loadCharms().then(()=>{if(s.gone||s.lk!==l||!CG[l.c])return;const S=SPOT[k],c=s.chg_=new THREE.Mesh(CG[l.c],CHARMS[l.c]?.gl?chMat(l.c,0):M.charm);c.position.set(S.c[0],S.c[1]-.012,(S.c[2]??side(k,A.wpn[k].geo,...S.c)-.010));c.rotation.set(0,Math.PI,0);m.add(c)})}
   // czy leżąca broń wygląda inaczej niż ta sama w rękach
   odd(s,k){const w=this.g.wp,l=s.lk;return!!l&&(l.p!==w.lookNow(k)||l.c!==(w.acc[k]||'none'))}
   hint(){const s=this.near();if(!s)return'';const k=s.pk||s.kind,l=s.lk,n=l&&l.p!=='none'?` „${skin(l.p).t}”`:'',own=this.g.wp.belt.includes(k);if(own&&this.odd(s,k))return`zamień broń: ${WEAPONS[k].name}${n}`;return own?`zabierz amunicję: ${WEAPONS[k].name}`:`podnieś broń: ${WEAPONS[k].name}${n}`}
