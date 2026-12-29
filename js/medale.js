@@ -15,8 +15,8 @@ const G={s360:['c','360'],s720:['c','720'],s1080:['c','1080'],
   crew:['t','M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 2.700a7.300 7.300 0 0 1 7 5.300H5a7.300 7.300 0 0 1 7-5.300zM4.800 12.700 9 13.500l1.500 5.600a7.300 7.300 0 0 1-5.700-6.400zm8.700 6.400L15 13.500l4.200-.8a7.300 7.300 0 0 1-5.700 6.400z'],tur:['t','radar'],ram:['t','auto'],veh:['t','auto'],
   wreck:['t','M12 1c1 4 6 6 6 12a6 6 0 0 1-12 0c0-2 1-3.500 2-4.500.300 1.500 1 2.300 2 2.500C9.500 7.500 10.500 4 12 1zM4 21h16v2H4z'],
   guard:['t','M12 1l9 3v7c0 6-4 10-9 12-5-2-9-6-9-12V4zm0 5a3 3 0 1 0 0 6 3 3 0 0 0 0-6zm-5 11h10c-.500-3-2.500-4-5-4s-4.500 1-5 4z'],stop:['t','M2 6l5 4 5-7 5 7 5-4-2 11H4zM4 19h16v2.500H4z'],
-  c2:['g','×2'],c3:['g','×3'],c4:['g','×4'],c5:['g','×5'],r5:['g','5'],r10:['g','10'],r15:['g','15']};
-const PAL=[['#f3cda2','#b87840','#5a3216','#2a1509'],['#ffffff','#a9b8bf','#4d5b63','#1b2429'],['#fff3b8','#efb526','#7d4c07','#2e1a02'],['#ffe9c2','#ff8a3a','#a11d12','#300604']];
+  c2:['g','×2'],c3:['g','×3'],c4:['g','×4'],c5:['g','×5'],r5:['g','5'],r10:['g','10'],r15:['g','15'],r20:['g','20'],r30:['g','30']};
+const PAL=[['#f3cda2','#b87840','#5a3216','#2a1509'],['#ffffff','#a9b8bf','#4d5b63','#1b2429'],['#fff3b8','#efb526','#7d4c07','#2e1a02'],['#ffe9c2','#ff8a3a','#a11d12','#300604'],['#f3e2ff','#b06bff','#4a1597','#170430']];
 const star=(n,R,r)=>'M'+Array.from({length:n*2},(_,i)=>{const a=Math.PI*(i/n-.5),q=i%2?r:R;return(32+Math.cos(a)*q).toFixed(1)+' '+(32+Math.sin(a)*q).toFixed(1)}).join('L')+'z';
 const SH={c:'M32 5a27 27 0 1 0 0 54 27 27 0 0 0 0-54z',d:'M32 3 61 32 32 61 3 32z',h:'M32 4 55 17.500v29L32 60 9 46.500v-29z',g:star(12,29.500,23),t:'M32 3 57 10v22c0 14-10 23-25 29C17 55 7 46 7 32V10z'};
 const IN={c:'M32 11a21 21 0 1 0 0 42 21 21 0 0 0 0-42z',d:'M32 11 53 32 32 53 11 32z',h:'M32 11 49 21v22L32 53 15 43V21z',g:'M32 13a19 19 0 1 0 0 38 19 19 0 0 0 0-38z',t:'M32 9.500 51 15v17c0 11-8 18-19 23-11-5-19-12-19-23V15z'};
@@ -26,7 +26,7 @@ const ARR='M32 1a31 31 0 0 1 28.500 19l4-1-6 10-9-7 4.500-1A25 25 0 0 0 32 7zM32
 // cztery metale wspólne dla wszystkich medali: gradient w ukrytym (display:none) elemencie nie działa, więc leży osobno
 const defs=()=>{if(document.getElementById('mdls'))return;const e=document.createElement('div');e.id='mdls';e.style.cssText='position:absolute;width:0;height:0;overflow:hidden';e.innerHTML=`<svg width="0" height="0" aria-hidden="true"><defs>${PAL.map(([a,b,c],i)=>`<linearGradient id="mdl${i}" x1="0" y1="0" x2=".35" y2="1"><stop offset="0" stop-color="${a}"/><stop offset=".45" stop-color="${b}"/><stop offset="1" stop-color="${c}"/></linearGradient>`).join('')}</defs></svg>`;document.body.append(e)};
 const C={};
-export const lvl=v=>v>=3?3:v>=2?2:v>=.5?1:0;
+export const lvl=v=>v>=5?4:v>=3?3:v>=2?2:v>=.5?1:0;
 export function badge(k,v=0){defs();const L=lvl(v),key=k+L,q=G[k]||['t','star'];if(!C[key]){const[a,b,c,d]=PAL[L],s=q[0],g=q[1],w=s==='h'||L>1&&s!=='c',txt=/^[×\d]+$/.test(g);
     const mid=txt?`<text x="32" y="${g.length>3?38.500:40}" text-anchor="middle" font-size="${g.length>3?17:g.length>2?21:24}" font-weight="900" font-family="var(--d,sans-serif)" fill="${a}">${g}</text>`:g[0]==='M'?`<path transform="translate(${s==='d'?20.5:18.5} ${s==='t'?16.5:s==='d'?20.5:18.5}) scale(${s==='d'?.96:1.12})" d="${g}" fill="${a}" fill-rule="evenodd"/>`:`<g transform="translate(18.500 17)" color="${a}">${ic(g).replace('<svg ','<svg width="27" height="27" ')}</g>`;
     C[key]=`<svg class="bdg" viewBox="-14 -1 92 66" aria-hidden="true">${w?`<path d="${WING}" fill="url(#mdl${L})" stroke="${d}" stroke-width="1.200"/>`:''}${s==='c'?`<path d="${ARR}" fill="url(#mdl${L})" stroke="${d}"/>`:''}<path d="${SH[s]}" ${s==='c'?'transform="translate(5.800 5.800) scale(.82)" ':''}fill="url(#mdl${L})" stroke="${d}" stroke-width="2"/><path d="${IN[s]}" fill="${d}" stroke="${a}" stroke-opacity=".55" stroke-width="1.200"/>${mid}</svg>`}return C[key]}
