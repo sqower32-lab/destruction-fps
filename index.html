@@ -83,7 +83,7 @@
   <div class="seg" id="rks" role="group" aria-label="Rodzaj meczu" hidden></div>
   <div class="maps" id="maps" role="group" aria-label="Mapa"></div><p id="mapd"></p><div class="maps" id="zmaps" role="group" aria-label="Mapa Zombie" hidden></div><p id="zmapd" hidden></p>
   <div class="duo"><div class="seg" id="diffs" role="group" aria-label="Poziom trudności"><button data-diff="easy">Łatwy</button><button data-diff="normal">Normalny</button><button data-diff="hard">Trudny</button></div><div class="seg" id="vehs"><button data-veh="1">Pojazdy: tak</button><button data-veh="0">Pojazdy: nie</button></div><div class="seg" id="zgs" hidden><button data-zg="1">Nieważkość: tak</button><button data-zg="0">Nieważkość: nie</button></div><div class="seg" id="grs" hidden><button></button></div><div class="seg" id="ups" hidden><button></button></div><div class="seg"><button id="evs"></button></div></div>
-  <div class="seg" id="tods" role="group" aria-label="Pora dnia"><button data-tod="zmiana">Zmienna</button><button data-tod="rano">Rano</button><button data-tod="mgla">Mglisty poranek</button><button data-tod="dzien">Dzień</button><button data-tod="burza">Burza</button><button data-tod="zlota">Złota godzina</button><button data-tod="zachod">Zachód</button><button data-tod="noc">Noc</button></div>
+  <div class="seg" id="tods" role="group" aria-label="Pora dnia"><button data-tod="zmiana">Zmienna</button><button data-tod="rano">Rano</button><button data-tod="dzien">Dzień</button><button data-tod="noc">Noc</button></div>
   <div class="seg" id="bsizes" role="group" aria-label="Wielkość drużyn w Bombie"><button data-bsize="2">2 na 2</button><button data-bsize="5">5 na 5</button><button data-bsize="6">6 na 6</button></div>
   <div class="seg" id="dsizes" role="group" aria-label="Wielkość drużyn w Desancie" hidden><button data-dsize="10">10 na 10</button><button data-dsize="15">15 na 15</button><button data-dsize="20">20 na 20</button><button data-dsize="30">30 na 30</button></div>
   <div class="seg" id="brts" role="group" aria-label="Wielkość drużyn w Battle Royale" hidden><button data-brt="1">Solo</button><button data-brt="2">Duo</button><button data-brt="3">Trio</button><button data-brt="4">Czwórki</button><button data-brt="5">Piątki</button></div>
@@ -161,7 +161,7 @@ addEventListener('error',e=>{if(e.target&&e.target.tagName==='SCRIPT')window.fai
 </script>
 <script type="module">
 /* VER wpisuje tools/ver.py przy wgrywaniu na stronę: skróty treści plików i wersja pamięci podręcznej (sw.js). Bez niej gra ładuje się zwyczajnie. */
-const V=window.VER=/*VER*/{"sw":"2040fbf2fc02","pl":"?v=53436da0cf92","en":"?v=97617d5510bd","boot":"?v=a0efbbe6e712"}/*END*/,en=window.LANG==='en';
+const V=window.VER=/*VER*/{"sw":"de07b01fe594","pl":"?v=d151abf144b6","en":"?v=a43746bf36d5","boot":"?v=a0efbbe6e712"}/*END*/,en=window.LANG==='en';
 /* przy drugiej wizycie wszystko, co się nie zmieniło, przychodzi z pamięci urządzenia */
 const keep=async()=>{const S=navigator.serviceWorker;if(!V?.sw||!S)return;const u='sw.js?v='+V.sw,ok=()=>S.controller?.scriptURL.endsWith(u);if(ok())return;const r=await S.register(u);if(ok()||r.active?.scriptURL.endsWith(u))return;await Promise.race([new Promise(f=>S.addEventListener('controllerchange',()=>ok()&&f())),new Promise(f=>setTimeout(f,3000))])};
 keep().catch(()=>{}).then(()=>import(en?'./js/en/boot.js'+(V?.boot||''):window.__TEST!==undefined&&!window.__PAK?'./js/main.js':'./js/pl/main.js'+(V?.pl||''))).catch(e=>{document.documentElement.classList.remove('trw');window.fail(e)});

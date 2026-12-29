@@ -17,9 +17,9 @@ export class Menu2{
       // wybrana mapa od razu wraca na start
       if(this.s==='mapa'&&e.target.closest('[data-map],[data-zmap]'))this.go('home')});
     addEventListener('keydown',e=>{if(e.key==='Escape'&&!this.m.hidden&&this.on&&this.s!=='home'){e.preventDefault();e.stopPropagation();this.go('home')}},true);
-    const r=document.createElement('div');r.className='seg';r.id='m2set';r.setAttribute('role','group');r.setAttribute('aria-label','Menu startowe');r.innerHTML='<button data-m2v="1">Nowe menu</button><button data-m2v="0">Poprzednie menu</button>';$('setb').after(r);
-    r.addEventListener('click',e=>{const b=e.target.closest('[data-m2v]');if(!b)return;this.tick();g.set.oldmenu=b.dataset.m2v==='0';g.save();this.use()});c.querySelector('.duo').style.setProperty('--lp',JSON.stringify($('diffs').getAttribute('aria-label')));this.go('home');this.use()}
-  get on(){return!this.g.set.oldmenu}
+    const r=document.createElement('div');r.className='seg';r.id='m2set';r.setAttribute('role','group');r.setAttribute('aria-label','Menu startowe');r.innerHTML='<button data-m2v="0">Stare menu</button><button data-m2v="1">Nowe menu</button>';$('setb').after(r);
+    r.addEventListener('click',e=>{const b=e.target.closest('[data-m2v]');if(!b)return;this.tick();g.set.newmenu=b.dataset.m2v==='1';g.save();this.use()});c.querySelector('.duo').style.setProperty('--lp',JSON.stringify($('diffs').getAttribute('aria-label')));this.go('home');this.use()}
+  get on(){return!!this.g.set.newmenu}
   tick(){this.g.audio.start?.();this.g.audio.uiTick?.()}
   // karnet stoi w nowym układzie nad uzbrojeniem, w starym wraca na swoje miejsce
   use(){document.body.classList.toggle('m2',this.on);const k=$('bkar'),w=this.m.querySelector('.kitw');if(this.on)w.prepend(k);else this.m.insertBefore(k,$('licz'));document.querySelectorAll('[data-m2v]').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.m2v==='1')===this.on));this.draw()}

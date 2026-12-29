@@ -11,7 +11,7 @@ export const CLS={
   tank:{t:'Tank',d:'dwa razy więcej zdrowia, ale wolny',a:'Szarża',ad:'pędzi przed siebie i rozbija ściany',k:'czo',hp:2.1,v:1.0,j:1,dm:105,cd:.62,r:3.0,reg:32,cl:6,b:[1000,100,2.7,3.1],n:12,ic:'M4 3h6v3h4V3h6v8l-2 2v8h-4v-5h-4v5H6v-8l-2-2z'},
   bieg:{t:'Biegacz',d:'najszybszy, ale kruchy',a:'Zryw',ad:'przez 3 sekundy pędzi jak szalony',k:'bie',hp:.68,v:1.46,j:1.05,dm:55,cd:.28,r:2.5,reg:55,cl:7,b:[340,66,5.3,6.0],n:24,ic:'M13 2a2.500 2.500 0 1 1 0 5 2.500 2.500 0 0 1 0-5zM8 8l6-1 3 4h4v2h-5l-2-2-2 4 4 3-1 6h-2l1-5-5-3-3 5H2v-2h3l3-6z'},
   skok:{t:'Skoczek',d:'skacze dwa razy wyżej i dalej',a:'Długi skok',ad:'spada na ofiarę nawet z 26 metrów',k:'wsp',hp:.82,v:1.28,j:1.42,dm:65,cd:.38,r:2.6,reg:50,cl:1.4,b:[380,72,4.4,5.0],n:20,ic:'M12 1l7 8h-4v5H9V9H5zM5 17h14v2H5zM8 21h8v2H8z'},
-  plu:{t:'Pluwacz',d:'atakuje z daleka',a:'Kwas',ad:'pluje kwasem, który zostaje na ziemi',k:'plu',hp:.85,v:1.22,j:1,dm:60,cd:.45,r:2.5,reg:50,cl:3.0,b:[360,60,3.4,3.9],n:14,ic:'M12 1.500c4 6 6.500 9 6.500 12.700a6.500 6.500 0 0 1-13 0C5.500 10.500 8 7.500 12 1.500zM9 14a3.200 3.200 0 0 0 3 4v-2a1.500 1.500 0 0 1-1.300-2z'}};
+  plu:{t:'Pluwacz',d:'atakuje z daleka',a:'Kwas',ad:'przytrzymaj, żeby wycelować, puść, żeby splunąć. Kałuża na ziemi rani każdego, kto w niej stoi',k:'plu',hp:.85,v:1.22,j:1,dm:60,cd:.45,r:2.5,reg:50,cl:3.0,b:[360,60,3.4,3.9],n:14,ic:'M12 1.500c4 6 6.500 9 6.500 12.700a6.500 6.500 0 0 1-13 0C5.500 10.500 8 7.500 12 1.500zM9 14a3.200 3.200 0 0 0 3 4v-2a1.500 1.500 0 0 1-1.300-2z'}};
 export const CK=Object.keys(CLS),TPICK=8;
 // klasa bota: losowa, ale tanków najwyżej jeden, a przy dużej hordzie dwóch
 export function draw_(all,first){const inf=all.filter(b=>b.inf),tk=inf.filter(b=>b.z?.alive&&b.cls==='tank').length,L=[];for(const k of CK){if(k==='tank'&&tk>=(inf.length>7?2:1)||first&&(k==='plu'||k==='zar'))continue;for(let i=0;i<CLS[k].n;i++)L.push(k)}return pick(L)}
@@ -19,7 +19,7 @@ export class ZClass{
   constructor(Z){this.Z=Z;this.g=Z.g;this.cd=0;this.sp=0;this.ch=null;this.t=0;this.on=0;const e=this.e=document.createElement('div');e.id='zcl';e.hidden=true;e.innerHTML=`<div>${CK.map((k,i)=>`<button type="button" data-c="${k}">${this.g.in.touch?'':`<kbd>${i+1}</kbd>`}${svg(CLS[k].ic)}<b>${CLS[k].t}</b></button>`).join('')}</div><p></p>`;
     e.addEventListener('touchstart',v=>v.stopPropagation(),{passive:true});e.addEventListener('click',v=>{const b=v.target.closest('[data-c]');if(b)this.pick(b.dataset.c)});
     const a=this.a=document.createElement('div');a.id='zab';a.hidden=true;a.innerHTML=`<i></i><div><b></b><kbd></kbd><small><kbd>${this.g.in.keys.nm('KeyB')}</kbd>${'klasa'}</small></div>`;$('hud').append(a);document.body.append(e);this.tb=document.querySelector('#touch [data-a=ads]');this.sb=[['zf_','M9 2h6v2h-1v5l5.500 9.500A2.300 2.300 0 0 1 17.500 22h-11a2.300 2.300 0 0 1-2-3.500L10 9V4H9z'],['zk_',CLS.zar.ic]].map(([c,d])=>{const t=document.createElement('div');t.innerHTML=svg(d);const e=t.firstChild;e.classList.add(c);document.querySelector('#touch [data-a=shop]').append(e);return e})}
-  end(){this.e.remove();this.a.remove();for(const e of this.sb)e.remove();if(this.tb)this.tb.style.opacity=''}
+  end(){this.g.wp.arc?.hide();this.e.remove();this.a.remove();for(const e of this.sb)e.remove();if(this.tb)this.tb.style.opacity=''}
   get y(){return this.Z.you}
   get c(){return CLS[this.y.cls]||CLS.zar}
   // klasa na nowe życie
@@ -30,15 +30,16 @@ export class ZClass{
   // cyfry wybierają klasę tylko wtedy, gdy wybór jest na ekranie
   input(i){if(i.hit('shop')){i.now.delete('shop');this.open_=this.on?0:1;if(!this.open_)this.t=0;this.show()}for(let n=1;n<=9;n++)if(i.now.has('w'+n)){i.now.delete('w'+n);if(this.on&&CK[n-1])this.pick(CK[n-1])}}
   frame(dt){const Z=this.Z,g=this.g,pl=g.pl,y=this.y,on=!!y.inf&&!Z.fin&&g.state==='play'&&(this.open_||!pl.alive||this.t>0);this.t-=dt;if(on!==!!this.on){this.on=on?1:0;this.e.hidden=!on;if(on)this.show()}
-    const ab=!!y.inf&&pl.alive&&!Z.fin;if(this.a.hidden===ab)this.a.hidden=!ab;if(ab){const v=this.sp>0?this.sp/3:this.ch?1:clamp(1-this.cd/this.c.cl),q=Math.round(v*50);if(q!==this.vq){this.vq=q;this.a.style.setProperty('--v',v*100+'%')}const r=this.cd<=0?1:0;if(r!==this.rq){this.rq=r;this.a.classList.toggle('r',!!r);if(this.tb)this.tb.style.opacity=r?'':'.45'}}else if(this.rq!==undefined&&this.tb){this.tb.style.opacity='';this.rq=undefined}}
+    const ab=!!y.inf&&pl.alive&&!Z.fin;if(this.am&&!ab){this.am=0;g.wp.arc?.hide()}if(this.a.hidden===ab)this.a.hidden=!ab;if(ab){const v=this.sp>0?this.sp/3:this.ch?1:clamp(1-this.cd/this.c.cl),q=Math.round(v*50);if(q!==this.vq){this.vq=q;this.a.style.setProperty('--v',v*100+'%')}const r=this.cd<=0?1:0;if(r!==this.rq){this.rq=r;this.a.classList.toggle('r',!!r);if(this.tb)this.tb.style.opacity=r?'':'.45'}}else if(this.rq!==undefined&&this.tb){this.tb.style.opacity='';this.rq=undefined}}
   // --- umiejętności ---
   go(){if(this.cd>0||this.ch)return;const k=this.y.cls;this.cd=this.c.cl;this[k==='tank'?'charge':k==='bieg'?'rush':k==='plu'?'spit':'jump_']()}
   jump_(){const s=this.y.cls==='skok';this.Z.lunge(s?{R:26,v:21,T:1.25,f:19,u:7}:{})}
   rush(){const g=this.g;this.sp=3;this.Z.applyPk();g.audio.zom?.(null,'scream2');this.Z.w.shake=Math.max(this.Z.w.shake,.12);g.pl.tilt.v+=.6}
   charge(){const g=this.g,pl=g.pl;this.ch={t:1.7,f:0,st:0,S:new Set()};pl.claw.on=0;pl.slide=0;g.in.uncrouch?.();g.audio.zom?.(null,'roar')}
-  // plwocina leci tam, gdzie patrzysz, a na ofiarę blisko celownika z poprawką na jej bieg
-  spit(){const Z=this.Z,g=this.g,pl=g.pl,f=pl.fwd,p=pl.eye.clone().addScaledVector(f,.45);p.y-=.12;const b=Z.prey(24,.95);let t;if(b){const e=b.e,l=e.p.distanceTo(pl.p),T=clamp(l/22,.2,1.2);t=V(e.p.x+(e.v?.x||0)*T*.8,e.p.y+.7,e.p.z+(e.v?.z||0)*T*.8)}else{const h=Z.w.ray(pl.eye,f,26,GRP.qSolid);t=h?h.point.clone():pl.eye.clone().addScaledVector(f,22).setY(pl.p.y)}
-    const d=t.sub(p),T=clamp(Math.hypot(d.x,d.z)/22,.16,1.3),v=V(d.x/T,d.y/T+9*T/2,d.z/T);g.audio.zom?.(null,'att');pl.recTP+=.02;if(Z.nt?.guest)Z.nt.spit(p,v);else Z.acid(Z.you,p,v)}
+  // przytrzymany prawy przycisk pokazuje tor jak przy granacie, puszczenie pluje dokładnie tam
+  aim(i,ok){const h=i.hd.has('ads'),A=this.g.wp.arc,rdy=ok&&this.cd<=0;if(i.cut){this.am=0;A?.hide();return}if(h){this.am=(this.am||0)+1/60;if(rdy){const o=this.lob();A?.show(o.p,o.v,'kwas',4,this.am*7)}else A?.hide()}else if(this.am){this.am=0;A?.hide();if(rdy)this.go()}}
+  lob(){const pl=this.g.pl,f=pl.fwd,p=pl.eye.clone().addScaledVector(f,.45);p.y-=.30;p.x+=Math.cos(pl.yaw)*.10;p.z-=Math.sin(pl.yaw)*.10;return{p,v:f.clone().multiplyScalar(19).add(V(0,2.6,0))}}
+  spit(){const Z=this.Z,{p,v}=this.lob();this.g.audio.zom?.(null,'att');this.g.pl.recTP+=.02;if(Z.nt?.guest)Z.nt.spit(p,v);else Z.acid(Z.you,p,v)}
   // szarża tanka: bieg przed siebie, dziury w ścianach, powaleni ludzie
   step(dt){const Z=this.Z,g=this.g,pl=g.pl,i=g.in;this.cd-=dt;if(this.sp>0&&(this.sp-=dt)<=0)Z.applyPk();const c=this.ch;if(!c)return;c.t-=dt;i.mz=1;i.mx*=.25;i.lx*=.45;i.sprint=true;i.now.delete('jump');i.now.delete('fire');i.fire=false;pl.stam=1;pl.stX=0;pl.noSprint=false;pl.mob=11/(8.3*(pl.boost||1));
     const s=Math.hypot(pl.v.x,pl.v.z),F=V(-Math.sin(pl.yaw),0,-Math.cos(pl.yaw)),me={p:pl.p,yaw:Math.atan2(-F.z,F.x),sc:1.25,k:{r:.62,big:1}};if((c.f-=dt)<=0){c.f=.12;Z.H.ram(me);c.n=(c.n||0)+1;if(c.n%2)Z.H.stomp(me);pl.tilt.v+=c.n%4<2?.35:-.35}

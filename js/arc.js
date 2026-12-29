@@ -2,8 +2,9 @@
 import * as THREE from 'three';
 import {U} from './render.js';
 import {clamp} from './util.js';
+import {GRP} from './config.js';
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),N=110,R=.045,GRPN=((2<<16)|(1|16|32))>>>0,Z=V(0,0,1),_d=V(),_o=V(),DN=V(0,-1,0);
-const COL={frag:[1,.46,.10],flash:[.82,.94,1],smk:[.70,.78,.82],kan:[1,.36,.18]},RAD={frag:4.8,smk:3.7};
+const COL={frag:[1,.46,.10],flash:[.82,.94,1],smk:[.70,.78,.82],kan:[1,.36,.18],kwas:[.52,1,.10]},RAD={frag:4.8,smk:3.7,kwas:2.4};
 const BL={transparent:true,depthWrite:false,blending:THREE.CustomBlending,blendSrc:THREE.SrcAlphaFactor,blendDst:THREE.OneMinusSrcAlphaFactor,blendSrcAlpha:THREE.ZeroFactor,blendDstAlpha:THREE.OneFactor,side:THREE.DoubleSide};
 export class Arc{
   constructor(w,cam){this.w=w;this.pts=[];this.hit=0;this.end=V();this.nor=V(0,1,0);const g=this.g=new THREE.BufferGeometry(),n=N*2,S=new Float32Array(n*2),I=[];for(let i=0;i<N;i++){S.set([-1,i,1,i],i*4);if(i<N-1){const k=i*2;I.push(k,k+1,k+3,k,k+3,k+2)}}
@@ -16,7 +17,7 @@ export class Arc{
     // linia wisi pod kamerą, ale shader i tak liczy ją w świecie; dzięki temu nie ma jej w odbiciach na Ultra
     cam.add(this.m);this.w.scene.add(this.r)}
   // lot, odbicie i toczenie aż do końca zapalnika
-  sim(p0,v0,k,fuse){const w=this.w,G=w.rw.gravity.y,dt=1/36,p=p0.clone(),v=v0.clone(),P=this.pts;P.length=0;P.push(p.clone());let roll=null;this.hit=-1;this.nor.set(0,1,0);const n=Math.min(N-1,Math.ceil(fuse/dt));
+  sim(p0,v0,k,fuse){const w=this.w,G=w.rw.gravity.y,dt=1/36,p=p0.clone(),v=v0.clone(),P=this.pts;P.length=0;P.push(p.clone());let roll=null;this.hit=-1;this.nor.set(0,1,0);if(k==='kwas'){/* plwocina: bez odbić, kończy się na pierwszej przeszkodzie; te same liczby co w zombie.js */for(let i=0;i<N-1;i++){v.y-=9*dt;const l=v.length()*dt,h=w.ray(p,_d.copy(v).normalize(),l+.2,GRP.qSolid);if(h){p.copy(h.point);this.nor.copy(h.normal);P.push(p.clone());break}p.addScaledVector(v,dt);P.push(p.clone())}this.hit=P.length;this.end.copy(p);if(this.nor.y<.5)this.end.addScaledVector(this.nor,.5);this.roll=null;return P}const n=Math.min(N-1,Math.ceil(fuse/dt));
     for(let i=0;i<n;i++){if(roll){v.addScaledVector(roll,-v.dot(roll));v.multiplyScalar(Math.exp(-.52*dt));if(v.lengthSq()<.02)break;const l=v.length()*dt,h=w.ray(p,_d.copy(v).normalize(),l+R,GRPN);if(h){const c=v.dot(h.normal);v.addScaledVector(h.normal,-c*1.19);v.multiplyScalar(.75)}else p.addScaledVector(v,dt);if(i%2===0){const f=w.ray(_o.copy(p).setY(p.y+.1),DN,.1+R+.09,GRPN);if(!f)roll=null;else{p.y=f.point.y+R;roll=f.normal.y>.5?f.normal:roll}}}
       else{v.y+=G*dt;v.multiplyScalar(1/(1+.12*dt));const l=v.length()*dt,h=w.ray(p,_d.copy(v).normalize(),l+R,GRPN);if(h){p.copy(h.point).addScaledVector(h.normal,R);if(this.hit<0){this.hit=P.length;this.nor.copy(h.normal)}if(k==='kan'){P.push(p.clone());break}const c=v.dot(h.normal);v.addScaledVector(h.normal,-c);/* tarcie zabiera tyle prędkości, ile wynika z siły uderzenia (zmierzone na prawdziwych rzutach) */v.multiplyScalar(clamp(.71-.125*Math.max(0,-c-5.8),.12,.71));if(h.normal.y>.55&&-c*.19<.75)roll=h.normal;else v.addScaledVector(h.normal,-c*.19)}else p.addScaledVector(v,dt)}
       P.push(p.clone())}
@@ -24,6 +25,6 @@ export class Arc{
   show(p,v,k,fuse,a){const P=this.sim(p,v,k,fuse),g=this.g.attributes,n=P.length,r=this.w.rend;let l=0;for(let i=0;i<N;i++){const q=P[Math.min(i,n-1)],b=P[Math.min(i+1,n-1)],c=i&&i<n?l+=q.distanceTo(P[i-1]):l,e=b===q&&n>1?_o.copy(q).multiplyScalar(2).sub(P[n-2]):b;for(const j of[i*2,i*2+1]){g.position.setXYZ(j,q.x,q.y,q.z);g.nx.setXYZ(j,e.x,e.y,e.z);g.len.setX(j,c)}}
     g.position.needsUpdate=g.nx.needsUpdate=g.len.needsUpdate=true;this.g.setDrawRange(0,Math.max(0,n-1)*6);this.u.uC.value.set(...COL[k]||COL.frag);this.u.uH.value=this.hit;this.u.uA.value=clamp(a);this.u.uPx.value.set(1/r.W,1/r.H);
     // znacznik leży tam, gdzie granat skończy; na ścianie tylko wtedy, gdy kanister uderza prosto w nią
-    const f=this.w.ray(_o.copy(this.end).setY(this.end.y+.15),DN,1.2,GRPN),wall=k==='kan'&&this.nor.y<.5,no=wall?this.nor:f?f.normal:_d.set(0,1,0),R_=wall||!f?0:RAD[k]||0,s=Math.max(.4,R_);this.r.material.uniforms.uR.value=s;this.r.scale.setScalar(s);this.r.position.copy(wall||!f?this.end:f.point).addScaledVector(no,.03);this.r.quaternion.setFromUnitVectors(Z,no);this.m.visible=this.r.visible=a>.01}
+    const f=this.w.ray(_o.copy(this.end).setY(this.end.y+.15),DN,k==='kwas'?9:1.2,GRPN),wall=k==='kan'&&this.nor.y<.5,no=wall?this.nor:f?f.normal:_d.set(0,1,0),R_=wall||!f?0:RAD[k]||0,s=Math.max(.4,R_);this.r.material.uniforms.uR.value=s;this.r.scale.setScalar(s);this.r.position.copy(wall||!f?this.end:f.point).addScaledVector(no,.03);this.r.quaternion.setFromUnitVectors(Z,no);this.m.visible=this.r.visible=a>.01}
   hide(){this.m.visible=this.r.visible=false}
 }

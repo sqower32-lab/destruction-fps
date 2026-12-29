@@ -27,7 +27,7 @@ import {Ranked,emb} from './ranked.js';
 import {Cine,cineLoad} from './cine.js';
 import {ZeroG,ZGMAPS} from './zerog.js';
 import {City,CITY} from './city.js';
-import {Day,nightLamps,todOf,todOk,TOD} from './daytime.js';import {Cover} from './pokrywa.js';
+import {Day,nightLamps,todOf,todOk,TOD,PORY} from './daytime.js';import {Cover} from './pokrywa.js';
 import {ROADS,PLACES} from './mapbr.js';
 import {ZMAPS} from './mapz.js';
 import {Royale,brLoad} from './royale.js';import {itemLoad} from './brloot.js';
@@ -90,7 +90,7 @@ const SZP=new Set(['pc','lozko_sz','kardio','wozek_in','szafka_l','ksero','woda'
 class Game{
   constructor(){
     this.set={tsens:0,ads:1,jsens:1,tlay:'std',jfix:false,fire2:false,gyro:0,gsens:1.5,tfull:true,tland:true,q:mobile?'low':'high',fov:74,mb:true,dof:true,adapt:true,cap:'auto',fps:false,master:.8,fx:1,amb:.6,sens:1,invert:false,toggleAds:false,holdCrouch:false,assist:true,auto:false,cross:true,marks:false,bobbing:true,shake:true,autosprint:false,dob:true,nums:true,replay:true,music:.4,kfx:'spark',horn:true,lek:true,vm:0,vdev:'',vg:.25,vw:0,vi:true,vv:.9,vduck:true,chat:2,skw:2,skm:2,hg:true,zg:true,mode:'team',map:'kompleks',diff:'normal'};
-    let old=null;try{old=localStorage.getItem(KEY);Object.assign(this.set,JSON.parse(old||'{}'))}catch(e){}if(!old&&!mobile)this.set.q=bestQ(false);if(this.set.lieHold===undefined)this.set.lieHold=mobile||!this.set.holdCrouch;if(!this.set.tsens)this.set.tsens=clamp(+this.set.sens||1,.2,3);if(!this.set.run2){this.set.run2=1;this.set.autosprint=false}if(this.set.mode==='mission')this.set.mode='team';if(!QUALITY[this.set.q]||mobile&&QUALITY[this.set.q].cine)this.set.q='medium';if(mobile&&!this.set.touched&&!this.set.lite)this.set.q=bestQ(true);
+    let old=null;try{old=localStorage.getItem(KEY);Object.assign(this.set,JSON.parse(old||'{}'))}catch(e){}if(!old&&!mobile)this.set.q=bestQ(false);for(const k of['tod','tod0'])if(this.set[k]&&!PORY.includes(this.set[k]))this.set[k]='zmiana';if(this.set.lieHold===undefined)this.set.lieHold=mobile||!this.set.holdCrouch;if(!this.set.tsens)this.set.tsens=clamp(+this.set.sens||1,.2,3);if(!this.set.run2){this.set.run2=1;this.set.autosprint=false}if(this.set.mode==='mission')this.set.mode='team';if(!QUALITY[this.set.q]||mobile&&QUALITY[this.set.q].cine)this.set.q='medium';if(mobile&&!this.set.touched&&!this.set.lite)this.set.q=bestQ(true);
     this.audio=new Audio();Object.assign(this.audio.vol,{master:this.set.master,fx:this.set.fx,amb:this.set.amb,music:this.set.music});this.audio.lek=this.set.lek===false?0:1;this.state='load';this.stat={}}
   get fov(){return this.set.fov}
   save(){try{localStorage.setItem(KEY,JSON.stringify(this.bak?{...this.set,...this.bak}:this.set))}catch(e){}}
