@@ -22,7 +22,6 @@ export class UI{
   roll(k,v){const o=this.c[k];if(o===v)return;this.set(k,v);if(o!==undefined&&v>o){const e=$(k);e.classList.remove('up');void e.offsetWidth;e.classList.add('up')}}
   // punkty przy celowniku: kolejne w krótkim czasie się sumują
   gain(n,mul){const e=$('gain'),T=performance.now();this.gn=T-(this.gT||-1e9)<1700?this.gn+n:n;this.gT=T;e.innerHTML=`+${this.gn}${mul>1?`<small>×${String(mul).replace('.',',')}</small>`:''}`;e.classList.remove('on');void e.offsetWidth;e.classList.add('on')}
-  medals(l){const m=$('med');for(const t of l){if(!t)continue;const s=document.createElement('span');s.textContent=t;m.append(s);setTimeout(()=>s.remove(),2300)}while(m.children.length>5)m.firstChild.remove()}
   elim(n,head){const l=document.createElement('li');l.innerHTML=`${ic(head?'head':'skull')}<em>Eliminacja</em>${esc(n)}`;const e=$('elim');e.append(l);while(e.children.length>3)e.firstChild.remove();setTimeout(()=>l.remove(),3200)}
   // kogo gracz właśnie trafił: nazwa i pasek zdrowia nad głową
   target(e){if(e.veh||!e.max)return;this.tg=e;this.tgT=1.8}

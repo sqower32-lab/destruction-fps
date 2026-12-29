@@ -37,7 +37,7 @@ import {Emotes} from './emotes.js';
 import {Career,rewear} from './career.js';
 import {FX} from './fx.js';
 import {Dress} from './dress.js';
-import {Audio} from './audio.js';import './dzwieki.js';
+import {Audio} from './audio.js';import './akustyka.js';import './dzwieki.js';
 import {Player} from './player.js';
 import {Weapons} from './weapons.js';
 import {initSoldier,Soldier} from './soldier.js';
