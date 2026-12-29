@@ -1,8 +1,8 @@
 // Konfiguracja: profile jakości, wytrzymałość materiałów, parametry broni.
-export const LAYERS=['concrete','concrete_broken','brick','brick_core','plaster','lamperia','wallpaper','planks','wood_raw','corrugated','metal','rust','tile','carpet','ground','gypsum','ceiling','fabric','plastic','cardboard','sand','asphalt','snow','rock','moon','steel','kora'];
+export const LAYERS=['concrete','concrete_broken','brick','brick_core','plaster','lamperia','wallpaper','planks','wood_raw','corrugated','metal','rust','tile','carpet','ground','gypsum','ceiling','fabric','plastic','cardboard','sand','asphalt','snow','rock','moon','steel','kora','kamo'];
 export const BASE_LAYERS=20;   // dalsze warstwy dociągają się dopiero dla map, które ich używają
 export const L=Object.fromEntries(LAYERS.map((n,i)=>[n,i]));
-export const METAL=[0,0,0,0,0,0,0,0,0,.55,.7,.15,0,0,0,0,0,0,0,0,0,0,0,0,0,.45,0];
+export const METAL=[0,0,0,0,0,0,0,0,0,.55,.7,.15,0,0,0,0,0,0,0,0,0,0,0,0,0,.45,0,0];
 
 // Profile jakości. debris = aktywne bryły fizyczne, rubble = zamrożony gruz, bits = drobne okruchy, parts = cząsteczki
 export const QUALITY={
