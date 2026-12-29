@@ -99,7 +99,7 @@ export class Knife{
     this.pose(dt);
     if(pl.alive&&!pl.mant){const busy=this.nm==='out'||this.nm==='draw'&&this.tm<.22;pl.noSprint=this.nm==='a1'||this.nm==='a2'||this.nm==='b';if(!busy){
         const f=i.hit('fire')||i.fire&&this.cd<-.02,b=i.hit('bash')&&!w.g.arena?.busyF,s=i.touch?!!i.ads!==!!this.adW:i.ads&&!this.adW;this.adW=i.ads;
-        if(this.cd<=0&&(s||b)){this.play('b');this.cd=WB}else if(this.cd<=0&&f){this.play(this.alt?'a2':'a1');this.alt=!this.alt;this.cd=W0}else if((i.hit('inspect')||i.hit('reload'))&&!this.cl)this.play('insp');
+        if(this.cd<=0&&(s||b)&&w.g.dob?.try())this.cd=WB;else if(this.cd<=0&&(s||b)){this.play('b');this.cd=WB}else if(this.cd<=0&&f){this.play(this.alt?'a2':'a1');this.alt=!this.alt;this.cd=W0}else if((i.hit('inspect')||i.hit('reload'))&&!this.cl)this.play('insp');
         let k=null,th=null;for(let j=0;j<w.belt.length;j++)if(i.hit('w'+(j+1))&&j!==2)k=w.belt[j];if(i.hit('w3')&&w.belt[2])k=w.belt[2];if(i.wheel){k=i.wheel>0?w.belt[0]:w.belt[w.belt.length-1];i.wheel=0}if(i.hit('next')||i.hit('quick'))k=w.cur;if(i.hit('grenade')){th='g';k=w.cur}if(i.hit('charge')){th='x';k=w.cur}if(k)this.leave(k,th)}}
     if(w.d){pl.adsK=0;const fv=w.g.fov*(cam.aspect<1?1.12:1);pl.adsFov=pl.baseFov=w.g.fov;if(Math.abs(cam.fov-fv)>.02){cam.fov=damp(cam.fov,fv,10,dt);cam.updateProjectionMatrix()}w.rend.focus=0}}
   wrap(c){const v=this.c[c]||0;this.c[c]=v-Math.round(v/TAU)*TAU}

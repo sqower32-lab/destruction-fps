@@ -35,3 +35,6 @@
 /* emotki poza Battle Royale */
 #emo.sol{position:fixed;z-index:12}.touch #emo{max-width:92vw}#emo.big ul{gap:6px}.touch #emo.big ul{flex-wrap:wrap;justify-content:center;width:min(92vw,344px)}
 #touch>[data-a=emo]{--s_:40px;right:calc(196px + var(--sar));top:calc(12px + var(--sat))}#touch>[data-a=inspect]{--s_:36px;right:calc(198px + var(--sar));top:calc(62px + var(--sat));opacity:.75}@media(max-width:700px) and (orientation:portrait){#touch>[data-a=inspect]{right:calc(16px + var(--sar));top:calc(350px + var(--sat))}}.zinf #touch>[data-a=inspect],.inveh #touch>[data-a=inspect],.spec #touch>[data-a=inspect]{display:none!important}@media(max-width:700px) and (orientation:portrait){#touch>[data-a=emo]{right:calc(14px + var(--sar));top:calc(300px + var(--sat))}}.br #touch>[data-a=emo],.zinf #touch>[data-a=emo],.inveh #touch>[data-a=emo]{display:none!important}
+#emo kbd{display:inline-block}#emo .wi button{width:84px}.touch #emo .wi{display:block}body:not(.touch) #emo .wi{display:none}
+.emo #xh{visibility:hidden}
+#emo h4 kbd{position:static;margin:0 2px}
