@@ -66,8 +66,8 @@ export function tinted(n,k,c){const id=n+k;if(TINT[id])return TINT[id];const g=A
 const glow=(c,o=1)=>new THREE.MeshBasicMaterial({color:new THREE.Color(...c),transparent:true,opacity:o,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide,forceSinglePass:true});
 
 export class Mode{
-  constructor(a){this.a=a;this.g=a.g;this.w=a.g.w;this.ms=[];this.mk=[];modeLoad();$('zm').innerHTML='';$('zm').hidden=false;$('pts').hidden=true;$('cap').hidden=true;document.body.classList.add('md')}
-  end(){for(const m of this.ms)this.w.scene.remove(m);this.ms=[];$('zm').innerHTML='';$('zm').hidden=$('pts').hidden=$('cap').hidden=true;document.body.classList.remove('md')}
+  constructor(a,add){this.a=a;this.g=a.g;this.w=a.g.w;this.ms=[];this.mk=[];this.zm0=add&&$('zm').hidden;modeLoad();if(add){$('zm').hidden=false;return}$('zm').innerHTML='';$('zm').hidden=false;$('pts').hidden=true;$('cap').hidden=true;document.body.classList.add('md')}
+  end(){for(const m of this.ms)this.w.scene.remove(m);this.ms=[];if(this.add){for(const o of this.mk)o.e.remove();this.mk=[];$('zm').hidden=this.zm0;return}$('zm').innerHTML='';$('zm').hidden=$('pts').hidden=$('cap').hidden=true;document.body.classList.remove('md')}
   mesh(g,m=M.world){const x=new THREE.Mesh(g,m);x.layers.set(2);this.w.scene.add(x);this.ms.push(x);return x}
   drop(m){this.w.scene.remove(m);this.ms.splice(this.ms.indexOf(m),1)}
   // --- podgląd po śmierci: kogo oglądać, z oczu albo zza pleców ---
@@ -122,7 +122,7 @@ class Tags extends Mode{
     if(!this.nt?.guest&&(this.pt=(this.pt||0)-dt)<=0){this.pt=.08;for(const x of this.live())for(const t of[...this.list])if(t.h<.5&&Math.abs(x.p.y-t.p.y)<1.7&&flat(x.p,t.p)<(x.veh?2.4:1.15)&&!(x.prof===t.v&&t.t>30)){this.got(x,t);break}}
     // znaczniki tylko dla najbliższych
     const l=this.list.map(t=>[t.p.distanceTo(g.pl.p),t]).filter(q=>q[0]<38).sort((a,b)=>a[0]-b[0]);this.tk.forEach((o,i)=>{const q=l[i];if(q&&g.pl.alive)this.put(o,q[1].p,1.45,q[1].team===g.pl.team?'al sm':'gold sm',false);else o.on=0})}
-  got(x,t){this.take(t);const g=this.g,N=this.nt;if(N?.host)N.L.send(['Tx',t.id,x.prof.pid]);if(t.team!==x.team){if(!N?.guest)this.a.team[x.team]++;if(N?.host)N.score();this.score(x,50,'Nieśmiertelnik',t.v.name,PAY.tag)}else this.score(x,25,t.v.me?'Twój znaczek odzyskany':'Punkt odebrany wrogom',t.v.me?'':t.v.name,PAY.deny);if(!x.me&&g.pl.p.distanceTo(t.p)<22)g.audio.beep(t.p,t.team!==x.team?1150:820)}
+  got(x,t){this.take(t);const g=this.g,N=this.nt;if(N?.host)N.L.send(['Tx',t.id,x.prof.pid]);if(x.team>1)return;if(t.team!==x.team){if(!N?.guest)this.a.team[x.team]++;if(N?.host)N.score();this.score(x,50,'Nieśmiertelnik',t.v.name,PAY.tag)}else this.score(x,25,t.v.me?'Twój znaczek odzyskany':'Punkt odebrany wrogom',t.v.me?'':t.v.name,PAY.deny);if(!x.me&&g.pl.p.distanceTo(t.p)<22)g.audio.beep(t.p,t.team!==x.team?1150:820)}
   // bot biegnie po najbliższy znaczek; po jeden idą najwyżej dwa
   want(e){let b=null,bs=26;const L=this.g.ai.list;for(const t of this.list){const d=e.p.distanceTo(t.p)*(t.team===e.team?1.35:1);if(d>=bs)continue;let n=0;for(const o of L)if(o!==e&&o.alive&&o.tag===t&&o.team===e.team)n++;if(n>1)continue;bs=d;b=t}e.tag=b;return b&&{p:b.p,t:.7}}
   chase(e,K){return!(this.list.some(t=>e.p.distanceTo(t.p)<9)&&Math.random()<.7)}
@@ -309,4 +309,6 @@ class Waves extends Mode{
     if(!g.pl.alive&&this.ok===false)$('rsp').textContent='Wracasz z następną falą'}
 }
 const Duel=duelClass(Mode),Desant=desantClass(Dom),Zrzut=zrzutClass(Desant),Chaos=chaosClass(Mode);
+// dodatek Chaos do innego trybu: chodzi obok niego i kończy się razem z areną
+export const addChaos=a=>{const c=new Chaos(a,1),u=a.update,e=a.end;a.update=function(dt){u.call(this,dt);if(!c.closed&&this.g.cax===c)c.update(dt)};a.end=function(){if(!c.closed)c.end();e.call(this)};return c};
 export const makeMode=(m,a)=>m==='obr'?new Waves(a):m==='duel'?new Duel(a):m==='conq'?new Conq(a):m==='des'?new(a.g.w.map.loty?Zrzut:Desant)(a):m==='chaos'?new Chaos(a):m==='tags'?new Tags(a):m==='dom'?new Dom(a):m==='bomb'?new Bomb(a):null;

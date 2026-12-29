@@ -52,5 +52,6 @@ export const ic=(n,c='')=>`<svg class="ic ${c}" viewBox="0 0 24 24" aria-hidden=
 export const coin=n=>`<span class="cn_">${ic('coin')}${String(n).replace(/\B(?=(\d{3})+(?!\d))/g,'\u202f')}</span>`;
 // sylwetka broni jako maska, więc przyjmuje kolor tekstu
 const base=new URL('assets/ui/',document.baseURI).href;
-export const sil=(k,c='')=>`<i class="sil ${c}" style="--w:url(${base+k}.png)"></i>`;
+const STAN={ckm:'lmg',plot:'sw',barka:'sw'};   // broń na stanowiskach nie ma własnej sylwetki
+export const sil=(k,c='')=>`<i class="sil ${c}" style="--w:url(${base+(STAN[k]||k)}.png)"></i>`;
 export const fillIcons=(r=document)=>r.querySelectorAll('[data-ic]').forEach(e=>e.innerHTML=ic(e.dataset.ic));

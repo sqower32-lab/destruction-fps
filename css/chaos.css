@@ -49,3 +49,9 @@ body:not(.touch) #cxv.web{width:284px}.touch #cxv .vb strong{font-size:19px;min-
 .lvr{list-style:none;margin:0;padding:0;display:grid;gap:4px}.lvr li{display:flex;flex-wrap:wrap;gap:6px;align-items:center;background:var(--pan);padding:6px 9px}.lvr li.on{box-shadow:inset 4px 0 0 #25f4ee}.lvr input,.lvo input{color:var(--paper)!important}.lvr input,.lvr select,.lvo input,.lvo select{background:var(--soft);color:inherit;border:0;padding:9px 10px;font:inherit;font-size:16px;min-width:0}.lvr select option,.lvo select option{color:#0b2129;background:#fff}.lvr input[data-lk]{flex:1 1 130px}.lvr input[type=number]{width:72px}.lvr input[data-ln]{width:104px}.lvr label{color:var(--mute);white-space:nowrap}.lvr select{flex:1 1 170px}.lvr input[data-le],.lvo input{flex:1 1 150px}.lvo{display:flex;flex-wrap:wrap;gap:6px}
 @media(max-width:620px){#chaos #cxtabs{display:grid;grid-auto-flow:row;grid-template-columns:repeat(4,minmax(0,1fr))}#cxtabs button{padding-left:4px;padding-right:4px}}
 @media(orientation:portrait){.touch #cxm,.touch.cxgoal #cxm{top:calc(264px + var(--sat))}}
+/* Chaos jako dodatek: wybór w menu i pasek pod znacznikami trybu */
+#cxas span{display:grid;place-items:center start;padding:0 12px;font-weight:700}#cxas{grid-auto-columns:auto}#cxas button{padding-inline:6px}.touch #cxas button{padding-inline:3px}#cxas button[hidden]{display:none}#cxad{font-size:16px;margin-top:-6px}
+@media(max-width:560px){#cxas span{display:none}}
+body.cxlow #cxt{top:calc(122px + var(--sat))}body.cxlow #cxm{top:max(22%,calc(176px + var(--sat)))}
+.touch.cxlow #cxt{top:calc(84px + var(--sat))}.touch.cxlow #cxl{top:calc(122px + var(--sat))}.touch.cxlow #cxm{top:calc(86px + var(--sat))}.touch.cxlow #cx:has(#cxa.on) :is(#cxt,#cxl){opacity:0}
+body.br.touch #cxv{bottom:calc(74px + var(--sab,0px))}

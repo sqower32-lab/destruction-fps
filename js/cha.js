@@ -27,5 +27,5 @@ E('rndscale','dice','Losowy wzrost','Jedni maleją, inni rosną, każdy inaczej'
 E('slideall','feet','Wieczny ślizg','Ślizgi są dwa razy dłuższe, a hamowanie prawie nie działa',{p:{grip:.26,slide:2.4},lv:2,T:30});
 E('supersprint','feet','Supersprint','Sprint jest dużo szybszy i nie męczy',{p:{sup:1.6,stam:1},lv:2,T:30});
 E('nosprint','lock','Zakaz sprintu','Można tylko chodzić',{p:{nosp:1},T:30});
-E('bhop','up','Pasikoniki','Wszyscy skaczą bez przerwy, gdy tylko się ruszą',{p:{hop:1,nofall:1},lv:2,T:25,up(c,x){if(!c.host)return;for(const e of c.g.ai.list)if(e.alive&&!e.net&&!e.hop&&!e.veh&&Math.hypot(e.v.x,e.v.z)>1.5)e.hv=e.jump()}});
+E('bhop','up','Pasikoniki','Wszyscy skaczą bez przerwy, gdy tylko się ruszą',{p:{hop:1,nofall:1},lv:2,T:25,up(c,x){if(!c.host)return;for(const e of c.g.ai.list)if(e.alive&&!e.net&&!e.hop&&!e.veh&&e.jump&&Math.hypot(e.v.x,e.v.z)>1.5)e.hv=e.jump()}});
 E('rndmove','dice','Kapryśne nogi','Co pięć sekund zmienia się szybkość, skok i przyczepność',{g:'speed jump grip',lv:2,T:35,ev_:5,p(c,x){const r=rng(x.seed+(x.k||0)*31+7);return{speed:lerp(.6,1.6,r()),jump:lerp(.7,1.6,r()),grip:lerp(.2,1.5,r()),nofall:1}}});
