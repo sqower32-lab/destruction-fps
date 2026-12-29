@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import {GRP,L,LAYERS} from './config.js';
 import {A} from './assets.js';
-import {U,patch} from './render.js';
+import {U,patch,COVER} from './render.js';
 import {fillBox} from './gi.js';
 import {clamp,smooth} from './util.js';
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z);
@@ -41,7 +41,7 @@ lay_(uA,uN,p_/5.,dFdx(p_)/5.,dFdy(p_)/5.,${L.snow}.,vec3(1.),smoothstep(uSnow,uS
 lay_(uA,uN,p_/4.,dFdx(p_)/4.,dFdy(p_)/4.,${L.asphalt}.,vec3(1.75,1.72,1.70)*mix(.85,1.15,m1),smoothstep(.42,.58,a_.b+(nz-.5)*.10)*(1.-smoothstep(6.6,7.6,vWP.y)));   // nad tunelem droga nie wychodzi na skałę
 diffuseColor.rgb=lc_;}`,
   rough:'float roughnessFactor=clamp(nr_.b,.2,1.);float metalnessFactor=0.;',
-  fn:'{vec2 q_=nr_.xy*2.-1.;vec3 w_=normalize(normalize(vNg_)+vec3(q_.x,0.,q_.y)*.9);normal=normalize((viewMatrix*vec4(w_,0.)).xyz);}',
+  fn:'{vec2 q_=nr_.xy*2.-1.;vec3 w_=normalize(normalize(vNg_)+vec3(q_.x,0.,q_.y)*.9);normal=normalize((viewMatrix*vec4(w_,0.)).xyz);}'+COVER,
   vpars:'varying vec3 vNg_;\n',vmain:'vNg_=normal;'});
 export class Land{
   // o = {B, step, h(x,z), water, holes:[{x0,z0,x1,z1,y}]}; holes = korytarze pod górą: ziemia na poziomie 0, a nad nimi osobny płat skały

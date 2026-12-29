@@ -1,7 +1,7 @@
 // Renderer: materiały świata, cienie słońca, okluzja, smugi światła, bloom, DOF, motion blur, FXAA, skalowanie rozdzielczości.
 import {CX} from './cx.js';
 import * as THREE from 'three';
-import {METAL,QUALITY} from './config.js';
+import {METAL,QUALITY,L as LAY} from './config.js';
 import {A,WTEX,LAZY} from './assets.js';
 import {SUN,SUNCOL,B,ENV} from './gi.js';
 import {clamp,damp} from './util.js';
@@ -9,7 +9,7 @@ import {skinU,SKP,SKF,SKV,SKM,KNV,KNM,PX1,patTex,paint,paintParts,cutLook,KW} fr
 import {CI,CU,PARS,TILE,CSHD,WPARS,REFL,CARP,CARV,CARF,CONE,NC,SURF as SURF_C,LIGHT as LIGHT_C} from './cinesh.js';
 export const U={uGI0:{value:null},uGI1:{value:null},uGIo:{value:new THREE.Vector3()},uGIs:{value:new THREE.Vector3()},uSh:{value:null},uShM:{value:new THREE.Matrix4()},uShT:{value:1/2048},uSh2:{value:null},uShM2:{value:new THREE.Matrix4()},uSh2K:{value:0},uGIk:{value:1},uDayC:{value:new THREE.Vector3(1,1,1)},uNLc:{value:new THREE.Vector3()},uSun:{value:SUN.clone()},uSunC:{value:new THREE.Vector3(...SUNCOL)},uTime:{value:0},uA:{value:null},uN:{value:null},uMet:{value:METAL},uVM:{value:1},uFr:{value:0},uEx:{value:1.3},uPk:{value:0},
   // latarki (pozycja i zasięg, kierunek i brzeg stożka, barwa i środek stożka), odbite światło latarki, mokra nawierzchnia, najbliższe latarnie
-  uFN:{value:0},uFP:{value:Array.from({length:4},()=>new THREE.Vector4())},uFD:{value:Array.from({length:4},()=>new THREE.Vector4())},uFC:{value:Array.from({length:4},()=>new THREE.Vector4())},uFB:{value:new THREE.Vector4()},uWet:{value:0},uLN:{value:0},uLP:{value:Array.from({length:6},()=>new THREE.Vector4())},uLC:{value:Array.from({length:6},()=>new THREE.Vector4())}};
+  uFN:{value:0},uFP:{value:Array.from({length:4},()=>new THREE.Vector4())},uFD:{value:Array.from({length:4},()=>new THREE.Vector4())},uFC:{value:Array.from({length:4},()=>new THREE.Vector4())},uFB:{value:new THREE.Vector4()},uWet:{value:0},uCov:{value:new THREE.Vector4()},uLN:{value:0},uLP:{value:Array.from({length:6},()=>new THREE.Vector4())},uLC:{value:Array.from({length:6},()=>new THREE.Vector4())}};
 const COMMON=`
 uniform highp sampler3D uGI0,uGI1; uniform vec3 uGIo,uGIs,uSun,uSunC,uDayC,uNLc; uniform highp sampler2DShadow uSh; uniform highp mat4 uShM; uniform float uShT; uniform highp sampler2DShadow uSh2; uniform highp mat4 uShM2; uniform float uSh2K,uGIk;
 vec3 giE(vec3 p,vec3 n){vec3 c=(p-uGIo)*uGIs;vec4 a=texture(uGI0,c),b=texture(uGI1,c);vec3 d=b.xyz*2.-1.;return (a.rgb*a.rgb*4.*mix(vec3(1.),uDayC,b.w)+uNLc*(a.w*a.w*4.))*max(.22,1.+1.55*dot(d,n))+vec3(.018,.019,.021);}
@@ -36,7 +36,7 @@ wp_=batchingMatrix*wp_;
 wp_=instanceMatrix*wp_;
 #endif
 vWP=(modelMatrix*wp_).xyz;}`;
-const TORCH='uniform int uFN,uLN;uniform vec4 uFP[4],uFD[4],uFC[4],uFB,uLP[6],uLC[6];uniform float uWet;\n';
+const TORCH='uniform int uFN,uLN;uniform vec4 uFP[4],uFD[4],uFC[4],uFB,uLP[6],uLC[6];uniform float uWet;uniform vec4 uCov;\n';
 const LIGHT=`
 {vec3 gN=inverseTransformDirection(normalize(vNormalG_),viewMatrix),wN=inverseTransformDirection(geometryNormal,viewMatrix),wV=inverseTransformDirection(geometryViewDir,viewMatrix);
 IncidentLight sL;sL.direction=normalize((viewMatrix*vec4(uSun,0.)).xyz);float nl_=dot(wN,uSun);sL.color=nl_>0.&&dot(gN,uSun)>-.05?uSunC*sunSoft(vWP,gN):vec3(0.);sL.visible=true;
@@ -81,17 +81,24 @@ if(uWb>0.){float r_=length(vCP.xy)/uWr,k_=uWb*smoothstep(.74,.68,r_);if(k_>0.){v
 // Odcień wierzchołków zapisany jest z zakresem 0..2
 const tint2=m=>{m.color.setScalar(2);return m};
 // niebo: horyzont, zenit, blask słońca, chmury jasne i ciemne, sylwety na horyzoncie; kP = próg chmur, krycie, tarcza słońca, gwiazdy; kF = mgła i jej gęstość
-export const SKYU={kE:{value:new THREE.Vector4()},kR:{value:0},kV:{value:.9},kH:{value:new THREE.Vector3()},kZ:{value:new THREE.Vector3()},kG:{value:new THREE.Vector3()},kC:{value:new THREE.Vector3()},kD:{value:new THREE.Vector3()},kS:{value:new THREE.Vector3()},kP:{value:new THREE.Vector4()},kF:{value:new THREE.Vector4()}};
-const SKY0={kE:[0,1,0,0],kR:0,kV:.9,kH:[.80,.68,.54],kZ:[.20,.31,.47],kG:[1.1,.80,.48],kC:[1.35,1.1,.85],kD:[.62,.58,.56],kS:[.46,.42,.39],kP:[.46,.8,1,0],kF:[.60,.55,.49,1]};
+export const SKYU={kE:{value:new THREE.Vector4()},kR:{value:0},kV:{value:.9},kH:{value:new THREE.Vector3()},kZ:{value:new THREE.Vector3()},kG:{value:new THREE.Vector3()},kC:{value:new THREE.Vector3()},kD:{value:new THREE.Vector3()},kS:{value:new THREE.Vector3()},kP:{value:new THREE.Vector4()},kF:{value:new THREE.Vector4()},kL:{value:new THREE.Vector4()}};
+const SKY0={kE:[0,1,0,0],kR:0,kV:.9,kH:[.80,.68,.54],kZ:[.20,.31,.47],kG:[1.1,.80,.48],kC:[1.35,1.1,.85],kD:[.62,.58,.56],kS:[.46,.42,.39],kP:[.46,.8,1,0],kF:[.60,.55,.49,1],kL:[0,1,0,0]};
 export const M={};
 // makrozróżnicowanie, brud przy podłodze i zacienienie styku ściany z podłogą oraz sufitem
 const SURF=`{vec3 g_=inverseTransformDirection(vNormalG_,viewMatrix);float mv=texture(uA,vec3(vWP.xz*.073+vWP.y*vec2(.061,.047),0.)).g;float m1=smoothstep(.06,.30,mv);diffuseColor.rgb*=mix(.90,1.20,m1);roughnessFactor=clamp(roughnessFactor*mix(1.10,.86,m1),.07,1.);
 if(abs(g_.y)<.6){float h=mod(vWP.y+.004,3.5);float f=smoothstep(0.,.55,h+(m1-.5)*.35);diffuseColor.rgb*=mix(vec3(.62,.56,.49),vec3(1.),f);AO_*=mix(.74,1.,smoothstep(0.,.28,h))*mix(.86,1.,smoothstep(3.22,2.86,h));}
 // mokra nawierzchnia pod gołym niebem: wilgoć wszędzie, kałuże w plamach
 if(uWet>0.&&g_.y>.8){float sv_=texture(uGI1,(vWP+vec3(0.,.6,0.)-uGIo)*uGIs).a;float pn=texture(uA,vec3(vWP.xz*.019+.37,0.)).g*.6+texture(uA,vec3(vWP.zx*.047,0.)).g*.4,pu=smoothstep(.175,.145,pn);wet_=uWet*smoothstep(.22,.55,sv_);diffuseColor.rgb*=mix(1.,mix(.40,.24,pu),wet_);roughnessFactor=mix(roughnessFactor,mix(roughnessFactor*.62,.09,pu),wet_);normal=normalize(mix(normal,vNormalG_,wet_*pu*.92));wet_*=.35+.65*pu;}}`;
+// śnieg i pył na wszystkim, co leży pod gołym niebem: najpierw w zagłębieniach, potem coraz szerzej; uCov.x = śnieg, uCov.y = pył
+export const COVER=`if(uCov.x+uCov.y>0.){vec3 u_=inverseTransformDirection(vNormalG_,viewMatrix);if(u_.y>.18){float o_=smoothstep(.20,.55,texture(uGI1,(vWP+vec3(0.,.6,0.)-uGIo)*uGIs).a);if(o_>0.){
+float a_=clamp(texture(uA,vec3(vWP.xz*.043+.21,0.)).g*2.4,0.,1.),b_=clamp(texture(uA,vec3(vWP.zx*.31,0.)).g*2.2,0.,1.),n_=a_*.6+b_*.4,fl_=smoothstep(.18,.75,u_.y);
+if(uCov.x>0.){float t_=.98-uCov.x*.92,c_=smoothstep(t_,t_+.24,n_*.78+.22*fl_)*fl_*o_;if(c_>0.){vec2 v_=vWP.xz/2.7;vec3 k_=vec3(.52+.10*b_);vec2 m_=vec2(0.);if(uCov.z>.5){k_=texture(uA,vec3(v_,${LAY.snow}.)).rgb;m_=texture(uN,vec3(v_,${LAY.snow}.)).xy*2.-1.;}diffuseColor.rgb=mix(diffuseColor.rgb,k_*mix(vec3(.66,.71,.80),vec3(.90,.92,.96),a_),c_*.97);roughnessFactor=mix(roughnessFactor,.72,c_);metalnessFactor*=1.-c_;normal=normalize(mix(normal,normalize(vNormalG_+(viewMatrix*vec4(m_.x,0.,m_.y,0.)).xyz*.55),c_*.9));wet_*=1.-c_;}}
+if(uCov.y>0.){float t_=1.04-uCov.y*.90,c_=smoothstep(t_,t_+.40,n_*.80+.20*fl_)*fl_*o_*.88;if(c_>0.){vec2 v_=vWP.xz/3.3;vec3 k_=vec3(.42,.33,.22)*(.85+.3*b_);vec2 m_=vec2(0.);if(uCov.w>.5){k_=texture(uA,vec3(v_,${LAY.sand}.)).rgb;m_=texture(uN,vec3(v_,${LAY.sand}.)).xy*2.-1.;}diffuseColor.rgb=mix(diffuseColor.rgb,k_*mix(vec3(.62,.58,.52),vec3(.86,.82,.74),a_),c_);roughnessFactor=mix(roughnessFactor,.95,c_);metalnessFactor*=1.-c_*.9;normal=normalize(mix(normal,normalize(vNormalG_+(viewMatrix*vec4(m_.x,0.,m_.y,0.)).xyz*.6),c_*.8));wet_*=1.-c_;}}}}}`;
+// niebo odbite w kałużach na niższych poziomach grafiki; Ultra ma własne odbicia sceny
+const PUD=`if(wet_>.25){vec3 v_=normalize(vViewPosition);float f_=(.03+.58*pow(1.-clamp(dot(normal,v_),0.,1.),4.))*smoothstep(.25,.9,wet_)*smoothstep(.40,.12,roughnessFactor);if(f_>.004)outgoingLight=mix(outgoingLight,skyR(inverseTransformDirection(reflect(-v_,normal),viewMatrix),vWP)*.82,f_);}`;
 export function initMaterials(){
   U.uA.value=A.arr.c;U.uN.value=A.arr.n;
-  const WX={fn:()=>CI.on?SURF_C:SURF,pom:1,fpars:()=>CI.on?WPARS():'',end:()=>CI.on?REFL:''};M.world=tint2(worldMat({},'world',WX));M.car=tint2(worldMat({},'car',{vpars:CARV.vpars,vmain:CARV.vmain,fpars:()=>CI.on?CARP:'',fn:()=>CI.on?CARF:SURF})); M.worldDS=tint2(worldMat({side:THREE.DoubleSide},'worldDS'));
+  const WX={uniforms:SKYN(),fn:()=>(CI.on?SURF_C:SURF)+COVER,pom:1,fpars:()=>CI.on?WPARS():'uniform vec3 kH,kZ,kG;\n'+SKYR,end:()=>CI.on?REFL:PUD};M.world=tint2(worldMat({},'world',WX));M.car=tint2(worldMat({},'car',{vpars:CARV.vpars,vmain:CARV.vmain,fpars:()=>CI.on?CARP:'',fn:()=>(CI.on?CARF:SURF)+COVER})); M.worldDS=tint2(worldMat({side:THREE.DoubleSide},'worldDS'));
   M.chunk=tint2(worldMat({},'chunk'));M.worldI=tint2(worldMat({},'world',WX));   // osobny materiał dla instancji, żeby three nie przełączało parametrów programu w każdej klatce
   const chr=(n,key,p={},o={})=>patch(new THREE.MeshStandardMaterial({map:A.tex[n+'_col'],normalMap:A.tex[n+'_nrm'],roughnessMap:A.tex[n+'_orm'],metalnessMap:A.tex[n+'_orm'],metalness:1,roughness:1,normalScale:new THREE.Vector2(1,-1),...p}),{key,post:'gl_FragColor.a=.86;',...o});
   // kolor A: sojusznicy (kamuflaż), kolor B: wrogowie (ciemny strój); reszta map wspólna
@@ -226,7 +233,7 @@ export class Renderer{
       uniform sampler2D tVL,tSt;uniform vec4 cK;uniform vec3 cG;
       vec3 acesF(vec3 c){c=mat3(.59719,.07600,.02840,.35458,.90834,.13383,.04823,.01566,.83777)*c;c=(c*(c+.0245786)-.000090537)/(c*(.983729*c+.4329510)+.238081);return clamp(mat3(1.60475,-.10208,-.00327,-.53108,1.10813,-.07276,-.07367,-.00605,1.07602)*c,0.,1.);}
       #endif
-      uniform mat4 pvp,cvp;uniform vec3 uSunC;uniform vec4 kF;uniform float kV,uFr,mb,foc,focD,hurt,flash,uT,expo;uniform vec2 px;
+      uniform mat4 pvp,cvp;uniform vec3 uSunC;uniform vec4 kF,kL;uniform float kV,uFr,mb,foc,focD,hurt,flash,uT,expo;uniform vec2 px;
       vec3 aces(vec3 x){x*=.92;return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);}
       void main(){float z=texture2D(tD,vUv).r;float d=ld(z);vec3 P=wpos(vUv,z);float j=ign(gl_FragCoord.xy,uFr);vec3 c;
       #if MB>0
@@ -252,6 +259,8 @@ export class Renderer{
       #else
       if(z>.62){float sw=smoothstep(2.,12.,kF.w),f=1.-exp(-max(0.,d-6.*(1.-.6*sw))*.0015*kF.w*exp(-max(0.,P.y-1.)*mix(.05,.012,sw)));vec3 D=normalize(P-cp);c=mix(c,kF.rgb*(.45+.35*max(0.,D.y+.3))*(1.+.35*sw),min(f,mix(.7,.985,sw))*(z>.99999?sw*.96:1.)*mix(FOGK,1.,sw));}
       #endif
+      // mgła przy ziemi: całka gęstości malejącej z wysokością, w płatach, które wolno płyną
+      if(kL.x>0.&&z>.62){vec3 R=P-cp;float L=min(length(R),150.);vec3 D=normalize(R);float y0=cp.y-kL.z,y1=y0+D.y*L,H=kL.y,dy=y1-y0,s=abs(dy)>.03?H*(exp(-max(y0,0.)/H)-exp(-max(y1,0.)/H))/dy*L:exp(-max(y0,0.)/H)*L;vec2 q=cp.xz+D.xz*min(L,26.);float n=.72+.28*sin(q.x*.13+uT*.07)*sin(q.y*.11-uT*.05+q.x*.05),g_=1.-exp(-max(0.,s-1.2)*kL.x*n);c=mix(c,kF.rgb*(.62+.30*max(0.,D.y+.3)),min(g_,.93));}
       #if AOV>0
       c+=a.g*uSunC*(kF.w>0.?kV:0.);
       #endif
@@ -268,7 +277,7 @@ export class Renderer{
       vec2 q=vUv-.5;float vg=dot(q,q);c*=1.-vg*.62;
       #endif
       c=mix(c,vec3(.42,.02,.015),clamp(hurt*(vg*2.4-.15),0.,.75));c=mix(c,vec3(dot(c,vec3(.33))),clamp(hurt*.5,0.,.6));c+=flash;float oa=texture2D(tC,vUv).a;gl_FragColor=vec4(c,oa>.95?1.:oa>.75?.86:.5);}`,
-      {...this.un,tC:{value:null},tAO:{value:null},tB:{value:null},tH:{value:null},pvp:{value:new THREE.Matrix4()},cvp:{value:new THREE.Matrix4()},uSunC:U.uSunC,kF:SKYU.kF,kV:SKYU.kV,mb:{value:0},foc:{value:0},focD:{value:8},hurt:{value:0},flash:{value:0},uT:U.uTime,expo:{value:1.28},tVL:{value:null},tSt:{value:null},cK:{value:new THREE.Vector4(1,.5,1.1,0)},cG:{value:new THREE.Vector3()}});
+      {...this.un,tC:{value:null},tAO:{value:null},tB:{value:null},tH:{value:null},pvp:{value:new THREE.Matrix4()},cvp:{value:new THREE.Matrix4()},uSunC:U.uSunC,kF:SKYU.kF,kL:SKYU.kL,kV:SKYU.kV,mb:{value:0},foc:{value:0},focD:{value:8},hurt:{value:0},flash:{value:0},uT:U.uTime,expo:{value:1.28},tVL:{value:null},tSt:{value:null},cK:{value:new THREE.Vector4(1,.5,1.1,0)},cG:{value:new THREE.Vector3()}});
     this.mCo.defines={MB:1,DOF:q.dof,AOV:q.ao||q.vol?1:0,BLOOM:q.bloom,FOGK:'1.',CINE:q.cine||0};
     // TAA: reprojekcja historii po głębi, przycinanie do sąsiedztwa, filtr Catmull-Rom
     this.mTa=pass(`${DEP}uniform sampler2D tC,tH;uniform mat4 pvp,cvp;uniform vec2 px,hp,jt;uniform float rst;

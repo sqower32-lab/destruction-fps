@@ -6,7 +6,9 @@ import {DAY} from './gi.js';
 import {coneGeo,coneMat} from './power.js';
 import {clamp,lerp,smooth} from './util.js';
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),$=i=>document.getElementById(i);
-export const TOD={zmiana:'Zmienna',rano:'Rano',dzien:'Dzień',zachod:'Zachód',noc:'Noc'};
+export const TOD={zmiana:'Zmienna',rano:'Rano',mgla:'Mglisty poranek',dzien:'Dzień',burza:'Burza',zlota:'Złota godzina',zachod:'Zachód',noc:'Noc'};
+// pory spoza koła dnia: stoją w miejscu przez cały mecz
+const FIX={mgla:1,burza:1,zlota:1};
 // na Księżycu nie ma pogody, a Zajezdnia jest nocą z założenia
 export const todOk=m=>!m.room&&!m.night&&!m.space&&!m.suit&&!m.zom;
 // areny nie mają latarni, więc noc z poziomu Ultra zamienia się tam w zachód
@@ -33,9 +35,17 @@ function looks(D){const e={...ENV0,...D.env},k={...SK0,...D.sky},P=k.kP,F=k.kF,a
   return{dzien:day,
     zachod:eve?own:{...own,sun:S(.62,.17),col:[4.9,2.35,1.10],lo:[.58,.40,.38],hi:[.20,.24,.44],kH:[.96,.44,.26],kZ:[.06,.10,.29],kG:[1.3,.56,.24],kC:[1.05,.56,.44],kD:[.33,.25,.34],kS:mul(ds,[.44,.33,.40]),kP:[...cl,.7,.4],kF:[.52,.33,.33,F[3]*1.1]},
     rano:{...own,sun:S(-.85,.24),col:[4.2,2.75,1.85],lo:[.56,.49,.52],hi:[.23,.32,.52],kH:[.97,.62,.48],kZ:[.15,.21,.44],kG:[1.15,.70,.44],kC:[1.15,.82,.72],kD:[.50,.45,.54],kS:mul(ds,[.62,.58,.66]),kP:[...cl,.8,.2],kF:[.60,.55,.57,F[3]*1.4+.2],kV:Math.min(k.kV,.36),ex:1},
+    // złota godzina: niskie, ciepłe słońce, długie cienie i smugi światła w powietrzu
+    zlota:{...own,sun:S(eve?-.25:.42,.30),col:[5.9,3.75,2.0],lo:[.64,.54,.47],hi:[.30,.38,.58],kH:[.96,.66,.42],kZ:[.13,.23,.50],kG:[1.45,.86,.42],kC:[1.35,.92,.62],kD:[.48,.38,.40],kS:mul(ds,[.72,.56,.48]),kP:[...cl,1,0],kF:[.68,.53,.40,F[3]*1.1+.1],kV:Math.max(k.kV,.62),ex:1},
+    // mglisty poranek: blade słońce, daleki plan znika, a przy ziemi leżą płaty mgły (kL: gęstość, wysokość)
+    mgla:{...own,sun:S(-.85,.30),col:[2.1,1.80,1.50],lo:[.55,.57,.59],hi:[.42,.48,.55],kH:[.70,.72,.74],kZ:[.38,.45,.54],kG:[.75,.62,.48],kC:[.84,.84,.84],kD:[.56,.59,.63],kS:mul(ds,[1.05,1.08,1.12]),kP:[P[0]-.10,.9,.35,0],kF:[.62,.655,.69,Math.min(9,F[3]*1.8+4.4)],kV:.5,ex:1,kL:[.050,1.5]},
+    // burza: ołowiane niebo, prawie bez cieni
+    burza:{...own,sun:S(-.35,.60),col:[1.15,1.22,1.32],lo:[.34,.38,.43],hi:[.22,.26,.31],kH:[.215,.245,.285],kZ:[.105,.125,.155],kG:[.05,.055,.065],kC:[.23,.26,.30],kD:[.075,.088,.11],kS:mul(ds,[.36,.40,.47]),kP:[.10,.98,.0,0],kF:[.22,.25,.30,Math.min(6,F[3]*1.2+1.6)],kV:.10,ex:.78},
     noc:{...own,sun:S(2.5,.56),col:[.25,.34,.54],lo:[.034,.039,.062],hi:[.014,.021,.044],kH:[.058,.066,.100],kZ:[.005,.009,.025],kG:[.11,.14,.21],kC:[.060,.068,.096],kD:[.016,.019,.030],kS:mul(ds,[.030,.034,.050]),kP:[P[0]+.06,P[1]*.85,.9,1.5],kF:[.026,.033,.053,F[3]*1.1],kV:k.kV*.7,ex:.60,n:1}}}
 // koło dnia: pora i chwila, w której wypada
-const RING=[[0,'rano'],[.15,'dzien'],[.42,'dzien'],[.55,'zachod'],[.655,'noc'],[.90,'noc'],[1,'rano']],AT={rano:.02,dzien:.28,zachod:.55,noc:.78};
+const RING=[[0,'rano'],[.15,'dzien'],[.42,'dzien'],[.55,'zachod'],[.655,'noc'],[.90,'noc'],[1,'rano']],AT={rano:.02,dzien:.28,zachod:.55,noc:.78,mgla:.03,burza:.30,zlota:.49};
+// burza na danej mapie: na śnieżnych zamieć, na pustyni piach, a gdzie indziej ulewa
+const SNOWY=new Set(['osiedle','lodowiec']),wea=m=>m.air==='snow'||SNOWY.has(m.id)?'snow':m.dust?'sand':'rain';
 export class Day{
   constructor(g,D){this.g=g;const w=this.w=g.w;w.day=this;this.D=D;this.ok=todOk(D);this.t=0;this.u0=0;this.kk='';this.n=-1;this.sd=V();this.lim=0;this.say=0;const e={...ENV0,...D.env};this.base=amb(e);if(this.ok)this.L=looks(D);
     const L=w.nl||[];this.cn=null;if(L.length){const c=this.cn=new THREE.InstancedMesh(coneGeo(.05),coneMat(),L.length),m=new THREE.Matrix4(),q=new THREE.Quaternion(),cl=new THREE.Color();L.forEach((l,i)=>{l.ci=i;c.setMatrixAt(i,m.compose(V(l.x,l.y,l.z),q,V(3.1,4.7,3.1)));c.setColorAt(i,cl.setRGB(SODA[0]*.10,SODA[1]*.10,SODA[2]*.10))});c.frustumCulled=false;c.layers.set(0);c.renderOrder=22;c.visible=false;w.scene.add(c)}
@@ -46,13 +56,15 @@ export class Day{
   get key(){return this.g.net?.on&&this.g.net.cfg?.td?this.g.net.cfg.td:todOf(this.g.set,this.D)}
   get u(){if(this.cu!=null)return this.cu;const k=this.key;return k==='zmiana'?(this.u0+this.t/this.len)%1:AT[k]??AT.dzien}
   // początek meczu: na wyspie zawsze rano, na małych mapach losowo, a we wspólnej grze tak, jak u gospodarza
-  start(){this.t=0;const c=this.g.net?.on?this.g.net.cfg:null;this.u0=this.w.map.br?.08:c?c.tu||0:this.g.hf0?.u0??Math.random();this.said=this.name;this.set(true)}
+  start(){this.t=0;const c=this.g.net?.on?this.g.net.cfg:null;this.zt=6;{const f=this.fix,b=f==='burza'?wea(this.w.map):null;if(this.g.ev)this.g.ev.base=b;this.g.cov?.reset(b==='rain'?1:f==='mgla'?.45:0,b==='snow'?.9:0,b==='sand'?.8:0)}this.u0=this.w.map.br?.08:c?c.tu||0:this.g.hf0?.u0??Math.random();this.said=this.name;this.set(true)}
+  // pora stała spoza koła dnia; efekt Chaosu z własną porą na chwilę ją wyłącza
+  get fix(){const k=this.key;return this.ok&&FIX[k]&&this.cu==null?k:null}
   get name(){const u=this.u;return u<.13||u>.93?'rano':u<.47?'dzien':u<.625?'zachod':'noc'}
   sync(u){if(this.key!=='zmiana'||!Number.isFinite(u))return;const d=((u-this.u)%1+1.5)%1-.5;if(Math.abs(d)>.004)this.u0=(this.u0+d+1)%1}
   mix(u){let i=1;while(RING[i][0]<u&&i<RING.length-1)i++;const[a,ka]=RING[i-1],[b,kb]=RING[i],A=this.L[ka],B=this.L[kb],t=clamp((u-a)/(b-a)),s=smooth(t),o={};for(const k of['col','lo','hi','kH','kZ','kG','kC','kD','kS','kP','kF'])o[k]=A[k].map((v,j)=>lerp(v,B[k][j],s));for(const k of['kV','ex','n'])o[k]=lerp(A[k],B[k],s);
     // słońce zachodzi, a dopiero potem wschodzi księżyc: kierunek cieni zmienia się, gdy nic nie świeci
     if(A.n!==B.n){const h=t<.5,q=h?t*2:(t-.5)*2,X=h?A:B,f=h?(1-q)**1.5:q**1.5;o.col=X.col.map(v=>v*f);o.sun=[X.sun[0],h?lerp(X.sun[1],.05,q):lerp(X.sun[1]*.7,X.sun[1],q),X.sun[2]];if(!h)o.kP[2]*=q;else o.kP[2]*=1-q*.6;o.kG=o.kG.map(v=>v*(h?1-q*.45:.35+.65*q))}else o.sun=A.sun.map((v,j)=>lerp(v,B.sun[j],s));return o}
-  set(force){if(!this.ok)return;const g=this.g,w=this.w,r=g.rend,u=this.u,k=u.toFixed(4);if(!force&&k===this.kk)return;this.kk=k;const o=this.o=this.mix(u),ev=g.ev;for(const n of['kH','kZ','kG','kC','kD','kS','kP'])SKYU[n].value.set(...o[n]);SKYU.kV.value=o.kV;
+  set(force){if(!this.ok)return;const g=this.g,w=this.w,r=g.rend,u=this.u,k=u.toFixed(4)+(this.fix||'');if(!force&&k===this.kk)return;this.kk=k;const o=this.o=this.fix?{...this.L[this.fix]}:this.mix(u),ev=g.ev;{const q=o.kL;SKYU.kL.value.set(q?q[0]:0,q?q[1]:1,w.map.sh?0:0,0)}for(const n of['kH','kZ','kG','kC','kD','kS','kP'])SKYU[n].value.set(...o[n]);SKYU.kV.value=o.kV;
     // mgłę i słońce dzieli z pogodą, burzą i strefą
     ev?.fog0.set(...o.kF);ev?.sun0.set(...o.col);if(ev?.wk>0)ev.weather(0);else{SKYU.kF.value.set(...o.kF);U.uSunC.value.set(...o.col).multiplyScalar(ev?.dim??1)}g.arena?.zone?.kF0?.set(...o.kF);
     const a=amb(o),c=a.map((v,i)=>v/this.base[i]);DAY.c=c;U.uDayC.value.set(...c);const nk=this.n=o.n;w.map.nk=nk;w.map.night=nk>.55?1:0;this.exk=o.ex;
