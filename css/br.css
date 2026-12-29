@@ -105,3 +105,7 @@
 #menu #rks button{font-size:15px;padding-inline:8px;white-space:nowrap}
 @media(min-width:1500px) and (min-height:521px){#menu .col{width:640px}#menu .modes button,#menu .modes button:nth-child(-n+2){grid-column:span 3}#menu .modes button[data-mode=ffa]{font-size:20px;white-space:nowrap;padding-inline:10px}#menu .maps{grid-template-columns:repeat(7,minmax(0,1fr))}}
 @media(min-width:1500px) and (min-height:901px) and (max-height:1200px){#menu h1{font-size:46px}#menu .maps button{height:44px}#menu .seg button{min-height:34px}#menu .modes button{font-size:23px;padding-block:5px 6px}#menu .col{gap:7px}}
+
+/* leczenie i sprzęt na telefonie: drugi rządek nad mapą i plecakiem */
+#tq .g2{position:absolute;left:50%;bottom:58px;transform:translateX(-50%);display:flex;gap:6px}#touch #tq .g2 button{width:46px;height:46px;--z:35px}@media(max-width:700px) and (orientation:portrait){#tq .g2{left:52px;bottom:auto;top:0;transform:none;flex-flow:column wrap;max-height:262px;align-content:flex-start}}.touch.br #touch>[data-a=shop]{display:none}
+body.play:not(.tedit) #touch>[data-a=next]:has(em:empty){visibility:hidden}

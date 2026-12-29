@@ -17,12 +17,13 @@ export class Gear{
   tell(...e){const N=this.g.net;if(N?.on&&N.ready)N.L.send(['GE',...e])}
   use(k){const wp=this.g.wp;if(k==='hak')this.fire();else if(k==='tarcza')this.toggle();void wp}
   // ================================================================ hak z liną
-  fire(){const g=this.g,w=this.w,p=g.pl,wp=g.wp,no=t=>{g.ui.toast(t);w.audio?.uiTick?.(220)};if(p.hk){this.drop();return}if(p.veh||p.bt||p.zip||p.mant||p.dn)return;if(wp.chg<=0)return no(`Hak zwija linę: ${Math.max(1,Math.ceil(this.cd))} s`);
+  // cb: w Battle Royale hak zużywa sztukę z plecaka zamiast odpoczywać
+  fire(cb){const g=this.g,w=this.w,p=g.pl,wp=g.wp,no=t=>{g.ui.toast(t);w.audio?.uiTick?.(220)};if(p.hk){this.drop();return}if(p.veh||p.bt||p.zip||p.mant||p.dn)return;if(!cb&&wp.chg<=0)return no(`Hak zwija linę: ${Math.max(1,Math.ceil(this.cd))} s`);
     let h=null;for(let i=0;i<3;i++){h=w.ray(p.eye,p.fwd,LEN,GRP.qSolid);if(h?.data.t!=='glass')break;w.breakGlass(h.data.g,h.point,p.fwd);h=null}if(!h)return no('Za daleko na hak');if(h.t<2.6)return no('Za blisko na hak');if(['enemy','veh','heli'].includes(h.data.t)||h.data.barka)return no('Tu hak się nie zaczepi');
     const n=(h.normal||UP).clone(),A_=h.point.clone(),o={s:'fly',A:A_,n,t:0,T:null,top:null,L:h.t,v:9,st:0,ck:.3};
     // krawędź dachu albo parapetu tuż nad zaczepem: wtedy gracz sam się na nią wdrapie
     if(Math.abs(n.y)<.5){const q=w.ray(V(A_.x-n.x*.28,A_.y+1.75,A_.z-n.z*.28),V(0,-1,0),1.8,GRP.qSolid);if(q&&q.normal.y>.6&&q.t>.1)o.top=q.point.y;o.T=V(A_.x+n.x*.46,o.top!==null?o.top-1.0:A_.y-1.5,A_.z+n.z*.46)}else if(n.y>0)o.T=V(A_.x,A_.y+.06,A_.z);else o.T=V(A_.x,A_.y-1.95,A_.z);
-    p.hk=o;wp.chg=0;this.cd=99;this.r?.off();this.r=new Rope(w);w.audio?.mech('sw');w.audio?.whip?.();this.tell('h',+A_.x.toFixed(2),+A_.y.toFixed(2),+A_.z.toFixed(2))}
+    p.hk=o;if(cb)cb();else{wp.chg=0;this.cd=99}this.r?.off();this.r=new Rope(w);w.audio?.mech('sw');w.audio?.whip?.();this.tell('h',+A_.x.toFixed(2),+A_.y.toFixed(2),+A_.z.toFixed(2))}
   drop(why){const p=this.g.pl;if(!p.hk)return;p.hk=null;p.air=.12;this.cd=EQ.hak.cd;this.r?.off();this.r=null;this.tell('h');if(why)this.g.ui.toast(why)}
   hand(o=V()){const c=this.g.rend.cam,k=U.uVM.value||1;return o.set(-.160*k,-.066*k,-.53).applyQuaternion(c.quaternion).add(c.position)}
   // lot na linie: gracz jest wciągany do zaczepu, może strzelać, a skok puszcza linę
@@ -37,14 +38,14 @@ export class Gear{
   climb(p,h){const y=p.yaw;p.yaw=Math.atan2(h.n.x,h.n.z);const ok=p.mantle();p.yaw=y;if(ok)this.drop();else if(p.p.y>h.top-.3){p.v.set(-h.n.x*4,3.2,-h.n.z*4);this.drop();return true}return ok}
   // ================================================================ młot
   // dwa uderzenia w to samo miejsce robią przejście w cegle i drewnie, w betonie potrzeba trzech
-  smash(){const g=this.g,w=this.w,pl=g.pl;w.fresh();pl.recTP-=.035;pl.tilt.v+=.5;w.noise?.(pl.p,12,'step',true);let hit=null;for(const[a,b]of[[0,0],[.16,0],[-.16,0],[0,-.28],[.3,0],[-.3,0]]){const d=V(a,b,-1).applyQuaternion(g.rend.cam.quaternion).normalize(),h=w.ray(pl.eye,d,2.35,GRP.qBullet);if(!h)continue;if(h.data.t==='enemy'){if(h.data.e.team===pl.team)continue;g.onHit(h.data.e.hurt(180,{part:'torso',dir:d,point:h.point,from:pl.p,melee:1,by:'player'}),false);w.fx?.blood(h.point,d);w.audio?.thud?.(h.point,0);return}if(!hit)hit={h,d}}
+  smash(){const g=this.g,w=this.w,pl=g.pl;w.fresh();pl.recTP-=.035;pl.tilt.v+=.5;w.noise?.(pl.p,12,'step',true);let hit=null;for(const[a,b]of[[0,0],[.16,0],[-.16,0],[0,-.28],[.3,0],[-.3,0]]){const d=V(a,b,-1).applyQuaternion(g.rend.cam.quaternion).normalize(),h=w.ray(pl.eye,d,2.35,GRP.qBullet);if(!h)continue;if(h.data.t==='enemy'){if(h.data.e.team===pl.team)continue;g.onHit(h.data.e.hurt(g.arena?.br?95:180,{part:'torso',dir:d,point:h.point,from:pl.p,melee:1,by:'player'}),false);w.fx?.blood(h.point,d);w.audio?.thud?.(h.point,0);return 1}if(!hit)hit={h,d}}
     // środek dziury jest już pusty, ale brzegi nadal nie puszczają: cios idzie w to, o co zaczepia ciało
     if(!hit){const f=V(0,0,-1).applyQuaternion(g.rend.cam.quaternion).setY(0).normalize();let bt=2.1;for(const s of[-.30,.30,0])for(const y of[.18,.55,1.0,1.55]){const h=w.ray(V(pl.p.x-f.z*s,pl.p.y+y,pl.p.z+f.x*s),f,bt,GRP.qBullet);if(h&&h.data.t!=='enemy'){hit={h,d:f};bt=h.t}}}
-    if(!hit){w.audio?.swing?.();return}const{h,d}=hit,D=h.data;w.audio?.thud?.(h.point,1);w.shake=Math.max(w.shake,.16);if(D.t==='glass'){w.breakGlass(D.g,h.point,d);return}
+    if(!hit){w.audio?.swing?.();return}const{h,d}=hit,D=h.data;w.audio?.thud?.(h.point,1);w.shake=Math.max(w.shake,.16);if(D.t==='glass'){w.breakGlass(D.g,h.point,d);return 1}
     if(D.t==='p'){const p=D.p,l=p.loc(h.point),k={wood:1.9,drywall:2.6,brick:1.22,concrete:1.0,metal:.8}[p.m]||1,s=Math.sign(l[2])||1;if(p.door&&!p.door.broken&&Math.abs(p.door.to)<.2)w.useDoor(p.door,pl.p,true);
       // dziura sięga od kolan do głowy, żeby dało się przejść
       const v0=p.ax==='y'?null:pl.p.y-p.o[1],R=.66,all=[];const P=v0===null?[[l[0],l[1],.55]]:[[l[0],clamp(l[1],v0+.55,v0+1.30),R],[l[0],v0+.36,.54],[l[0],v0+1.56,.54]];for(const[u,v,r]of P){const o=p.hit(u,v,r,p.mat.hp*k*(p.tough||1),d,s,1);if(o.length)all.push(...o)}if(all.length)w.spawnCells(p,all,.55);else w.fx?.decal?.(h);w.audio?.debris(h.point,p.mat.snd,all.length?.8:.3);w.fx?.puff(h.point,h.normal,p.mat.dust,1.9);w.fx?.dust?.(h.point.clone(),p.mat.dust,4,.6)}
-    else{w.impact(h,D.bar?420:150,d,{by:'player'});w.fx?.sparks?.(h.point.clone(),h.normal||UP,7,4)}}
+    else{w.impact(h,D.bar?420:150,d,{by:'player'});w.fx?.sparks?.(h.point.clone(),h.normal||UP,7,4)}return 1}
   // ================================================================ barykada
   // w przejściu szerokim najwyżej na 2,7 m stają deski, a na otwartym miejscu worki
   spot(){const g=this.g,w=this.w,p=g.pl,f=V(-Math.sin(p.yaw),0,-Math.cos(p.yaw)),X=Math.abs(f.x)>Math.abs(f.z),S=X?V(0,0,1):V(1,0,0),S2=S.clone().negate(),y=p.p.y;let b=null,bs=1e9;

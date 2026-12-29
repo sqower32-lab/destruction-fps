@@ -6,6 +6,7 @@ import {M} from './render.js';
 import {WEAPONS,GRP} from './config.js';
 import {rng,clamp,smooth,rnd,pick} from './util.js';
 import {allow} from './loadout.js';
+import {kitLoad} from './kit.js';
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z);
 export const RAR=[{t:'Zwykły',c:'#b7c3c7',g:[.75,.85,.9]},{t:'Niezwykły',c:'#5fd66b',g:[.35,2.2,.5]},{t:'Rzadki',c:'#46a6ff',g:[.35,1.5,4]},{t:'Epicki',c:'#b968ff',g:[2.2,.55,4.2]},{t:'Legendarny',c:'#ffb224',g:[5,2.6,.35]}];
 export const AMMO=['pist','smg','ar','shot','snip','lmg','spec'];
@@ -16,7 +17,10 @@ export const IT={
   plyta:{t:'Płyta pancerza',d:'+50 pancerza',g:'arm',w:10,s:4,m:'plyta',use:2.1,pl:50,r:1,pk:[1,2]},naprawa:{t:'Zestaw naprawczy',d:'Naprawia całą kamizelkę',g:'arm',w:30,s:1,m:'naprawa',use:4.6,pl:999,r:3},
   frag:{t:'Granat odłamkowy',g:'gr',w:9,s:2,m:'!grenade',r:1},flash:{t:'Granat błyskowy',g:'gr',w:7,s:2,m:'!grenade',tint:[1.6,1.75,1.8],r:1},smk:{t:'Granat dymny',g:'gr',w:7,s:2,m:'!grenade',tint:[.6,.75,.85],r:1},
   kanister:{t:'Kanister z paliwem',d:'Dolewa 40 litrów do pojazdu. Można nim rzucić i wysadzić go strzałem',g:'too',w:34,s:1,m:'kanister',r:1},karta:{t:'Karta dostępu',d:'Otwiera tajny bunkier na Wzgórzach albo pod górą Kruk',g:'too',w:2,s:3,m:'karta',r:4},
-  rdzen:{t:'Rdzeń meteorytu',d:'40 s lekkości: wyższy skok, szybszy bieg',g:'too',w:16,s:2,m:'rdzen',use:2.0,fx:40,r:4},nota:{t:'Kartka z cyframi',d:'Połowa kodu do bunkra pod górą Kruk',g:'too',w:0,s:2,m:'nota',r:4}};
+  rdzen:{t:'Rdzeń meteorytu',d:'40 s lekkości: wyższy skok, szybszy bieg',g:'too',w:16,s:2,m:'rdzen',use:2.0,fx:40,r:4},// max = pełny stan: sztuka haka to jedno użycie, a sztuka młota to jedno uderzenie; gd = działa od razu, bez opatrywania
+  hak:{t:'Hak z liną',d:'5 użyć. Wciąga Cię na dach, ścianę albo belkę',g:'too',w:2.4,s:5,max:5,m:'hak',gd:1,r:2},mlot:{t:'Młot',d:'Rozbija ściany. Wytrzymuje 30 uderzeń',g:'too',w:.6,s:30,max:30,m:'mlot',gd:1,r:1},
+  paczka:{t:'Paczka amunicji',d:'Naboje pasujące do obu Twoich broni',g:'too',w:10,s:3,m:'ammo',use:1.8,am:1,r:2},apt_r:{t:'Apteczka polowa',d:'Rzucasz ją na ziemię, a przez 20 sekund leczy drużynę w pobliżu',g:'too',w:14,s:2,m:'medb',gd:1,r:2},
+  nota:{t:'Kartka z cyframi',d:'Połowa kodu do bunkra pod górą Kruk',g:'too',w:0,s:2,m:'nota',r:4}};
 export const VEST=[null,{t:'Kevlar I',a:.30,p:50,c:[.95,.92,.84]},{t:'Kevlar II',a:.40,p:100,c:[.55,.66,.46]},{t:'Kevlar III',a:.48,p:150,c:[.46,.56,.72]},{t:'Kevlar IV',a:.56,p:200,c:[.34,.32,.36]}];
 export const PACK=[{t:'Kieszenie',v:60},{t:'Mały plecak',v:130,c:[.95,.86,.66]},{t:'Średni plecak',v:190,c:[.52,.66,.44]},{t:'Duży plecak',v:260,c:[.42,.52,.70],b:1},{t:'Plecak wojskowy',v:340,c:[.40,.43,.32],b:1}];
 export const GUNA=fill({pistol:'pist',revolver:'pist',smg:'smg',rifle:'ar',dmr:'ar',sniper:'snip',lmg:'lmg',shotgun:'shot',coil:'spec',launcher:'spec',bazooka:'spec'},{mp:'pist'});
@@ -37,7 +41,7 @@ export class Bag{
   get free(){return this.cap-this.used}
   has(k){return this.n[k]||0}
   // zwraca, ile sztuk naprawdę się zmieściło
-  add(k,n){const f=Math.max(0,Math.min(n,Math.floor((this.free+1e-6)/IT[k].w)));if(f)this.n[k]=this.has(k)+f;return f}
+  add(k,n){const f=Math.max(0,Math.min(n,Math.floor((this.free+1e-6)/IT[k].w),(IT[k].max||1e9)-this.has(k)));if(f)this.n[k]=this.has(k)+f;return f}
   take(k,n=1){const t=Math.min(n,this.has(k));if(t){this.n[k]-=t;if(this.n[k]<=0)delete this.n[k]}return t}
   // pola na ekranie: duże stosy zajmują kilka pól
   slots(){const o=[];for(const k of Object.keys(IT)){let n=this.has(k);while(n>0){const q=Math.min(n,IT[k].s);o.push({id:k,n:q});n-=q}}return o}
@@ -51,17 +55,19 @@ export function gun(R,t,k){k=k||wpick(R,GT[t]);const r=Math.max(k==='coil'||k===
 export const ammoOf=(R,k,f=1)=>{const a=GUNA[k],p=IT[a].pk;return{id:a,n:Math.max(1,Math.round((p[0]+(p[1]-p[0])*R())*f))}};
 const LV=(R,t)=>{const x=R();return t===1?(x<.75?1:2):t===2?(x<.40?1:x<.88?2:3):t===3?(x<.2?1:x<.66?2:x<.95?3:4):x<.55?3:4};
 const med=(R,t)=>{const k=wpick(R,t===1?{bandaz:8,apt_s:3,apt_d:.4}:t===2?{bandaz:5,apt_s:4,apt_d:1.4,zestaw:.2}:{bandaz:3,apt_s:4,apt_d:2.6,zestaw:.8});return{id:k,n:k==='bandaz'?2+(R()*3|0):1}};
+// sprzęt: hak ma pięć użyć, a młot bywa trochę zużyty
+const gad=(R,o={hak:3,mlot:3,paczka:4,apt_r:3})=>{const k=wpick(R,o);return{id:k,n:k==='hak'?5:k==='mlot'?18+(R()*13|0):1}};
 // pojedyncze miejsce na podłodze: zwykle broń z amunicją, czasem reszta wyposażenia
-export function roll(R,t){const k=wpick(R,{gun:t===1?28:33,am:25,med:17,arm:7+t*2,gr:7,vest:5+t,pack:5+t*.6,fuel:2});
-  if(k==='gun'){const g=gun(R,t),o=[g];if(R()<.82)o.push(ammoOf(R,g.k));return o}if(k==='am')return[ammoOf(R,wpick(R,GT[t])),...(R()<.3?[ammoOf(R,wpick(R,GT[t]))]:[])];if(k==='med')return[med(R,t)];if(k==='arm')return[{id:R()<.06*t?'naprawa':'plyta',n:1}];if(k==='gr')return[{id:wpick(R,{frag:5,flash:2,smk:2}),n:1}];if(k==='vest')return[{id:'vest',l:LV(R,t),n:1}];if(k==='pack')return[{id:'pack',l:LV(R,t),n:1}];return[{id:'kanister',n:1}]}
+export function roll(R,t){const k=wpick(R,{gun:t===1?28:33,am:25,med:17,arm:7+t*2,gr:7,vest:5+t,pack:5+t*.6,fuel:2,gad:9+t});
+  if(k==='gun'){const g=gun(R,t),o=[g];if(R()<.82)o.push(ammoOf(R,g.k));return o}if(k==='am')return[ammoOf(R,wpick(R,GT[t])),...(R()<.3?[ammoOf(R,wpick(R,GT[t]))]:[])];if(k==='med')return[med(R,t)];if(k==='arm')return[{id:R()<.06*t?'naprawa':'plyta',n:1}];if(k==='gr')return[{id:wpick(R,{frag:5,flash:2,smk:2}),n:1}];if(k==='vest')return[{id:'vest',l:LV(R,t),n:1}];if(k==='pack')return[{id:'pack',l:LV(R,t),n:1}];if(k==='gad')return[gad(R)];return[{id:'kanister',n:1}]}
 export const CHEST={a:{t:'Skrzynia',c:[2.2,1.6,.5]},b:{t:'Wojskowa skrzynia',c:[.5,2.6,.6]},c:{t:'Legendarna skrzynia',c:[5,2.8,.4]},d:{t:'Skrzynia medyczna',c:[3.6,.4,.3]},e:{t:'Skrzynia z amunicją',c:[3.2,1.8,.3]},f:{t:'Zrzut',c:[5,2.8,.4]},g:{t:'Rdzeń meteorytu',c:[.5,3.2,4.6]}};
 export function chestLoot(R,k,t){const o=[];if(k==='a'){const g=gun(R,Math.min(2,t));o.push(g,ammoOf(R,g.k,1.2),{id:'bandaz',n:3});if(R()<.5)o.push({id:'pack',l:1,n:1});if(R()<.5)o.push({id:'plyta',n:1})}
-  else if(k==='b'){const g=gun(R,3);o.push(g,ammoOf(R,g.k,1.5),R()<.55?{id:'vest',l:R()<.7?2:3,n:1}:{id:'pack',l:R()<.7?2:3,n:1},{id:'plyta',n:2},{id:pick(['frag','flash','smk']),n:1})}
-  else if(k==='c'){const g=gun(R,4);o.push(g,ammoOf(R,g.k,2),R()<.5?{id:'vest',l:4,n:1}:{id:'pack',l:4,n:1},R()<.5?{id:'naprawa',n:1}:{id:'zestaw',n:1},{id:'frag',n:2});if(R()<.45)o.push({id:'karta',n:1})}
-  else if(k==='d')o.push({id:'bandaz',n:5},{id:'apt_s',n:2},{id:'apt_d',n:1},...(R()<.4?[{id:'zestaw',n:1}]:[]),{id:'plyta',n:1});
-  else{const s=['pist','smg','ar','shot','snip','lmg'].sort(()=>R()-.5).slice(0,4);for(const a of s)o.push({id:a,n:IT[a].pk[1]});if(R()<.35)o.push({id:'spec',n:1})}return o}
+  else if(k==='b'){const g=gun(R,3);o.push(g,ammoOf(R,g.k,1.5),R()<.55?{id:'vest',l:R()<.7?2:3,n:1}:{id:'pack',l:R()<.7?2:3,n:1},{id:'plyta',n:2},{id:pick(['frag','flash','smk']),n:1});if(R()<.55)o.push(gad(R))}
+  else if(k==='c'){const g=gun(R,4);o.push(g,ammoOf(R,g.k,2),R()<.5?{id:'vest',l:4,n:1}:{id:'pack',l:4,n:1},R()<.5?{id:'naprawa',n:1}:{id:'zestaw',n:1},{id:'frag',n:2});if(R()<.45)o.push({id:'karta',n:1});o.push(gad(R,{hak:3,mlot:1.5,paczka:2}))}
+  else if(k==='d')o.push({id:'bandaz',n:5},{id:'apt_s',n:2},{id:'apt_d',n:1},...(R()<.4?[{id:'zestaw',n:1}]:[]),{id:'plyta',n:1},...(R()<.6?[{id:'apt_r',n:1}]:[]));
+  else{const s=['pist','smg','ar','shot','snip','lmg'].sort(()=>R()-.5).slice(0,4);for(const a of s)o.push({id:a,n:IT[a].pk[1]});if(R()<.35)o.push({id:'spec',n:1});if(R()<.7)o.push({id:'paczka',n:1})}return o}
 // --- modele ---
-let IP=null;export const itemLoad=()=>IP||=fetch('assets/br/items.json').then(r=>{if(!r.ok)throw new Error('items '+r.status);return r.json()}).then(d=>{const o={};for(const k in d)o[k]=geo(d[k]);return A.br=o}).catch(e=>{IP=null;throw e});
+let IP=null;export const itemLoad=()=>IP||=fetch('assets/br/items.json').then(r=>{if(!r.ok)throw new Error('items '+r.status);return r.json()}).then(async d=>{const o={};for(const k in d)o[k]=geo(d[k]);await kitLoad();for(const k of['hak','mlot','ammo','medb'])o[k]=A.kit?.[k]||o.kanister;return A.br=o}).catch(e=>{IP=null;throw e});
 const keyOf=i=>i.id==='gun'?'g:'+i.k:i.id==='vest'?'kevlar':i.id==='pack'?(PACK[i.l].b?'plecak_d':'plecak'):IT[i.id].m;
 const tintOf=i=>i.id==='vest'?VEST[i.l].c:i.id==='pack'?PACK[i.l].c:IT[i.id]?.tint||null;
 const _m=new THREE.Matrix4(),_q=new THREE.Quaternion(),_q2=new THREE.Quaternion(),_s=V(),_p=V(),_c=new THREE.Color(),X=V(1,0,0),Y=V(0,1,0),SZ=12,FAR=52;
@@ -102,7 +108,7 @@ export class Loot{
   update(dt,e){let an=0;for(const f of[...this.fly]){f.t+=dt*2.1;an=1;if(f.t>=1){f.a=null;this.fly.splice(this.fly.indexOf(f),1)}}for(const c of this.chests)if(c.open&&c.a<1){c.a=Math.min(1,c.a+dt*2.4);this.cd=1}
     this.lp=this.lp||V(1e9,0,0);const mv=this.lp.distanceToSquared(e)>9;if(this.cd||mv){this.cd=0;this.drawChests(e)}if(!(this.dirty||an||mv))return;this.dirty=0;this.lp.copy(e);
     const by={},L=this.near(e,FAR,()=>1),H=this.halo;let h=0;for(const i of L)(by[keyOf(i)]=by[keyOf(i)]||[]).push(i);for(const k in this.im)if(!by[k])this.im[k].visible=false;
-    for(const k in by){const l=by[k],m=this.mesh(k,l.length),b=m.up_,gun=k[1]===':';l.forEach((i,j)=>{_p.copy(i.p);if(i.a){const t=smooth(clamp(i.t));_p.lerpVectors(i.a,i.p,t);_p.y+=Math.sin(Math.PI*clamp(i.t))*.45}_q.setFromAxisAngle(Y,i.yaw+(i.a?i.t*5:0));if(gun){_q.multiply(_q2.setFromAxisAngle(X,Math.PI/2));_p.y+=-b.min.z*.0+.035}else if(k==='!grenade')_p.y+=.04;else if(k==='kevlar'||k==='plyta'||k==='karta'){_q.multiply(_q2.setFromAxisAngle(X,-1.45));_p.y+=k==='kevlar'?.13:.02}_s.setScalar(gun?1.15:k==='karta'?1.8:k==='!grenade'?1.3:1);m.setMatrixAt(j,_m.compose(_p,_q,_s));const t=tintOf(i);m.setColorAt(j,t?_c.setRGB(...t):_c.setRGB(1,1,1));
+    for(const k in by){const l=by[k],m=this.mesh(k,l.length),b=m.up_,gun=k[1]===':';l.forEach((i,j)=>{_p.copy(i.p);if(i.a){const t=smooth(clamp(i.t));_p.lerpVectors(i.a,i.p,t);_p.y+=Math.sin(Math.PI*clamp(i.t))*.45}_q.setFromAxisAngle(Y,i.yaw+(i.a?i.t*5:0));if(gun){_q.multiply(_q2.setFromAxisAngle(X,Math.PI/2));_p.y+=-b.min.z*.0+.035}else if(k==='!grenade')_p.y+=.04;else if(k==='hak')_p.y+=.2;else if(k==='mlot')_p.y+=.115;else if(k==='kevlar'||k==='plyta'||k==='karta'){_q.multiply(_q2.setFromAxisAngle(X,-1.45));_p.y+=k==='kevlar'?.13:.02}_s.setScalar(gun?1.15:k==='karta'?1.8:k==='!grenade'?1.3:k==='hak'?1.5:k==='ammo'||k==='medb'?.78:1);m.setMatrixAt(j,_m.compose(_p,_q,_s));const t=tintOf(i);m.setColorAt(j,t?_c.setRGB(...t):_c.setRGB(1,1,1));
         if(h<260&&!i.a&&_p.distanceToSquared(e)<900){const c=RAR[itemR(i)].g;H.setMatrixAt(h,_m.makeScale(gun?.42:.27,1,gun?.42:.27).setPosition(i.p.x,i.p.y+.012,i.p.z));H.setColorAt(h++,_c.setRGB(...c))}});m.count=l.length;m.visible=true;m.instanceMatrix.needsUpdate=true;m.instanceColor.needsUpdate=true}
     H.count=h;H.visible=h>0;H.instanceMatrix.needsUpdate=true;H.instanceColor.needsUpdate=true}
   clear(){this.w.scene.remove(this.gr);for(const k in this.im)this.im[k].dispose();this.halo.dispose()}
