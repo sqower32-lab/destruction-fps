@@ -1,4 +1,5 @@
 // Poziomy broni: punkty za zabójstwa i cele są jednocześnie doświadczeniem broni, a każdy poziom odblokowuje jedno ulepszenie.
+import {skin,UBON} from './skins.js';
 import {SLOT,NATIVE,CLASSES,allow,lab} from './loadout.js';
 import {WEAPONS} from './config.js';
 import {fill} from './arms.js';
@@ -29,7 +30,7 @@ export class Levels{
   when(w,s,o){const i=track(w).indexOf(s+':'+o),a=this.at(w);let left=need(a.n)-a.x;for(let n=a.n+1;n<=i;n++)left+=need(n);return{lvl:i+1,left}}
   // przymiotnik potrzebuje nazwy części (lufa ciężka), rzeczownik stoi sam (kompensator)
   title(w,q){const[s,o]=q.split(':'),t=lab(w,s,o);return['comp','supp','drum','dot','x3','laser','grip','slick'].includes(o)?t:`${lab(w,s)} ${t.toLowerCase()}`}
-  add(w,pts){if(!MIS[w]||!this.g.vault.mis.on||!(pts>0))return;pts=Math.min(pts,MAXP);   // premie za medale nie przeskakują całych poziomów
+  add(w,pts){if(!MIS[w]||!this.g.vault.mis.on||!(pts>0))return;pts=Math.min(pts,MAXP);if(skin(this.g.set.cls[this.g.set.ci]?.att[w]?.paint).r===6)pts*=1+UBON;   // premie za medale nie przeskakują całych poziomów
     const a=this.at(w),l=this.log.get(w)||{w,xp:0,from:a.n,got:[]};this.log.set(w,l);this.v.x[w]+=Math.round(pts);l.xp+=Math.round(pts);const b=this.at(w);for(let n=a.n;n<b.n;n++){const q=track(w)[n];if(this.v.u[w].includes(q))continue;l.got.push(q);this.g.ui.unlock(w,null,this.title(w,q),WEAPONS[w].name,`Poziom ${n+1}`)}this.g.save()}
   report(){return[...this.log.values()].sort((a,b)=>b.xp-a.xp).slice(0,3).map(l=>({...l,...this.at(l.w),name:WEAPONS[l.w].name,titles:l.got.map(q=>this.title(l.w,q))}))}
 }

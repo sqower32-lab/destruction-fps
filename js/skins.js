@@ -45,6 +45,10 @@ export const cutLook=id=>{const i=String(id||'none').indexOf('#');return i<0?[id
 export const skin=id=>SKINS[id]||(typeof id==='string'&&id.includes('#')?SKINS[cutLook(id)[0]]:0)||GLOVES[id]||HID[id]||CHARMS[id]||ACC[id]||SKINS.none,isGlove=id=>id in GLOVES&&id!=='none';
 export const POOL=[0,1,2,3,4,5,6].map(r=>r===4||r===5?[]:[...Object.keys(SKINS),...Object.keys(GLOVES)].filter(k=>skin(k).r===r)),TOTAL=POOL.reduce((a,l)=>a+l.length,0);
 // od najrzadszej: kolejność losowania i wyświetlania
+// co daje ultralegendarny wygląd: efekt na trafionym, zmiana wzoru w serii i premia po grze; w walce nic nie zmienia
+export const UBON=.15,UFX={ogien:'Trafiony znika między dwoma ognistymi skrzydłami',oko:'Nad trafionym otwiera się fioletowe oko',tecza:'Trafiony rozpada się na tęczowe promienie',krew:'Wokół trafionego rozrywa się krwawa fala uderzeniowa',zloto:'Na trafionego spada słup złotego światła',grom:'W trafionego uderzają trzy pioruny'};
+export const bonus=id=>{const s=skin(id);if(s.r!==6||!s.ul)return null;const g=isGlove(id);return[UFX[s.ul[0]],g?'Iskry lecą z dłoni, a z każdym zabójstwem w serii jest ich więcej':'Wzór i promienie wokół broni rozpalają się z każdym zabójstwem, najmocniej przy pięciu w jednym życiu',`+${Math.round(UBON*100)}% monet za grę${g?'':' i doświadczenia tej broni'}`]};
+export const bonusL=id=>{const b=bonus(id);return b?`<ul class="ubo">${b.map(t=>`<li>${t}</li>`).join('')}</ul>`:''};
 export const RORD=[6,3,2,1,0],top_=r=>r===3||r===6;
 // --- tekstury ---
 const px=(()=>{const t=new THREE.DataTexture(new Uint8Array([0,0,0,255]),1,1);t.needsUpdate=true;return t})(),cache=new Map();

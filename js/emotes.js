@@ -24,7 +24,13 @@ export const EMO=[
   {k:'reka',t:'Facepalm',T:2.93,i:'<circle cx="11" cy="7" r="4"/><path d="M7 22v-8h8v8M15 15l4-2-5-6M13 6l2 2"/>'},
   {k:'wzrusza',t:'Nie wiem',T:2.17,i:'<circle cx="12" cy="5" r="2.500"/><path d="M9 22v-10h6v10M9 13l-4 1-2-4M15 13l4 1 2-4M2 10l1 0M21 10l1 0"/>'},
   {k:'smiech',t:'Śmiech',T:2.87,i:'<circle cx="12" cy="12" r="9"/><path d="M7 13c1 5 9 5 10 0zM8 9l2-1M16 9l-2-1"/>'},
-  {k:'siad',t:'Siad',T:0,i:'<circle cx="12" cy="5" r="3"/><path d="M12 9v7M12 11l-6 5M12 11l6 5M4 20c3-4 6-4 8-2 2-2 5-2 8 2z"/>'}];
+  {k:'siad',t:'Siad',T:0,i:'<circle cx="12" cy="5" r="3"/><path d="M12 9v7M12 11l-6 5M12 11l6 5M4 20c3-4 6-4 8-2 2-2 5-2 8 2z"/>'},
+  {k:'bicek',t:'Mięśnie',T:2.5,i:'<circle cx="12" cy="6" r="3"/><path d="M12 10v7l-3 5M12 17l3 5M12 11H5V5M12 11h7V5"/>'},
+  {k:'wytyka',t:'Wytykanie',T:2.5,i:'<circle cx="8" cy="5" r="3"/><path d="M8 9v7l-3 6M8 16l3 6M8 11h13M18 8l3 3-3 3M8 12l-4 4"/>'},
+  {k:'uklon',t:'Ukłon',T:2.2,i:'<circle cx="18" cy="9" r="3"/><path d="M15 10L8 11v11M8 11l5 5M8 12l-5 2"/>'},
+  {k:'szur',t:'Szuranie',T:0,i:'<circle cx="12" cy="5" r="3"/><path d="M12 9v6l-6 6H3M12 15l5 6h4M12 10l-6 1M12 10l6 1M2 17h3M19 17h3"/>'},
+  {k:'biodra',t:'Biodra',T:0,i:'<circle cx="12" cy="4" r="2.500"/><path d="M12 7l2 7-4 8M14 14l3 8M12 9L6 6V2M12 9l6-3V2M5 13c-2 1-2 3 0 4M20 13c2 1 2 3 0 4"/>'},
+  {k:'gitara',t:'Gitara',T:0,i:'<path d="M9 13a4 4 0 1 0 2 5c2 0 3-2 2-4zM12 13l8-8M18 3l3 3M20 5l1-1"/>'}];
 // obrót dłoni: dokąd wskazują palce (f) i kciuk (t); s = 1 prawa, -1 lewa
 const _m=new THREE.Matrix4(),_n=new THREE.Matrix4(),a_=V(),b_=V(),c_=V(),hand=(o,s,f,t)=>{const S=Math.SQRT1_2;a_.set(0,-S,S*s);b_.copy(X);c_.crossVectors(a_,b_);_n.makeBasis(a_,b_,c_).transpose();a_.set(...f).normalize();b_.set(...t).addScaledVector(a_,-(t[0]*a_.x+t[1]*a_.y+t[2]*a_.z)).normalize();c_.crossVectors(a_,b_);_m.makeBasis(a_,b_,c_).multiply(_n);return o.setFromRotationMatrix(_m)};
 const _q=Q(),_t=V(),_p=V();
@@ -55,21 +61,25 @@ const POSE={
       const cb=Math.cos(b),sb=Math.sin(b);arm(P,g,L(.02,-.46+.54*cb),L(.83,.085),L(.27,.19+.54*sb)*g,[L(.05,cb),L(-1,0),L(.06,sb)*g],[L(1,-sb),0,L(0,cb)*g],L(-.6,-.4),L(0,-.2),1*g)}}};
 // nagrany klip jako poza; a i b = pętla w środku nagrania (siadanie)
 const clip=(n,a,b)=>(P,t)=>{const c=A.mv?.[n];if(!c){movLoad();P.fk();return}if(b&&t>b)t=a+(t-a)%(b-a);P.put(c,t,1);P.fk()};
-Object.assign(POSE,{robot:clip('emote_robot'),fala:clip('emote_wave_dance'),reka:clip('emote_facepalm'),wzrusza:clip('emote_shrug'),smiech:clip('emote_laugh'),siad:clip('emote_sit',1.867,4.867),zw0:clip('win_fist'),zw1:clip('win_arms'),zw2:clip('win_kneel'),zw3:clip('win_salute2')});
-export const WIN=[2.3,3,3.8,2.17].map((T,i)=>({k:'zw'+i,T}));
-Soldier.prototype.emote=function(dt,k,t){const P=this.ps,D=EMO.find(e=>e.k===k)||WIN.find(e=>e.k===k),F=POSE[k];if(!F)return;this.t+=dt;if(this.emk!==k){this.old.copy(P);this.emk=k;this.emt=0}this.emt+=dt;P.begin();P.mix(A.soldier.clips.idle,this.t,1);F(P,t,D.T);if(this.emt<.38){P.from(this.old,1-smooth(this.emt/.38));P.fk()}(this.last??=P.clone?.()??new P.constructor()).copy(P);this.dnT=0;/* przy geście zwycięstwa broń wisi na plecach */const zw=k[0]==='z'&&k[1]==='w';if(zw)this.wk=1;this.write();if(zw)this.wk=0};
+Object.assign(POSE,{robot:clip('emote_robot'),fala:clip('emote_wave_dance'),reka:clip('emote_facepalm'),wzrusza:clip('emote_shrug'),smiech:clip('emote_laugh'),siad:clip('emote_sit',1.867,4.867),zw0:clip('win_fist'),zw1:clip('win_arms'),zw2:clip('win_kneel'),zw3:clip('win_salute2'),zw4:clip('win_jump'),zw5:clip('win_flag'),bicek:clip('emote_flex'),wytyka:clip('emote_point_laugh'),uklon:clip('emote_bow'),szur:clip('emote_dance_shuffle'),biodra:clip('emote_dance_hips'),gitara:clip('emote_air_guitar'),
+  // podnoszenie rannego i skok przez okno; „zw” na początku wiesza broń na plecach
+  zwl:clip('heal_ally',.8,2.3),zwv:clip('vault_low')});
+const ZW=[{k:'zwl',T:0},{k:'zwv',T:.8}];
+export const WIN=[2.3,3,3.8,2.17,2.5,3].map((T,i)=>({k:'zw'+i,T}));
+Soldier.prototype.emote=function(dt,k,t){const P=this.ps,D=EMO.find(e=>e.k===k)||WIN.find(e=>e.k===k)||ZW.find(e=>e.k===k),F=POSE[k];if(!F)return;this.t+=dt;if(this.emk!==k){this.old.copy(P);this.emk=k;this.emt=0}this.emt+=dt;P.begin();P.mix(A.soldier.clips.idle,this.t,1);F(P,t,D.T);if(this.emt<.38){P.from(this.old,1-smooth(this.emt/.38));P.fk()}(this.last??=P.clone?.()??new P.constructor()).copy(P);this.dnT=0;/* przy geście zwycięstwa broń wisi na plecach */const zw=k[0]==='z'&&k[1]==='w';if(zw)this.wk=1;this.write();if(zw)this.wk=0};
 // ---------------------------------------------------------------- wybór i odgrywanie
 const icon=e=>`<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${e.i}</svg>`;
 export const EMI=icon(EMO[1]),EMI_=icon;
 export class Emotes{
-  constructor(R){this.R=R;this.g=R.g;this.w=R.w;this.on=false;this.cur=null;this.d=3;const e=this.e=document.createElement('div');movLoad();e.id='emo';e.hidden=true;const own=this.g.car?.v.em||[];this.L=EMO.map((q,i)=>i).filter(i=>!EMO[i].kar||own.includes(EMO[i].k));e.classList.toggle('big',this.L.length>5);this.pg=0;this.draw();e.addEventListener('pointerdown',v=>{const b=v.target.closest('[data-e]');if(b?.dataset.e==='x'){v.preventDefault();v.stopPropagation();this.pg=1-this.pg;this.draw()}else if(b){v.preventDefault();v.stopPropagation();this.play(+b.dataset.e)}});(R.el||$('br')).append(e)}
+  constructor(R){this.R=R;this.g=R.g;this.w=R.w;this.on=false;this.cur=null;this.d=3;const e=this.e=document.createElement('div');movLoad();e.id='emo';e.hidden=true;const own=this.g.car?.v.em||[];this.L=EMO.map((q,i)=>i).filter(i=>!EMO[i].kar||own.includes(EMO[i].k));e.classList.toggle('big',this.L.length>5);this.pg=0;this.draw();e.addEventListener('pointerdown',v=>{const b=v.target.closest('[data-e]');if(b?.dataset.e==='x'){v.preventDefault();v.stopPropagation();this.pg=(this.pg+1)%this.pn;this.draw()}else if(b){v.preventDefault();v.stopPropagation();this.play(+b.dataset.e)}});(R.el||$('br')).append(e)}
   can(){const p=this.g.pl,R=this.R,g=this.g;return p.alive&&!p.claw&&!g.dev?.ctl&&!g.over&&(R.br||!g.rk?.on&&!['duel','bomb'].includes(g.pm))&&!p.dn&&!p.veh&&p.gr&&!R.use&&(R.phase==='wait'||R.phase==='ground')}
   // pasek: najwyżej 7 emotek na stronie, dalsze po ponownym J
   get two(){return this.L.length>7}
-  draw(){const s=this.pg*7,L=this.L.slice(s,s+7);this.e.innerHTML=`<h4>Emotki${this.two?` ${this.pg+1} z 2${this.g.in.touch?'':`, <kbd>${this.g.in.keys.nm('KeyJ')}</kbd> ${this.pg?'zamyka':'dalej'}`}`:''}</h4><ul>`+L.map((i,n)=>`<li><button data-e="${i}"><kbd>${n+1}</kbd>${icon(EMO[i])}<b>${EMO[i].t}</b></button></li>`).join('')+(this.two?`<li class="wi"><button data-e="x">${icon({i:'<path d="M9 5l7 7-7 7"/>'})}<b>Więcej</b></button></li>`:'')+'</ul>'}
+  get pn(){return Math.ceil(this.L.length/7)}
+  draw(){const s=this.pg*7,L=this.L.slice(s,s+7);this.e.innerHTML=`<h4>Emotki${this.two?` ${this.pg+1} z ${this.pn}${this.g.in.touch?'':`, <kbd>${this.g.in.keys.nm('KeyJ')}</kbd> ${this.pg===this.pn-1?'zamyka':'dalej'}`}`:''}</h4><ul>`+L.map((i,n)=>`<li><button data-e="${i}"><kbd>${n+1}</kbd>${icon(EMO[i])}<b>${EMO[i].t}</b></button></li>`).join('')+(this.two?`<li class="wi"><button data-e="x">${icon({i:'<path d="M9 5l7 7-7 7"/>'})}<b>Więcej</b></button></li>`:'')+'</ul>'}
   open(v){if(v){this.pg=0;this.draw()}if(v===this.on)return;this.on=v;this.e.hidden=!v}
   // klawisze: J otwiera pasek, cyfry wybierają; ruch, strzał albo skok przerywa
-  pre(i){if(i.hit('emo')){i.now.delete('emo');if(this.cur)this.stop();else if(this.on)if(this.two&&!this.pg){this.pg=1;this.draw()}else this.open(false);else if(this.can())this.open(true)}if(this.on){if(!this.can()){this.open(false);return}this.L.slice(this.pg*7,this.pg*7+7).forEach((k,n)=>{const a='w'+(n+1);if(i.hit(a)){i.now.delete(a);this.play(k)}});if(i.hit('fire')||i.hit('jump'))this.open(false)}
+  pre(i){if(i.hit('emo')){i.now.delete('emo');if(this.cur)this.stop();else if(this.on)if(this.pg<this.pn-1){this.pg++;this.draw()}else this.open(false);else if(this.can())this.open(true)}if(this.on){if(!this.can()){this.open(false);return}this.L.slice(this.pg*7,this.pg*7+7).forEach((k,n)=>{const a='w'+(n+1);if(i.hit(a)){i.now.delete(a);this.play(k)}});if(i.hit('fire')||i.hit('jump'))this.open(false)}
     if(this.cur){if(Math.hypot(i.mx,i.mz)>.35||i.fire||i.ads||['fire','jump','grenade','bash','reload','w1','w2','crouch','charge'].some(a=>i.hit(a))||!this.can()||this.g.pl.hp<this.hp-1)this.stop();else{i.mx=i.mz=0;i.jumpHeld=false}}}
   play(k){const D=EMO[k],g=this.g,pl=g.pl;if(!D||!this.L.includes(k)||!this.can())return;this.open(false);if(this.cur)this.stop(1);const R=this.R;R.ui.toggle?.(false);if(!this.s){this.s=new Soldier(this.w.scene,'pistol',0);R.dress(this.s,R.you)}this.s.root.visible=true;this.s.gun.visible=false;this.cur={k:D.k,T:D.T,t:0,yaw:pl.yaw+Math.PI/2};this.hp=pl.hp;this.d=.4;R.nt?.send('BE',k);document.body.classList.add('emo');R.wt?.saw?.(D.k)}
   stop(q){if(!this.cur)return;this.cur=null;if(this.s)this.s.root.visible=false;this.g.wp.root.visible=true;document.body.classList.remove('emo');if(!q)this.R.nt?.send('BE',-1)}

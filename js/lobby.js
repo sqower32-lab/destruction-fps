@@ -11,7 +11,7 @@ const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),LOOK=['face','cap','heavy','face
 export class Lobby{
   constructor(g){this.g=g;this.mt=[];this.mw=null;this.t=0;this.mx=this.my=0;this.px=this.py=0;addEventListener('pointermove',e=>{if(e.pointerType==='mouse'){this.mx=e.clientX/innerWidth-.5;this.my=e.clientY/innerHeight-.5}})}
   // najlepszy gracz meczu: bot ze swoją bronią albo postać gracza z klasą i skinem
-  vip(m){movLoad();this.zw={t:-.5,i:Math.random()*4|0};this.on=true;this.star=m;this.key='';if(m.me)this.refresh();else{if(this.s)this.s.remove(this.g.w);const s=this.s=new Soldier(this.g.rend.scene,m.kind,this.g.pm==='ffa'?1:m.team);if(m.fit)wear(s,m.fit);s.lod(0,9);this.place(s)}this.party=4}
+  vip(m){movLoad();this.zw={t:-.5,i:Math.random()*WIN.length|0};this.on=true;this.star=m;this.key='';if(m.me)this.refresh();else{if(this.s)this.s.remove(this.g.w);const s=this.s=new Soldier(this.g.rend.scene,m.kind,this.g.pm==='ffa'?1:m.team);if(m.fit)wear(s,m.fit);s.lod(0,9);this.place(s)}this.party=4}
   open(){this.star=null;this.mw=null;this.on=true;this.key='';this.refresh()}
   hide(){for(const s of[this.s,...this.mt])if(s)s.root.visible=false}
   // dwóch kolegów w tle, trochę dalej i poza ostrością, tylko gdy mają gdzie stanąć
@@ -26,7 +26,7 @@ export class Lobby{
   place(s){const g=this.g,SPOT=g.w.map.lob;s.root.position.set(SPOT.x,SPOT.y??(g.w.nav.hAt(SPOT.x,SPOT.z,0)||0),SPOT.z);s.root.rotation.y=SPOT.yaw;for(let i=0;i<30;i++)s.update(1/30,{speed:0,aim:0,pitch:0});g.rend.fr=0}
   update(dt,weapon){const g=this.g,c=g.rend.cam,s=this.s;if(!s)return;if(this.mw!==g.w.map.lob){this.mw=g.w.map.lob;this.mates()}for(const m of this.mt){m.root.visible=!weapon;m.update(dt,{speed:0,aim:0,pitch:0})}this.t+=dt;s.root.visible=!weapon;
     // najlepszy gracz meczu cieszy się: gest zwycięstwa, chwila spokoju i następny
-    const z=this.star&&A.mv&&this.zw,W=z&&WIN[z.i%4];if(z&&(z.t+=dt)>W.T+2.4){z.t=0;z.i++}s.update(dt,z&&z.t>0&&z.t<W.T?{emo:{k:W.k,T:W.T,t:z.t}}:{speed:0,aim:0,pitch:0});const as=c.aspect,tall=as<1,f=tall?46:32;this.px=damp(this.px,this.mx,4,dt);this.py=damp(this.py,this.my,4,dt);if(c.fov!==f){c.fov=f;c.updateProjectionMatrix()}
+    const z=this.star&&A.mv&&this.zw,W=z&&WIN[z.i%WIN.length];if(z&&(z.t+=dt)>W.T+2.4){z.t=0;z.i++}s.update(dt,z&&z.t>0&&z.t<W.T?{emo:{k:W.k,T:W.T,t:z.t}}:{speed:0,aim:0,pitch:0});const as=c.aspect,tall=as<1,f=tall?46:32;this.px=damp(this.px,this.mx,4,dt);this.py=damp(this.py,this.my,4,dt);if(c.fov!==f){c.fov=f;c.updateProjectionMatrix()}
     const SPOT=g.w.map.lob,a=SPOT.cam+Math.sin(this.t*.21)*.045-this.px*.22,d=tall?3.6:3.7,y0=s.root.position.y,tx=SPOT.x,tz=SPOT.z;c.position.set(tx+Math.cos(a)*d,y0+(tall?1.34:1.06)+Math.sin(this.t*.33)*.02-this.py*.14,tz-Math.sin(a)*d);
     // postać stoi z prawej strony szerokiego ekranu, a na telefonie w górnej części
     _t.set(tx,y0+(tall?.72:1.17),tz);c.lookAt(_t);if(!tall){c.updateMatrixWorld();_r.set(1,0,0).applyQuaternion(c.quaternion);const k=Math.min(.46,.235*as);c.position.addScaledVector(_r,-k);}c.updateMatrixWorld();
