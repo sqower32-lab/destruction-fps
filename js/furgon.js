@@ -1,0 +1,2 @@
+// Miejsca, w których zamiast osobówki stoi furgonetka (x/z w metrach). Tabela powstaje w tools/furgony.py.
+export const VANS={'osiedle':['52/28','42/50'],'kompleks':['37/21','50/25'],'kopalnia':['35/15'],'port':['60/7'],'browar':['9/27'],'uzdro':['77/38'],'zapora':['73/37'],'atom':['27/42','53/5'],'kosmodrom':['64/9','121/88'],'lotnisko':['44/3','98/4'],'baza':['31/36'],'metro':['112/9','127/9','123/9','46/33','47/60','6/51','130/41','38/51','80/48'],'rafineria':['19/45','17/62'],'lodowiec':['36/36'],'noc':['40/39','78/34','50/50','76/23','93/23']};
