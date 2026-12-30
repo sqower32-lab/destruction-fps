@@ -13,6 +13,8 @@ const $=i=>document.getElementById(i),n0=v=>Number.isFinite(v)&&v>0?Math.min(v,1
 const C=h=>{const c=new THREE.Color(h);return[c.r,c.g,c.b]};
 export const FITS={
   las:{t:'Leśny',c:null,sw:['#3d4630','#7a7552','#6b4f38']},
+  // osobne postacie: własny model zamiast przemalowanego munduru
+  szturm:{t:'Szturmowiec',post:'szturm',sw:['#24313d','#5d7486','#1c232b'],lvl:1},najem:{t:'Najemnik',post:'najem',sw:['#3a1412','#8f3a30','#241c1a'],lvl:1},pancer:{t:'Pancerny',post:'pancer',sw:['#2a2c2c','#5c6058','#171818'],lvl:1},snaj:{t:'Snajper',post:'snaj',sw:['#5b4f2c','#a8935a','#3f3a22'],lvl:1},zwiad:{t:'Zwiadowczyni',post:'zwiad',sw:['#33402e','#7d8a63','#20261d'],lvl:1},
   pustynia:{t:'Pustynny',c:['#4a3a26','#c9a873','#8c5f38'],lvl:3},
   noc:{t:'Nocny',c:['#0b0f18','#2c3a55','#141a28'],lvl:6},
   miasto:{t:'Miejski',sw:['#2a2d30','#8d9396','#55595c'],c:['#141617','#4c5051','#2c3032'],lvl:9},
@@ -43,12 +45,12 @@ export const hatOf=id=>{const h=FITS[id]?.hat;if(!h)return null;if(!HG[h])hats()
 export const hatRdy=id=>FITS[id]?.hat?hats():null;
 function hat(s,id){if(s.hat){s.hat.removeFromParent();s.hat=null}const h=FITS[id]?.hat;if(!h||s.sp)return;const put=()=>{if(s.fit!==id||s.hat||!HG[h])return;const m=s.hat=new THREE.Mesh(HG[h],M.world);m.layers.set(2);m.castShadow=true;if(FITS[id].g){const q=new THREE.Mesh(HG[h],ICE||=new THREE.MeshBasicMaterial({color:new THREE.Color(.10,.62,1.15),transparent:true,opacity:.55,blending:THREE.AdditiveBlending,depthWrite:false}));q.layers.set(0);q.scale.setScalar(1.012);m.add(q)}s.bones[ID.head].add(m)};HG[h]?put():hats().then(put)}
 // me: 1 = postać gracza, 2 = podgląd w menu, który widać zawsze; reszta według Ustawień
-const WS=new Set(),put_=s=>{const[id,me]=s.wr,t=s.team>1?1:s.team,m=me===2||seen(VIS.m,me)?fitOf(id,t):null;s.fit=m?id:null;s.hi.material=s.lo.material=m||M.team[t];hat(s,s.fit)},gone=s=>s.gone||!s.root.parent;
+const WS=new Set(),put_=s=>{const[id,me]=s.wr,t=s.team>1?1:s.team,ok=me===2||seen(VIS.m,me),m=ok?fitOf(id,t):null;s.fit=m?id:null;s.shape(ok?FITS[id]?.post:s.look);if(m)s.hi.material=s.lo.material=m;hat(s,s.fit)},gone=s=>s.gone||!s.root.parent;
 export const wear=(s,id,me)=>{if(s.sp)return;if(WS.size>80)for(const q of WS)if(gone(q))WS.delete(q);WS.add(s);s.wr=[id,me];put_(s)};
 // zmiana w Ustawieniach działa od razu na wszystkich, którzy stoją na mapie
 export const rewear=()=>{for(const s of WS)if(gone(s))WS.delete(s);else if(!s.dropped)put_(s)};
 // strój przeciwnej drużyny zależy od jej numeru, więc ludzie z jednego składu wyglądają tak samo
-const KEYS=['las','pustynia','noc','miasto','ratownik','lawenda','morski','karmin','zima','jesien'];
+const KEYS=['las','pustynia','noc','szturm','miasto','ratownik','najem','lawenda','morski','pancer','karmin','zima','snaj','jesien','zwiad'];
 export const teamFit=(t,seed=0)=>KEYS[(t*7+seed)%KEYS.length];
 export const need=n=>500+110*Math.min(n,40);
 const SEA=[['Zima','zima'],['Wiosna','wiosna'],['Lato','lato'],['Jesień','jesien']];

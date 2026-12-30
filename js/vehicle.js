@@ -4,6 +4,7 @@ import {A,airLoad} from './assets.js';
 import {GRP,G,EXPLOSIONS} from './config.js';
 import {vehMat,M} from './render.js';
 import {Soldier} from './soldier.js';
+import {FITS} from './career.js';
 import {clamp,damp,rnd,angDiff,lerp,pick,el,esc} from './util.js';
 import {human} from './vnet.js';
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),UP=V(0,1,0),H=1/60,GR=9.81*1.35,PI=Math.PI;
@@ -166,7 +167,7 @@ export class Vehicles{
     else{who.veh=v;who.seat=i;who.ride=null;for(const c of[who.cH,who.cT,who.cL])c.setEnabled(false);who.path=null}this.seat(v,i);this.rim(v)}
   rim(v){const g=this.g;if(v.dead)return;if(v.team===2){v.mat.un.uRim.value.set(0,0,0);return}const me=v.crew.includes('player');v.mat.un.uRim.value.set(...RIM[g.arena?.ffa&&!me?1:v.team===g.pl.team?0:1]);if(me)v.mat.un.uRim.value.multiplyScalar(.35)}
   // kierowca siada za sterami, strzelec staje we włazie; w środku czołgu nikogo nie widać, a gracz dostaje własną postać
-  seat(v,i){const who=v.crew[i],S=v.d.seats[i],on=i||v.d.fix?S.vis||S.at:v.d.crew;v.men[i]=null;if(!who)return;if(who==='player'&&v.d.fpv){if(this.me)this.me.root.visible=false;return}let s=who==='player'?null:who.s;if(!on){if(s)s.root.visible=false;else if(this.me)this.me.root.visible=false;return}if(!s){const t=this.g.pl.team;if(!this.me||this.me.team!==t){this.me?.remove(this.w);this.me=new Soldier(this.w.scene,'rifle',t,'face')}s=this.me}s.sit(S.at&&i?[.30,-.02,.15]:i||v.d.fix?[.34,.36,.07]:v.d.crew.hd,v.d.leg);s.root.scale.setScalar(v.d.crew?.sc||1);v.men[i]=s;v.inT=v.d.civ?.55:0;v.inI=i;v.d.civ?.door(v,i)}
+  seat(v,i){const who=v.crew[i],S=v.d.seats[i],on=i||v.d.fix?S.vis||S.at:v.d.crew;v.men[i]=null;if(!who)return;if(who==='player'&&v.d.fpv){if(this.me)this.me.root.visible=false;return}let s=who==='player'?null:who.s;if(!on){if(s)s.root.visible=false;else if(this.me)this.me.root.visible=false;return}if(!s){const t=this.g.pl.team;const on_=this.g.car?.v.on;if(!this.me||this.me.team!==t||this.meF!==on_){this.meF=on_;this.me?.remove(this.w);this.me=new Soldier(this.w.scene,'rifle',t,FITS[this.g.car?.v.on]?.post||'face')}s=this.me}s.sit(S.at&&i?[.30,-.02,.15]:i||v.d.fix?[.34,.36,.07]:v.d.crew.hd,v.d.leg);s.root.scale.setScalar(v.d.crew?.sc||1);v.men[i]=s;v.inT=v.d.civ?.55:0;v.inI=i;v.d.civ?.door(v,i)}
   leave(v,w=v.drv){const i=v.crew.indexOf(w);if(i<0)return;if(w==='player'&&this.N?.guest)this.N.V.left(v);const m=v.men[i];if(m){if(m===this.me)this.me.root.visible=false;else m.stand();v.men[i]=null}v.crew[i]=null;if(!v.dead)v.d.civ?.door(v,i);if(i===0){v.thr=v.st=0;v.boost=0}if(!v.crew.some(Boolean))v.team=2;if(w==='player'){const pl=this.g.pl;pl.veh=null;this.g.tricks.turn();pl.col.setEnabled(true);this.g.wp.root.visible=this.g.state==='play';document.body.classList.remove('inveh');pl.setH(1.78);this.g.rend.fr=0}else if(w){w.veh=null;w.s.root.visible=true;if(w.net){w.cw=v;w.cwT=this.t+1.5}else if(w.alive&&!w.off_)for(const c of[w.cH,w.cT,w.cL])c.setEnabled(true)}this.rim(v)}
   // bot wysiada i staje obok
   drop(v,e){const side=(e.seat||0)%2?1:-1,n=this.w.nav;this.leave(v,e);const c=n.cell(this.loc(v,-.3,.2,side*(v.hw+.8)));if(c>=0)e.p.copy(n.pos(c));else e.p.copy(this.loc(v,-.3,.05,side*(v.hw+.7)));e.s.root.position.copy(e.p);e.s.root.rotation.set(0,e.yaw,0);e.set('engage');e.think=.2}

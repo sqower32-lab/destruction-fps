@@ -9,6 +9,8 @@ import {BOON} from './boons.js';
 import {EVENTS,ICO,evAll} from './events.js';
 import {ic} from './icons.js';
 import {clamp} from './util.js';
+// plany wszystkich map w jednym pliku, wczytane przy pierwszym otwarciu ekranu
+let PL=null,PLP=null;const plany=()=>PLP||=fetch('assets/ui/plany.json').then(r=>r.json()).then(d=>{PL=d}).catch(()=>{PLP=null});
 const $=i=>document.getElementById(i),IDS=Object.keys(MAPS).filter(k=>SECMAP[k]&&!MAPS[k].hid);
 export class Guide{
   constructor(g){this.g=g;this.id=IDS[0];
@@ -25,11 +27,11 @@ export class Guide{
   boons(){const o=this.off(),row=(k,t,d,on)=>`<label class="row"><span><b>${t}</b><small>${d}</small></span><input type="checkbox" class="sw" data-b="${k}"${on?' checked':''}></label>`;$('bol').innerHTML=row('att','Losowe dodatki','Celowniki, lufy, magazynki i amunicja',!this.g.set.noatt)+Object.entries(BOON).map(([k,[t,d]])=>row(k,t,d,!o.includes(k))).join('');this.count()}
   // --- sekrety ---
   found(id){const f=this.g.set.sec?.[id]?.f;return Array.isArray(f)?f.filter(i=>i>=0&&i<5):[]}
-  open(){const g=this.g,m=g.w?.map.id;this.id=g.state==='pause'?IDS.includes(m)?m:this.id:IDS.includes(g.set.map)?g.set.map:this.id;$('secgo').hidden=g.state==='pause';this.draw()}
+  open(){const g=this.g,m=g.w?.map.id;this.id=g.state==='pause'?IDS.includes(m)?m:this.id:IDS.includes(g.set.map)?g.set.map:this.id;$('secgo').hidden=g.state==='pause';this.draw();if(!PL)plany().then(()=>PL&&this.draw())}
   draw(){const g=this.g,id=this.id,S=SECMAP[id],F=this.found(id),full=F.length>=5,sum=IDS.reduce((a,k)=>a+this.found(k).length,0),T=IDS.filter(k=>this.found(k).length>=5).length;
     $('secd').innerHTML=`Na każdej mapie jest pięć świecących symboli na ścianach. Z bliska słychać ciche pikanie. Stań przy symbolu i ${g.in?.touch||document.body.classList.contains('touch')?'dotknij przycisku drzwi':'naciśnij F'}. <b>Masz ${sum} z ${IDS.length*5}.</b>`;
     $('secl').innerHTML=IDS.map(k=>{const f=this.found(k);return`<button data-s="${k}" aria-pressed="${k===id}"><span>${MAPS[k].t}</span><i>${[0,1,2,3,4].map(i=>`<u class="${i<f.length?'on':''}"></u>`).join('')}</i></button>`}).join('');
     const at=(q,c,h)=>`<i class="${c}" style="left:${(q[0]/10).toFixed(1)}%;top:${(q[1]/10).toFixed(1)}%">${h}</i>`,p=g.pl,b=g.w?.map.b,n=g.w?.nav,me=g.state==='pause'&&g.w.map.id===id&&p?at([clamp((p.p.x-b.x0+.25)/(n.NX*.5))*1000,clamp((p.p.z-b.z0+.25)/(n.NZ*.5))*1000],'me',`<svg viewBox="0 0 24 24" style="transform:rotate(${(-p.yaw*57.3).toFixed(0)}deg)"><path d="M12 2l7 18-7-4-7 4z"/></svg>`):'';
-    $('secp').innerHTML=`<h3>${MAPS[id].t}</h3><p>${full?`Komplet. Masz skin „${SKINS[REWARD[id]].t}”`:`Nagroda za komplet: skin „${SKINS[REWARD[id]].t}” i 300 monet`}</p>${full&&QUEST[id]?`<p>${g.set.sec[id].q?`Zakończenie odkryte: ${FIN[QUEST[id].f][0].toLowerCase()}`:'Zadania czekają na tej mapie'}</p>`:''}<div class="plan" style="aspect-ratio:${S.r};background-image:url(${new URL(`assets/ui/plan_${id}.png`,document.baseURI).href})">${S.s.map((q,i)=>F.includes(i)?at(q,'ok',i+1):'').join('')}${me}</div><ul>${S.s.map((q,i)=>`<li class="${F.includes(i)?'ok':''}"><b>${i+1}</b>${F.includes(i)?'znaleziony':'nieznaleziony'}</li>`).join('')}</ul>`;
+    $('secp').innerHTML=`<h3>${MAPS[id].t}</h3><p>${full?`Komplet. Masz skin „${SKINS[REWARD[id]].t}”`:`Nagroda za komplet: skin „${SKINS[REWARD[id]].t}” i 300 monet`}</p>${full&&QUEST[id]?`<p>${g.set.sec[id].q?`Zakończenie odkryte: ${FIN[QUEST[id].f][0].toLowerCase()}`:'Zadania czekają na tej mapie'}</p>`:''}<div class="plan" style="aspect-ratio:${S.r};${PL?.[id]?`background-image:url(${PL[id]})`:''}">${S.s.map((q,i)=>F.includes(i)?at(q,'ok',i+1):'').join('')}${me}</div><ul>${S.s.map((q,i)=>`<li class="${F.includes(i)?'ok':''}"><b>${i+1}</b>${F.includes(i)?'znaleziony':'nieznaleziony'}</li>`).join('')}</ul>`;
     $('secr').innerHTML=[['Pięć symboli','Gra ich nie pokazuje, szukaj oczami i uszami. Za komplet dostajesz sekretny skin i 300 monet. W Bombie i na Arenie ich nie ma.'],['A potem?','Mapa się budzi i dostajesz zadania, na każdej mapie inne. Co jest na końcu, musisz odkryć sam.'],[`Komplet na ${COILN} mapach`,`Karabin cewkowy X-7 „Iskra”, który strzela przez ściany. Masz ${Math.min(T,COILN)} z ${COILN}.`]].map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('')}
 }

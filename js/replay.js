@@ -3,6 +3,7 @@
 import {WEAPONS} from './config.js';
 import * as THREE from 'three';
 import {Soldier} from './soldier.js';
+import {FITS} from './career.js';
 import {U} from './render.js';
 import {clamp,angDiff,lerp,esc} from './util.js';
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),$=i=>document.getElementById(i);
@@ -42,7 +43,7 @@ export class Replay{
   mix(a,b,f){const M=a.M,W=b&&b.n.length===a.n.length&&b.n[a.n.length-1]===a.n[a.n.length-1]?b.M:M;a.n.forEach((o,i)=>{const j=i*8;o.position.set(lerp(M[j],W[j],f),lerp(M[j+1],W[j+1],f),lerp(M[j+2],W[j+2],f));_q.set(M[j+3],M[j+4],M[j+5],M[j+6]);o.quaternion.copy(_q);if(W!==M)o.quaternion.slerp(_r.set(W[j+3],W[j+4],W[j+5],W[j+6]),f);o.visible=!!M[j+7]})}
   update(dt){const b=this.best,F=b.fr;let r=1;for(const k of b.ks)if(this.T>k.t-.10&&this.T<k.t+.34)r=.34;this.rate+=(r-this.rate)*Math.min(1,dt*14);this.T+=dt*this.rate;while(this.i<F.length-2&&F[this.i+1].t<=this.T)this.i++;if(this.T>=F[F.length-1].t){this.stop();return}this.apply(dt*this.rate)}
   apply(dt){const g=this.g,w=g.w,b=this.best,F=b.fr,f=F[this.i],h=F[this.i+1],k=clamp((this.T-f.t)/Math.max(.001,h.t-f.t)),c=g.rend.cam,S=new Set(),by=this.by=this.who(this.T),star=f.id.indexOf(by),sx=star<0?f.cam[0]:f.A[star*N],sz=star<0?f.cam[2]:f.A[star*N+2];
-    f.id.forEach((id,i)=>{const o=i*N,A=f.A,st=A[o+11];if(id===0&&b.me)return;let s=this.gh.get(id);if(!s){if(st!==1||Math.hypot(A[o]-sx,A[o+2]-sz)>75||this.gh.size>=34&&!this.pri.has(id))return;const q=id===0?{kind:GUNS.has(f.cur)?f.cur:'rifle',team:0,look:'face'}:this.info.get(id);if(!q)return;s=new Soldier(w.scene,q.kind,q.team,q.look);s.gy=A[o+1];s.setGround(p=>{const y=s.root.rotation.y,c=Math.cos(y),n=Math.sin(y),R=s.root.position;return w.nav.hAt(R.x+p.x*c+p.z*n,R.z-p.x*n+p.z*c,s.gy)-s.gy});this.gh.set(id,s)}S.add(id);
+    f.id.forEach((id,i)=>{const o=i*N,A=f.A,st=A[o+11];if(id===0&&b.me)return;let s=this.gh.get(id);if(!s){if(st!==1||Math.hypot(A[o]-sx,A[o+2]-sz)>75||this.gh.size>=34&&!this.pri.has(id))return;const q=id===0?{kind:GUNS.has(f.cur)?f.cur:'rifle',team:0,look:FITS[this.g?.car?.v.on]?.post||'face'}:this.info.get(id);if(!q)return;s=new Soldier(w.scene,q.kind,q.team,q.look);s.gy=A[o+1];s.setGround(p=>{const y=s.root.rotation.y,c=Math.cos(y),n=Math.sin(y),R=s.root.position;return w.nav.hAt(R.x+p.x*c+p.z*n,R.z-p.x*n+p.z*c,s.gy)-s.gy});this.gh.set(id,s)}S.add(id);
       const j=h.id.indexOf(id)*N,B=j<0?A:h.A,m=j<0?o:j;if(!s.dead){s.gy=lerp(A[o+1],B[m+1],k);s.root.position.set(lerp(A[o],B[m],k),s.gy,lerp(A[o+2],B[m+2],k));s.root.rotation.y=A[o+3]+angDiff(A[o+3],B[m+3])*k;s.root.visible=s.gun.visible=st!==2}
       if(!st&&!s.dead){const q=b.ks.find(q=>q.id===id);s.die(w,q?.head?'death_head':s.spd>3?'death_run':'death_back')}s.update(dt,{speed:A[o+4],dir:A[o+5],crouch:A[o+6]>0,aim:A[o+7],pitch:A[o+8],air:A[o+9]>0,slide:A[o+10]===1,prone:A[o+10]===2});s.lod(Math.hypot(s.root.position.x-c.position.x,s.root.position.z-c.position.z),w.q.lod)});
     for(const[id,s]of this.gh)if(!S.has(id)){s.remove(w);this.gh.delete(id)}

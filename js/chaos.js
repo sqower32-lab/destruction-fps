@@ -92,7 +92,7 @@ export function chaosClass(Mode){return class Chaos extends Mode{
       for(const c of p.cols||[]){const b=c.h0??=(()=>{const h=c.halfExtents?.();if(!h)return 0;const a=c.translation(),b=p.body.translation(),r=p.body.rotation(),t=V(a.x-b.x,a.y-b.y,a.z-b.z).applyQuaternion(new THREE.Quaternion(r.x,r.y,r.z,r.w).invert());return[h.x,h.y,h.z,t.x,t.y,t.z]})();if(!b)continue;c.setHalfExtents({x:b[0]*k,y:b[1]*k,z:b[2]*k});c.setTranslationWrtParent({x:b[3]*k,y:b[4]*k,z:b[5]*k})}}w.rend.shDirty=true}
   // ---------------------------------------------------------------- drużyny: T = numery bezwzględne dla wszystkich, a każdy swoją widzi jako 0
   reteam(){let T=null;for(const x of this.X)if(x.tm)T=x.tm;if(this.add&&!T&&!this.T)return;const Y=this.a.you,q=T?.[Y.pid]??this.abs(Y);for(const p of this.a.bots){this.base(p);let t=p.bt;if(T){const a=T[p.pid]??this.abs(p);t=a===q?0:a===0?q||50:a}if(p.team!==t||p.e&&p.e.team!==t){p.team=t;if(p.e)this.paint(p.e,t)}}if(!!T!==!!this.T){this.T=T;for(const e of this.g.ai.list)if(e.alive&&!e.net){e.think=0;e.see=false}}this.T=T}
-  paint(e,t){e.team=t;const s=e.s;if(s.dropped)return;s.team=t?1:0;if(e.prof?.mob)return;if(s.wr)wear(s,...s.wr);else s.hi.material=s.lo.material=(s.sp?M.spaceT:M.team)[s.team]}
+  paint(e,t){e.team=t;const s=e.s;if(s.dropped)return;s.team=t?1:0;if(e.prof?.mob)return;if(s.wr)wear(s,...s.wr);else s.shape(s.want)}
   // ustawienie nowych drużyn przez efekt: tablica [pid] = numer
   teams(x,T){x.tm=T}
   profs(){return[this.a.you,...this.a.bots.filter(q=>!q.mob)]}
@@ -103,7 +103,7 @@ export function chaosClass(Mode){return class Chaos extends Mode{
   look(e){const s=e.s;if(s.dropped||s.rag)return;const b=s.bones,mb=e.prof?.mob,z=this.sizeOf(e.prof.pid,mb),hk=CX.head,lg=CX.leg,ft=CX.foot;e.sz=z;e.lift=(lg-1)*.80*z;s.root.scale.setScalar(z);b[ID.head].scale.setScalar(hk);for(const k of['handL','handR'])b[ID[k]]?.scale.setScalar(CX.hand);for(const k of['thighL','thighR'])b[ID[k]].scale.y=lg;for(const k of['footL','footR'])b[ID[k]].scale.set(ft,ft/lg,ft);s.gun.scale.setScalar(CX.gun);
     const th=CX.bul<1?.6:1;e.cH.setRadius(.135*z*(hk>1?.75*hk+.25:hk)*th);e.cT.setRadius(.235*z*th);e.cT.setHalfHeight(.20*z);e.cL.setRadius(.17*z);e.cL.setHalfHeight(.30*z);
     const hid=this.X.some(x=>x.E.hid&&(x.E.hid===1||x.E.hid(this,x,e)));if(s.hid!==hid){s.hid=hid;s.mask(s.ly??2);if(s.hat)s.hat.visible=!hid}
-    if(mb&&!e.mb){e.mb=1;if(mb.k==='zom'||mb.k==='inf'){s.hi.material=s.lo.material=GREEN()}if(mb.fist){e.fist=1;s.gun.visible=false}if(mb.k==='boss')e.k={...e.k,dmg:e.k.dmg*1.2,burst:[10,20],speed:2.6}}
+    if(mb&&!e.mb){e.mb=1;if(mb.k==='zom'||mb.k==='inf'){s.shape(0);s.fit='zom';s.hi.material=s.lo.material=GREEN()}if(mb.fist){e.fist=1;s.gun.visible=false}if(mb.k==='boss')e.k={...e.k,dmg:e.k.dmg*1.2,burst:[10,20],speed:2.6}}
     const fx=this.X.find(x=>x.E.fit),f=fx?.E.fit(this,fx,e.prof.pid);if(f&&!s.sp){if(e.wr0===undefined)e.wr0=s.wr?s.wr.slice():null;wear(s,f,2)}else if(e.wr0!==undefined){const o=e.wr0;delete e.wr0;if(o)wear(s,...o);else{wear(s,'las');this.paint(e,e.team)}}
     this.max(e);e.lk=this.lvk;e.gT=undefined}
   // limit zdrowia
@@ -112,7 +112,7 @@ export function chaosClass(Mode){return class Chaos extends Mode{
   aura(e,c,o=.5,thru=0){const s=e.s;if(!c){if(e.au){e.au.removeFromParent();e.au=null}return}const m=auraMat(c,o,thru);if(e.au){e.au.material=m;return}const a=e.au=new THREE.SkinnedMesh(s.lo.geometry,m);a.bind(s.sk,I4);a.frustumCulled=false;a.layers.set(0);a.renderOrder=thru?30:21;s.root.add(a)}
   // złudzenia: ta sama postać narysowana jeszcze raz obok
   ghosts(e,l){const s=e.s;if(!l){if(e.gh){for(const[a,b]of e.gh){a.removeFromParent();b.removeFromParent()}e.gh=null}return}if(!e.gh)e.gh=l.map(()=>{const a=new THREE.SkinnedMesh(s.lo.geometry,s.lo.material);a.bindMode='detached';a.bind(s.sk,I4);a.frustumCulled=false;a.layers.set(2);const b=new THREE.Mesh(s.gun.geometry,s.gun.material);b.matrixAutoUpdate=false;b.layers.set(2);b.frustumCulled=false;this.w.scene.add(a,b);return[a,b]});
-    l.forEach((o,i)=>{const[a,b]=e.gh[i],v=s.root.visible&&s.ly!==5;a.visible=b.visible=v;if(!v)return;a.material=s.hi.material;a.position.set(o.x,0,o.z);b.matrix.makeTranslation(o.x,0,o.z).multiply(s.gun.matrixWorld)})}
+    l.forEach((o,i)=>{const[a,b]=e.gh[i],v=s.root.visible&&s.ly!==5;a.visible=b.visible=v;if(!v)return;a.geometry=s.lo.geometry;a.material=s.hi.material;a.position.set(o.x,0,o.z);b.matrix.makeTranslation(o.x,0,o.z).multiply(s.gun.matrixWorld)})}
   // ---------------------------------------------------------------- broń narzucona przez efekt
   force(l){const wp=this.g.wp;l=l.filter(k=>wp.cfg[k]);if(!l.length)return;if(this.fb&&String(this.fb)===String(l)&&wp.belt===this.fb)return;this.fb=l;for(const k of l)A.gun(k);wp.belt=l;this.g.ui.slots(l,wp.cfg);for(const k of l){wp.inv[k].mag=wp.cfg[k].mag;wp.inv[k].res=wp.cfg[k].reserve}if(!l.includes(wp.cur)){if(wp.st==='throw'||wp.st==='charge'){wp.st='idle';wp.hld=wp.thC=0}wp.equip(l[0],true)}}
   unforce(){const wp=this.g.wp;if(!this.fb)return;this.fb=null;wp.belt=wp.belt0;this.g.ui.slots(wp.belt,wp.cfg);if(!wp.belt.includes(wp.cur)){if(wp.st==='throw'||wp.st==='charge'){wp.st='idle';wp.hld=wp.thC=0}wp.equip(wp.belt[0],true)}wp.refill()}

@@ -1,9 +1,9 @@
 // Żołnierz: warianty wyglądu, automat animacji (kierunki ruchu, skok, ślizg, odrzut, trafienia), dłonie na broni, śmierć z klipu lub ragdoll.
 import {fill,SIDE as GS} from './arms.js';
 import * as THREE from 'three';
-import {A} from './assets.js';
+import {A,POST,postLoad,onPost} from './assets.js';
 import {M,U} from './render.js';
-import {GRP} from './config.js';
+import {GRP,WEAPONS} from './config.js';
 import {VIS} from './skins.js';
 import {clamp,lerp,damp,smooth,rnd,angDiff} from './util.js';
 import {initSkel,Pose,B,PA,ID,REST,INV,LIMB,UP,LOW,GRIP} from './skel.js';
@@ -13,11 +13,15 @@ export const initSoldier=initSkel;
 const HOLD=fill({dmr:[.030,-.006,0],revolver:[-.262,-.066,.022],coil:[-.030,-.004,0],rifle:[0,0,0],smg:[-.045,-.004,0],shotgun:[.030,-.008,0],lmg:[.040,-.012,0],sniper:[.020,-.004,0],pistol:[-.262,-.062,.022]},{bp:[-.020,-.004,0],mk:[-.050,-.004,0],pm:[-.010,-.004,0],pp:[-.010,-.004,0]});
 const butt=k=>{const g=A.wpn[k].geo.low||A.wpn[k].geo.body;g.boundingBox||g.computeBoundingBox();return g.boundingBox.min.x};
 const I4=new THREE.Matrix4();
+// czekający na model: po wczytaniu zmieniają wygląd od razu, chyba że zniknęli albo dostali coś innego
+const WAIT=new Set();onPost(k=>{for(const s of WAIT)if(!s.root.parent||s.want!==k){if(!s.root.parent||!s.want)WAIT.delete(s)}else{WAIT.delete(s);s.shape(k)}});
+// kto jak wygląda: broń wskazuje specjalistę, a zwykli żołnierze to po części nowe postacie, po części dawny żołnierz
+const los=(k,t)=>{const f=WEAPONS[k]?.fam||k,r=Math.random();return f==='sniper'||f==='dmr'?'snaj':f==='lmg'||f==='shotgun'?(r<.7?'pancer':null):f==='smg'&&r<.6?'zwiad':r<.55?(t===0?'szturm':'najem'):null};
 export class Soldier{
   constructor(scene,kind,team=1,look){this.scene=scene;this.kind=kind;this.team=team;this.root=new THREE.Group();this.bones=B.map(b=>{const o=new THREE.Bone();o.position.set(...b.o);return o});B.forEach((b,i)=>b.p>=0?this.bones[b.p].add(this.bones[i]):this.root.add(this.bones[i]));this.sk=new THREE.Skeleton(this.bones,INV);{const k=this.sk,u=k.update.bind(k);k.update=()=>{if(k.tk!==U.tick){k.tk=U.tick;u()}}}   // macierze kości liczone raz na klatkę, nie osobno dla cienia i obrazu
 
     // ciężki pancerz nosi strzelbę; reszta różni się głową i oporządzeniem
-    const r=Math.random();this.look=look||(kind==='shotgun'?'heavy':team===0?(r<.35?'cap':'face'):(r<.22?'cap':r<.36?'face':'mask'));const sp=this.sp=Soldier.suit&&A.suit,g=A.soldier.geo[sp?'space':this.look],mt=(sp?M.spaceT:M.team)[team>1?1:team];this.hi=new THREE.SkinnedMesh(g.hi,mt);this.lo=new THREE.SkinnedMesh(g.lo,mt);for(const m of[this.hi,this.lo]){m.bind(this.sk,new THREE.Matrix4());m.frustumCulled=false;m.boundingSphere=BS;m.layers.set(2);this.root.add(m)}
+    const r=Math.random();this.lk0=POST[look]?'face':look||(kind==='shotgun'?'heavy':team===0?(r<.35?'cap':'face'):(r<.22?'cap':r<.36?'face':'mask'));this.look=look||los(kind,team)||this.lk0;const sp=this.sp=Soldier.suit&&A.suit,g=A.soldier.geo[sp?'space':this.lk0],mt=(sp?M.spaceT:M.team)[team>1?1:team];this.hi=new THREE.SkinnedMesh(g.hi,mt);this.lo=new THREE.SkinnedMesh(g.lo,mt);this.shp=null;this.shape(this.look);for(const m of[this.hi,this.lo]){m.bind(this.sk,new THREE.Matrix4());m.frustumCulled=false;m.boundingSphere=BS;m.layers.set(2);this.root.add(m)}
     // skafander: hełm, plecak i opaski na tych samych kościach
     if(sp){const s=this.su=new THREE.SkinnedMesh(sp[team],M.suit);s.bind(this.sk,new THREE.Matrix4());s.frustumCulled=false;s.boundingSphere=BS;s.layers.set(2);this.root.add(s)}
     this.gun=new THREE.Mesh(A.wpn[kind].geo.low||A.wpn[kind].geo.body,M.gun[kind]);this.gun.layers.set(2);this.root.add(this.gun);scene.add(this.root);
@@ -25,6 +29,10 @@ export class Soldier{
     {const r=this.root,up=r.updateMatrixWorld;r.updateMatrixWorld=f=>{if(this.ly===5&&!f&&!this.rag){r.updateMatrix();r.matrixWorld.multiplyMatrices(r.parent?.matrixWorld||I4,r.matrix);return}up.call(r,f)}}
     this.ps=new Pose();this.old=new Pose();this.q=this.ps.q;this.w=this.ps.w;this.p=this.ps.p;this.sd=GS.has(kind);this.pull=butt('rifle')-butt(kind);this.hold=V(...(HOLD[kind]||HOLD.rifle));
     this.ph=Math.random();this.t=Math.random()*9;this.cr=this.spd=this.wk=this.aim=this.pit=this.air=this.airT=this.sl=this.land=this.kick=this.lean=this.trn=0;this.dx=1;this.dz=0;this.act=null;this.hitT=9;this.dead=null;this.rag=null;this.yaw0=null}
+  // kształt ciała: k = nazwa postaci, wszystko inne to żołnierz składany z części; postać, której jeszcze nie ma w pamięci, wskoczy po wczytaniu
+  shape(k){if(this.sp)return;k=POST[k]?k:null;this.want=k;if(k&&!A.post[k]){postLoad(k);WAIT.add(this);k=null}if(this.shp!==k||!k){this.shp=k;const g=k?A.post[k]:A.soldier.geo[this.lk0];this.hi.geometry=g.hi;this.lo.geometry=g.lo}if(!this.fit)this.hi.material=this.lo.material=this.base(this.dropped)}
+  // zwykły materiał ciała (bez stroju); dead = bez poświaty drużyny
+  base(dead){const t=this.team>1?1:this.team;return this.sp?(dead?M.space:M.spaceT)[t]:this.shp?M.postac(this.shp,t,dead):(dead?M.soldier:M.team)[t]}
   get hp(){return this.ps.hp}
   setGround(f){this.ground=f}
   // zmiana broni w rękach
@@ -111,7 +119,7 @@ export class Soldier{
   lod(d,lim){const n=d<lim;if(n!==this.nr){this.nr=n;this.mask(this.ly??2)}}
   mask(ly){this.ly=ly;if(this.hid){this.hi.visible=this.lo.visible=false;if(this.su)this.su.visible=false;this.gun.layers.set(ly);return}const n=this.nr&&ly===2;this.hi.visible=n;this.hi.layers.set(0);this.lo.visible=ly!==5;this.lo.layers.set(n?4:ly);if(this.su){this.su.visible=ly!==5;this.su.layers.set(ly)}this.gun.layers.set(ly)}
   muzzle(o){const m=A.wpn[this.kind].pts.muzzle;return o.set(m[0],m[1],m[2]).applyQuaternion(this.gun.quaternion).add(this.gun.position).applyMatrix4(this.root.matrixWorld)}
-  dropGun(w){if(this.dropped)return;if(this.knk)this.knife(null);if(!this.fit)this.hi.material=this.lo.material=(this.sp?M.space:M.soldier)[this.team];this.dropped=true;this.root.updateMatrixWorld(true);const p=V(),q=Q();this.gun.getWorldPosition(p);this.gun.getWorldQuaternion(q);this.root.remove(this.gun);this.scene.add(this.gun);this.gun.position.copy(p);this.gun.quaternion.copy(q);const R=w.R;this.gb=w.rw.createRigidBody(R.RigidBodyDesc.dynamic().setTranslation(p.x,p.y,p.z).setRotation(q).setLinvel(rnd(-1,1),1,rnd(-1,1)).setAngvel({x:rnd(-4,4),y:rnd(-4,4),z:rnd(-4,4)}).setAngularDamping(1));w.rw.createCollider(R.ColliderDesc.cuboid(.42,.05,.025).setTranslation(.1,0,0).setCollisionGroups(GRP.debris).setDensity(1).setFriction(.9),this.gb)}
+  dropGun(w){if(this.dropped)return;if(this.knk)this.knife(null);this.dropped=true;if(!this.fit)this.hi.material=this.lo.material=this.base(1);this.root.updateMatrixWorld(true);const p=V(),q=Q();this.gun.getWorldPosition(p);this.gun.getWorldQuaternion(q);this.root.remove(this.gun);this.scene.add(this.gun);this.gun.position.copy(p);this.gun.quaternion.copy(q);const R=w.R;this.gb=w.rw.createRigidBody(R.RigidBodyDesc.dynamic().setTranslation(p.x,p.y,p.z).setRotation(q).setLinvel(rnd(-1,1),1,rnd(-1,1)).setAngvel({x:rnd(-4,4),y:rnd(-4,4),z:rnd(-4,4)}).setAngularDamping(1));w.rw.createCollider(R.ColliderDesc.cuboid(.42,.05,.025).setTranslation(.1,0,0).setCollisionGroups(GRP.debris).setDensity(1).setFriction(.9),this.gb)}
   // mocne trafienie, po którym ktoś stoi dalej: cały tułów odskakuje
   stag(){const c=A.mv?.stagger_hit;if(c&&!this.act)this.act={c,n:'stag',t:0,sp:1.25}}
   die(w,clip){this.old.copy(this.ps);this.dead={c:A.mv?.[clip]||A.soldier.clips[clip]||A.soldier.clips.death_back,t:0};this.dropGun(w)}

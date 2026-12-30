@@ -1,6 +1,6 @@
 // Tło menu: żołnierz gracza z wybraną bronią, dodatkami i wykończeniem, na żywo w scenie gry.
 import * as THREE from 'three';
-import {A,movLoad} from './assets.js';
+import {A,movLoad,POST,postLoad} from './assets.js';
 import {M} from './render.js';
 import {Soldier} from './soldier.js';
 import {damp} from './util.js';
@@ -9,13 +9,13 @@ import {wear} from './career.js';
 import {WIN} from './emotes.js';
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),LOOK=['face','cap','heavy','face','mask'];
 export class Lobby{
-  constructor(g){this.g=g;this.mt=[];this.mw=null;this.t=0;this.mx=this.my=0;this.px=this.py=0;addEventListener('pointermove',e=>{if(e.pointerType==='mouse'){this.mx=e.clientX/innerWidth-.5;this.my=e.clientY/innerHeight-.5}})}
+  constructor(g){this.g=g;A.gpu=t=>{if(!g.press)g.rend.r.initTexture(t)};setTimeout(async()=>{for(const k in POST)await postLoad(k)},1200);this.mt=[];this.mw=null;this.t=0;this.mx=this.my=0;this.px=this.py=0;addEventListener('pointermove',e=>{if(e.pointerType==='mouse'){this.mx=e.clientX/innerWidth-.5;this.my=e.clientY/innerHeight-.5}})}
   // najlepszy gracz meczu: bot ze swoją bronią albo postać gracza z klasą i skinem
   vip(m){movLoad();this.zw={t:-.5,i:Math.random()*WIN.length|0};this.on=true;this.star=m;this.key='';if(m.me)this.refresh();else{if(this.s)this.s.remove(this.g.w);const s=this.s=new Soldier(this.g.rend.scene,m.kind,this.g.pm==='ffa'?1:m.team);if(m.fit)wear(s,m.fit);s.lod(0,9);this.place(s)}this.party=4}
   open(){this.star=null;this.mw=null;this.on=true;this.key='';this.refresh()}
   hide(){for(const s of[this.s,...this.mt])if(s)s.root.visible=false}
   // dwóch kolegów w tle, trochę dalej i poza ostrością, tylko gdy mają gdzie stanąć
-  mates(){this.drop();if(this.star||this.g.net?.on)return;const g=this.g,w=g.w,S=w.map.lob,y=S.y??(w.nav.hAt(S.x,S.z,0)||0),fx=-Math.cos(S.cam),fz=Math.sin(S.cam),K=['sniper','lmg','smg','shotgun'].filter(k=>A.wpn[k]?.geo.low||A.wpn[k]?.geo.body);[[2.5,-1.15,.45],[3.0,1.25,-.40]].forEach(([d,sd,tw],i)=>{const x=S.x+fx*d-fz*sd,z=S.z+fz*d+fx*sd,h=w.nav.hAt(x,z,y);if(Math.abs(h-y)>.35||w.nav.id(x,z,0)<0||!w.clear(V(S.x,y+1.2,S.z),V(x,h+1.2,z))||!w.clear(V(S.x,y+.5,S.z),V(x,h+.5,z)))return;const s=new Soldier(g.rend.scene,K[i%K.length],0,i?'heavy':'cap');s.lod(0,9);s.root.position.set(x,h,z);s.root.rotation.y=S.yaw+tw;for(let k=0;k<20;k++)s.update(1/30,{speed:0,aim:0,pitch:0});this.mt.push(s)})}
+  mates(){this.drop();if(this.star||this.g.net?.on)return;const g=this.g,w=g.w,S=w.map.lob,y=S.y??(w.nav.hAt(S.x,S.z,0)||0),fx=-Math.cos(S.cam),fz=Math.sin(S.cam),K=['sniper','lmg','smg','shotgun'].filter(k=>A.wpn[k]?.geo.low||A.wpn[k]?.geo.body);[[2.5,-1.15,.45],[3.0,1.25,-.40]].forEach(([d,sd,tw],i)=>{const x=S.x+fx*d-fz*sd,z=S.z+fz*d+fx*sd,h=w.nav.hAt(x,z,y);if(Math.abs(h-y)>.35||w.nav.id(x,z,0)<0||!w.clear(V(S.x,y+1.2,S.z),V(x,h+1.2,z))||!w.clear(V(S.x,y+.5,S.z),V(x,h+.5,z)))return;const s=new Soldier(g.rend.scene,K[i%K.length],0,i?'pancer':'zwiad');s.lod(0,9);s.root.position.set(x,h,z);s.root.rotation.y=S.yaw+tw;for(let k=0;k<20;k++)s.update(1/30,{speed:0,aim:0,pitch:0});this.mt.push(s)})}
   drop(){for(const s of this.mt)s.remove(this.g.w);this.mt=[]}
   close(){this.drop();this.mw=null;this.on=false;this.star=null;this.key='';if(this.s){this.s.remove(this.g.w);this.s=null}this.g.rend.focus=0}
   refresh(){if(!this.on||this.star&&!this.star.me)return;const g=this.g,c=g.set.cls[g.set.ci],w=this.star&&ONLY[g.pm]?.[0]||c.p,a=c.att[w];g.lo.dress();g.wp.paintAtt(w);const look=document.getElementById('career').hidden?1:2,key=[g.set.ci,w,g.car?.v.on,g.set.skm?1:look,...Object.values(a)].join();if(key===this.key)return;this.key=key;const rdy=!!A.wpn[w].geo.body;A.gun(w).then(()=>{if(!rdy&&this.key===key){this.key='';this.refresh()}});if(this.s)this.s.remove(g.w);

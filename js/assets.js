@@ -36,12 +36,18 @@ export const modeLoad=()=>A.modeP||=fetch('assets/mode.json').then(r=>r.json()).
 export const ksLoad=()=>A.ksP||=fetch('assets/ks.json').then(r=>r.json()).then(d=>{for(const v of Object.values(d)){v.geo={};for(const k in v.nodes)v.geo[k]=geo(v.nodes[k]);v.nodes=null}return A.ks=d}).catch(()=>{A.ksP=null});
 // ruchy z nagrań (emotki, zwycięstwa, dobicia): dociągają się w tle; broń zostaje w spoczynku, a dłonie prowadzi sam klip
 export const movLoad=()=>A.mvP||=fetch('assets/char/ruchy.json').then(r=>r.json()).then(d=>{const o=A.soldier.bones.find(b=>b.n==='weapon').o;for(const c of Object.values(d)){c.q=b64(c.q,Int16Array);c.h=b64(c.h,Float32Array);const m=c.n+1;c.w=new Float32Array(m*3);for(let i=0;i<m*3;i++)c.w[i]=o[i%3];c.g=new Uint8Array(m*2)}return A.mv=d}).catch(()=>{A.mvP=null});
+// postacie na wspólnym szkielecie: każda w jednym pliku (siatka bliska, daleka i tekstury), dociągana w tle po starcie gry
+export const POST={szturm:'Szturmowiec',najem:'Najemnik',pancer:'Pancerny',snaj:'Snajper',zwiad:'Zwiadowczyni'};A.post={};const PP={},POQ=[];
+export const postLoad=k=>PP[k]||=(async()=>{const r=await fetch(`assets/char/o_${k}.json`);if(!r.ok)throw new Error(k+' '+r.status);const d=await r.json(),S=A.char512?512:0;
+  for(const n of['col','nrm','orm']){const b=new Blob([b64(d[n],Uint8Array)],{type:'image/jpeg'});let im=null;if(S&&self.createImageBitmap&&n!=='orm')try{im=await createImageBitmap(b,{resizeWidth:S,resizeHeight:S,resizeQuality:'high'})}catch(e){}im||=await img(b);const t=new THREE.Texture(P?undefined:im);t.flipY=false;t.colorSpace=n==='col'?THREE.SRGBColorSpace:THREE.NoColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=4;t.generateMipmaps=true;t.minFilter=THREE.LinearMipmapLinearFilter;if(P)P.put(t,im,n);else t.needsUpdate=true;A.tex[`o_${k}_${n}`]=t;A.gpu?.(t);await new Promise(q=>setTimeout(q,30))}
+  A.post[k]={hi:join([geo(d.hi,false)]),lo:join([geo(d.lo,false)])};for(const f of POQ)f(k)})().catch(e=>{PP[k]=null;console.warn('post',e)});
+export const onPost=f=>POQ.push(f);
 export const airLoad=()=>A.airP||=fetch('assets/air.json').then(r=>r.json()).then(d=>{for(const v of Object.values(d)){v.geo={};for(const k in v.nodes)v.geo[k]=geo(v.nodes[k]);v.nodes=null}return A.air=d}).catch(()=>{A.airP=null});
 // rekwizyty i duże modele jednej mapy: dociągają się raz, przy jej pierwszym wczytaniu
 const MP={};
 export const mapLoad=id=>MP[id]||=fetch(`assets/maps/${id}.json`).then(r=>{if(!r.ok)throw new Error(id+' '+r.status);return r.json()}).then(d=>{for(const k in d.props){if(A.props.props[k])continue;const m=A.props.props[k]={...d.props[k]};m.geo=geo(m.m);m.lodGeo=m.lod?geo(m.lod):m.geo;m.lod||=m.m;m.pieces.forEach(p=>p.geo=geo(p.m))}A.big=A.big||{};for(const k in d.nodes)A.big[k]=geo(d.nodes[k]);for(const k in d.veh||{}){const v=A.veh[k]=d.veh[k];if(!v.nodes)continue;v.geo={};for(const n in v.nodes)v.geo[n]=geo(v.nodes[n]);v.nodes=null;if(k==='muflon')v.geo.gun=A.veh.buggy.geo.gun}if(d.suit['0'])A.suit=[geo(d.suit['0']),geo(d.suit['1'])]}).catch(e=>{MP[id]=null;throw e});
 export async function loadAll(onBytes,size,wsize=size){
-  let done=0;const D=size>512?'':'512';const pr=n=>onBytes(done+=n);
+  let done=0;const D=size>512?'':'512';A.char512=!!D;const pr=n=>onBytes(done+=n);
   const js=async u=>JSON.parse(await(await get(u,pr)).text());
   const tex=async(k,u,srgb)=>{const im=await img(await get(u,pr)),t=new THREE.Texture(P?undefined:im);t.flipY=false;t.colorSpace=srgb?THREE.SRGBColorSpace:THREE.NoColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=4;t.generateMipmaps=true;t.minFilter=THREE.LinearMipmapLinearFilter;if(P)P.put(t,im,srgb?'col':k.endsWith('nrm')?'nrm':'orm');else t.needsUpdate=true;A.tex[k]=t};
   // warstwy świata -> dwie tekstury tablicowe
