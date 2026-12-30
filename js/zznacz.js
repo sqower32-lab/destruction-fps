@@ -11,7 +11,7 @@ export class Known{
   end(){this.e.remove()}
   // stała nazwa miejsca: rodzaj, co tam jest i gdzie; w kolejnych grach na tej mapie wychodzi taka sama
   key(o){return[o.k,o.id||o.gun||o.t?.k||'',Math.round(o.p.x),Math.round(o.p.z)].join()}
-  look(o){if(o.k==='perk')return[PERK[o.id].ic,PERK[o.id].c,PERK[o.id].t];const q=I[o.k];return[...q,o.k==='gun'?WEAPONS[o.gun].name:o.k==='trap'?TN[o.t.k]||'Pułapka':{box:'Skrzynia niespodzianka',forge:'Kuźnia',kit:'Ładunki',gen:'Generator'}[o.k]]}
+  look(o){if(o.k==='perk')return[PERK[o.id].ic,PERK[o.id].c,PERK[o.id].t];const q=I[o.k];return[...q,o.k==='gun'?WEAPONS[o.gun].name:o.k==='trap'?TN[o.t.k]||'Pułapka':{box:'Skrzynia niespodzianka',forge:'Kuźnia',kit:'Granaty i miny',gen:'Generator'}[o.k]]}
   // znalezione; q = powiedział o tym kolega
   found(o,q){const k=this.key(o);if(o.k==='box')this.bx=k;else{if(this.S.has(k))return;this.S.add(k);this.g.set.zkn[this.id]=[...this.S].slice(-80);this.g.save()}if(!q){this.Z.nt?.send?.('Zj',k);this.g.ui.toast('Zaznaczone: '+this.look(o)[2])}}
   net(k){if(typeof k!=='string')return;const o=this.Z.S.L.find(o=>this.any(o)&&this.key(o)===k);if(o)this.found(o,1)}

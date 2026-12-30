@@ -25,5 +25,5 @@ export const boltAt=(c,q,b0)=>keys(q,[[0,b0],[c[0],1],[c[1],1],[c[2],0]]);
 // suwadło z lewej strony komory: [środek okienka, wysokość, skala w przekroju]
 export const CARR={rifle:[.066,.0130,1],smg:[.093,.0190,.92],lmg:[.083,.0180,1.12],dmr:[.064,.0135,.96]};
 // zakresy trójkątów w siatce korpusu, które są osobną bryłą: kurek rewolweru, lufa karabinu cewkowego i granatnika
-export const PART={revolver:{ham:[3055,3318]},coil:{brl:[1939,4737]},launcher:{brl:[2149,3048]}};
+export const PART={revolver:{ham:[3753,4071]},coil:{brl:[1939,4737]},launcher:{brl:[2149,3048]}};
 export const HAM=[-.032,.007];

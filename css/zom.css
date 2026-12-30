@@ -73,3 +73,6 @@
 
 /* zapamiętane miejsca: sama ikona, a nazwa i odległość dopiero po spojrzeniu na nią */
 #zkn{position:absolute;inset:0;overflow:hidden}#zkn>div{position:absolute;left:0;top:0;opacity:0;will-change:transform}#zkn svg{position:absolute;left:-10px;top:-10px;width:20px;height:20px;stroke:#0c2632;stroke-width:1.6;paint-order:stroke;fill-rule:evenodd}#zkn span{display:none;position:absolute;left:-110px;width:220px;top:14px;text-align:center;font:800 18px/1 var(--d);color:var(--paper);text-shadow:0 1px 4px #000}#zkn .on span{display:block}#zkn .on svg{left:-14px;top:-15px;width:28px;height:28px}body.scoped #zkn,body.nh-zk #zkn{visibility:hidden}
+
+/* ściany są niezniszczalne, więc ładunek nie ma tu nic do roboty */
+body.zom:not(.zinf_) #eq .eqx{display:none}
