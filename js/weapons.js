@@ -21,7 +21,7 @@ import {fam,fill,SIDE,NEW} from './arms.js';
 import {EQ} from './kit.js';
 const _cM=new THREE.Matrix4(),_cP=new THREE.Vector3(),_cQ=new THREE.Quaternion(),_cR=new THREE.Quaternion(),_cS=new THREE.Vector3(),_cA=new THREE.Vector3(),_cB=new THREE.Vector3(),_cD=new THREE.Vector3(),_dn=new THREE.Vector3(0,-1,0);
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),E=(x,y,z)=>new THREE.Euler(x,y,z);
-const NOGEO=new THREE.BufferGeometry().setAttribute('position',new THREE.BufferAttribute(new Float32Array(9),3));NOGEO.computeBoundingBox();NOGEO.computeBoundingSphere();const BRL=new Set(['pistol','mp','sc']),BACK={bazooka:-.49,pistol:-.10,revolver:-.10,dmr:-.42,coil:-.36,launcher:-.27,smg:-.27,sniper:-.45,lmg:-.45,rifle:-.375,shotgun:-.375};
+const NOGEO=new THREE.BufferGeometry().setAttribute('position',new THREE.BufferAttribute(new Float32Array(9),3));NOGEO.computeBoundingBox();NOGEO.computeBoundingSphere();const BRL=new Set(['mp','sc']),BACK={bazooka:-.49,pistol:-.10,revolver:-.10,dmr:-.42,coil:-.36,launcher:-.27,smg:-.27,sniper:-.45,lmg:-.45,rifle:-.375,shotgun:-.375};
 const NMAT={},NN={kan:'Kanister z paliwem',frag:'Granat odłamkowy',flash:'Granat błyskowy',smk:'Granat dymny'};
 export const ORDER=['rifle','smg','shotgun','lmg','dmr','sniper','coil','pistol','revolver','bazooka','launcher',...NEW];
 // miejsca mocowania dodatków (układ modelu: x do przodu, y w górę, z w prawo); mz = [cofnięcie na lufie, skala]
