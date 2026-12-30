@@ -19,7 +19,7 @@ export class Rece{
     if(cur!==this.cur){this.cur=cur;const m=MASA[cur]||MASA[WEAPONS[cur]?.fam]||(SIDE.has(cur)?MASA.pistol:MASA.rifle);va.ix.k=va.iy.k=m[0];va.ix.c=va.iy.c=m[1]}
     // ściana przed lufą: krótki promień co drugą klatkę, na długość broni
     const R=(p.muzzle?.[0]||.45)+.42;if((this.n^=1)){const h=pl.mant||w.st==='down'?null:W.ray(pl.eye,pl.fwd,R,GRP.qSolid);this.wt=h?clamp((R-h.t)/(R-.28)):0}
-    this.wall=damp(this.wall,this.wt,this.wt>this.wall?16:9,dt);if(this.wall>.004){const k=smooth(this.wall)*(w.in.fire?.6:1),d=R>.75?1:.45;this.z+=(.11*hip+.045*s)*k;this.y-=.050*k*hip*d;this.x+=.022*k*hip;this.rx+=.62*k*hip*d;this.rz+=.16*k*hip*d;this.ry+=.10*k*hip*d}
+    this.wall=damp(this.wall,this.wt,this.wt>this.wall?16:9,dt);if(this.wall>.004){const k=smooth(this.wall)*(w.in.fire?.6:1),d=R>.75?1:.45;this.z+=(.075*hip+.045*s)*k;this.y-=.062*k*hip*d;this.x+=.012*k*hip;this.rx+=.20*k*hip*d;this.rz+=.05*k*hip*d;this.ry+=.02*k*hip*d}
     // oddech po biegu i drżenie przy małym zdrowiu
     this.fat=clamp(this.fat+(sp>.5?dt*.17:-dt*.13));const low=pl.alive?clamp(1-pl.hp/(pl.max||100)/.38):0;
     if(full){const f=this.fat,A=hip*(f*.0062+low*.0030);this.ph+=dt*(2.2+f*3.4+low*1.6+Math.sin(t*.7)*low*.9);if(A>.0002&&sp<.6){const b=Math.sin(this.ph),q=Math.max(0,b);this.y+=A*b;this.z+=A*.7*q;this.rx+=A*2.6*b;this.rz+=A*.8*Math.sin(this.ph*.5)}if(low>.02&&hip>.05){const j=low*hip*.0011;this.x+=j*Math.sin(t*41+Math.sin(t*17));this.y+=j*Math.sin(t*37+1);this.rz+=j*5*Math.sin(t*33)}}
