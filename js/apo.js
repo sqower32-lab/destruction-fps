@@ -72,6 +72,8 @@ export class Apo{
   joined(w){const y=this.you,pl=this.g.pl;y.pts=Math.max(y.pts,500+w*150);const m=this.men().find(t=>t!==pl);if(m){const q=this.w.nav.cell(m.p);if(q>=0){this.w.nav.pos(q,pl.p);pl.v.set(0,0,0);pl.safe=this.w.time+3;pl.sync?.()}}}
   // żywioł: u gościa skutek liczy gospodarz
   sta(z,k,v){z[k]=v;if(k==='brn')z.brnBy='player';if(z.rem)this.nt?.stat(z,k,v)}
+  // w Zombie nikt nie wzywa śmigłowca za serię zabójstw
+  get noks(){return true}
   // ================================================================ broń
   cfgOf(q){const c=tune(q.k,this.base[q.k],{}),P=this.perks,l=q.lv||0;c.dmg*=FDMG[l]*(P.includes('sila')?1.33:1);c.struct*=1+l*.5;c.mag=Math.max(c.mag,Math.round(c.mag*[1,1.35,1.6,2][l]));c.reserve=Math.round(Math.max(c.reserve,WEAPONS[q.k].reserve||c.mag*3)*[1.2,1.8,2.3,3][l]);if(q.k==='launcher')c.reserve=[12,24,30,42][l];if(q.k==='bazooka')c.reserve=[7,14,18,24][l];if(q.k==='coil')c.reserve=Math.max(c.reserve,[24,48,60,80][l]);if(P.includes('sila'))c.rpm*=1.15;const r=(P.includes('rece')?.55:1)*[1,.95,.85,.75][l];for(const k of['reload','reloadEmpty'])if(c[k])c[k]*=r;if(P.includes('rece'))c.switchT*=.6;if(P.includes('oko')){c.spread*=.55;c.adsSpread*=.5;c.kick*=.55;c.side*=.55;c.head=(c.head||1)*1.5}if(q.sp){c.name=q.sp;c.mag=Math.max(c.mag,24);c.reserve=160;c.auto=1;c.rpm=Math.max(c.rpm,260)}c.lv=l;c.el=q.el;return c}
   retune(){const wp=this.g.wp;for(const q of this.guns){const c=this.cfgOf(q),a=wp.inv[q.k];wp.cfg[q.k]=c;a.mag=Math.min(a.mag,c.mag+1);a.res=Math.min(a.res,c.reserve)}}

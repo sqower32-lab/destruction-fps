@@ -31,6 +31,7 @@ export class ZNet{
   // klasa zarażonego, plwocina Pluwacza i kamuflaż ocalałego
   cls(b){this.send('ZK',this.id(b),CK.indexOf(b.cls))}
   spit(p,v){this.send('ZS',r2(p.x),r2(p.y),r2(p.z),r2(v.x),r2(v.y),r2(v.z))}
+  wbij(b,d){this.send('ZV',this.id(b),r2(d.x),r2(d.z))}
   cam(on){this.send('ZH',this.N.pid,on?1:0)}
   got(k,v){this.send('ZC',this.id(k),this.id(v))}
   knock(e,x,y,z){if(this.host)this.send('Zn',e.prof.pid,r2(x),r2(y),r2(z))}
@@ -98,7 +99,7 @@ export class ZNet{
   // ================= odbiór =================
   on_(k,e,h,host){const Z=this.Z,S=Z.S,H=Z.H,g=this.g,x=this.prof(h),P=i=>this.prof(i);
     if(k==='Zl'){const b=P(e[1]);if(!b||b.me||!(e[1]===h||host&&!b.hu))return;const s=e[2],was=b.dn;b.dn=s===2?1:0;if(s===1){b.alive=1;if(was)g.audio.chime?.(1)}else if(s===2){b.alive=1;b.bl=45;b.rise=num(e[3],0,20);if(!was){g.ui.toast(`${b.name} powalony`);g.audio.chime?.(0)}}else b.alive=0;if(this.host)Z.check();return}
-    if(k==='ZK'||k==='ZS'||k==='ZH'){if(Z.inf)Z.nx(k,e,h,host);return}
+    if(k==='ZK'||k==='ZS'||k==='ZH'||k==='ZV'){if(Z.inf)Z.nx(k,e,h,host);return}
     if(Z.inf&&['ZI','ZJ','ZL','ZO','ZC'].includes(k)){if(k==='ZC'){const v=P(e[2]);if(v&&(e[2]===h||host&&!v.hu))Z.fell(P(e[1]),v);return}if(!host)return;if(k==='ZI'){const b=P(e[1]);if(b)Z.infect(b,num(e[2],0,2),1)}else if(k==='ZJ'){const t=num(e[2],0,900);if(e[1]&&!Z.on)Z.start_(t);else if(e[1]){if(Math.abs(Z.tl_-t)>.6)Z.tl_=t}else Z.t0=t}else if(k==='ZL'){const b=P(e[1]);if(b)Z.last(b)}else{const z=this.Z_.get(e[1]),b=P(e[2]);if(b)Z.nme.set(e[1],b);if(z&&b){z.who=b;z.name=b.name}}return}
     if(k==='Zy'){if(x&&!x.me){x.kills=num(e[1],0,1e5);x.hs=num(e[2],0,1e5);x.res=num(e[3],0,1e4);x.tot=num(e[4],0,1e9)}return}
     if(k==='Zr'){const b=P(e[1]);if(b&&this.own(b)&&b.dn&&b.alive)Z.raise(b,P(e[2]),1);return}

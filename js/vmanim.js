@@ -7,6 +7,7 @@ import {A} from './assets.js';
 import {Lcd} from './charms.js';
 import {fam,fill,SIDE} from './arms.js';
 import {GRP} from './config.js';
+import {Rece} from './rece.js';
 import {clamp,damp,lerp,smooth,Spring,keys} from './util.js';
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),Q=()=>new THREE.Quaternion();
 export const QX=(x,y)=>{const a=V(...x).normalize(),z=V().crossVectors(a,V(...y)).normalize(),b=V().crossVectors(z,a);return Q().setFromRotationMatrix(new THREE.Matrix4().makeBasis(a,b,z))};
@@ -21,7 +22,7 @@ const back=(t,s=1.4)=>{t=clamp(t)-1;return t*t*((s+1)*t+s)+1};
 // broń w biegu: przesunięcie, pochylenie, skręt, przechył i waga ruchu; długa broń idzie w poprzek piersi z lufą w górę
 export const SPRINT=fill({rifle:[-.150,-.060,.030,.150,.640,-.100,1],smg:[-.120,-.040,.020,.170,.600,-.080,1.05],shotgun:[-.150,-.055,.035,.150,.640,-.090,1],lmg:[-.165,-.075,.030,.110,.640,-.080,1.2],sniper:[-.165,-.070,.045,.130,.680,-.100,1.05],dmr:[-.155,-.062,.040,.150,.650,-.100,1],coil:[-.150,-.065,.035,.140,.620,-.090,1.05],launcher:[-.120,-.045,.030,.180,.580,-.070,1.05],bazooka:[-.060,-.050,.050,.200,.560,.200,1.25],pistol:[-.030,.010,.020,.30,.34,.22,1],revolver:[-.030,.010,.020,.30,.34,.22,1]},{sw:[-.175,-.080,.045,.110,.660,-.090,1.3],km:[-.170,-.080,.030,.100,.640,-.080,1.3]});
 export class ViewAnim{
-  constructor(w){this.w=w;this.ix=new Spring(120,13);this.iy=new Spring(120,13);this.vx=new Spring(95,12);this.vy=new Spring(110,11);this.sl=this.mn=this.ins=this.air=this.fg=this.wk=0;this.p=V();this.q=Q();this.op=V();this.oq=Q();this.mode='';this.t=0}
+  constructor(w){this.w=w;this.ix=new Spring(120,13);this.iy=new Spring(120,13);this.vx=new Spring(95,12);this.vy=new Spring(110,11);this.sl=this.mn=this.ins=this.air=this.fg=this.wk=0;this.zy=new Rece(this);this.p=V();this.q=Q();this.op=V();this.oq=Q();this.mode='';this.t=0}
   inspect(){if(this.ins<.05&&this.w.st==='idle'){this.insT=0;this.insOn=true;this.w.g?.ul?.sweep(1)}}
   update(dt,s,d){
     const w=this.w,pl=w.pl,i=w.in,cur=w.cur,m=w.models[cur],n=m.nodes,p=w.pt,cam=w.rend.cam,T=w.stT,st=w.st,L=w.L,R=w.R,t=this.t+=dt,hip=1-s,pis=SIDE.has(cur),pk=pis&&!KICK[cur],gl=p.gripL[0];
@@ -38,6 +39,7 @@ export class ViewAnim{
     if(this.sl>.004){const k=this.sl*hip;x-=.030*k;y-=.012*k;rz+=.40*k+Math.sin(t*31)*.006*k;rx+=.06*k;ry+=.10*k}
     if(this.mn>.004){const k=this.mn;y-=.15*k;x+=.03*k;rx-=.45*k;rz-=.40*k;ry+=.35*k}
     if(Math.abs(this.wr)>.004){const k=this.wr*hip;rz-=.42*k;ry+=.16*Math.abs(k);x-=.02*k;y+=.012*Math.abs(k)+Math.sin(t*31)*.004*k}
+    {const Y=this.zy.step(dt,s,p,sp);x+=Y.x;y+=Y.y;z+=Y.z;rx+=Y.rx;ry+=Y.ry;rz+=Y.rz}
     // stany
     let mode=!d?'cup':p.vert||cur==='smg'||cur==='launcher'||cur==='bazooka'?'vert':pis?'pis':'cup',lh=null,held=null,rh=null,rp=0,pose=null,lq=null,inj=0;
     if(st==='down'){const k=T/(d.switchT*.42),e=k*k;y-=.30*e;x+=.03*e;rx-=.85*e;rz+=.35*e}
@@ -107,6 +109,7 @@ export class ViewAnim{
     if(wk>.02&&A.mode?.bomb){mode='work';pose=this.job(dt,wk,R,wl,wq)}else if(this.bm)this.bm.visible=false;
     if(inj>0){mode='inj';pose=w.eqU==='mlot'?this.hammer(T,inj,dt,R,wl,wq,gun):this.inject(T,inj,dt,R,wl,wq,gun)}
     {const hk=this.hk_=damp(this.hk_||0,pl.hk&&!(inj>0)&&st!=='reload'?1:0,16,dt);if(hk>.03&&!held){mode='hak';pose=this.grap(hk,wl,wq,gun)}const T_=pl.tar,tk=this.tr_=damp(this.tr_||0,T_?1:0,T_?13:11,dt),dn=this.td_=damp(this.td_||0,st==='reload'||hk>.3||w.spr>.5?1:0,9,dt);if(tk>.01){const p_=this.shieldUp(tk,dn,wl,wq,dt);if(p_&&dn<.5&&!held){mode='tar';pose=p_}}else if(this.tm)this.tm.visible=this.tg.visible=false}
+    if(!held&&!lh&&(mode==='cup'||mode==='vert'||mode==='pis')){const h_=this.zy.hand(wl,wq);if(h_){mode=h_[0];pose=h_[1]}}
     // zmiana celu: zapamiętana różnica gaśnie w ok. 0,15 s
     if(mode!==this.mode){if(this.mode){this.op.copy(this.p).sub(wl);this.oq.copy(this.q).multiply(_q.copy(wq).invert());if(this.op.length()>.6)this.op.set(0,0,0)}this.mode=mode}const f=Math.exp(-dt*15);this.op.multiplyScalar(f);this.oq.slerp(I4,1-f);_w1.copy(wl).add(this.op).sub(this.p);{const d=_w1.length(),m=Math.max(5.2*dt,.004);if(d>m&&d<.6){_w1.multiplyScalar(m/d);this.op.copy(this.p).add(_w1).sub(wl)}}this.p.copy(wl).add(this.op);this.q.copy(this.oq).multiply(wq);
     L.visible=true;const wr=!pose&&mode==='cup';L.pose(pose||hold?.[0]||'open',fast,'fist',wr?.16+.44*s:0);L.set(this.p,this.q,_e.set(-.34,-.50,-.06+z*.2))}

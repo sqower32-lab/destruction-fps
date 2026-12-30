@@ -18,16 +18,17 @@ export const ZK={
   wsp:{t:'Wspinacz',m:['wspinacz'],hp:115,dmg:24,sp:[4.2,4.9],fl:2,r:.32,pts:100},
   pan:{t:'Pancerny',m:['pancerz'],hp:240,dmg:30,sp:[1.6,2.4],fl:0,r:.38,pts:160},
   plu:{t:'Pluwacz',m:['krzyk'],hp:150,dmg:22,sp:[3.2,3.8],fl:0,r:.30,pts:120},
+  brz:{t:'Burzer',m:['pancerz'],hp:260,dmg:30,sp:[2.6,3.2],fl:1,r:.40,pts:170,ram:1},
   cie:{t:'Cień',m:['lowca'],hp:10,dmg:14,sp:[5.4,6.0],fl:0,r:.40,pts:20},
   // bossowie
   bur:{t:'Burzyciel',m:['brutal'],hp:11000,dmg:52,sp:[2.3,2.3],fl:1,r:1.0,pts:2000,big:2,boss:1},
   low:{t:'Łowca',m:['lowca'],hp:7600,dmg:34,sp:[6.0,6.0],fl:2,r:.42,pts:2000,boss:1},
   kol:{t:'Kolos',m:['ohyda'],hp:14000,dmg:48,sp:[1.6,1.6],fl:1,r:1.2,pts:2500,big:2,boss:1},
   mat:{t:'Matka',m:['krolowa'],hp:10000,dmg:40,sp:[1.5,1.5],fl:0,r:.6,pts:2500,boss:1}};
-export const KIDS=['zw','bie','czo','wyb','krz','pel','wsp','pan','bur','low','kol','mat','cie','plu'];
+export const KIDS=['zw','bie','czo','wyb','krz','pel','wsp','pan','bur','low','kol','mat','cie','plu','brz'];
 // słabe punkty bossów w układzie postaci (przód, góra, prawo), kość chest
 const WEAK={bur:[[-.20,1.40,-.02,.12],[-.15,1.50,-.24,.09],[-.17,1.28,.17,.08]],kol:[[.305,1.12,-.02,.10],[-.13,1.44,-.27,.10],[-.27,1.36,.10,.10]],mat:[[.105,1.30,0,.085]]};
-const BUST=['zw','bie','wyb','krz','plu','wsp','pan','czo','low'];
+const BUST=['zw','bie','wyb','krz','plu','wsp','pan','czo','low','brz'];
 // ---------------------------------------------------------------- pole marszu
 const S=2048,D8=[[1,0,5],[-1,0,5],[0,1,5],[0,-1,5],[1,1,7],[1,-1,7],[-1,1,7],[-1,-1,7]];
 export class Flow{
@@ -154,6 +155,7 @@ export class Zombie{
     if(k==='wyb'){if(h<2.3&&Math.abs(t.p.y-this.p.y)<2){this.act={k:'swell',t:0,T:.85};this.play('swell',.1);H.snd('swell',this)}}
     else if(k==='krz'){this.keep=9;if(this.ab<=0&&h<30&&H.count>0){this.ab=rnd(11,15);this.act={k:'scream',t:0,T:2.1};this.play('scream',.15)}}
     else if(k==='plu'){this.keep=this.ab>0?6.5:0;if(this.ab<=0&&h>2.4&&h<17&&!this.crawl&&w.sees(this.eye(_u),t.eye)){this.ab=rnd(3.2,4.6);this.act={k:'x',t:0,T:1.0,f_:(a,dt)=>{this.face(t.p.x,t.p.z,dt,7);this.glow=1+a.t*2;if(!a.d&&a.t>.52){a.d=1;const v=t.v||{};H.toss(this,this.at('head',.12,1.60,0,V()),V(t.p.x+(v.x||0)*h/22+rnd(-.35,.35),t.p.y+.5,t.p.z+(v.z||0)*h/22+rnd(-.35,.35)),{k:'spit',v:17})}}};this.play('scream',.12);H.snd('swell',this)}}
+    else if(k==='brz'){if(this.ab<=0&&h>3&&h<13&&Math.abs(t.p.y-this.p.y)<1.2&&(h<8||clearLine(this.eye(_u),t.eye))){this.ab=rnd(5,8);this.act={k:'roar1',t:0,T:.5,tg:t};this.play('roar',.10);H.snd('roar',this)}}
     else if((k==='wsp'||this.who&&!this.k.big)&&!this.crawl){if(this.ab<=0&&h>3&&h<(this.who?9:7.5)&&Math.abs(t.p.y-this.p.y)<3.2&&w.sees(this.eye(_u),t.eye)){this.ab=this.who?rnd(5,9):rnd(3,5.5);this.leap(t)}}
     else if(k==='czo'){if(this.ab<=0&&h>5&&h<14&&Math.abs(t.p.y-this.p.y)<1&&clearLine(this.eye(_u),t.eye)){this.ab=rnd(7,11);this.act={k:'roar1',t:0,T:.9,tg:t};this.play('roar',.12);H.snd('roar',this)}}
     this.ab-=.14}
@@ -166,8 +168,8 @@ export class Zombie{
     else if(a.k==='smash'){if(!a.d&&a.t>=a.h){a.d=1;H.bash(this,a.q,a.w)}}
     else if(a.k==='swell'){this.glow=1+a.t*2.2;if(a.t>=a.T){this.explode();return}}
     else if(a.k==='scream'){if(!a.d&&a.t>.55){a.d=1;H.scream(this)}}
-    else if(a.k==='roar1'){this.face(a.tg.p.x,a.tg.p.z,dt,5);if(a.t>=a.T){this.act={k:'charge',t:0,T:2.2,yaw:this.yaw};this.play('charge',.12);return}}
-    else if(a.k==='charge'){const s=(k.big===2?8.2:6.6),dx=Math.cos(a.yaw)*s,dz=-Math.sin(a.yaw)*s;const r=this.step_(dx*dt,dz*dt);this.v.set(dx,0,dz);p.y=damp(p.y,H.nav.hAt(p.x,p.z,this.base),14,dt);if((a.f=(a.f||0)-dt)<=0){a.f=.24;H.stomp(this);if(r!==3)a.st=(a.st||0)+1;H.ram(this,a)}for(const t of H.foes())if(t.alive&&!t.dn&&!(a.h_||=new Set()).has(t)&&t.p.distanceTo(p)<1.1+k.r){a.h_.add(t);this.deal(t,1.1);H.knock(t,dx*.9,3.4,dz*.9)}if(a.st>2||a.t>=a.T){this.act={k:'stag',t:0,T:a.st>2?1.3:.5};this.play('stag',.12);return}this.anim(dt);return}
+    else if(a.k==='roar1'){this.face(a.tg.p.x,a.tg.p.z,dt,5);if(a.t>=a.T){this.act={k:'charge',t:0,T:k.ram?1.15:2.2,yaw:this.yaw};this.play('charge',.12);return}}
+    else if(a.k==='charge'){const s=k.ram?11.5:k.big===2?8.2:6.6,dx=Math.cos(a.yaw)*s,dz=-Math.sin(a.yaw)*s;const r=this.step_(dx*dt,dz*dt);this.v.set(dx,0,dz);p.y=damp(p.y,H.nav.hAt(p.x,p.z,this.base),14,dt);if((a.f=(a.f||0)-dt)<=0){a.f=k.ram?.09:.24;if(!k.ram||(a.sn=!a.sn))H.stomp(this);if(r!==3)a.st=(a.st||0)+1;H.ram(this,a)}for(const t of H.foes())if(t.alive&&!t.dn&&!(a.h_||=new Set()).has(t)&&t.p.distanceTo(p)<1.1+k.r){a.h_.add(t);if(k.ram){H.wbij?.(t,V(dx/s,0,dz/s),this);this.act={k:'stag',t:0,T:.45};this.play('stag',.12);return}this.deal(t,1.1);H.knock(t,dx*.9,3.4,dz*.9)}if(a.st>(k.ram?7:2)||a.t>=a.T){this.act={k:'stag',t:0,T:a.st>2?1.3:.5};this.play('stag',.12);return}this.anim(dt);return}
     else if(a.f_)a.f_(a,dt);
     if(this.act!==a)return;this.anim(dt,a.r||1);if(a.t>=a.T){const e=a.end;this.act=null;this.play(this.gait,.18);this.think=0;e?.()}}
   // --- przejścia: okno z deskami, wspinaczka po ścianie, niski otwór ---
@@ -222,7 +224,7 @@ export class Horde{
   smashAt(p,r,amt,dir){for(const q of this.w.panels){if(q.alive<=0||q.ax==='y'||q.group||q.keepz||Math.abs(q.cx-p.x)+Math.abs(q.cz-p.z)>5)continue;const l=q.loc(p);if(Math.abs(l[2])>r+.4||l[0]<-r||l[0]>q.W+r||l[1]<-r||l[1]>q.H+r)continue;const o=q.hit(clamp(l[0],0,q.W),clamp(l[1],0,q.H),r,amt,dir.clone(),Math.sign(l[2])||1,1);if(o.length)this.w.spawnCells(q,o,1)}}
   ram(z,a){this.smashAt(V(z.p.x+Math.cos(z.yaw)*.9,z.p.y+1.1,z.p.z-Math.sin(z.yaw)*.9),1.0*z.sc*.8,2600,V(Math.cos(z.yaw),.1,-Math.sin(z.yaw)));for(const o of[...this.w.props])if(o.alive&&o.hp<1e6&&!o.o.obj&&Math.hypot(o.x-z.p.x,o.z-z.p.z)<1.6+z.k.r&&Math.abs(o.y-z.p.y)<2)this.w.hurtProp(o,420,V(o.x,o.y+.6,o.z),V(Math.cos(z.yaw),.3,-Math.sin(z.yaw)))}
   // uderzenie zombie w przeszkodę
-  bash(z,q,k){const n=this.nav,w=this.w,p=n.pos(q,V()),dir=V(Math.cos(z.yaw),0,-Math.sin(z.yaw)),big=z.k.big;if(k==='door'){const d=this.dc.get(q);if(!d||d.broken)return;d.zh=(d.zh??(d.mat==='metal'?10:5))-(big?5:1);w.audio?.zom?.(p,'plank');w.fx?.puff(V(p.x,p.y+1.2,p.z),dir,[.45,.36,.26],1);if(d.zh<=0)w.dropDoor(d);else{const o=d.p.hit(rnd(.2,d.p.W-.2),rnd(.6,1.6),.16,60,dir.clone(),1,.7);if(o.length)w.spawnCells(d.p,o,.6)}return}
+  bash(z,q,k){const n=this.nav,w=this.w,p=n.pos(q,V()),dir=V(Math.cos(z.yaw),0,-Math.sin(z.yaw)),big=z.k.big||z.k.ram;if(k==='door'){const d=this.dc.get(q);if(!d||d.broken)return;d.zh=(d.zh??(d.mat==='metal'?10:5))-(big?5:1);w.audio?.zom?.(p,'plank');w.fx?.puff(V(p.x,p.y+1.2,p.z),dir,[.45,.36,.26],1);if(d.zh<=0)w.dropDoor(d);else{const o=d.p.hit(rnd(.2,d.p.W-.2),rnd(.6,1.6),.16,60,dir.clone(),1,.7);if(o.length)w.spawnCells(d.p,o,.6)}return}
     if(k==='wall'){for(const c of n.cellP.get(q)||[]){if(c.ax==='y'||c.alive<=0)continue;for(const y of big?[.5,1.2,1.9]:[rnd(.3,1),rnd(1,1.7)]){const l=c.loc(V(p.x,z.p.y+y,p.z)),o=c.hit(clamp(l[0],0,c.W),clamp(l[1],0,c.H),big?.8:.42,big?2200:c.m==='drywall'?60:46,dir.clone(),Math.sign(l[2])||1,.8);if(o.length)w.spawnCells(c,o,.8)}}w.audio?.zom?.(p,'plank');return}
     for(const o of[...w.props])if(o.alive&&o.hp<1e6&&Math.hypot(o.x-p.x,o.z-p.z)<1.7)w.hurtProp(o,big?400:40,V(o.x,o.y+.6,o.z),dir)}
   scream(z){this.snd('scream',z);this.w.shake=Math.max(this.w.shake,clamp(.6-z.p.distanceTo(this.g.pl.p)/40));for(const x of this.L)if(x.alive&&x!==z&&x.p.distanceTo(z.p)<26){x.buff=8;if(x.sp<2.2&&!x.crawl&&!x.k.big){x.sp=rnd(2.4,3.2);x.loop()}}this.md?.call?.(z,3+(Math.random()*2|0));const e=z.eye(V());for(let i=0;i<3;i++)this.later(i*.18,()=>this.w.fx?.ring?.(e,3+i*2))}

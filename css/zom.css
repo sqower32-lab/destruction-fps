@@ -48,3 +48,25 @@
 #zrd.ogien{background:linear-gradient(#ffe6bd,#ffb469)}#zrd.ogien i{display:none}
 @keyframes zrd{from{opacity:0}to{opacity:1}}@keyframes zrl{from{left:110%}to{left:-40%}}@keyframes zrb{50%{opacity:1}100%{opacity:0}}
 @media(prefers-reduced-motion:reduce){#zrd i{animation:none!important}}
+
+/* sklep Zarażenia: działy, a w nich karty z bronią i perkami */
+.ztab{display:flex;gap:6px;flex-wrap:wrap}
+#shop .ztab button{background:var(--soft);padding:10px 18px;font-weight:700;font-size:19px;min-height:46px}
+#shop .ztab [aria-pressed=true]{background:var(--tape);color:var(--ontape)}
+.zk_.sc_{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 18px}
+.zk_ section>div{display:grid;gap:6px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.zk_.t1,.zk_.t2{grid-template-columns:minmax(0,1fr)!important}
+.zk_.t1 section>div{grid-template-columns:repeat(2,minmax(0,1fr))}.zk_.t2 section>div{grid-template-columns:repeat(3,minmax(0,1fr))}
+.zk_ button{min-height:62px;grid-template-columns:74px minmax(0,1fr) auto}
+.zk_:not(.t0) button{grid-template-columns:44px minmax(0,1fr) auto}
+.zk_ em .sil{width:74px;height:32px}
+.zk_ em svg{width:40px;height:40px;fill-rule:evenodd}.zk_ em .f{fill:var(--c)}.zk_ em .s{fill:#0c2632}
+.zk_ .own small{color:var(--good)}
+#shop:has(.zk_) footer{min-height:24px}
+@media(max-width:1000px){.zk_ button{grid-template-columns:52px minmax(0,1fr) auto}.zk_ em .sil{width:52px;height:24px}.zk_ small{display:block!important;font-size:12.5px!important}}
+@media(max-height:560px){.zk_ button{min-height:48px;padding:4px 8px}#shop .ztab button{min-height:40px;padding:6px 14px;font-size:16px}.zk_ em{grid-row:1/3!important}.zk_ button>b{grid-row:1/3!important}.zk_ em svg{width:28px;height:28px}.zk_:not(.t0) button{grid-template-columns:32px minmax(0,1fr) auto}#shop:has(.zk_) footer{display:none}}
+@media(max-width:700px) and (orientation:portrait){.zk_.sc_{grid-template-columns:minmax(0,1fr)}.zk_ section>div,.zk_.t1 section>div,.zk_.t2 section>div{grid-template-columns:minmax(0,1fr)}.zk_ button,.zk_:not(.t0) button{grid-template-columns:50px minmax(0,1fr) auto;min-height:56px}.zk_ button>b{grid-row:1/3!important;grid-column:3!important}.zk_ small{display:block!important;grid-column:2!important}#shop .ztab button{flex:1;padding:8px 6px;font-size:16px}}
+@media(max-height:820px){.zk_.t0{gap:9px 18px}.zk_.t0 button{min-height:52px}#shop:has(.zk_.t0){gap:9px;padding-block:12px 14px}}
+#zcl>div{flex-wrap:wrap;justify-content:center}
+.zk_ small i{font-style:normal}
+@media(max-height:560px){.zk_ small i{display:none}}
