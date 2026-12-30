@@ -21,7 +21,7 @@ export const PRIMARY=GRP_P.flatMap(g=>g[1]),SECOND=GRP_S.flatMap(g=>g[1]);
 export const COILN=3,maps5=g=>Object.values(g.set.sec||{}).filter(s=>s?.f?.length>=5).length,open_=(g,w)=>w!=='coil'||maps5(g)>=COILN;
 const ALLW=[...PRIMARY,...SECOND,'launcher'];   // granatnik bębnowy przychodzi z perkiem, nie wybiera się go z listy
 // celownik, z którym broń schodzi z fabryki
-export const NATIVE=fam_({dmr:'x3',coil:'dot',rifle:'dot',smg:'dot',shotgun:'iron',lmg:'iron',sniper:'scope'},{ks:'iron',pm:'iron',pp:'iron',sd:'iron',km:'iron',db:'none',mk:'none',bp:'none'});
+export const NATIVE=fam_({dmr:'x3',coil:'dot',rifle:'dot',smg:'dot',shotgun:'iron',lmg:'iron',sniper:'scope'},{ks:'iron',zb:'iron',pm:'iron',pp:'iron',sd:'iron',km:'iron',db:'none',mk:'none',bp:'none'});
 // Każdy dodatek zmienia realne parametry broni; m = mnożniki, a = wartości dodawane
 export const SLOT={sight:'Celownik',muzzle:'Lufa',mag:'Magazynek',ammo:'Amunicja',stock:'Kolba',bolt:'Mechanizm',rail:'Szyna'};
 export const ATT={
@@ -41,7 +41,7 @@ const ALLOW=fam_({dmr:{sight:['x3','dot'],mag:['none','ext','fast','small'],muzz
   mp:{muzzle:['none'],mag:['none','ext','fast'],rail:['none']},sc:{muzzle:['none'],mag:['none','ext','fast']},de:{muzzle:['none','short'],mag:['none','ext','fast'],rail:['none']},
   mk:{sight:[],muzzle:['none','comp','supp'],mag:['none','ext','fast'],stock:['none'],rail:['none']},pm:{sight:['iron','dot'],muzzle:['none','short','comp','supp'],mag:['none','ext','fast','small'],rail:['none']},pp:{sight:['iron','dot'],muzzle:['none','comp','supp'],mag:['none','fast'],stock:['none'],rail:['none']},
   sd:{sight:['iron','dot'],muzzle:['none','heavy','short'],mag:['none','ext','fast'],rail:['none']},db:{sight:[],muzzle:['none'],mag:['none'],ammo:['none','hollow','light'],bolt:['none','slick'],rail:['none']},
-  ks:{sight:['iron','dot','x3'],rail:['none']},bp:{sight:[],mag:['none','ext','fast','small'],stock:['none'],rail:['none']},kt:{sight:['dot','x3']},zb:{sight:['dot','x3'],mag:['none','ext','fast','small']},
+  ks:{sight:['iron','dot','x3'],rail:['none']},bp:{sight:[],mag:['none','ext','fast','small'],stock:['none'],rail:['none']},kt:{sight:['dot','x3']},zb:{sight:['iron','dot','x3'],mag:['none','ext','fast','small']},
   sl:{sight:['scope','x3','dot']},sw:{sight:['scope','x3'],muzzle:['none'],mag:['none','fast'],stock:['none','light','heavy'],bolt:['none','slick','match'],rail:['none']},km:{sight:['iron','dot','x3'],mag:['none','fast']}});
 // nazwy w slotach, które na pistolecie i bazooce nie są kolbą
 const LAB=fam_({revolver:{stock:['Rękojeść',{none:'Fabryczna',light:'Lekka',sport:'Sportowa'}]},coil:{mag:['Ogniwo',{none:'Fabryczne',ext:'Powiększone',fast:'Szybkie'}]},pistol:{stock:['Szkielet',{none:'Fabryczny',light:'Lekki',sport:'Sportowy'}]},bazooka:{stock:['Rura',{none:'Fabryczna',light:'Odchudzona'}]}});
