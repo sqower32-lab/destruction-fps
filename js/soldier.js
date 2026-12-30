@@ -6,7 +6,7 @@ import {M,U} from './render.js';
 import {GRP} from './config.js';
 import {VIS} from './skins.js';
 import {clamp,lerp,damp,smooth,rnd,angDiff} from './util.js';
-import {initSkel,Pose,B,PA,ID,REST,INV,LIMB,UP,GRIP} from './skel.js';
+import {initSkel,Pose,B,PA,ID,REST,INV,LIMB,UP,LOW,GRIP} from './skel.js';
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),Q=()=>new THREE.Quaternion(),X=V(1,0,0),Y=V(0,1,0),Z=V(0,0,1);
 export const initSoldier=initSkel;
 // podchwyt lewej dłoni i dosunięcie kolby do barku dla każdej broni (układ broni: x do przodu, y w górę, z w prawo)
@@ -67,6 +67,8 @@ export class Soldier{
     // wspólna faza kroku wynika z prędkości i długości kroku, więc stopy nie ślizgają się po podłożu
     const rev=c>.5&&this.dx<-.25?-1:1;if(sw>0)this.ph=(this.ph+rev*v*sw/sd*dt+1)%1;else if(step>.02)this.ph=(this.ph+(.7+Math.abs(this.trn)*.22)*dt)%1;
     P.begin();P.mix(C.idle,this.t,still*(1-c)*(1-a));P.mix(C.aim,this.t,still*(1-c)*a);P.mix(C.crouch,this.t,still*c);for(let i=0;i<k;i+=2)P.mix(G[i],this.ph*G[i].T,G[i+1]);if(step>.02)P.mix(this.trn>0?C.strafe_l:C.strafe_r,this.ph*C.strafe_l.T,step);
+    // ranny kuśtyka: nogi i biodra z nagranego chodu, a tułów dalej celuje
+    this.hu=damp(this.hu||0,o.hurt&&A.mv?.limp_run?1:0,3.5,dt);if(this.hu>.02){const M_=A.mv,h=this.hu*(1-c)*(1-this.air)*(1-this.sl),r=clamp((v-1.4)/1.0),L_=r>.5?M_.limp_run:M_.limp_walk;_s.copy(P.q[0]);this.lp=((this.lp||0)+rev*Math.min(v/(r>.5?1.46:.97),2.1)*dt+1)%1;P.put(M_.hurt_idle,this.t,h*still,LOW);P.put(L_,this.lp*L_.T,h*mv*(f+b+s*.35),LOW);P.q[1].premultiply(_r.copy(P.q[0]).invert().multiply(_s));P.turn(1,Z,-.10*h);P.turn(ID.head,Z,.07*h)}
     if(this.air>.02)P.put(C.jump,this.airT+.02,this.air);if(this.sl>.02)P.put(C.slide,this.t,this.sl);
     if(this.act){const q=this.act;q.t+=dt*q.sp;P.put(q.c,q.t,clamp(Math.min(q.t*7,(q.c.T-q.t)*6)),UP);if(q.t>=q.c.T)this.act=null}
     this.hitT+=dt;if(this.hitC&&this.hitT<this.hitC.T)P.add(this.hitC,this.hitT,1);

@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import {A,movLoad} from './assets.js';
 import {Soldier} from './soldier.js';
-import {LIMB,ID} from './skel.js';
+import {LIMB,ID,PA,GRIP} from './skel.js';
 import {GRP} from './config.js';
 import {clamp,damp,smooth,rnd,angDiff} from './util.js';
 import {wear} from './career.js';
@@ -63,10 +63,13 @@ const POSE={
 const clip=(n,a,b)=>(P,t)=>{const c=A.mv?.[n];if(!c){movLoad();P.fk();return}if(b&&t>b)t=a+(t-a)%(b-a);P.put(c,t,1);P.fk()};
 Object.assign(POSE,{robot:clip('emote_robot'),fala:clip('emote_wave_dance'),reka:clip('emote_facepalm'),wzrusza:clip('emote_shrug'),smiech:clip('emote_laugh'),siad:clip('emote_sit',1.867,4.867),zw0:clip('win_fist'),zw1:clip('win_arms'),zw2:clip('win_kneel'),zw3:clip('win_salute2'),zw4:clip('win_jump'),zw5:clip('win_flag'),bicek:clip('emote_flex'),wytyka:clip('emote_point_laugh'),uklon:clip('emote_bow'),szur:clip('emote_dance_shuffle'),biodra:clip('emote_dance_hips'),gitara:clip('emote_air_guitar'),
   // podnoszenie rannego i skok przez okno; „zw” na początku wiesza broń na plecach
-  zwl:clip('heal_ally',.8,2.3),zwv:clip('vault_low')});
-const ZW=[{k:'zwl',T:0},{k:'zwv',T:.8}];
+  zwl:clip('heal_ally',.8,2.3),zwv:clip('vault_low'),zwb:clip('bandage_arm',.75,1.95),
+  // powalenie i wstawanie; „zp” na początku zostawia broń w prawej dłoni
+  zpb:clip('knock_back'),zpf:clip('knock_front'),zpw:clip('wall_slam'),zps:clip('stunned'),zpg:clip('getup_back'),zpu:clip('getup_front')});
+const ZW=['zwl','zwv','zwb','zpb','zpf','zpw','zps','zpg','zpu'].map(k=>({k,T:k==='zwv'?.8:0}));
+const inHand=P=>{const h=LIMB.armR.c,w=ID.weapon,c=PA[w],G=GRIP.R,W=_q.copy(P.w[h]).multiply(_r.copy(G.q).invert());P.wp.copy(_t.copy(P.p[h]).sub(_p.copy(G.p).applyQuaternion(W)).sub(P.p[c]).applyQuaternion(_r.copy(P.w[c]).invert()));P.q[w].copy(_r).multiply(W);P.fk()};
 export const WIN=[2.3,3,3.8,2.17,2.5,3].map((T,i)=>({k:'zw'+i,T}));
-Soldier.prototype.emote=function(dt,k,t){const P=this.ps,D=EMO.find(e=>e.k===k)||WIN.find(e=>e.k===k)||ZW.find(e=>e.k===k),F=POSE[k];if(!F)return;this.t+=dt;if(this.emk!==k){this.old.copy(P);this.emk=k;this.emt=0}this.emt+=dt;P.begin();P.mix(A.soldier.clips.idle,this.t,1);F(P,t,D.T);if(this.emt<.38){P.from(this.old,1-smooth(this.emt/.38));P.fk()}(this.last??=P.clone?.()??new P.constructor()).copy(P);this.dnT=0;/* przy geście zwycięstwa broń wisi na plecach */const zw=k[0]==='z'&&k[1]==='w';if(zw)this.wk=1;this.write();if(zw)this.wk=0};
+Soldier.prototype.emote=function(dt,k,t){const P=this.ps,D=EMO.find(e=>e.k===k)||WIN.find(e=>e.k===k)||ZW.find(e=>e.k===k),F=POSE[k];if(!F)return;this.t+=dt;if(this.emk!==k){this.old.copy(P);this.emk=k;this.emt=0}this.emt+=dt;P.begin();P.mix(A.soldier.clips.idle,this.t,1);F(P,t,D.T);const zp=k[0]==='z'&&k[1]==='p',B_=zp?.16:.38;if(zp)inHand(P);if(this.emt<B_){P.from(this.old,1-smooth(this.emt/B_));P.fk()}(this.last??=P.clone?.()??new P.constructor()).copy(P);this.dnT=0;/* przy geście zwycięstwa broń wisi na plecach */const zw=k[0]==='z'&&k[1]==='w';if(zw)this.wk=1;this.write();if(zw)this.wk=0};
 // ---------------------------------------------------------------- wybór i odgrywanie
 const icon=e=>`<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${e.i}</svg>`;
 export const EMI=icon(EMO[1]),EMI_=icon;

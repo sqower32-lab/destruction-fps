@@ -3,9 +3,9 @@ import * as THREE from 'three';
 import {A} from './assets.js';
 import {clamp,lerp} from './util.js';
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),Q=()=>new THREE.Quaternion();
-export let B,PA,ID,REST,INV,OFF; export const LIMB={}, UP=new Set(), GRIP={};
+export let B,PA,ID,REST,INV,OFF; export const LIMB={}, UP=new Set(), LOW=new Set(), GRIP={};
 export function initSkel(){const s=A.soldier;B=s.bones;PA=B.map(b=>b.p);ID=Object.fromEntries(B.map((b,i)=>[b.n,i]));OFF=B.map(b=>V(...b.o));REST=[];B.forEach((b,i)=>{REST[i]=OFF[i].clone();if(b.p>=0)REST[i].add(REST[b.p])});INV=REST.map(r=>new THREE.Matrix4().makeTranslation(-r.x,-r.y,-r.z));
-  for(const n of['spine','chest','neck','head','clavL','armL','foreL','handL','clavR','armR','foreR','handR','weapon'])UP.add(ID[n]);
+  for(const n of['spine','chest','neck','head','clavL','armL','foreL','handL','clavR','armR','foreR','handR','weapon'])UP.add(ID[n]);B.forEach((b,i)=>{if(!UP.has(i))LOW.add(i)});LOW.hp=1;
   for(const[k,a,b,c,p]of[['armL','armL','foreL','handL',-1],['armR','armR','foreR','handR',-1],['legL','thighL','shinL','footL',1],['legR','thighR','shinR','footR',1]])LIMB[k]=limb(ID[a],ID[b],ID[c],V(p,0,0));
   for(const c of['L','R']){const g=s.grip[c];GRIP[c]={p:V(...g.p),q:Q().set(...g.q)}}}
 const basis=(o,d,n)=>{_a.copy(d).normalize();_b.copy(n).addScaledVector(_a,-n.dot(_a)).normalize();_c.crossVectors(_a,_b);return o.makeBasis(_a,_b,_c)};
@@ -22,7 +22,7 @@ export class Pose{
   mix(c,t,w){if(w<.004)return;this.sum+=w;this.put(c,t,w/this.sum)}
   // nałożenie klipu na bieżącą pozę (mask = tylko wybrane kości)
   put(c,t,k,mask){if(k<=0)return;this.at(c,t);const f=this.f,g=this.i*3,h=c.h,W=c.w,q=this.q;for(let j=0;j<this.n;j++){if(mask&&!mask.has(j))continue;if(k>=.999)this.read(c,t,j,q[j]);else{this.read(c,t,j,_q);const a=q[j],s=a.dot(_q)<0?-k:k,r=1-k;a.set(a.x*r+_q.x*s,a.y*r+_q.y*s,a.z*r+_q.z*s,a.w*r+_q.w*s).normalize()}}
-    if(!mask)this.hp.lerp(_v.set(lerp(h[g],h[g+3],f),lerp(h[g+1],h[g+4],f),lerp(h[g+2],h[g+5],f)),k);this.wp.lerp(_v.set(lerp(W[g],W[g+3],f),lerp(W[g+1],W[g+4],f),lerp(W[g+2],W[g+5],f)),k);
+    if(!mask||mask.hp)this.hp.lerp(_v.set(lerp(h[g],h[g+3],f),lerp(h[g+1],h[g+4],f),lerp(h[g+2],h[g+5],f)),k);if(mask?.hp)return;this.wp.lerp(_v.set(lerp(W[g],W[g+3],f),lerp(W[g+1],W[g+4],f),lerp(W[g+2],W[g+5],f)),k);
     const G=c.g,l=this.i*2;this.gl=lerp(this.gl,lerp(G[l],G[l+2],f)/255,k);this.gr=lerp(this.gr,lerp(G[l+1],G[l+3],f)/255,k)}
   // warstwa addytywna: różnica między chwilą t a pierwszą klatką klipu
   add(c,t,k,mask){if(k<=0)return;this.at(c,t);const f=this.f,i=this.i,g=i*3,W=c.w,h=c.h;for(let j=0;j<this.n;j++){if(mask&&!mask.has(j))continue;this.i=i;this.f=f;this.read(c,t,j,_q);this.i=0;this.f=0;this.read(c,0,j,_r);_q.premultiply(_r.invert());if(k<1)_q.slerp(_s.identity(),1-k);this.q[j].multiply(_q)}
