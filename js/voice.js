@@ -32,7 +32,7 @@ export class Voice{
     const live=!this.hush&&(this.m===2&&(!(+s.vg)||!ok||t-this.op<700)||this.m===1&&(!!this.key||t-this.kt<180));for(const x of this.tx.getAudioTracks())if(x.enabled!==live)x.enabled=live;if(live!==this.live){this.live=live;this.show()}
     if(this.mt?.offsetParent)this.mt.style.setProperty('--l',(this.lv*100).toFixed(0)+'%')}
   // mój zespół czy przeciwnik; w menu i trybach każdy na każdego nie ma podziału
-  mate(id){const N=this.N;if(!N.on||!N.ready||['ffa','duel'].includes(N.cfg?.m))return true;const p=Object.values(N.pf||{}).find(p=>p.w===id&&p.hu);return p?p.team===(N.cfg.zi?this.g.pl.team:0):false}
+  mate(id){const N=this.N;if(!N.on||!N.ready||['ffa','duel','gg'].includes(N.cfg?.m))return true;const p=Object.values(N.pf||{}).find(p=>p.w===id&&p.hu);return p?p.team===(N.cfg.zi?this.g.pl.team:0):false}
   hear(id,all){return this.s.vi!==false&&!this.mut.has(id)&&(all||this.mate(id))}
   near(id){const N=this.N;return N.hosting?N.guests.has(id):!!N.hostOf&&(id===N.hostOf||N.L.peers.get(id)?.d?.j?.h===N.hostOf)}
   hook(p){if(p.dfpsV)return;p.dfpsV=1;p.on('call',c=>{const id=String(c.metadata?.i||'').slice(0,16);if(!this.N.L.peers.has(id)){c.close();return}c.answer();c.on('stream',s=>this.play(id,s,c));c.on('close',()=>this.drop(id,c));c.on('error',()=>this.drop(id,c))})}

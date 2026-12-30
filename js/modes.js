@@ -8,13 +8,14 @@ import {clamp,rnd,pick,esc} from './util.js';
 import {ic} from './icons.js';
 import {PAY} from './vault.js';
 import {Shop} from './shop.js';
-import {duelClass} from './duel.js';import {chaosClass} from './chaos.js';
+import {duelClass} from './duel.js';import {gunGame} from './gungame.js';import {chaosClass} from './chaos.js';
 import {desantClass} from './desant.js';import {zrzutClass} from './zrzut.js';
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),$=i=>document.getElementById(i),flat=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 // g = cele do wyboru, d = domyślny cel, u = jednostka w opisie
 // tryby z jedną klasą broni: ta sama broń dla gracza i botów, bez granatów, serii, pojazdów i wydarzeń
-export const ONLY={snip:['sniper','sl','sw'],pist:['pistol','revolver','de','sc','mp']};
+export const ONLY={gg:['smg'],snip:['sniper','sl','sw'],pist:['pistol','revolver','de','sc','mp']};
 export const MATCH={
+  gg:{t:'Gun Game',g:[12,20],d:20,u:'broni'},
   snip:{t:'Tylko snajperki',g:[25,50,100],d:25,u:'zabójstw'},pist:{t:'Tylko pistolety',g:[25,50,100,200],d:50,u:'zabójstw'},
   chaos:{t:'Chaos',g:[25,50,100,200],d:50,u:'punktów'},team:{t:'Drużynowy',g:[25,50,100,200,500],d:50,u:'zabójstw'},ffa:{t:'Każdy na każdego',g:[25,50,100],d:50,u:'zabójstw'},
   tags:{t:'Nieśmiertelniki',g:[25,50,100,200,500],d:50,u:'punktów',col:'Zeb.'},dom:{t:'Dominacja',g:[100,200,500],d:200,u:'punktów',col:'Przej.'},conq:{t:'Podbój',g:[100,200,500],d:200,u:'biletów',col:'Przej.'},bomb:{t:'Bomba',g:[10],d:10,u:'wygranych rund',col:'Bomba'},
@@ -311,4 +312,6 @@ class Waves extends Mode{
 const Duel=duelClass(Mode),Desant=desantClass(Dom),Zrzut=zrzutClass(Desant),Chaos=chaosClass(Mode);
 // dodatek Chaos do innego trybu: chodzi obok niego i kończy się razem z areną
 export const addChaos=a=>{const c=new Chaos(a,1),u=a.update,e=a.end;a.update=function(dt){u.call(this,dt);if(!c.closed&&this.g.cax===c)c.update(dt)};a.end=function(){if(!c.closed)c.end();e.call(this)};return c};
-export const makeMode=(m,a)=>m==='obr'?new Waves(a):m==='duel'?new Duel(a):m==='conq'?new Conq(a):m==='des'?new(a.g.w.map.loty?Zrzut:Desant)(a):m==='chaos'?new Chaos(a):m==='tags'?new Tags(a):m==='dom'?new Dom(a):m==='bomb'?new Bomb(a):null;
+export const FFA=m=>m==='ffa'||m==='duel'||m==='gg';
+const GunGame=gunGame(Mode);
+export const makeMode=(m,a)=>m==='gg'?new GunGame(a):m==='obr'?new Waves(a):m==='duel'?new Duel(a):m==='conq'?new Conq(a):m==='des'?new(a.g.w.map.loty?Zrzut:Desant)(a):m==='chaos'?new Chaos(a):m==='tags'?new Tags(a):m==='dom'?new Dom(a):m==='bomb'?new Bomb(a):null;

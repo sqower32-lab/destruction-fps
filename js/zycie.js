@@ -2,7 +2,7 @@
 import {mapOf} from './maps.js';
 import {MATCH} from './modes.js';
 const KEY='dfps-mecz',$=i=>document.getElementById(i),d=document,wait=t=>new Promise(r=>setTimeout(r,t));
-const SET=['mode','map','bmap','dmap','zmap','zmo','diff','size','goal','bsize','dsize','brt','novh','tod','q'],LIVE=new Set(['team','ffa','tags','dom','snip','pist']);
+const SET=['mode','map','bmap','dmap','zmap','zmo','diff','size','goal','bsize','dsize','brt','novh','tod','q'],LIVE=new Set(['team','ffa','tags','dom','snip','pist','gg']);
 export class Life{
   constructor(g){this.g=g;this.wl=null;this.rd=0;this.me=null;this.keep=this.read();
     setInterval(()=>this.tick(),2500);d.addEventListener('visibilitychange',()=>{if(d.hidden)this.snap();else this.light()});addEventListener('pagehide',()=>this.snap());

@@ -304,3 +304,4 @@ body.omen::after{animation:omn 2.1s ease-in both}body.omen2::after{background:#f
 
 /* osiem pór dnia w dwóch rzędach */
 #tods{grid-auto-flow:row;grid-template-columns:repeat(4,1fr)}#tods button{padding-inline:4px}#ntd{grid-auto-flow:row;grid-template-columns:repeat(4,1fr)}
+@media(min-width:1181px) and (max-width:1420px) and (min-height:521px){body:not(.m2) #menu h1{font-size:min(3vw,42px);line-height:52px;white-space:nowrap}}

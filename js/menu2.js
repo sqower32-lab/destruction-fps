@@ -5,7 +5,7 @@ const $=i=>document.getElementById(i),art=k=>`--m:url(${new URL(`assets/ui/map_$
 const GR=[['Z drużyną',[['team','Niebiescy kontra czerwoni','osiedle'],['dom','Trzymaj punkty A, B i C','port'],['bomb','Podłóż albo rozbrój, rundy i sklep','medyna'],['tags','Punkt dopiero za zebrany znaczek','browar']]],
 ['Wielkie bitwy',[['br','Skok z samolotu, wygrywa ostatni żywy','dzungla'],['des','Barki, plaża i cztery sektory','desant'],['conq','Flagi, bilety i pojazdy','lotnisko'],['chaos','Co chwilę losuje się nowe zdarzenie','atom']]],
 ['Zombie, fale i trening',[['zom','Punkty, zastrzyki, bossowie i ewakuacja','zmiasto'],['waves','Odeprzyj coraz mocniejsze oddziały','baza'],['sandbox','Trening bez przeciwników','kompleks']]],
-['Bez drużyny',[['ffa','Każdy bot to wróg','metro'],['duel','Pojedynki na małych arenach','ksiezyc'],['snip','Tylko karabiny snajperskie','klasztor'],['pist','Tylko pistolet i rewolwer','kopalnia']]]];
+['Bez drużyny',[['ffa','Każdy bot to wróg','metro'],['duel','Pojedynki na małych arenach','ksiezyc'],['snip','Tylko karabiny snajperskie','klasztor'],['pist','Tylko pistolet i rewolwer','kopalnia'],['gg','Zabójstwo daje następną broń, ostatnia to nóż','port']]]];
 const PIC=Object.fromEntries(GR.flatMap(g=>g[1]).map(q=>[q[0],q[2]])),TIT={tryb:'Tryb',mapa:'Mapa',zasady:'Zasady'};
 export class Menu2{
   constructor(g){this.g=g;this.m=$('menu');const c=this.c=this.m.querySelector('.col');

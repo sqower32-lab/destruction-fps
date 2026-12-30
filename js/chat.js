@@ -15,7 +15,7 @@ export class Chat{
     const g=this.g,i=g.in;i.onChat=()=>this.open();i.held=()=>this.held();i.onPad=()=>{if(this.typ)this.shut()};i.onTap=a=>{if(a==='mic')N.vo.flip();else if(now()-this.ct>700)this.open()};g.ui.onShow=id=>{this.place(id);if(id==='settings')N.vo.ui();else N.vo.check(0)};$('s_vt').addEventListener('click',()=>{g.audio.uiTick();N.vo.check(!N.vo.test)});setInterval(()=>this.tick(),200)}
   // 2 = wszyscy, 1 = tylko drużyna, 0 = wyłączony
   get v(){const v=this.g.set.chat;return v===undefined?2:+v}
-  get split(){const N=this.N;return!!(N.on&&N.ready)&&!['ffa','duel'].includes(N.cfg?.m)}
+  get split(){const N=this.N;return!!(N.on&&N.ready)&&!['ffa','duel','gg'].includes(N.cfg?.m)}
   // do kogo piszę: domyślnie do drużyny, jeśli jest w niej ktoś żywy
   get to(){if(!this.split)return 0;if(this.v===1)return 1;return this.sc??(this.pals().some(id=>this.N.vo.mate(id))?1:0)}
   pals(){return[...this.N.L.peers.values()].filter(q=>q.d&&this.N.vo.near(q.id)).map(q=>q.id)}

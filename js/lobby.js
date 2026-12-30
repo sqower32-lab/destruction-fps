@@ -11,7 +11,7 @@ const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),LOOK=['face','cap','heavy','face
 export class Lobby{
   constructor(g){this.g=g;A.gpu=t=>{if(!g.press)g.rend.r.initTexture(t)};setTimeout(async()=>{for(const k in POST)await postLoad(k)},1200);this.mt=[];this.mw=null;this.t=0;this.mx=this.my=0;this.px=this.py=0;addEventListener('pointermove',e=>{if(e.pointerType==='mouse'){this.mx=e.clientX/innerWidth-.5;this.my=e.clientY/innerHeight-.5}})}
   // najlepszy gracz meczu: bot ze swoją bronią albo postać gracza z klasą i skinem
-  vip(m){movLoad();this.zw={t:-.5,i:Math.random()*WIN.length|0};this.on=true;this.star=m;this.key='';if(m.me)this.refresh();else{if(this.s)this.s.remove(this.g.w);const s=this.s=new Soldier(this.g.rend.scene,m.kind,this.g.pm==='ffa'?1:m.team);if(m.fit)wear(s,m.fit);s.lod(0,9);this.place(s)}this.party=4}
+  vip(m){movLoad();this.zw={t:-.5,i:Math.random()*WIN.length|0};this.on=true;this.star=m;this.key='';if(m.me)this.refresh();else{if(this.s)this.s.remove(this.g.w);const s=this.s=new Soldier(this.g.rend.scene,m.kind,['ffa','gg'].includes(this.g.pm)?1:m.team);if(m.fit)wear(s,m.fit);s.lod(0,9);this.place(s)}this.party=4}
   open(){this.star=null;this.mw=null;this.on=true;this.key='';this.refresh()}
   hide(){for(const s of[this.s,...this.mt])if(s)s.root.visible=false}
   // dwóch kolegów w tle, trochę dalej i poza ostrością, tylko gdy mają gdzie stanąć

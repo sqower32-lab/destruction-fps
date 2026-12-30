@@ -11,6 +11,7 @@ import {skin,SKINS,POOL} from './skins.js';
 import {loadCharms} from './charms.js';
 import {ic,sil} from './icons.js';
 import {Range} from './strzelnica.js';
+import {Compare} from './porownaj.js';
 import {clamp,damp,lerp,esc,rnd} from './util.js';
 const $=i=>document.getElementById(i),V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),PI=Math.PI;
 // miejsce chwytu szczęk na osi broni
@@ -27,7 +28,7 @@ const ST=[['Obrażenia',c=>c.projectile?1:clamp(c.dmg*c.pellets/125),c=>c.projec
   ['Celowanie',c=>clamp(1-(c.ads-.08)/.42),c=>n1(c.ads,2)+' s',1],['Mobilność',c=>clamp((c.sprint-.80)/.40),c=>n1(c.sprint*100)+'%',1],['Przeładowanie',c=>clamp(1-(c.reload-.4)/3.6),c=>n1(c.reload,2)+' s',1],['Magazynek',c=>clamp(c.mag/100),c=>String(c.mag),1]];
 const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2,back=t=>1+2.1*Math.pow(t-1,3)+1.1*Math.pow(t-1,2);
 export class Workshop{
-  constructor(g){this.g=g;this.on=false;this.cat='sight';this.q='';this.pt=-1;this.hist={};this.rng=new Range(this);const s=g.set;s.ws={fav:[],sets:{},...(s.ws||{})};if(!Array.isArray(s.ws.fav))s.ws.fav=[];if(!s.ws.sets||typeof s.ws.sets!=='object')s.ws.sets={};oldFin(s);
+  constructor(g){this.g=g;this.on=false;this.cat='sight';this.q='';this.pt=-1;this.hist={};this.rng=new Range(this);this.por=new Compare(this,ST);const s=g.set;s.ws={fav:[],sets:{},...(s.ws||{})};if(!Array.isArray(s.ws.fav))s.ws.fav=[];if(!s.ws.sets||typeof s.ws.sets!=='object')s.ws.sets={};oldFin(s);
     const r=$('warsztat');r.addEventListener('click',e=>{const b=e.target.closest('[data-w]');if(!b)return;g.audio.start();const i=b.dataset.w.indexOf(':'),k=b.dataset.w.slice(0,i),v=b.dataset.w.slice(i+1);this.act(k,v)});
     r.addEventListener('input',e=>{if(e.target.id==='wsq'){this.q=e.target.value;this.list()}});r.addEventListener('submit',e=>{e.preventDefault();this.store()});
     r.addEventListener('pointerover',e=>{const b=e.target.closest('[data-w]');if(e.pointerType==='mouse')this.hover(b&&b.closest('#wsopt')?b.dataset.w:null)});r.addEventListener('focusin',e=>{const b=e.target.closest?.('#wsopt [data-w]');if(b)this.hover(b.dataset.w)});
@@ -35,7 +36,7 @@ export class Workshop{
     const c=$('wsv'),P=new Map();let pd=0;const up=e=>{P.delete(e.pointerId);pd=0};
     c.addEventListener('pointerdown',e=>{P.set(e.pointerId,[e.clientX,e.clientY]);try{c.setPointerCapture(e.pointerId)}catch(x){}this.skip();this.idle=0});c.addEventListener('pointermove',e=>{const p=P.get(e.pointerId);if(!p)return;const dx=e.clientX-p[0],dy=e.clientY-p[1];p[0]=e.clientX;p[1]=e.clientY;this.idle=0;if(P.size===1){this.yT+=dx*.0075;this.vy=dx*.0075;this.pT=clamp(this.pT+dy*.005,-.12,1.15);this.free=1}else if(P.size===2){const[a,b]=[...P.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pd)this.zT=clamp(this.zT*pd/d,.22,1.25);pd=d;this.free=1}});
     c.addEventListener('pointerup',up);c.addEventListener('pointercancel',up);c.addEventListener('wheel',e=>{e.preventDefault();this.zT=clamp(this.zT*Math.exp(e.deltaY*.0011),.22,1.25);this.idle=0;this.free=1},{passive:false});c.addEventListener('dblclick',()=>this.home());
-    addEventListener('keydown',e=>{if(!this.on||g.state!=='ws'||e.target.closest?.('input'))return;const k=e.code;if(k==='Escape'){this.leave()}else if(k==='Space'&&e.target===document.body){this.skip();e.preventDefault()}else if(k==='ArrowLeft'||k==='ArrowRight'){if(e.target.closest?.('button'))return;this.yT+=(k==='ArrowLeft'?-1:1)*.35;this.free=1}})}
+    addEventListener('keydown',e=>{if(!this.on||g.state!=='ws'||e.target.closest?.('input'))return;const k=e.code;if(this.por.on){if(k==='Escape')this.por.close()}else if(k==='Escape'){this.leave()}else if(k==='Space'&&e.target===document.body){this.skip();e.preventDefault()}else if(k==='ArrowLeft'||k==='ArrowRight'){if(e.target.closest?.('button'))return;this.yT+=(k==='ArrowLeft'?-1:1)*.35;this.free=1}})}
   isS(k){return SECOND.includes(k)}
   get cls(){return this.g.lo.cur}
   get a(){return this.cls.att[this.k]}
@@ -50,7 +51,7 @@ export class Workshop{
   enter(first){const g=this.g;g.lobby?.close();g.state='ws';g.in.active=false;g.in.unlock();g.wp.root.visible=false;document.body.classList.remove('spec','scoped');this.scene();this.root.visible=true;this.rng.hide();this.cat=this.cat||'sight';this.y=this.yT=.25;this.p=this.pT=.30;this.z=first?1.25:.9;this.zT=1;this.foc=V();this.fT=V();this.idle=0;this.free=0;this.off=0;g.rend.fr=0;this.air(1);this.put(this.k,first?0:1);this.draw();g.ui.show('warsztat')}
   // zejście z warsztatu do menu; świat warsztatu zostaje tłem menu, dopóki gracz nie zacznie meczu na innej mapie
   leave(){const g=this.g;this.close();g.dirty=true;g.toMenu()}
-  close(){if(!this.on)return;this.show_();clearTimeout(this.svT);this.on=false;this.air(0);this.rng.stop();this.root?.removeFromParent();this.root=null;this.gun=null;this.job=null;this.g.rend.focus=0;this.g.save()}
+  close(){this.por.close();if(!this.on)return;this.show_();clearTimeout(this.svT);this.on=false;this.air(0);this.rng.stop();this.root?.removeFromParent();this.root=null;this.gun=null;this.job=null;this.g.rend.focus=0;this.g.save()}
   scene(){const g=this.g,w=g.w;if(this.root?.parent===w.scene)return;const R=this.root=new THREE.Group(),mk=(n,p)=>{const q=A.big[n];if(!q.uv_){q.uv_=1;const u=q.attributes.uv;for(let i=0;i<u.count;i++)u.setXY(i,u.getX(i)+.21,u.getY(i)+.17)}const m=new THREE.Mesh(q,M.world);m.layers.set(2);p.add(m);return m};this.gun=null;R.position.set(...VISE);mk('imb',R);const s=this.sw=new THREE.Group();R.add(s);mk('imf',s);this.jaw=mk('imj',s);this.scr=mk('ims',s);this.scr.position.set(0,.110,.262);this.old=new THREE.Group();R.add(this.old);w.scene.add(R);
     // lampa nad stołem i śmigło wentylatora nie rzucają cienia, bo światło pada z otworu w stropie
     if(w.lamp_!==R){const L=new THREE.Mesh(A.big.lampa,M.world);L.position.set(5,2.52,1.30);L.layers.set(0);w.scene.add(L);const t=new THREE.Mesh(new THREE.PlaneGeometry(1.84,.27),new THREE.MeshBasicMaterial({color:new THREE.Color(5.2,4.7,3.8)}));t.rotation.x=PI/2;t.position.set(5,2.515,1.30);t.layers.set(0);w.scene.add(t);const f=this.fan=new THREE.Mesh(A.big.smig,M.world);f.position.set(.215,2.75,5.4);f.rotation.order='YXZ';f.rotation.y=PI/2;f.layers.set(0);w.scene.add(f);w.lamp_=R}}
@@ -124,7 +125,7 @@ export class Workshop{
   show_(){if(!this.prev)return;this.prev=0;this.g.wp.parts(this.k,this.a.pc||'')}
   part(){if(!this.on)return;this.tabs();this.opts();this.stats();this.bar()}
   act(c,v){const g=this.g,A_=this.a;this.idle=0;if(c!=='x'&&c!=='buy'&&c!=='f')this.show_();if(c!=='x')g.audio.uiTick();
-    if(c==='x')this.skip();else if(c==='g'){if(!open_(g,v)){this.msg=`Karabin cewkowy odblokujesz, gdy znajdziesz pięć symboli na każdej z ${COILN} dowolnych map. Masz ${maps5(g)}.`;this.list();return}this.msg='';if(v!==this.k)this.put(v)}else if(c==='fav'){const f=g.set.ws.fav,i=f.indexOf(v);i<0?f.push(v):f.splice(i,1);g.save();this.list()}else if(c==='grp'){this.flt=this.flt===v?null:v;this.list()}
+    if(c==='cmp')this.por.open();else if(c==='cx')this.por.close();else if(c==='cs'||c==='cg'||c==='cm')this.por.act(c,v);else if(c==='x')this.skip();else if(c==='g'){if(!open_(g,v)){this.msg=`Karabin cewkowy odblokujesz, gdy znajdziesz pięć symboli na każdej z ${COILN} dowolnych map. Masz ${maps5(g)}.`;this.list();return}this.msg='';if(v!==this.k)this.put(v)}else if(c==='fav'){const f=g.set.ws.fav,i=f.indexOf(v);i<0?f.push(v):f.splice(i,1);g.save();this.list()}else if(c==='grp'){this.flt=this.flt===v?null:v;this.list()}
     else if(c==='c'){if(!this.gp)return;this.cat=v;this.hv=null;this.lk=null;if(v in SLOT)this.look(v);else this.home();this.tabs();this.opts();this.stats()}else if(c==='cl'){g.set.ci=+v;g.save();g.classChanged();this.put(this.k,1)}
     else if(c==='o'){const s=this.cat;if(!g.lev.has(this.k,s,v)){this.lk=this.lk===v?null:v;this.opts();this.stats();return}this.lk=null;if((A_[s]||'none')===v)return;this.push();A_[s]=v;this.saved();this.swap(s);this.part()}
     else if(c==='pt'){this.pt=+v;const s={1:'muzzle',2:'rail',4:'stock',5:'mag',6:'bolt',7:'sight'}[v];s?this.look(s):this.home();this.opts()}else if(c==='f'){const p=pcArr(A_.pc),I=this.pt<0?partsIn(this.k):[this.pt];for(const i of I)p[i]=v==='none'?'':v;const s=fixPc(p.join());this.snd('spray');g.wp.parts(this.k,s);if(fin(v)?.full&&!g.lev.at(this.k).full||!hasFin(g,v)){this.lk=v;this.prev=1;this.opts();return}this.lk=null;this.prev=0;this.push();A_.pc=s;this.saved();this.part()}
