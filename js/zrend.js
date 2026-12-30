@@ -3,14 +3,18 @@
 import * as THREE from 'three';
 import {patch,U,M} from './render.js';
 import {b64} from './util.js';
+import {img} from './assets.js';
 export const Z={};
-const NB=22,ORD=['cywil','pacjent','robol','zolnierz','biegacz','czolg','wybuch','krzyk','lekarz','pelzacz','wspinacz','pancerz','brutal','lowca','ohyda','krolowa'];
+const NB=22,ORD=['cywil','pacjent','robol','zolnierz','biegacz','czolg','wybuch','krzyk','lekarz','pelzacz','wspinacz','pancerz','brutal','lowca','ohyda','krolowa','pluwacz'];
+// rodzaje z własnym plikiem i własnymi teksturami
+const OWN=['pluwacz'];
 // miejsca cięcia: grupa wierzchołków -> staw, do którego zapada się odcięta część, i kość, która go niesie
 const CUT=[null,['head',3],['armL',5],['armR',9],['shinL',13],['shinR',16]];
 export const LAY=5,SHL=6;
 export const zomLoad=tex=>Z.p||=(async()=>{
   const s=tex>512?'':'5',J=u=>fetch('assets/zom/'+u).then(r=>{if(!r.ok)throw new Error(u+' '+r.status);return r.json()}),TL=new THREE.TextureLoader(),T=(n,srgb)=>TL.loadAsync(`assets/zom/zom_${n}${s}.jpg`).then(t=>{t.flipY=false;t.anisotropy=4;if(srgb)t.colorSpace=THREE.SRGBColorSpace;return t});
-  const[g,a,col,nrm,orm]=await Promise.all([J('zom.json'),J('anim.json'),T('col',1),T('nrm'),T('orm')]);
+  const bt=async(s,srgb)=>{const b=new Blob([b64(s,Uint8Array)],{type:'image/jpeg'});let i;try{i=await createImageBitmap(b,tex>512?{}:{resizeWidth:512,resizeHeight:512,resizeQuality:'high'})}catch(e){i=await img(b)}const t=new THREE.Texture(i);t.flipY=false;t.anisotropy=4;t.colorSpace=srgb?THREE.SRGBColorSpace:THREE.NoColorSpace;t.needsUpdate=true;return t};
+  const[g,a,col,nrm,orm,...own]=await Promise.all([J('zom.json'),J('anim.json'),T('col',1),T('nrm'),T('orm'),...OWN.map(k=>J(`z_${k}.json`).then(async d=>({...d,x:[await bt(d.col,1),await bt(d.nrm),await bt(d.orm)]})))]);OWN.forEach((k,i)=>g.types[k]=own[i]);
   const R=Z.rest=g.bones.map(b=>b.r),P=g.bones.map(b=>b.p),N=Z.id={};g.bones.forEach((b,i)=>N[b.n]=i);Z.clip=a.clips;Z.frames=a.frames;
   // kinematyka prosta raz przy wczytaniu: macierze kości dla każdej klatki, w tej samej postaci czyta je karta i procesor (kolizje trafień)
   const q=b64(a.q,Int16Array),h=b64(a.h,Float32Array),F=a.frames,O=Z.mat=new Float32Array(F*NB*12),qw=new Float32Array(NB*4),pw=new Float32Array(NB*3);
@@ -21,7 +25,7 @@ export const zomLoad=tex=>Z.p||=(async()=>{
     O[m]=a0;O[m+1]=a1;O[m+2]=a2;O[m+3]=px-(a0*r[0]+a1*r[1]+a2*r[2]);O[m+4]=b0;O[m+5]=b1;O[m+6]=b2;O[m+7]=py-(b0*r[0]+b1*r[1]+b2*r[2]);O[m+8]=c0;O[m+9]=c1;O[m+10]=c2;O[m+11]=pz-(c0*r[0]+c1*r[1]+c2*r[2])}
   const H=new Uint16Array(O.length);for(let i=0;i<O.length;i++)H[i]=THREE.DataUtils.toHalfFloat(O[i]);const vat=Z.vat=new THREE.DataTexture(H,NB*3,F,THREE.RGBAFormat,THREE.HalfFloatType);vat.minFilter=vat.magFilter=THREE.LinearFilter;vat.needsUpdate=true;
   const mk=m=>{const n=m.n,p=b64(m.p,Uint16Array),u=b64(m.u,Uint16Array),V=new Float32Array(n*3),nn=b64(m.q,Int8Array),k=m.sp/65535;for(let i=0;i<n*3;i++)V[i]=p[i]*k+m.mn[i%3];const G={position:new THREE.BufferAttribute(V,3),normal:new THREE.BufferAttribute(nn,3,true),uv:new THREE.BufferAttribute(u,2,true),bi:new THREE.BufferAttribute(b64(m.b,Uint8Array),4),bw:new THREE.BufferAttribute(b64(m.w,Uint8Array),4,true),bg:new THREE.BufferAttribute(b64(m.g,Uint8Array),1)};return{G,I:new THREE.BufferAttribute(b64(m.i,Uint16Array),1),t:m.t}};
-  Z.types=ORD.filter(t=>g.types[t]);Z.T={};Z.types.forEach((t,i)=>{const d=g.types[t];Z.T[t]={i,sc:d.sc,hi:mk(d.hi),lo:mk(d.lo)}});
+  Z.types=ORD.filter(t=>g.types[t]);Z.T={};Z.types.forEach((t,i)=>{const d=g.types[t];Z.T[t]={i,sc:d.sc,hi:mk(d.hi),lo:mk(d.lo),x:d.x}});
   const piv=CUT.map(c=>c?new THREE.Vector4(...R[N[c[0]]],c[1]===3?N.neck:P[N[c[0]]]):new THREE.Vector4());
   const un={uVat:{value:vat},uPiv:{value:piv}},VP=`attribute vec4 bi,bw,iA,iC;attribute float bg;uniform highp sampler2D uVat;uniform vec4 uPiv[6];varying vec4 vIC;
 vec4 vr_(float x,float f){return textureLod(uVat,vec2((x+.5)/${NB*3}.,(f+.5)/${F}.),0.);}
@@ -30,10 +34,10 @@ for(int k=0;k<4;k++){float w_=W_[k];if(w_<.004)continue;float b_=I_[k]*3.;vec4 a
 `,skin=(m,bas)=>{const f=m.onBeforeCompile;m.onBeforeCompile=function(s,r){f?.call(m,s,r);Object.assign(s.uniforms,un);let v=s.vertexShader;if(!v.includes('vr_('))v=v.replace('#include <common>','#include <common>\n'+VP);
     if(!bas)v=v.replace('#include <beginnormal_vertex>',SK+'vec3 objectNormal=normalize(vec3(dot(r0_.xyz,normal),dot(r1_.xyz,normal),dot(r2_.xyz,normal)));vIC=iC;').replace('#include <begin_vertex>','vec3 transformed=vec3(dot(r0_,vec4(zp_,1.)),dot(r1_,vec4(zp_,1.)),dot(r2_,vec4(zp_,1.)));');else v=v.replace('#include <begin_vertex>',SK+'vec3 transformed=vec3(dot(r0_,vec4(zp_,1.)),dot(r1_,vec4(zp_,1.)),dot(r2_,vec4(zp_,1.)));');s.vertexShader=v;s.fragmentShader=s.fragmentShader.replace('#include <normal_fragment_maps>','{vec3 mn_=texture2D(normalMap,vNormalMapUv).xyz*2.-1.;mn_.z=sqrt(max(.05,1.-dot(mn_.xy,mn_.xy)));normal=normalize(tbn*mn_);}')};return m};
   // iC: barwa ubrania rgb i stan w alfie: do 1 oczy i worki świecą zwykle, powyżej 1 biel trafienia, poniżej zera szron
-  M.zom=skin(patch(new THREE.MeshStandardMaterial({map:col,normalMap:nrm,roughnessMap:orm,roughness:1,metalness:0,normalScale:new THREE.Vector2(1,1)}),{key:'zom',uniforms:{uOrm:{value:orm},uEx:U.uEx,uTime:U.uTime},vpars:VP,fpars:'varying vec4 vIC;uniform sampler2D uOrm;uniform float uEx,uTime;\n',
+  const mz=(col,nrm,orm)=>{const m=skin(patch(new THREE.MeshStandardMaterial({map:col,normalMap:nrm,roughnessMap:orm,roughness:1,metalness:0,normalScale:new THREE.Vector2(1,1)}),{key:'zom',uniforms:{uOrm:{value:orm},uEx:U.uEx,uTime:U.uTime},vpars:VP,fpars:'varying vec4 vIC;uniform sampler2D uOrm;uniform float uEx,uTime;\n',
     fn:'vec3 zo_=texture2D(uOrm,vMapUv).rgb;AO_=zo_.r;float cl_=clamp(1.-texture2D(normalMap,vNormalMapUv).b,0.,.5)*2.;diffuseColor.rgb*=mix(vec3(1.),vIC.rgb,cl_);float fz_=clamp(-vIC.a,0.,1.);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.42,.62,.80)*(.5+dot(diffuseColor.rgb,vec3(1.4))),fz_*.78);roughnessFactor=mix(roughnessFactor,.22,fz_);',
     end:'outgoingLight+=diffuseColor.rgb*zo_.b*(2.2+.5*sin(uTime*7.+vWP.x*3.+vWP.z*5.))*min(3.,2.6/uEx)*(1.-fz_)*step(-.5,vIC.a);outgoingLight+=vec3(1.,.82,.62)*max(0.,vIC.a-1.)*pow(1.-abs(dot(normal,normalize(vViewPosition))),1.4)*1.6/uEx;',post:'gl_FragColor.a=.86;'}));
-  M.zom.customProgramCacheKey=()=>'zom';M.zdepth=skin(new THREE.MeshBasicMaterial({colorWrite:false,side:THREE.DoubleSide}),1);M.zdepth.customProgramCacheKey=()=>'zdep';return Z})().catch(e=>{Z.p=null;throw e});
+  m.customProgramCacheKey=()=>'zom';return m};M.zom=mz(col,nrm,orm);for(const t in Z.T)Z.T[t].mat=Z.T[t].x?mz(...Z.T[t].x):M.zom;M.zdepth=skin(new THREE.MeshBasicMaterial({colorWrite:false,side:THREE.DoubleSide}),1);M.zdepth.customProgramCacheKey=()=>'zdep';return Z})().catch(e=>{Z.p=null;throw e});
 // punkt w układzie kości dla danej klatki, w układzie postaci (przód +x, góra +y)
 export function bone(f,b,x,y,z,o){const m=(Math.round(f)*NB+b)*12,O=Z.mat;o.x=O[m]*x+O[m+1]*y+O[m+2]*z+O[m+3];o.y=O[m+4]*x+O[m+5]*y+O[m+6]*z+O[m+7];o.z=O[m+8]*x+O[m+9]*y+O[m+10]*z+O[m+11];return o}
 const _m=new THREE.Matrix4(),_q=new THREE.Quaternion(),_e=new THREE.Euler(),_s=new THREE.Vector3(),_f=new THREE.Frustum(),_b=new THREE.Sphere();
@@ -45,7 +49,7 @@ class Batch{ // jedna grupa: rodzaj i poziom szczegółu
 }
 export class ZRend{
   constructor(w,rend,cap=72){this.w=w;this.r=rend;this.sc=rend.scene;this.cap=cap;this.B={};rend.cam.layers.enable(LAY);rend.zsh=s=>this.shadow(s);this.sh=0}
-  get(t){return this.B[t]||=(()=>{const T=Z.T[t],b=T.i>11,c=b?8:this.cap;return{hi:new Batch(this.sc,T.hi,M.zom,LAY,c),lo:new Batch(this.sc,T.lo,M.zom,LAY,c),sh:new Batch(this.sc,T.lo,M.zdepth,SHL,c),sc:T.sc,b}})()}
+  get(t){return this.B[t]||=(()=>{const T=Z.T[t],b=T.i>11&&!T.x,c=b?8:T.x?Math.min(40,this.cap):this.cap;return{hi:new Batch(this.sc,T.hi,T.mat,LAY,c),lo:new Batch(this.sc,T.lo,T.mat,LAY,c),sh:new Batch(this.sc,T.lo,M.zdepth,SHL,c),sc:T.sc,b}})()}
   // zapis widocznych do buforów; cień rzuca też ten, kto stoi tuż poza kadrem
   frame(L,cam){_m.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse);_f.setFromProjectionMatrix(_m);const c=cam.position,q=this.w.q,k=(this.r.lodK||1)*(q.shadow>1024?1:.6)*(this.w.zoom||1),L1=(15*k)**2,LB=(40*k)**2,SD=(q.shadow>1024?38:24)**2;let tr=0,sh=0;
     for(const z of L){if(z.hid)continue;const B=this.get(z.model),s=B.sc*z.size,dx=z.p.x-c.x,dy=z.p.y-c.y,dz=z.p.z-c.z,d=dx*dx+dy*dy+dz*dz;_b.center.set(z.p.x,z.p.y+z.up+.95*s,z.p.z);_b.radius=1.35*s;const v=_f.intersectsSphere(_b),o=d<SD;if(!v&&!o)continue;

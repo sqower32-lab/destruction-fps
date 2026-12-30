@@ -17,7 +17,7 @@ export const ZK={
   pel:{t:'Pełzacz',m:['pelzacz'],hp:75,dmg:18,sp:[1.7,2.5],fl:3,r:.36,pts:70,low:1},
   wsp:{t:'Wspinacz',m:['wspinacz'],hp:115,dmg:24,sp:[4.2,4.9],fl:2,r:.32,pts:100},
   pan:{t:'Pancerny',m:['pancerz'],hp:240,dmg:30,sp:[1.6,2.4],fl:0,r:.38,pts:160},
-  plu:{t:'Pluwacz',m:['krzyk'],hp:150,dmg:22,sp:[3.2,3.8],fl:0,r:.30,pts:120},
+  plu:{t:'Pluwacz',m:['pluwacz'],hp:150,dmg:22,sp:[3.2,3.8],fl:0,r:.30,pts:120},
   brz:{t:'Burzer',m:['pancerz'],hp:260,dmg:30,sp:[2.6,3.2],fl:1,r:.40,pts:170,ram:1},
   cie:{t:'Cień',m:['lowca'],hp:10,dmg:14,sp:[5.4,6.0],fl:0,r:.40,pts:20},
   // bossowie

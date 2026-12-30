@@ -39,18 +39,19 @@ const Z0={x:0,y:0,z:0};
 export class World{
   constructor(R,scene,rend,q,o={}){
     this.R=R;this.scene=scene;this.rend=rend;this.q=q;this.grav=o.grav||1;this.rw=new R.World({x:0,y:-9.81*1.35*this.grav,z:0});this.rw.timestep=1/60;this.lastStep=true;
-    // wszystko, co nieruchome, należy do jednego ciała: bez tego fizyka co krok przeglądała tysiące par sąsiadujących ze sobą ścian
-    this.sb=this.rw.createRigidBody(R.RigidBodyDesc.fixed());
+    // Nieruchome bryły z jednego kwadratu mapy wiszą na wspólnym ciele. Osobne ciało dla każdej dawało tysiące par sąsiednich ścian do przejrzenia co krok,
+    // a jedno na całą mapę przy każdej zmianie (wybita ściana, włączana strefa) kazało fizyce przeliczyć wszystkie bryły naraz.
+    this.sbs=new Map();this.sbS=globalThis.__SBS??16;this.sbOf=(x,z,big)=>{const S=this.sbS,k=big||!S?'':Math.floor(x/S)+'/'+Math.floor(z/S);let b=this.sbs.get(k);if(!b)this.sbs.set(k,b=this.rw.createRigidBody(R.RigidBodyDesc.fixed()));return b};
     // drzewo zapytań (promienie, chód gracza) to najdroższa część fizyki: buduje się co drugi krok, a od razu, gdy przybyła nieruchoma bryła albo strzela gracz
     {const q=this.rw.queryPipeline,u=q.update.bind(q),mk=this.rw.createCollider.bind(this.rw);this.qs=0;this.qd=1;q.update=c=>{if(!this.lastStep)return;if(!this.qd&&!this.qs){this.qs=1;return}u(c);this.qs=this.qd=0};this.rw.createCollider=(d,b)=>{if(!b||!b.isDynamic())this.qd=1;return mk(d,b)};this.fresh=()=>{if(this.qs||this.qd){u(this.rw.colliders);this.qs=this.qd=0}}}
     this.cols=new Map();this.panels=[];this.panes=[];this.props=[];this.doors=[];this.deco=[];this.lamps=[];this.slabs=[];this.batch=new Batch();this.matW=M.world;this.acc=0;this.time=0;this.tasks=[];this.touched=new Set();this.shake=0;this.boom=[];this.stats={broken:0,holes:0};
     this.ray_=new R.Ray({x:0,y:0,z:0},{x:0,y:0,z:1});this.walls=new Walls(this);this.debris=new Debris(this);this.bits=new Bits(this);this.rubble=new Rubble(this);this.moving=0;
   }
   // --- kolidery ---
-  addCol([c,h],data,body,grp){const d=this.R.ColliderDesc.cuboid(Math.max(.005,h[0]),Math.max(.005,h[1]),Math.max(.005,h[2])).setTranslation(c[0],c[1],c[2]).setCollisionGroups(grp||GRP.world).setFriction(.8);const k=this.rw.createCollider(d,body||this.sb);this.cols.set(k.handle,data);if(this.cc&&!body)this.cc.add(k);return k}
+  addCol([c,h],data,body,grp){const d=this.R.ColliderDesc.cuboid(Math.max(.005,h[0]),Math.max(.005,h[1]),Math.max(.005,h[2])).setTranslation(c[0],c[1],c[2]).setCollisionGroups(grp||GRP.world).setFriction(.8);const k=this.rw.createCollider(d,body||this.sbOf(c[0],c[2],Math.max(h[0],h[2])>12));this.cols.set(k.handle,data);if(this.cc&&!body)this.cc.add(k);return k}
   // kolizja o dokładnym kształcie modelu; wierzchołki liczone raz na model, a przy macierzy od razu w świecie
   tri(g){const c=this.trg||=new Map();let r=c.get(g);if(!r&&g===A.big?.zbiornik)c.set(g,r=tank(g));if(!r){const p=g.attributes.position,V_=new Float32Array(p.count*3),I=new Uint32Array(g.index?g.index.count:p.count);for(let i=0;i<p.count;i++){V_[i*3]=p.getX(i);V_[i*3+1]=p.getY(i);V_[i*3+2]=p.getZ(i)}for(let i=0;i<I.length;i++)I[i]=g.index?g.index.getX(i):i;c.set(g,r=[V_,I])}return r}
-  addTri(g,m,data,body,grp){let[P,I]=g.isBufferGeometry?this.tri(g):g;if(m){const Q=new Float32Array(P.length),v=V();for(let i=0;i<P.length;i+=3){v.set(P[i],P[i+1],P[i+2]).applyMatrix4(m);Q[i]=v.x;Q[i+1]=v.y;Q[i+2]=v.z}P=Q}const k=this.rw.createCollider(this.R.ColliderDesc.trimesh(P,I).setCollisionGroups(grp||GRP.world).setFriction(.8),body||this.sb);this.cols.set(k.handle,data);return k}
+  addTri(g,m,data,body,grp){let[P,I]=g.isBufferGeometry?this.tri(g):g;if(m){const Q=new Float32Array(P.length),v=V();for(let i=0;i<P.length;i+=3){v.set(P[i],P[i+1],P[i+2]).applyMatrix4(m);Q[i]=v.x;Q[i+1]=v.y;Q[i+2]=v.z}P=Q}const k=this.rw.createCollider(this.R.ColliderDesc.trimesh(P,I).setCollisionGroups(grp||GRP.world).setFriction(.8),body||this.sbOf(P[0],P[2]));this.cols.set(k.handle,data);return k}
   // duże modele: pudełka kolizyjne z opisu mapy zostają tylko dla botów i światła, a pociski i gracz trafiają w prawdziwy kształt
   exact(){const L=this.colls||[],bb=new THREE.Box3();for(const b of this.bigs||[]){if(NOEX.has(b.n))continue;const g=A.big[b.n];if(!g)continue;if(!g.boundingBox)g.computeBoundingBox();bb.copy(g.boundingBox).applyMatrix4(b.m);const q=L.filter(c=>c.k&&!c.used&&c.b[0]>bb.min.x-.9&&c.b[3]<bb.max.x+.9&&c.b[2]>bb.min.z-.9&&c.b[5]<bb.max.z+.9&&c.b[1]<bb.max.y&&c.b[4]>bb.min.y);if(!q.length)continue;for(const c of q){c.used=1;this.rmCol(c.k)}b.col=this.addTri(g,b.m,{t:'s',lay:q[0].lay||'metal'})}}
   // niewidzialna granica mapy: zatrzymuje graczy i pojazdy, a pociski i wzrok przez nią przechodzą
