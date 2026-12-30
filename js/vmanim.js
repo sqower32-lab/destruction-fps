@@ -15,7 +15,7 @@ const QYH=Q().setFromAxisAngle(V(0,1,0),Math.PI/2),HR=QX([1,-.10,-.04],[.05,.10,
 // chwyty lewej dłoni na broni: poza palców, obrót (palce, grzbiet), nadgarstek względem punktu chwytu (x do przodu, y w górę, z w prawo)
 const HOLD={cup:['wrap',QX([.863,.388,.324],[.206,.315,-.926]),[-.0618,-.0218,-.0530]],vert:['vgrip',QX([.848,.349,.399],[.397,.082,-.914]),[-.0449,-.0208,-.0519]],pis:['pis2',QX([.800,.300,.520],[.520,.090,-.850]),[-.045,-.056,-.058]],mag:['mag',QX([.85,.38,.25],[.15,.10,-.97]),[-.050,-.022,-.055]],shell:['pinch',QX([.62,.45,.62],[-.35,-.70,.60]),[-.072,-.050,-.050]],bolt:['pinch',QX([.30,.45,.84],[.15,.80,-.55]),[-.026,-.013,-.104]],slap:['rest',QX([.55,.70,.45],[-.25,.10,-.96]),[-.038,-.040,-.047]]};
 if(globalThis.__TEST)globalThis.__HOLD={HOLD,QX};
-const DIST=fill({dmr:.155,revolver:.40,coil:.215,rifle:.215,shotgun:.31,smg:.225,pistol:.40,launcher:.25,bazooka:.235,lmg:.215,sniper:.15},{mk:.27,pm:.14,pp:.345,sd:.355,db:.285,ks:.365,bp:.19,km:.33});
+const DIST=fill({dmr:.155,revolver:.40,coil:.215,rifle:.215,shotgun:.31,smg:.225,pistol:.40,launcher:.25,bazooka:.235,lmg:.185,sniper:.15},{mk:.27,pm:.14,pp:.345,sd:.355,db:.285,ks:.365,bp:.19,km:.33});
 // po wsunięciu do pustej broni: zamek przeciągany lewą dłonią, a w karabinku uderzenie w zatrzask
 const BOLT=fill({pistol:[-.045,.036,0],smg:[.115,.020,-.034],lmg:[.110,.018,-.046],dmr:[.080,.014,-.034],coil:[-.010,.039,.034],rifle:[.020,-.014,-.024]},{mk:[.048,.052,0],pm:[.279,.036,-.034],pp:[.080,.014,.040],sd:[.080,.014,.040],ks:[.080,.014,.040],bp:[.056,.035,-.036],kt:[.100,.019,-.036],zb:[.170,.0215,-.040],sl:null,sw:[.116,.013,.046]});
 const back=(t,s=1.4)=>{t=clamp(t)-1;return t*t*((s+1)*t+s)+1};
