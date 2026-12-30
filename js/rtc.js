@@ -1,11 +1,11 @@
 // Połączenie poza claude.ai: przeglądarki łączą się bezpośrednio (WebRTC), a darmowy serwer PeerJS tylko je sobie przedstawia.
 // Udaje kanał `room` strony, więc reszta gry nie wie, którędy idą dane. Gospodarz ma kod, goście łączą się z nim, a on przekazuje dane między nimi.
 const PRE='dfps-',ABC='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',rid=n=>Array.from({length:n},()=>ABC[Math.random()*ABC.length|0]).join('');
-export const canRtc=()=>!window.claude?.use&&/^https?:$/.test(location.protocol)&&'RTCPeerConnection'in window;
+export const kod5=()=>rid(5),canRtc=()=>!window.claude?.use&&/^https?:$/.test(location.protocol)&&'RTCPeerConnection'in window;
 // PeerJS otwiera kanał, który każdą zgubioną paczkę wysyła od nowa, więc przy gorszym łączu wszystko stoi po 1–2 sekundy.
 // U nas liczy się tylko najnowszy stan, dlatego zgubionych nie powtarzamy.
 const loose=()=>{const P=window.RTCPeerConnection?.prototype;if(!P||P.dfps)return;P.dfps=1;const f=P.createDataChannel;P.createDataChannel=function(l,o={}){return f.call(this,l,o.ordered===false?{...o,maxRetransmits:0}:o)}};
-const lib=()=>(loose(),window.Peer)?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src=new URL('js/lib/peerjs.min.js',document.baseURI).href;s.onload=ok;s.onerror=()=>no(Error('lib'));document.head.append(s)});
+export const lib=()=>(loose(),window.Peer)?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src=new URL('js/lib/peerjs.min.js',document.baseURI).href;s.onload=ok;s.onerror=()=>no(Error('lib'));document.head.append(s)});
 export class Rtc{
   constructor(){this.me=rid(6);this.my={};this.v=0;this.dirty=0;this.last=0;this.C=new Map();this.P=new Map();this.H=[];this.ch={j:new Set([this.me]),u:new Set(),l:[]};this.P.set(this.me,this.mk(this.me,{}));this.code=null;this.peer=null;this.note='';this.busy=0;setInterval(()=>this.tick(),33);addEventListener('pagehide',()=>this.close())}
   mk(id,pr){return Object.freeze({peer:id,by:null,isMe:id===this.me,sameTab:id===this.me,kind:'viewer',guest:false,presence:pr,updatedAt:Date.now()})}
@@ -16,8 +16,9 @@ export class Rtc{
   onConnection(h){setTimeout(()=>h(true),0);return()=>{}}
   // --- łączenie ---
   async start(id){await lib();this.close();return new Promise((ok,no)=>{const p=this.peer=new window.Peer(id,window.__PEER||undefined),t=setTimeout(()=>no(Error('timeout')),15000);p.on('open',()=>{clearTimeout(t);ok(p)});p.on('error',e=>{clearTimeout(t);if(e.type==='peer-unavailable')this.miss?.();no(e)});p.on('disconnected',()=>{if(!p.destroyed)setTimeout(()=>{try{p.reconnect()}catch(e){}},1500)})})}
-  async host(){for(let i=0;i<4;i++){const c=rid(5);try{const p=await this.start(PRE+c);this.code=c;this.isHost=true;p.on('connection',n=>this.wire(n));return c}catch(e){if(e.type!=='unavailable-id')throw e}}throw Error('id')}
-  async join(c){c=String(c).toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,8);const p=await this.start(PRE+rid(12));this.isHost=false;return new Promise((ok,no)=>{const t=setTimeout(()=>no(Error('timeout')),15000);this.miss=()=>{clearTimeout(t);no(Error('nokod'))};const n=p.connect(PRE+c,{reliable:false,serialization:'json'});this.wire(n,()=>{clearTimeout(t);this.code=c;ok()})})}
+  // c0 = stały kod gospodarza: po odświeżeniu strony serwer zwalnia go z opóźnieniem, więc próbujemy kilka razy, zanim weźmiemy inny
+  async host(c0){for(let i=0;i<6;i++){const c=c0&&i<4?c0:rid(5);if(i&&i<4&&c0)await new Promise(r=>setTimeout(r,2200));try{const p=await this.start(PRE+c);this.code=c;this.isHost=true;p.on('connection',n=>this.wire(n));return c}catch(e){if(e.type!=='unavailable-id')throw e}}throw Error('id')}
+  async join(c){c=String(c).toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,8);const p=this.peer?.open&&!this.isHost&&!this.C.size?this.peer:await this.start(PRE+rid(12));this.isHost=false;return new Promise((ok,no)=>{const t=setTimeout(()=>no(Error('timeout')),15000);this.miss=()=>{clearTimeout(t);no(Error('nokod'))};const n=p.connect(PRE+c,{reliable:false,serialization:'json'});this.wire(n,()=>{clearTimeout(t);this.code=c;ok()})})}
   // jedno połączenie: migawki bez powtórek, bo liczy się tylko najnowsza
   wire(n,up){const q={n,ids:new Set(),t:performance.now()};n.on('open',()=>{this.C.set(n.connectionId,q);this.last=0;for(const[id,p]of this.P)if(id!==this.me&&this.isHost)this.post(n,{i:id,v:this.vs?.[id]||1,d:p.presence});up?.()});n.on('data',m=>this.got(q,m));const off=()=>{if(!this.C.delete(n.connectionId))return;for(const id of q.ids)this.gone(id)};n.on('close',off);n.on('error',off);q.off=off}
   post(n,m){try{if(n.open&&(n.dataChannel?.bufferedAmount||0)<60000)n.send(m)}catch(e){}}

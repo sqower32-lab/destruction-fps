@@ -1,25 +1,35 @@
 // Licznik w menu: ile osób ma teraz otwartą grę, ile było wejść i ile razem trwały rozgrywki.
-// Na własnej stronie wejścia i minuty zbiera darmowa usługa Abacus, a obecność idzie przez ten sam serwer PeerJS, który łączy graczy.
+// Na własnej stronie wejścia i minuty zbiera darmowa usługa Abacus, a obecność idzie bezpośrednim połączeniem do karty, która prowadzi listę.
 // Razem z obecnością idzie nick, kod i to, co ktoś robi (menu, mecz), o ile gracz nie ukrył się na liście. Tą samą drogą chodzą zaszyfrowane wiadomości (social.js).
 // Na claude.ai strona nie może łączyć się na zewnątrz, więc widać tylko osoby online z kanału `room`.
-import {canRtc} from './rtc.js';
-const NS='destruction-fps',API='https://abacus.jasoncameron.dev/',SRV='wss://0.peerjs.com/peerjs?key=peerjs&version=1.5.4',BOSS=NS+'-online2',$=i=>document.getElementById(i),rid=()=>Array.from({length:12},()=>'abcdefghijklmnopqrstuvwxyz0123456789'[Math.random()*36|0]).join('');
+import {canRtc,lib} from './rtc.js';
+const NS='destruction-fps',API='https://abacus.jasoncameron.dev/',BOSS=NS+'-online3',$=i=>document.getElementById(i),rid=()=>Array.from({length:12},()=>'abcdefghijklmnopqrstuvwxyz0123456789'[Math.random()*36|0]).join('');
 const ile=n=>n===1?'wejście':n%10>1&&n%10<5&&(n%100<12||n%100>14)?'wejścia':'wejść';
 const nr=v=>Math.round(v).toLocaleString('pl-PL').replace(/\u00a0/g,' ');
 // wpis na liście przychodzi od kogoś innego, więc wszystko ma sztywną długość
 const cut=(v,n)=>[...String(v??'').replace(/[\p{C}\p{Zl}\p{Zp}]/gu,'').replace(/\s+/g,' ').trim()].slice(0,n).join(''),row=p=>typeof p.c==='string'&&/^[A-Z2-9]{10}$/.test(p.c)?{n:cut(p.n,14)||'Gracz',c:p.c,s:cut(p.s,8),h:p.h?1:0}:null;
 // Pierwsza otwarta karta liczy pozostałe. Każda zgłasza się co 20 s, a gdy licząca zniknie, jej miejsce zajmuje inna.
 export class Hub{
-  constructor(on,view,me){this.on=on;this.me=me||(()=>null);this.wait=new Map();this.rq=new Map();this.view=view;this.id='dfps'+rid();this.tok=rid();this.L=new Map();this.c=0;this.fail=0;this.open(1);addEventListener('pagehide',()=>{this.dead=1;if(this.up){if(this.boss){let i=0;for(const k of this.L.keys()){this.to(k,{bye:1});if(++i>40)break}}else this.to(BOSS,{on:-1})}this.w?.close()});addEventListener('pageshow',e=>{if(e.persisted){this.dead=0;this.open(1)}})}
-  open(boss){if(this.dead)return;clearTimeout(this.q);clearInterval(this.ti);const o=this.w;if(o){o.onclose=null;o.close()}this.boss=boss;this.up=0;this.mis=0;let w;try{w=this.w=new WebSocket(SRV+`&id=${boss?BOSS:this.id}&token=${this.tok}`)}catch(e){return}
-    w.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(e){return}this.got(m)};w.onclose=()=>{this.up=0;clearInterval(this.ti);if(++this.fail<8)this.later(3000*this.fail,1)}}
+  constructor(on,view,me){this.on=on;this.me=me||(()=>null);this.wait=new Map();this.rq=new Map();this.view=view;this.id='dfps'+rid();this.L=new Map();this.C=new Map();this.c=0;this.fail=0;this.gen=0;this.open(1);addEventListener('pagehide',()=>{this.bye();this.dead=1;this.drop()});addEventListener('pageshow',e=>{if(e.persisted){this.dead=0;this.open(1)}});
+    // telefon usypia kartę w tle, więc prowadzący oddaje listę komuś innemu, zanim zamilknie
+    if(globalThis.matchMedia?.('(pointer:coarse)').matches)document.addEventListener('visibilitychange',()=>{clearTimeout(this.hq);if(document.hidden)this.hq=setTimeout(()=>{if(document.hidden&&this.boss&&this.C.size){this.bye();this.open(0)}},2500)})}
+  bye(){if(this.boss)for(const c of this.C.values())this.put(c,{bye:1});else this.to(BOSS,{on:-1})}
+  drop(){this.up=0;this.cn=null;this.C.clear();clearInterval(this.ti);clearTimeout(this.dt);const p=this.p;this.p=null;try{p?.destroy()}catch(e){}}
+  bad(){this.drop();this.gen++;this.later(Math.min(60000,3000*++this.fail),1)}
+  // Lista idzie prawdziwymi połączeniami między przeglądarkami. Serwer PeerJS tylko je sobie przedstawia: zwykłych wiadomości przez siebie nie przepuszcza i rozłącza za nie.
+  async open(boss){if(this.dead)return;clearTimeout(this.q);this.drop();const g=++this.gen,ok=f=>(...a)=>{if(g===this.gen&&!this.dead)f(...a)};this.boss=boss;this.mis=0;try{await lib()}catch(e){ok(()=>this.bad())();return}if(g!==this.gen||this.dead)return;
+    const p=this.p=new window.Peer(boss?BOSS:this.id,window.__PEER||undefined);p.on('open',ok(()=>{if(this.up)return;if(boss)this.ready();else this.dial(p,ok)}));p.on('connection',ok(c=>{if(!boss||this.C.size>=150){c.close();return}this.wire(c)}));p.on('disconnected',ok(()=>setTimeout(ok(()=>{try{if(!p.destroyed)p.reconnect()}catch(e){}}),2000+Math.random()*2000)));
+    p.on('error',ok(e=>{const t=e?.type;if(t==='unavailable-id'){if(boss)this.open(0);else{this.id='dfps'+rid();this.later(1500,0)}}else if(t==='peer-unavailable'&&!boss)this.later(700,1);else if(!this.up)this.bad()}))}
+  // zwykła karta łączy się z tą, która prowadzi listę
+  dial(p,ok){const c=p.connect(BOSS,{reliable:true,serialization:'json'}),end=ok(()=>{if(c.end)return;c.end=1;this.up=0;this.later(600,1)});this.dt=setTimeout(end,15000);c.on('open',ok(()=>{clearTimeout(this.dt);this.cn=c;this.ready()}));c.on('data',ok(m=>{if(m&&typeof m==='object')this.got(m.fr?String(m.fr):BOSS,m)}));c.on('close',end);c.on('error',end)}
+  // prowadząca karta przyjmuje połączenie i podaje dalej prywatne wiadomości
+  wire(c){const k=c.peer;c.on('open',()=>this.C.set(k,c));c.on('data',m=>{if(!m||typeof m!=='object'||!this.boss)return;const d=m.to;if(d&&d!==BOSS){const q=this.C.get(String(d));if(q&&m.dm)this.put(q,{fr:k,dm:m.dm});else this.put(c,{lost:d});return}this.got(k,m)});const off=()=>{if(this.C.get(k)!==c)return;this.C.delete(k);this.L.delete(k);this.onLost?.(k);if(this.up)this.sum()};c.on('close',off);c.on('error',off)}
+  ready(){this.up=1;this.fail=0;this.L.clear();if(this.boss)this.sum();else this.say();clearInterval(this.ti);this.ti=setInterval(()=>{if(this.boss)this.sum();else if(++this.mis>3)this.later(500,1);else this.say()},20000)}
   later(ms,boss){clearTimeout(this.q);this.q=setTimeout(()=>this.open(boss),ms*(.6+Math.random()*.8))}
-  to(dst,payload){try{this.w.send(JSON.stringify({type:'CANDIDATE',dst,payload}))}catch(e){}}
-  got(m){const T=Date.now(),t=m.type,p=m.payload;
-    if(t==='OPEN'){this.up=1;this.fail=0;this.L.clear();if(this.boss)this.sum();else this.say();this.ti=setInterval(()=>{try{this.w.send('{"type":"HEARTBEAT"}')}catch(e){}if(this.boss)this.sum();else if(++this.mis>3)this.later(500,1);else this.say()},20000)}
-    else if(t==='ID-TAKEN')this.open(0);
-    else if(t==='EXPIRE'||t==='ERROR'){const k=String(m.src);if(this.boss)this.L.delete(k);else if(k===BOSS){this.later(700,1);return}this.onLost?.(k)}
-    else if(t==='CANDIDATE'&&p&&typeof p==='object'){const F=String(m.src);if(p.dm){this.onDm?.(F,p.dm);return}if(p.q!==undefined||p.f){if(this.boss)this.answer(F,p);return}if(p.l||p.r){if(F===BOSS)this.done(p);return}if(this.boss){const k=String(m.src),n=this.n;if(p.on<0)this.L.delete(k);else if(this.L.size<5000)this.L.set(k,[T,p.on?1:0,row(p)]);this.sum(n===this.n?k:0)}else if(m.src===BOSS){if(p.bye){this.later(1200,1);return}this.mis=0;this.c=Math.min(99999,Math.max(0,p.n|0));this.on()}}}
+  put(c,m){try{if(c?.open)c.send(m)}catch(e){}}
+  to(dst,m){if(this.boss)this.put(this.C.get(dst),m);else this.put(this.cn,dst===BOSS?m:{...m,to:dst})}
+  got(F,p){const T=Date.now();if(p.dm){this.onDm?.(F,p.dm);return}if(p.lost){this.onLost?.(String(p.lost));return}if(p.q!==undefined||p.f){if(this.boss)this.answer(F,p);return}if(p.l||p.r){if(F===BOSS)this.done(p);return}
+    if(this.boss){const n=this.n;if(p.on<0)this.L.delete(F);else if(this.L.size<5000)this.L.set(F,[T,p.on?1:0,row(p)]);this.sum(n===this.n?F:0)}else if(F===BOSS){if(p.bye){this.later(1200,1);return}this.mis=0;this.c=Math.min(99999,Math.max(0,p.n|0));this.on()}}
   say(){this.sayT=Date.now();if(!this.boss)this.to(BOSS,{on:this.view?0:1,...this.me()})}
   // zmiana nicku, widoczności albo tego, co robię: od razu, ale nie częściej niż co pięć sekund
   tell(){if(!this.up||this.tellT)return;this.tellT=setTimeout(()=>{this.tellT=0;if(this.up)this.say()},Math.max(300,5000-(Date.now()-(this.sayT||0))))}
