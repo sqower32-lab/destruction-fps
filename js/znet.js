@@ -104,6 +104,7 @@ export class ZNet{
     if(k==='Zy'){if(x&&!x.me){x.kills=num(e[1],0,1e5);x.hs=num(e[2],0,1e5);x.res=num(e[3],0,1e4);x.tot=num(e[4],0,1e9)}return}
     if(k==='Zr'){const b=P(e[1]);if(b&&this.own(b)&&b.dn&&b.alive)Z.raise(b,P(e[2]),1);return}
     if(k==='Zv'){const b=P(e[1]);if(b){if(!(b.hx>Z.t))b.hT=Z.t;b.hx=Z.t+.9}return}
+    if(k==='Zj'){Z.ui.kn?.net(e[1]);return}
     if(k==='Zo'){const o=S.doors[e[1]];if(o)S.openDoor(o,1);return}
     if(k==='Zg'){const o=this.gens()[e[1]];if(o&&!o.on)S.genOn(o);return}
     if(k==='ZT'){const t=S.traps[e[1]];if(t&&!(t.on>0)){t.by=this.src(x);S.trapOn(t)}return}
