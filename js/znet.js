@@ -113,6 +113,7 @@ export class ZNet{
     if(k==='Zq'){if(S.bx&&S.bxP[e[1]]){S.bs=null;S.lidT=0;S.clearShow();S.bn=0;S.bxI=e[1];S.boxPut()}return}
     if(k==='Zm'){S.mine(at(e,1),x);return}
     if(k==='ZQ'){Z.quest?.net(e[1],e[2],e[3],x);return}
+    if(k==='ZX'){Z.x?.net(e,h,host);return}
     if(k==='ZM'){const F=Z.fz;if(!F)return;if(e[1]==='a'){if(this.host)F.do_(String(e[2]),e[3]|0)}else if(host&&!this.host){if(e[1]==='s')F.net(e[2]);else if(e[1]==='b'){F.burst();if(g.pl.alive&&!g.pl.dn)g.pl.hurt(45,null,'boom')}}return}
     if(k==='ZE'){const X=Z.exit;if(!X.ok)return;if(e[1]==='call'){if(!X.on&&!X.h)X.call(1,e[2])}else if(host&&(e[1]==='win'||e[1]==='lost')&&X.st!=='go')X.leave(e[1]==='win',1);return}
     if(this.host){

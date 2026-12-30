@@ -7,6 +7,7 @@ import {ic} from './icons.js';
 import {clamp,esc} from './util.js';
 import {VIS,seen} from './skins.js';
 import {ZMAPS} from './mapz.js';
+import {TAPES} from './zkasety.js';
 const g_=c=>c.g.set;
 const $=i=>document.getElementById(i),n0=v=>Number.isFinite(v)&&v>0?Math.min(v,1e9):0,I=v=>Math.round(v).toLocaleString('pl-PL').replace(/\u00a0/g,' ');
 // stroje: trzy kolory kamuflażu od ciemnego do jasnego i kolor plam; warunek zdobycia
@@ -99,6 +100,8 @@ export class Career{
   // liczby z Zombie dołączone do statystyk konta
   zs(){const z=this.g.set.zs||{},s=this.v.s;s.zw=n0(z.w);s.zk=n0(z.k);s.zb=n0(z.b);s.zq=n0(z.q);s.ze=n0(z.e);s.zf=n0(z.f);s.zqa=Object.keys(this.g.set.zq||{}).length;return z}
   sw(k){const F=FITS[k],c=F.sw||F.c;return`<i class="fsw" style="--a:${c[0]};--b:${c[1]};--c:${c[2]}"></i>`}
+  // kasety znalezione w falach zombie: treść widać po odsłuchaniu
+  tapes(){const K=g_(this).zx?.k||{},has=(m,i)=>Array.isArray(K[m])&&K[m].includes(i),A_=Object.entries(TAPES),n=A_.reduce((a,[m,L])=>a+L.filter((_,i)=>has(m,i)).length,0),T=A_.reduce((a,[,L])=>a+L.length,0);return`<h3>Kasety z Zombie<em>${n} z ${T}</em></h3><div class="ktl">${A_.map(([m,L])=>`<details><summary>${ZMAPS[m]?.t||m}<em>${L.filter((_,i)=>has(m,i)).length} z ${L.length}</em></summary>${L.map(([t,s],i)=>has(m,i)?`<p><b>${esc(t)}</b>${esc(s)}</p>`:'<p class="no">Jeszcze nieznaleziona</p>').join('')}</details>`).join('')}</div>`}
   // zestawienie na ekranie końcowym
   html(r){return`<h3>Poziom konta ${r.n}</h3><div class="cxb"><i style="--v:${clamp(r.x/r.need)*100}%"></i><span>${I(r.x)} z ${I(r.need)} pkt</span></div><div class="xpl">${r.L.map(([t,n])=>`<span>${t}<b>+${n}</b></span>`).join('')}</div>${r.got.length?`<ul class="xpg">${r.got.map(([i,t,d])=>`<li>${i}<span><b>${esc(t)}</b>${esc(d)}</span></li>`).join('')}</ul>`:''}`}
   open(){this.draw();this.g.ui.show('career')}
@@ -107,7 +110,7 @@ export class Career{
     $('carb').innerHTML=`<div class="clv"><b>${a.n}</b><div><strong>Poziom konta</strong><div class="cxb"><i style="--v:${clamp(a.x/a.need)*100}%"></i><span>${I(a.x)} z ${I(a.need)} pkt</span></div></div></div>
 <h3>Strój</h3>${this.g.set.skm===0?'<p class="mt">Skiny postaci są wyłączone w Ustawieniach, więc w grze ich nie widać.</p>':''}<div class="fits">${Object.keys(FITS).map(k=>{const h=this.has(k);return`<button data-fit="${k}" aria-pressed="${v.on===k}" class="${h?'':'no'}">${this.sw(k)}<span>${FITS[k].t}${h?'':`<small>${this.how(k)}</small>`}</span></button>`}).join('')}</div>
 <h3>Battle Royale</h3><dl class="cst">${[['Mecze',s.g],['Wygrane',s.w],['Najlepsze miejsce',v.bp||'brak'],['Eliminacje',s.k],['Najwięcej w meczu',s.bk],['Powaleni',s.kn],['Uratowani',s.r],['Zadane obrażenia',I(s.d)],['Czas na wyspie',hm(s.t)],['Przejechane',s.km.toFixed(1).replace('.',',')+' km'],['Otwarte skrzynie',s.ch],['Eliminacje na mecz',s.g?(s.k/s.g).toFixed(1).replace('.',','):'0']].map(([k,x])=>`<div><dt>${k}</dt><dd>${x}</dd></div>`).join('')}</dl>
-<h3>Zombie</h3><dl class="cst">${[['Gry',n0(Z.g)],['Najwięcej fal',n0(Z.w)],['Zabite zombie',I(n0(Z.k))],['Trafienia w głowę',I(n0(Z.h))],['Bossowie',n0(Z.b)],['Uratowani',n0(Z.r)],['Przybite deski',I(n0(Z.f))],['Tajne misje',n0(Z.q)],['Ewakuacje',n0(Z.e)],['Czas z hordą',hm(n0(Z.t))],...Object.entries(ZMAPS).map(([k,m])=>[m.t,g_(this).zr?.[k]?.w?'fala '+n0(g_(this).zr[k].w):'brak'])].map(([k,x])=>`<div><dt>${k}</dt><dd>${x}</dd></div>`).join('')}</dl>
-<h3>Odznaczenia<em>${v.b.length} z ${Object.keys(BADGE).length}</em></h3><ul class="bad">${Object.entries(BADGE).map(([k,[i,t,d,f,n]])=>{const ok=v.b.includes(k),q=Math.min(n,f(s));return`<li class="${ok?'ok':''}">${ic(i)}<span><b>${t}</b>${d}${ok||n===1?'':`<small>${I(Math.floor(q))} z ${n}</small>`}</span></li>`}).join('')}</ul>
+<h3>Zombie</h3><dl class="cst">${[['Gry',n0(Z.g)],['Najwięcej fal',n0(Z.w)],['Zabite zombie',I(n0(Z.k))],['Trafienia w głowę',I(n0(Z.h))],['Bossowie',n0(Z.b)],['Uratowani',n0(Z.r)],['Przybite deski',I(n0(Z.f))],['Tajne misje',n0(Z.q)],['Misje poboczne',Object.values(g_(this).zx?.m||{}).reduce((a,b)=>a+n0(b),0)],['Zlecenia',n0(g_(this).zx?.o)],['Ewakuacje',n0(Z.e)],['Czas z hordą',hm(n0(Z.t))],...Object.entries(ZMAPS).map(([k,m])=>[m.t,g_(this).zr?.[k]?.w?'fala '+n0(g_(this).zr[k].w):'brak'])].map(([k,x])=>`<div><dt>${k}</dt><dd>${x}</dd></div>`).join('')}</dl>
+${this.tapes()}<h3>Odznaczenia<em>${v.b.length} z ${Object.keys(BADGE).length}</em></h3><ul class="bad">${Object.entries(BADGE).map(([k,[i,t,d,f,n]])=>{const ok=v.b.includes(k),q=Math.min(n,f(s));return`<li class="${ok?'ok':''}">${ic(i)}<span><b>${t}</b>${d}${ok||n===1?'':`<small>${I(Math.floor(q))} z ${n}</small>`}</span></li>`}).join('')}</ul>
 <h3>Ostatnie mecze</h3>${v.h.length?`<table class="his"><thead><tr><th>Miejsce</th><th>Zab.</th><th>Obrażenia</th><th>Czas</th><th>Scenariusz</th></tr></thead><tbody>${v.h.map(h=>`<tr class="${h.p===1?'win':''}"><td>${n0(h.p)} z ${n0(h.T)}</td><td>${n0(h.k)}</td><td>${n0(h.m)}</td><td>${Math.floor(n0(h.t)/60)}:${String(n0(h.t)%60).padStart(2,'0')}</td><td>${esc(String(h.n||'').slice(0,40))}</td></tr>`).join('')}</tbody></table>`:'<p>Tu pojawi się historia meczów Battle Royale.</p>'}`}
 }

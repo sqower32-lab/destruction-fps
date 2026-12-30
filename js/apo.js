@@ -14,6 +14,7 @@ import {Horde,ZK,KIDS} from './zombie.js';
 import {Z as ZG} from './zrend.js';
 import {Bars,Stuff,PERK,POW,EL} from './zstuff.js';
 import {Boss,Quest,Exit} from './zboss.js';
+import {Extra} from './zzad.js';
 import {ZUI} from './zui.js';
 import {ZNet} from './znet.js';
 import {clearLine} from './gi.js';
@@ -38,7 +39,7 @@ export class Apo{
     const wp=g.wp;this.base={...wp.cls_.att};wp.pk=g.pl.pk={};this.keep={belt0:wp.belt0};this.guns=[];this.sel=0;for(const k in wp.inv)wp.inv[k]={mag:0,res:0};wp.hands??=new Bare(wp);wp.hands.mode='idle';wp.hands.use=null;wp.hands.set(false);wp.belt=[];wp.belt0=[];
     this.maxHp=100;const pl=g.pl;pl.noreg=true;pl.max=100;pl.armor=0;pl.dn=0;pl.alive=true;pl.shield=(d,k)=>this.soak(d,k);pl.fatal=(k,src)=>this.fallMe(k,src);pl.boost=1;pl.mob=1;pl.nohop=1;w.demo=false;const s=this.first(N_?.pid||0);pl.spawn({x:s.x,y:s.y,z:s.z,yaw:w.map.spawn.yaw});this.give('pistol',1);wp.frag=2;wp.flash=0;wp.smk=0;wp.chg=0;
     this.sky0={};for(const k of['kH','kZ','kC','kD','kS','kF','kG'])this.sky0[k]=SKYU[k].value.clone();this.sun0=U.uSunC.value.clone();this.sk_=0;
-    this.map=new MiniMap(g);this.ui=new ZUI(this);this.quest=this.D.q?new Quest(this,this.D.q):null;this.exit=new Exit(this);$('match').hidden=true;$('mini').hidden=false;$('streaks').hidden=true;document.body.classList.add('arena','zom');g.ui.obj([]);
+    this.map=new MiniMap(g);this.ui=new ZUI(this);this.quest=this.D.q?new Quest(this,this.D.q):null;this.exit=new Exit(this);this.x=o.inf?null:new Extra(this);$('match').hidden=true;$('mini').hidden=false;$('streaks').hidden=true;document.body.classList.add('arena','zom');g.ui.obj([]);
     if(this.S.gn)g.pw?.cut(1e9,'','',1);g.tor?.on===false&&g.pw&&g.tor.toggle();this.mt=0;for(const b of this.bots)b.t=.1;this.H.models=this.D.models||this.H.models;
     this.fires=(this.D.fires||[]).map(q=>V(q[0],q[1],q[2]));for(const q of this.fires)w.addProp?.('barrel',q.x,q.y,q.z,rnd(6),{fixed:1});if(this.fires.length)w.lateProps('barrel');
     g.ui.banner(w.map.t,this.solo?'Przetrwaj jak najdłużej. Pierwsza fala za chwilę':`${ZSQ[sq]}. Trzymajcie się razem`)}
@@ -65,7 +66,7 @@ export class Apo{
   say(t){this.g.ui.toast(t)}
   // ================================================================ wspólna gra: kto doszedł, kto wyszedł
   net(k,e,h,host){this.nt?.on_(k,e,h,host)}
-  full(){this.nt?.full()}
+  full(){this.nt?.full();this.x?.full()}
   join(b){Object.assign(b,this.prof(b.name,{pid:b.pid,hu:b.hu,t:1}));if(!this.all.includes(b))this.all.push(b);this.all.forEach((p,i)=>p.ti=i);this.sq=Math.max(this.sq,this.all.length);this.solo=false;this.ui.tm.hidden=false}
   quit(b){b.dn=0;b.rise=0;b.t=1}
   // dołączenie w trakcie: punkty na start i miejsce przy drużynie
@@ -116,7 +117,7 @@ export class Apo{
     else if(q.el==='ogien'){for(const x of H.L)if(x.alive&&x.p.distanceTo(z.p)<1.2+q.lv*.5)this.sta(x,'brn',3.2);w.fx?.light(p,24,.2,8,0xff8a3c)}
     else{w.fx?.ring?.(p,2.6,[4,2.6,.8]);w.fx?.light(p,60,.16,12,0xffc070);H.burst(p,1.1,[3,1.5,.4]);w.audio?.explosion?.(p,'s');for(const x of H.L)if(x.alive&&x!==z){const e=x.p.distanceTo(z.p);if(e<2.8)x.hurt(d*(1.6-e*.35),{dir:x.p.clone().sub(z.p).setY(.2).normalize(),part:'torso',dot:1,by:'player',boom:.4})}}}
   // ślad pocisku ulepszonej broni
-  impact(end,by,dir){if(by!=='player')return;if(dir)this.quest?.shot(this.g.pl.eye,dir,end);const q=this.cur();if(!q?.lv)return;const c=q.el?EL[q.el].c:[3,2.4,6];this.w.fx?.line?.(this.g.wp.muzzle(),end,.012+.004*q.lv,c,.10,{a:.9});this.g.audio.zom?.(null,'up'+q.lv)}
+  impact(end,by,dir){if(by!=='player')return;if(dir){this.quest?.shot(this.g.pl.eye,dir,end);this.x?.shot(this.g.pl.eye,dir,end)}const q=this.cur();if(!q?.lv)return;const c=q.el?EL[q.el].c:[3,2.4,6];this.w.fx?.line?.(this.g.wp.muzzle(),end,.012+.004*q.lv,c,.10,{a:.9});this.g.audio.zom?.(null,'up'+q.lv)}
   bitten(z,d){}
   armor(z,o){if(o?.by==='player')this.earn(20,'hit')}
   spawned(z){}
@@ -124,7 +125,7 @@ export class Apo{
     const guest=!!this.nt?.guest;
     if(z.boss){this.stats.boss++;this.g.ka?.ev('boss');for(const b of this.all){if(b.me)this.earn(z.k.pts,'boss');else{b.pts+=z.k.pts;b.tot+=z.k.pts}}if(!guest){this.S.drop('mag',z.p);this.S.drop(pick(['x2','czacha','mlot']),V(z.p.x+1.4,z.p.y,z.p.z))}if(this.maxP<7)this.maxP++;this.free++;this.gotKit('Boss zostawił miny i granaty');this.g.ui.banner(`${z.name||z.k.t} pokonany`,'Darmowe losowanie w skrzyni i miejsce na dodatkowy zastrzyk')}
     else if(!guest&&this.dropN<4&&!z.nod&&Math.random()<.030+(this.x2>0?-.01:0)){const L=Object.keys(POW).filter(k=>this.inf?k!=='czacha'&&k!=='bomba'&&k!=='mlot':k!=='mlot'||this.S.bars.L.some(b=>b.n<4));this.dropN++;this.S.drop(pick(L),z.p)}
-    if(z.kind==='czo'&&k?.me&&Math.random()<.12)this.gotKit('Olbrzym miał przy sobie miny i granaty');if(!guest)this.quest?.kill(z,o)}
+    if(z.kind==='czo'&&k?.me&&Math.random()<.12)this.gotKit('Olbrzym miał przy sobie miny i granaty');if(!guest){this.quest?.kill(z,o);this.x?.kill(z,o,k)}}
   // zombie, który utknął: wraca do kolejki i wychodzi gdzie indziej
   back(z){this.queue.push(z.kind)}
   spot(z){const p=this.place('czo');return p?[p.x,p.y,p.z]:null}
@@ -142,7 +143,7 @@ export class Apo{
     // wydarzenie w co drugiej fali, nigdy dwa razy to samo pod rząd
     this.evT=0;if(w>=3&&!bw&&!this.exit.on&&!this.fz?.on&&Math.random()<(w===5?1:.52))this.evT=rnd(7,14)}
   // początek i koniec fali u każdego gracza
-  begW(w,bw,tac){const g=this.g;this.wave=w;this.st_='run';this.fixN=0;this.kitF=0;for(const b of this.all)if(!b.alive)this.revive(b);this.ui.wave(w,bw?'Coś dużego się zbliża':TAC[tac]||'');g.audio.zom?.(null,'wave')}
+  begW(w,bw,tac){const g=this.g;this.wave=w;this.st_='run';this.fixN=0;this.kitF=0;for(const b of this.all)if(!b.alive)this.revive(b);this.ui.wave(w,bw?'Coś dużego się zbliża':TAC[tac]||'');g.audio.zom?.(null,'wave');this.x?.wave(w,bw)}
   endWave(){this.st_='break';this.nt?.wave();this.endW(this.wave)}
   endW(w){const g=this.g;this.wave=w;this.st_='break';this.bt=BOSSW(w+1)?20:14;const b=100+w*25;this.earn(b,'gift');for(const x of this.bots){x.pts+=b;x.tot+=b}g.earn(PAY.wave+w*3,'wave');g.ka?.ev('wave');g.ka?.ev('wmax',w);const wp=g.wp;wp.frag=Math.min(4,wp.frag+1);g.audio.chime?.(1);let s=`+${b} pkt. ${this.exit.on?'':'Napraw okna i uzupełnij zapasy'}`;if(w%5===0){this.free++;s=`+${b} pkt i darmowe losowanie w skrzyni`}g.ui.banner(`Fala ${w} odparta`,s);if(w===this.exit.from&&this.exit.ok)g.w.later(3.6,()=>g.ui.banner('Radiostacja działa','Można wezwać śmigłowiec albo grać dalej o rekord'));this.quest?.ev('wave',w)}
   // miejsce wyjścia: osiągalne, nie za blisko i raczej poza wzrokiem
@@ -196,14 +197,14 @@ export class Apo{
   // ================================================================ sterowanie
   pre(dt){const g=this.g,i=g.in,pl=g.pl,wp=g.wp;this.busyF=false;if(!pl.alive||this.fin){for(const a of['w1','w2','w3','fire','streak'])i.now.delete(a);return}if(pl.dn){for(const a of['w1','w2','w3','fire','bash','grenade','reload','jump','quick','next','charge','crouch','streak','nsel'])i.now.delete(a);i.wheel=0;i.fire=false;i.jumpHeld=false;i.crouch=true;pl.noSprint=true;return}
     i.now.delete('nsel');wp.flash=wp.smk=0;const u=this.use;if(u){pl.noSprint=true;i.jumpHeld=false;for(const a of['jump','grenade','charge','reload','quick','next','w1','w2','w3','streak'])i.now.delete(a);i.wheel=0;if(!u.lock&&(i.hit('bash')||i.hit('fire'))){i.now.delete('bash');i.now.delete('fire');this.stop()}if(this.use){pl.mob=u.lock?.8:.35;u.t+=dt;u.v=clamp(u.t/u.T);if(u.rev){u.rev.held=1;this.nt?.hold(u.rev);if(!u.rev.dn||!u.rev.alive)this.stop()}if(this.use&&!u.lock&&D2(pl.p,u.p)>1.3)this.stop();if(this.use&&u.t>=u.T)this.stop(true)}i.fire=false}else if(!pl.dn)pl.mob=(wp.d?.sprint||1);
-    if(i.hit('streak')){i.now.delete('streak');if(this.mines>0){this.mines--;const f=V(-Math.sin(pl.yaw),0,-Math.cos(pl.yaw)),x=pl.p.x+f.x*.9,z=pl.p.z+f.z*.9;this.S.mine(V(x,this.w.floorAt(x,pl.p.y+.5,z)+.02,z));this.nt?.mine(V(x,this.w.floorAt(x,pl.p.y+.5,z)+.02,z));g.ui.toast(`Mina ustawiona, zostało ${this.mines}`)}else g.ui.toast('Nie masz min. Kupisz je przy tabliczce „Ładunki”')}
+    if(i.hit('streak')){i.now.delete('streak');if(this.mines>0){this.mines--;const f=V(-Math.sin(pl.yaw),0,-Math.cos(pl.yaw)),x=pl.p.x+f.x*.9,z=pl.p.z+f.z*.9;this.S.mine(V(x,this.w.floorAt(x,pl.p.y+.5,z)+.02,z));this.nt?.mine(V(x,this.w.floorAt(x,pl.p.y+.5,z)+.02,z));g.ui.toast(`Mina ustawiona, zostało ${this.mines}`)}else g.ui.toast('Nie masz min. Kupisz je przy tabliczce „Granaty”')}
     // naprawa okna trwa, dopóki gracz stoi przy nim i nic innego nie robi
     if(this.fix){const b=this.fix;if(i.hit('fire')||i.hit('bash')||wp.st==='reload'||D2(b.p,pl.p)>2.1||b.n>=b.max){this.fix=null;i.now.delete('bash')}else if((this.fxT-=dt)<=0){this.fxT=.55;if(this.nt?.guest)this.nt.fix(b);else this.S.bars.fix(b);wp.kz.v-=.8;wp.kr.v+=.5;this.stats.fix++;if(this.fixN<36){this.fixN++;this.earn(10,'fix')}}}}
   grab(){const g=this.g,i=g.in,pl=g.pl;if(!pl.alive||pl.dn||this.use)return pl.dn||!!this.use;if(!i.hit('bash')||this.fix)return false;const F=this.near();if(F){this.help(F);return true}const o=this.S.near(),b=this.S.bars.near(pl.p),q=o&&o.hint();if(q&&!(b&&b.n<b.max&&D2(b.p,pl.p)<D2(o.p,pl.p)-.6)){if(o.hold&&!o.on)this.work({k:'praca',n:o.n||'Uruchamiasz',T:o.hold,g:A.big.bezpiecznik,ok:()=>o.act()});else o.act();return true}if(b&&b.n<b.max){this.fix=b;this.fxT=.1;return true}return false}
   hint(){const g=this.g,pl=g.pl;if(!pl.alive||this.fin)return null;if(this.use||this.fix)return{t:''};const K=g.in.touch?'':`<kbd>${g.in.keys.nm('KeyF')}</kbd>`;if(pl.dn&&this.lift())return{t:''};if(pl.dn)return{t:this.you.rise>0?`Wstajesz za ${Math.ceil(this.you.rise)} s`:this.you.held||this.you.hx>this.t?'Ktoś Cię podnosi':`Wykrwawiasz się: ${Math.ceil(this.you.bl)} s`};const F=this.near();if(F)return{t:`${K}Ratuj: ${esc(F.name)}`};const o=this.S.near(),b=this.S.bars.near(pl.p),q=o&&o.hint(),B=b&&b.n<b.max;if(q&&!(B&&D2(b.p,pl.p)<D2(o.p,pl.p)-.6)){const c=q.c!==undefined?(this.free&&o.k==='box'?0:q.c):undefined;return{t:`${c!==undefined||o.act&&!/prąd|stygnie|działa/i.test(q.t)?K:''}${esc(q.t)}${c!==undefined?` <b class="${this.you.pts<c?'no':''}">${c||'za darmo'}</b>`:''}`}}return B?{t:`${K}Zabij okno deskami <b>${b.n}/${b.max}</b>`}:null}
   hud(){this.ui.frame()}
   // na minimapie: rzeczy do kupienia, koledzy i ostatnie zombie fali
-  mapx(x,dot,k){const S=this.S;for(const o of S.L){if(o.off||o.hid)continue;const c={perk:'#6fe3ff',forge:'#ff9a4a',box:'#ffd21f',gen:'#ffffff',shop:'#8dff9a'}[o.k];if(c&&!(o.k==='perk'&&this.perks.includes(o.id)))dot(o.p,c,Math.abs(o.p.y-this.g.pl.p.y-1.1)>2.2,o.k==='box'?4.2:3.6)}for(const d of S.drops)dot(d.g.position,'#7dff8a',0,5);if(this.left>0&&this.left<=3&&this.st_==='run')for(const z of this.H.L)if(z.alive)dot(z.p,'#ff7a5c',0,5);this.quest?.map(dot);this.exit.map(dot);this.ui.kn?.map(dot)}
+  mapx(x,dot,k){const S=this.S;for(const o of S.L){if(o.off||o.hid)continue;const c={perk:'#6fe3ff',forge:'#ff9a4a',box:'#ffd21f',gen:'#ffffff',shop:'#8dff9a'}[o.k];if(c&&!(o.k==='perk'&&this.perks.includes(o.id)))dot(o.p,c,Math.abs(o.p.y-this.g.pl.p.y-1.1)>2.2,o.k==='box'?4.2:3.6)}for(const d of S.drops)dot(d.g.position,'#7dff8a',0,5);if(this.left>0&&this.left<=3&&this.st_==='run')for(const z of this.H.L)if(z.alive)dot(z.p,'#ff7a5c',0,5);this.quest?.map(dot);this.x?.map(dot);this.exit.map(dot);this.ui.kn?.map(dot)}
   // ================================================================ koniec
   finish(win){if(this.fin)return;this.fin=1;this.won=win;const g=this.g;g.res=win?'win':'lose';g.over=win?5:3.8;g.slow=this.nt?1:.5;this.nt?.over(win);if(!win)g.ui.banner('Koniec',`Przetrwane fale: ${Math.max(0,this.wave-(this.st_==='run'?1:0))}`);g.audio.chime?.(win?1:0);this.save()}
   get done_(){return Math.max(0,this.wave-(this.st_==='run'&&!this.won?1:0))}
@@ -211,12 +212,12 @@ export class Apo{
   result(){return{win:!!this.won,title:this.won?'Ewakuacja udana':`Przetrwane fale: ${this.done_}`}}
   mvp(){return this.rows()[0]}
   why(){return(this.won?this.fz?.ph===4?this.fz.D.end+'. ':'Śmigłowiec zabrał Was z miasta umarłych. ':this.why_==='boom'?'Zabił Cię wybuch. ':'Horda okazała się liczniejsza. ')+(this.rec?'To nowy rekord tej mapy.':`Rekord tej mapy: ${this.g.set.zr?.[this.w.map.id]?.w||0}.`)+(this.quest?.fin?' Tajna misja ukończona.':'')}
-  tstats(){const y=this.you,T=this.all.reduce((a,b)=>a+b.tot,0);return[['Fale',this.done_],['Zabite zombie',y.kills],['Trafienia w głowę',y.hs],['Punkty',y.tot],...(this.sq>1?[['Punkty drużyny',T],['Uratowani',y.res]]:[]),['Bossowie',this.stats.boss],['Naprawione deski',this.stats.fix],['Czas',`${Math.floor(this.lt/60)}:${String(Math.floor(this.lt%60)).padStart(2,'0')}`]]}
+  tstats(){const y=this.you,T=this.all.reduce((a,b)=>a+b.tot,0);return[['Fale',this.done_],['Zabite zombie',y.kills],['Trafienia w głowę',y.hs],['Punkty',y.tot],...(this.sq>1?[['Punkty drużyny',T],['Uratowani',y.res]]:[]),['Bossowie',this.stats.boss],['Naprawione deski',this.stats.fix],...(this.x?[['Wykonane zlecenia',this.x.ok]]:[]),['Czas',`${Math.floor(this.lt/60)}:${String(Math.floor(this.lt%60)).padStart(2,'0')}`]]}
   board(){return`<table><thead><tr><th>Gracz</th><th>Poz.</th><th>Zab.</th><th>Głowy</th><th>Rat.</th><th>Pkt</th></tr></thead><tbody>${this.rows().map(x=>`<tr class="${x.me?'me':''}"><td>${esc(x.name)}${x.alive?'':' (nie żyje)'}</td><td class="lv"><b>${lvOf(this.g,x)}</b></td><td>${x.kills}</td><td>${x.hs}</td><td>${x.res}</td><td>${x.tot}</td></tr>`).join('')}</tbody></table>`}
   // ================================================================ pętla
   update(dt){const g=this.g,pl=g.pl,host=!this.nt?.guest;this.t+=dt;if(!this.fin)this.lt+=dt;if(this.x2>0)this.x2-=dt;if(this.czT>0)this.czT-=dt;if(this.sale>0)this.sale-=dt;
     if((!this.inf||this.perks.includes('reg'))&&pl.alive&&!pl.dn&&pl.hp<this.maxHp&&this.t-(this.hurtT??-9)>4)pl.hp=Math.min(this.maxHp,pl.hp+(this.inf?28:45)*dt);
-    if(host&&!this.fin){this.waves(dt);this.mates(dt)}if(!this.fin)this.downs(dt);this.H.update(dt);this.S.bars.update(dt);this.S.update(dt);this.quest?.update(dt);this.exit.update(dt);if(!this.fin)this.evUp(dt);this.falls(dt);this.st.update(dt);this.nt?.update(dt);
+    if(host&&!this.fin){this.waves(dt);this.mates(dt)}if(!this.fin)this.downs(dt);this.H.update(dt);this.S.bars.update(dt);this.S.update(dt);this.quest?.update(dt);this.x?.update(dt);this.exit.update(dt);if(!this.fin)this.evUp(dt);this.falls(dt);this.st.update(dt);this.nt?.update(dt);
     // muzyka: gęstość hordy blisko gracza, a przy bossie zawsze pełna
     let c=0;for(const z of this.H.L)if(z.alive){const d=z.p.distanceTo(pl.p);if(d<24)c+=d<9?1.6:1}const B=this.boss.list.length>0;this.tens=damp(this.tens||0,this.st_==='break'?0:B?1:clamp(c/14),.8,dt);const mu=this.st_==='break'&&!B&&!this.exit.on&&!this.fz?.on?0:1;if(mu!==this.mu){this.mu=mu;g.audio.beat(mu,1)}
     if(this.fires.length&&this.w.fx)for(const q of this.fires){if(q.distanceToSquared(pl.p)<1600&&Math.random()<dt*16){_t.set(q.x+rnd(-.12,.12),q.y+.95,q.z+rnd(-.12,.12));this.w.fx.fire(_t)}}
@@ -225,6 +226,6 @@ export class Apo{
   // przed rysowaniem klatki: zombie do buforów, a martwy gracz patrzy na kolegę
   frame(cam){const pl=this.g.pl;if(!pl.alive&&!this.fin){const b=this.bots.find(b=>b.e?.alive&&!b.dn)||this.bots.find(b=>b.e?.alive);if(b){const e=b.e,y=e.yaw,p=_t.set(e.p.x,e.p.y+1.75,e.p.z),d=_u.set(-Math.cos(y),.28,Math.sin(y)).normalize(),h=this.w.ray(p,d,3.1),l=h?Math.max(.4,h.t-.2):3;this.cx=(this.cx||V()).lerp(V(p.x+d.x*l,p.y+d.y*l,p.z+d.z*l),.12);cam.position.copy(this.cx);cam.lookAt(p.x+Math.cos(y)*4,p.y-.1,p.z-Math.sin(y)*4);cam.updateMatrixWorld()}}this.H.frame(cam)}
   // wyjście w połowie gry albo zerwane łącze: rekord i tak się liczy
-  end(){const g=this.g,pl=g.pl;if(this.ended)return;this.ended=1;this.w.solidW=false;pl.nohop=0;if(!this.fin&&this.wave>1)this.save();this.sk_=this.ac_=0;this.tint();U.uDayC.value.set(1,1,1);U.uSunC.value.copy(this.sun0);for(const k in this.sky0)SKYU[k].value.copy(this.sky0[k]);this.use=null;for(const f of this.fall_||[]){f.m.removeFromParent();f.r.removeFromParent()}this.exit.end();this.quest?.end();this.boss.end();this.H.end();this.S.end();this.st.end();this.ui.end();this.nt?.end();pl.noreg=false;pl.max=100;pl.shield=pl.fatal=null;pl.dn=0;pl.boost=1;pl.mob=1;g.ai.arc=false;const wp=g.wp;wp.pow=1;wp.belt0=this.keep.belt0;wp.hands.use=null;wp.hands.mode='idle';wp.hands.set(false);for(const i of['mini','board'])$(i).hidden=true;document.querySelectorAll('[data-a=streak]').forEach(b=>b.hidden=true);document.body.classList.remove('arena','zom','brdn');$('feed').innerHTML='';g.dirty=true}
+  end(){const g=this.g,pl=g.pl;if(this.ended)return;this.ended=1;this.w.solidW=false;pl.nohop=0;if(!this.fin&&this.wave>1)this.save();this.sk_=this.ac_=0;this.tint();U.uDayC.value.set(1,1,1);U.uSunC.value.copy(this.sun0);for(const k in this.sky0)SKYU[k].value.copy(this.sky0[k]);this.use=null;for(const f of this.fall_||[]){f.m.removeFromParent();f.r.removeFromParent()}this.exit.end();this.quest?.end();this.x?.end();this.boss.end();this.H.end();this.S.end();this.st.end();this.ui.end();this.nt?.end();pl.noreg=false;pl.max=100;pl.shield=pl.fatal=null;pl.dn=0;pl.boost=1;pl.mob=1;g.ai.arc=false;const wp=g.wp;wp.pow=1;wp.belt0=this.keep.belt0;wp.hands.use=null;wp.hands.mode='idle';wp.hands.set(false);for(const i of['mini','board'])$(i).hidden=true;document.querySelectorAll('[data-a=streak]').forEach(b=>b.hidden=true);document.body.classList.remove('arena','zom','brdn');$('feed').innerHTML='';g.dirty=true}
 }
 const w_=a=>a.w;

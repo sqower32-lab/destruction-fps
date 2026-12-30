@@ -36,7 +36,7 @@ Object.assign(P,{
     else if(m==='brick'){bit(1500,2700,1.2,.035,.62);r.t(o,{type:'triangle',f:rnd(900,1400),d:.035,g:.12});for(let i=0;i<6;i++)bit(1300,3000,3,.022,.20,rnd(.04,.28))}
     else{bit(1100,2400,1,.045,.62);r.n(o,{f:480,d:.05,g:.40});for(let i=0;i<4;i++)bit(900,2400,2.5,.02,.16,rnd(.05,.30))}})},
   // co leży na ziemi po ulewie, zamieci albo burzy piaskowej (pokrywa.js)
-  cover(p){const c=this.cv;if(!c||c.w+c.s+c.d<.4||!sky(p.x,p.y+.9,p.z))return'';return c.s>.45?'snow':c.d>.55?'sand':c.w>.5?'wet':''},
+  cover(p){const c=this.cv;p??=this.pos;if(!p||!c||c.w+c.s+c.d<.4||!sky(p.x,p.y+.9,p.z))return'';return c.s>.45?'snow':c.d>.55?'sand':c.w>.5?'wet':''},
   hitMat(p,m){if(!this.on)return;let k=m;if(m!=='metal'&&m!=='wood'&&m!=='soft'){const c=this.cover(p);k=c==='snow'||c==='sand'?c:m==='brick'||m==='plaster'?m:'stone'}else if(m==='soft')k='sand';const n=this.matCue(k),B=this.bank.get(n);this.cue(n,B.n,B.len,B.fn,this.src(p,4.5))},
   step_(p,m,k=1,me=true){if(!this.on)return;const c=me||Math.hypot(p.x-this.pos.x,p.z-this.pos.z)<9?this.cover(p):'';if(c==='snow'||c==='sand'&&m!=='metal')m=c;const dst=this.src(me?null:p,5);
     this.cue('kr'+m,5,.36,(r,o)=>{const[f,g]={tile:[1900,.42],concrete:[900,.5],ground:[620,.46],planks:[330,.9],carpet:[260,.38],metal:[1150,.6],sand:[420,.36],moon:[340,.38],snow:[500,.34],asphalt:[820,.5],rock:[960,.52]}[m]||[800,.5],a=rnd(.055,.085);

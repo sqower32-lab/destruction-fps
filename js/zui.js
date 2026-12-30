@@ -46,5 +46,6 @@ export class ZUI{
     if(Z.st_==='run'&&!X.on&&Z.left>0&&Z.left<=2)for(const z of Z.H.L)if(z.alive&&i<14){_p.set(z.p.x,z.p.y+2.1*z.sc,z.p.z);const l=_p.distanceTo(pl.eye);if(l>9)i=this.mark(i,_p,PIC.czacha,'#ff8a6a',Math.round(l)+' m',.8)}
     if(Z.fz?.ph){this.final(Z.fz);for(const q of Z.fz.marks())if(i<14){_p.copy(q);_p.y+=1.6;const l=_p.distanceTo(pl.eye);if(l>3.5)i=this.mark(i,_p,FL,'#5dffa8',Math.round(l)+' m')}}
     const Q=Z.quest;if(Q?.known&&Q.s&&(Q.s.k==='use'||Q.s.k==='soul')&&Q.close){const a=Q.s.at;_p.set(a[0],a[1]+(Q.s.k==='soul'?2.2:.7),a[2]);const l=_p.distanceTo(pl.eye);if(l>5&&i<14)i=this.mark(i,_p,'M12 2l3 7 7 3-7 3-3 7-3-7-7-3 7-3z','#d6a2ff',Math.round(l)+' m',.8)}
+    if(Z.x)i=Z.x.marks(i,this);
     for(;i<14;i++)if(this.mk[i].style.opacity!=='0')this.mk[i].style.opacity=0}
 }

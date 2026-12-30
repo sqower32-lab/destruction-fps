@@ -76,3 +76,12 @@
 
 /* ściany są niezniszczalne, więc ładunek nie ma tu nic do roboty */
 body.zom:not(.zinf_) #eq .eqx{display:none}
+
+/* zlecenia, misja poboczna i treść znalezionej kasety */
+#zjb{display:grid;gap:7px}#zjb:empty{display:none}#zjb>div{width:230px;background:var(--pan);padding:7px 11px 9px;font-weight:700;font-size:15px;line-height:1.2;text-shadow:none;clip-path:var(--cut);display:grid;gap:3px}#zjb b{display:flex;justify-content:space-between;gap:8px;font-size:20px;line-height:1;color:var(--tape)}#zjb .m b{color:#7fd0ff}#zjb u{text-decoration:none;color:var(--paper);font-variant-numeric:tabular-nums}#zjb u.z{color:var(--foe)}#zjb em{font-style:normal;color:var(--tape);font-variant-numeric:tabular-nums}
+#zkt{position:absolute;left:50%;bottom:calc(150px + var(--sab));transform:translateX(-50%);width:min(600px,86vw);background:var(--pan);clip-path:var(--cut);padding:12px 18px 14px;line-height:1.35;font-size:18px;font-weight:600;text-shadow:none;color:var(--paper)}#zkt[hidden]{display:none}#zkt b{display:block;font:800 23px/1.1 var(--d);color:#7fd0ff;margin-bottom:4px}#zkt p{margin:0}#zkt.on{animation:zkt 11s both}@keyframes zkt{0%{opacity:0}3%,94%{opacity:1}100%{opacity:0}}
+.touch #zjb{position:absolute;left:0;top:0}.touch #ztm:not([hidden])~#zjb{left:112px}.touch #zlf:has(#zjb>div) #zqs{display:none}.touch #zjb>div{width:150px;font-size:12px;padding:5px 9px 6px}.touch #zjb>div:nth-child(2){display:none}.touch #zjb b{font-size:15px}.touch #zkt{bottom:calc(12px + var(--sab));width:min(420px,48vw);font-size:14px;padding:8px 12px 9px}.touch #zkt b{font-size:17px}
+@media(max-width:700px) and (orientation:portrait){.touch #zkt{bottom:auto;top:calc(210px + var(--sat));width:80vw}}
+@media(prefers-reduced-motion:reduce){#zkt.on{animation:none}}
+.ktl{display:grid;gap:6px}.ktl details{background:var(--soft);padding:10px 14px}.ktl summary{cursor:pointer;font-weight:700;font-size:18px;display:flex;justify-content:space-between}.ktl em{font-style:normal;color:var(--mute)}.ktl p{margin:10px 0 0;line-height:1.4}.ktl p b{display:block}.ktl .no{color:var(--mute)}
+@media(max-height:760px){#zlf:has(#zjb>div:nth-child(2)) #zqs{display:none}}
