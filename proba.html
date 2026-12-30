@@ -1,7 +1,0 @@
-<!DOCTYPE html><meta charset="utf-8"><meta name="robots" content="noindex"><title>próba</title><pre id="o"></pre><script>
-const o=document.getElementById('o'),T0=performance.now(),say=t=>o.textContent+=Math.round(performance.now()-T0)+' '+t+'\n',R=()=>Math.random().toString(36).slice(2,12);
-function P(n,id,f){const w=new WebSocket('wss://0.peerjs.com/peerjs?key=peerjs&version=1.5.4&id='+id+'&token='+R());w.onmessage=e=>{say(n+' <- '+String(e.data).slice(0,300));f&&f(JSON.parse(e.data),w)};w.onclose=e=>say(n+' zamkniete '+e.code);w.to=(d,p)=>w.send(JSON.stringify({type:'CANDIDATE',dst:d,payload:p}));return w}
-const a='dfpst'+R(),b='dfpst'+R();
-P('B',b,(m,w)=>{if(m.type==='OPEN')P('A',a,(m,w)=>{if(m.type==='OPEN'){w.to(b,{x:1});w.to('destruction-fps-online2',{on:0});w.to('destruction-fps-online2',{q:0,i:1});setTimeout(()=>w.to('destruction-fps-online2',{q:0,i:2}),9000)}})});
-setTimeout(()=>P('SZEF','destruction-fps-online2',(m,w)=>{if(m.type==='OPEN'){say('miejsce szefa bylo wolne');setTimeout(()=>w.close(),500)}}),14000);
-</script>

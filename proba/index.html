@@ -1,0 +1,6 @@
+<!DOCTYPE html><meta charset="utf-8"><meta name="robots" content="noindex"><title>próba</title><pre id="o"></pre><script type="module">
+import {Hub} from './js/licznik.js';import {Rtc} from './js/rtc.js';const o=document.getElementById('o'),T=performance.now(),say=t=>o.textContent+=Math.round(performance.now()-T)+' '+t+'\n';
+const mk=(n,c)=>{const h=new Hub(()=>say(n+' szef='+h?.boss+' online='+h?.n),false,()=>({n,c,s:'m'}));h.onDm=(p,d)=>say(n+' dostaje '+JSON.stringify(d));return h};
+const a=mk('A','AAAAAAAAAA');setTimeout(()=>{const b=mk('B','BBBBBBBBBB'),c=mk('C','CCCCCCCCCC');setTimeout(async()=>{const r=await b.ask({q:0});say('lista '+JSON.stringify(r));const q=(r?.l||[]).find(x=>x[1]==='C');if(q)b.to(q[0],{dm:{x:'hej'}})},12000);setTimeout(()=>{say('A wychodzi');a.bye();a.dead=1;a.drop()},16000)},4000);
+const R=new Rtc(),G=new Rtc();setTimeout(async()=>{try{const k=await R.host();say('poczekalnia '+k);R.presence({n:'gosp'});G.presence({n:'gosc'});await G.join(k);say('gosc polaczony');setTimeout(()=>say('widza sie '+R.P.size+' '+G.P.size),2500)}catch(e){say('BLAD '+(e.type||e.message))}},2000);
+</script>
