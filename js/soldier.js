@@ -10,7 +10,7 @@ import {initSkel,Pose,B,PA,ID,REST,INV,LIMB,UP,LOW,GRIP} from './skel.js';
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),Q=()=>new THREE.Quaternion(),X=V(1,0,0),Y=V(0,1,0),Z=V(0,0,1);
 export const initSoldier=initSkel;
 // podchwyt lewej dłoni i dosunięcie kolby do barku dla każdej broni (układ broni: x do przodu, y w górę, z w prawo)
-const HOLD=fill({dmr:[.030,-.006,0],revolver:[-.262,-.066,.022],coil:[-.030,-.004,0],rifle:[0,0,0],smg:[-.045,-.004,0],shotgun:[.030,-.008,0],lmg:[.040,-.012,0],sniper:[.020,-.004,0],pistol:[-.262,-.062,.022]},{bp:[-.020,-.004,0],mk:[-.050,-.004,0],pm:[-.010,-.004,0],pp:[-.010,-.004,0]});
+const HOLD=fill({dmr:[.030,-.006,0],revolver:[-.262,-.066,.022],coil:[-.030,-.004,0],rifle:[0,0,0],smg:[-.045,-.004,0],shotgun:[.030,-.008,0],lmg:[.040,-.012,0],sniper:[.020,-.004,0],pistol:[-.262,-.062,.022],bazooka:[-.004,-.040,-.006]},{bp:[-.020,-.004,0],mk:[-.050,-.004,0],pm:[-.010,-.004,0],pp:[-.010,-.004,0]});
 const butt=k=>{const g=A.wpn[k].geo.low||A.wpn[k].geo.body;g.boundingBox||g.computeBoundingBox();return g.boundingBox.min.x};
 const I4=new THREE.Matrix4();
 // czekający na model: po wczytaniu zmieniają wygląd od razu, chyba że zniknęli albo dostali coś innego
