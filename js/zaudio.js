@@ -40,4 +40,7 @@ const R={
   up3:[2,.36,6,(r,o)=>{r.t(o,{type:'sawtooth',f:1650,f2:160,d:.24,g:.18});r.t(o,{f:180,f2:46,d:.22,g:.5});r.n(o,{type:'bandpass',f:4200,f2:700,q:1.6,d:.2,g:.3})}],
   chop:[1,.5,30,(r,o)=>{r.n(o,{br:1,f:420,f2:90,d:.11,g:1.6});r.n(o,{type:'bandpass',f:900,q:1,d:.05,g:.4})}]
 };
-Audio.prototype.zom=function(p,k,sc=1){if(!this.on)return;const q=R[k];if(!q)return;const B=sc>1.2&&(k==='groan'||k==='growl'||k==='att')?'_b':'';this.cue('z_'+k+B,q[0],q[1],(r,o)=>q[3](r,o),!p||k==='wave'?this.ui:this.src(p,q[2]*(sc>1.2?1.7:1)),{rate:sc>1.2?rnd(.68,.76):undefined})};
+// głosy i ciosy zombie słychać mimo wybuchów (tor vb w audio.js)
+const VIP=new Set(['groan','growl','att','scream','scream2','roar','bidle','swell','leap','hit','miss','stomp','plank']);
+Audio.prototype.zom=function(p,k,sc=1){if(!this.on)return;this.vp=VIP.has(k)?1:0;try{this.zom_(p,k,sc)}finally{this.vp=0}};
+Audio.prototype.zom_=function(p,k,sc){const q=R[k];if(!q)return;const B=sc>1.2&&(k==='groan'||k==='growl'||k==='att')?'_b':'';this.cue('z_'+k+B,q[0],q[1],(r,o)=>q[3](r,o),!p||k==='wave'?this.ui:this.src(p,q[2]*(sc>1.2?1.7:1)),{rate:sc>1.2?rnd(.68,.76):undefined})};

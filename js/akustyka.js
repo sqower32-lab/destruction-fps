@@ -13,11 +13,11 @@ export function openness(L,q,d,dx,dy,dz){
 const sky=(x,y,z)=>march(x,y,z,.03,1,.03,24)<0;
 Object.assign(P,{
   src(pos,ref=6,occ=true,bus){if(!pos)return src0.call(this,pos,ref,occ,bus);
-    const c=this.c,g=c.createGain(),fx=bus||this.fx,L=this.pos,dx=pos.x-L.x,dy=pos.y-L.y-1.5,dz=pos.z-L.z,d=Math.hypot(dx,dy,dz);g._d=d;if(!(d<400)){g._v=0;return g}
+    const c=this.c,g=c.createGain(),fx=bus||(this.vp?this.vb:this.fx),L=this.pos,dx=pos.x-L.x,dy=pos.y-L.y-1.5,dz=pos.z-L.z,d=Math.hypot(dx,dy,dz);g._d=d;if(!(d<400)){g._v=0;return g}
     const o=occ&&d>1?openness(L,pos,d,dx/d,dy/d,dz/d):1,f=c.createBiquadFilter();f.type='lowpass';f.frequency.value=Math.min(clamp(17000/(1+d*.05),900,20000),o<1?520*Math.pow(26,o):20000);
-    const v=ref/(ref+Math.max(0,d-1))*(o<1?.40+.55*o:1);g.gain.value=v;g._v=v;g._o=o;g.connect(f);let e=f;if(c.createStereoPanner){const p=c.createStereoPanner(),s=(dx*Math.cos(this.yaw||0)-dz*Math.sin(this.yaw||0))/(d||1);p.pan.value=clamp(s,-1,1)*.85*clamp(d/2)*(o<1?.75:1);f.connect(p);e=p}
+    const v=ref/(ref+Math.max(0,d-1))*(o<1?.40+.55*o:1);g.gain.value=v;g._v=v;g._o=o;g._p=this.vp&&!bus?1:0;g.connect(f);let e=f;if(c.createStereoPanner){const p=c.createStereoPanner(),s=(dx*Math.cos(this.yaw||0)-dz*Math.sin(this.yaw||0))/(d||1);p.pan.value=clamp(s,-1,1)*.85*clamp(d/2)*(o<1?.75:1);f.connect(p);e=p}
     // blisko słychać głównie sam dźwięk, z daleka i zza ściany głównie odbicia
-    const w=c.createGain();w.gain.value=(.45+.95*d/(d+20))*(o<1?1.2:1);e.connect(fx);e.connect(w).connect(this.send);return g},
+    const w=c.createGain();w.gain.value=(.45+.95*d/(d+20))*(o<1?1.2:1)*(bus===this.bg?.45:1);e.connect(fx);e.connect(w).connect(this.send);return g},
   // daleki dźwięk dochodzi z opóźnieniem, a pod gołym niebem toczy się po okolicy
   far(o,big){const d=o._d;if(!(d>34)||this.env.out<.35)return;const T=this.c.currentTime;if((this.faT||0)>T)return;this.faT=T+(big?.3:.14);
     this.cue(big?'far1':'far0',3,big?3.4:2,(r,q)=>{const k=big?1.7:1;r.n(q,{br:1,f:rnd(300,380),f2:60,d:big?2.8:1.5,g:1.1*k,a:.03});r.n(q,{type:'bandpass',f:rnd(620,820),q:.8,d:.16,g:.34*k});for(const t of big?[.24,.55,.95,1.5]:[.17,.38,.70])r.n(q,{br:1,f:rnd(320,460),f2:90,d:.42,g:rnd(.35,.6)*k*(1-t*.45),at:t+rnd(-.03,.03),a:.03})},o,{g:clamp((d-26)/46)*(big?.9:.8),at:Math.min(d,260)/VS})},
@@ -51,3 +51,7 @@ Object.assign(P,{
       else if(m==='tile')r.n(o,{type:'highpass',f:3400,d:.010,g:.16})},dst,{g:k});
     if(c==='wet')this.cue('chlup',5,.34,(r,o)=>{r.n(o,{type:'bandpass',f:rnd(900,1500),f2:2600,q:.8,d:.10,g:.34,a:.012});for(let i=0;i<5;i++)r.t(o,{f:rnd(700,1700),f2:rnd(1500,2900),d:.03,g:.035,at:rnd(.03,.20),a:.004})},dst,{g:k*.8})}
 });
+// ważne dla gracza dźwięki innych idą torem, którego wybuchy nie ściszają, i mają pierwszeństwo, gdy głosów jest za dużo
+const vip=(k,on=()=>true)=>{const f=P[k];if(f)P[k]=function(...a){const w=this.vp;this.vp=on(a)?1:0;try{return f.apply(this,a)}finally{this.vp=w}}};
+{const f=P.step_;P.step_=function(p,m,k=1,me=true){return f.call(this,p,m,me?k:k*1.35,me)}}
+vip('step_',a=>a[3]===false);for(const k of['voice','beep','whistle','siren','whiz'])vip(k);
