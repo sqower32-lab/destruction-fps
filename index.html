@@ -162,7 +162,7 @@ addEventListener('error',e=>{if(e.target&&e.target.tagName==='SCRIPT')window.fai
 </script>
 <script type="module">
 /* VER wpisuje tools/ver.py przy wgrywaniu na stronę: skróty treści plików i wersja pamięci podręcznej (sw.js). Bez niej gra ładuje się zwyczajnie. */
-const V=window.VER=/*VER*/{"sw":"edd057652c30","pl":"?v=d16d01980339","en":"?v=941ba010a045","boot":"?v=a0efbbe6e712"}/*END*/,en=window.LANG==='en';
+const V=window.VER=/*VER*/{"sw":"031999eb106f","pl":"?v=ce70b0ba72c0","en":"?v=13379cd545e6","boot":"?v=a0efbbe6e712"}/*END*/,en=window.LANG==='en';
 /* przy drugiej wizycie wszystko, co się nie zmieniło, przychodzi z pamięci urządzenia */
 const keep=async()=>{const S=navigator.serviceWorker;if(!V?.sw||!S)return;const u='sw.js?v='+V.sw,ok=()=>S.controller?.scriptURL.endsWith(u);if(ok())return;const r=await S.register(u);if(ok()||r.active?.scriptURL.endsWith(u))return;await Promise.race([new Promise(f=>S.addEventListener('controllerchange',()=>ok()&&f())),new Promise(f=>setTimeout(f,3000))])};
 keep().catch(()=>{}).then(()=>import(en?'./js/en/boot.js'+(V?.boot||''):window.__TEST!==undefined&&!window.__PAK?'./js/main.js':'./js/pl/main.js'+(V?.pl||''))).catch(e=>{document.documentElement.classList.remove('trw');window.fail(e)});
