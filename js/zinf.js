@@ -11,6 +11,7 @@ import {ZClass,CLS,CK,draw_} from './zclass.js';
 import {ZShop,POT} from './zsklep.js';
 import {clamp,rnd,pick,esc} from './util.js';
 import {Wbijanie} from './burzer.js';
+import {note} from './zchwala.js';
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),_d=V(),$=i=>document.getElementById(i),D2=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z),mm=t=>{t=Math.max(0,Math.ceil(t));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
 export const INFN=12,TWAIT=22,TROUND=210,MONEY=3500;
 // regały z zaopatrzeniem: miejsce przy ścianie i strona, w którą patrzą (0 = +z, 1 = +x, 2 = -z, 3 = -x)
@@ -119,7 +120,7 @@ export class Infect extends Apo{
   finish(w){this.over_(w?'s':'z')}
   over_(s){if(this.fin)return;this.fin=1;this.side=s;const g=this.g,y=this.you,win=s==='s'?!y.inf&&!!y.alive:!!y.inf;this.won=win;g.res=win?'win':'lose';g.over=win?5:4.4;g.slow=this.nt?1:.5;this.nt?.over(s==='s');const n=this.surv().length;for(const b of this.surv())b.tot+=500;g.ui.banner(s==='s'?'Ocaleni wygrywają':'Miasto zarażone',s==='s'?`Dotrwało: ${n} z ${this.all.length}`:'Nie został nikt zdrowy');g.audio.chime?.(win?1:0);if(win)g.earn?.(s==='s'?PAY.win:PAY.win/2,'win');this.save()}
   get done_(){return 0}
-  save(){const s=this.g.set,Z=s.zi=s.zi||{};Z.g=(Z.g||0)+1;Z.w=(Z.w||0)+(this.won?1:0);Z.k=(Z.k||0)+this.you.zar;Z.t=Math.max(Z.t||0,Math.round(this.you.inf?this.you.tz:TROUND-this.tl_));this.g.save()}
+  save(){const s=this.g.set,Z=s.zi=s.zi||{};Z.g=(Z.g||0)+1;Z.w=(Z.w||0)+(this.won?1:0);Z.k=(Z.k||0)+this.you.zar;Z.t=Math.max(Z.t||0,Math.round(this.you.inf?this.you.tz:TROUND-this.tl_));note(this);this.g.save()}
   result(){return{win:!!this.won,title:this.side==='s'?'Ocaleni wygrywają':'Miasto zarażone'}}
   why(){const y=this.you,n=this.surv().length;return this.side==='s'?y.inf?`Dotrwało ${n} z ${this.all.length}. Tym razem ocaleni byli lepsi.`:`Dotrwało ${n} z ${this.all.length}, a Ty razem z nimi.`:y.inf?'Zarażeni dopadli wszystkich, a Ty razem z nimi.':'Zarażeni dopadli wszystkich.'}
   tstats(){const y=this.you;return[['Strona na koniec',y.inf?'zarażeni':'ocaleni'],['Przetrwany czas',mm(y.inf?y.tz:TROUND-this.tl_)],['Zarażone osoby',y.zar],['Zabite zombie',y.kills],['Zarażenia innych',this.all.reduce((a,b)=>a+b.zar,0)-y.zar],['Czas gry',mm(this.lt)]]}

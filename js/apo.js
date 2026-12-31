@@ -15,6 +15,7 @@ import {Z as ZG} from './zrend.js';
 import {Bars,Stuff,PERK,POW,EL} from './zstuff.js';
 import {Boss,Quest,Exit} from './zboss.js';
 import {Extra} from './zzad.js';
+import {glory,note} from './zchwala.js';
 import {ZUI} from './zui.js';
 import {ZNet} from './znet.js';
 import {clearLine} from './gi.js';
@@ -88,7 +89,7 @@ export class Apo{
   ammo(k){const a=this.g.wp.inv[k],c=this.g.wp.cfg[k];a.res=c.reserve;a.mag=Math.max(a.mag,c.mag)}
   get slots(){return this.perks.includes('trz')?3:2}
   give(k,quiet,q=null){const wp=this.g.wp;if(this.has(k)&&!q){this.ammo(k);this.go(k);return}q=q||{k,lv:0,el:null};A.gun(k);if(this.guns.length<this.slots)this.guns.push(q);else{const i=Math.max(0,this.guns.findIndex(x=>x.k===wp.cur));this.guns[i]=q}this.look(q);wp.cfg[k]=this.cfgOf(q);wp.inv[k]={mag:wp.cfg[k].mag,res:wp.cfg[k].reserve};this.belt();this.go(k,quiet);if(!quiet)this.g.ui.toast(this.gname(q))}
-  go(k,now){const wp=this.g.wp;if(wp.hands.on&&!this.use&&!this.g.pl.dn)wp.hands.set(false);if(wp.st!=='idle'&&!now){wp.st='idle';wp.ev=0}if(wp.cur&&!this.guns.some(q=>q.k===wp.cur)){wp.models[wp.cur].visible=false;wp.cur=null}if(wp.cur===null||now){wp.equip(k,true);wp.st='up';wp.stT=0}else wp.equip(k)}
+  go(k,now){const wp=this.g.wp;if(wp.hands.on&&!this.use&&!this.g.pl.dn)wp.hands.set(false);if(wp.st!=='idle'&&!now){wp.st='idle';wp.ev=0}/* kupno z nożem w ręku: najpierw nóż wraca do pochwy, bo zaraz znika broń, do której miał wrócić */if(wp.kn?.on&&!wp.kn.lk)wp.kn.set(false);wp.knW=0;if(wp.cur&&!this.guns.some(q=>q.k===wp.cur)){wp.models[wp.cur].visible=false;wp.cur=null}if(wp.cur===null||now){wp.equip(k,true);wp.st='up';wp.stT=0}else wp.equip(k)}
   // broń w kuźni: na ten czas gracz zostaje z drugą
   lend(q){const wp=this.g.wp;q.am={...wp.inv[q.k]};this.guns.splice(this.guns.indexOf(q),1);if(!this.guns.length)this.guns.push({k:'pistol',lv:0,el:null,tmp:1}),wp.cfg.pistol=this.cfgOf(this.guns[0]),wp.inv.pistol={mag:wp.cfg.pistol.mag,res:wp.cfg.pistol.reserve},this.look(this.guns[0]);this.belt();this.go(this.guns[0].k)}
   take(q){const t=this.guns.findIndex(x=>x.tmp);if(t>=0)this.guns.splice(t,1);this.give(q.k,0,q);this.g.ui.banner(this.gname(q),q.lv===1?'Mocniejsza, z większym magazynkiem':q.el?{prad:'Trafienia rażą prądem kolejne zombie',lod:'Trafienia zamrażają',ogien:'Trafienia podpalają',huk:'Trafienia wybuchają'}[q.el]:'')}
@@ -208,11 +209,12 @@ export class Apo{
   // ================================================================ koniec
   finish(win){if(this.fin)return;this.fin=1;this.won=win;const g=this.g;g.res=win?'win':'lose';g.over=win?5:3.8;g.slow=this.nt?1:.5;this.nt?.over(win);if(!win)g.ui.banner('Koniec',`Przetrwane fale: ${Math.max(0,this.wave-(this.st_==='run'?1:0))}`);g.audio.chime?.(win?1:0);this.save()}
   get done_(){return Math.max(0,this.wave-(this.st_==='run'&&!this.won?1:0))}
-  save(){const s=this.g.set,Z=s.zr=s.zr||{},id=this.w.map.id,r=Z[id]=Z[id]||{w:0,k:0,t:0,e:0,q:0};this.rec=this.done_>r.w;r.w=Math.max(r.w,this.done_);r.k=Math.max(r.k,this.you.kills);const T=this.all.reduce((a,b)=>a+b.tot,0);r.p=Math.max(r.p||0,T);if(this.won)r.e++;if(this.quest?.fin)r.q++;const S=s.zs=s.zs||{};S.g=(S.g||0)+1;S.k=(S.k||0)+this.you.kills;S.h=(S.h||0)+this.you.hs;S.w=Math.max(S.w||0,this.done_);S.b=(S.b||0)+this.stats.boss;S.r=(S.r||0)+this.you.res;S.f=(S.f||0)+this.stats.fix;S.e=(S.e||0)+(this.won?1:0);S.q=(S.q||0)+(this.quest?.fin?1:0);S.u=Math.max(S.u||0,this.stats.ups);S.t=(S.t||0)+this.lt;this.g.save()}
+  save(){const s=this.g.set,Z=s.zr=s.zr||{},id=this.w.map.id,r=Z[id]=Z[id]||{w:0,k:0,t:0,e:0,q:0};this.rec=this.done_>r.w;r.w=Math.max(r.w,this.done_);r.k=Math.max(r.k,this.you.kills);const T=this.all.reduce((a,b)=>a+b.tot,0);r.p=Math.max(r.p||0,T);if(this.won)r.e++;if(this.quest?.fin)r.q++;const S=s.zs=s.zs||{};S.g=(S.g||0)+1;S.k=(S.k||0)+this.you.kills;S.h=(S.h||0)+this.you.hs;S.w=Math.max(S.w||0,this.done_);S.b=(S.b||0)+this.stats.boss;S.r=(S.r||0)+this.you.res;S.f=(S.f||0)+this.stats.fix;S.e=(S.e||0)+(this.won?1:0);S.q=(S.q||0)+(this.quest?.fin?1:0);S.u=Math.max(S.u||0,this.stats.ups);S.t=(S.t||0)+this.lt;if(this.fin)note(this);this.g.save()}
   result(){return{win:!!this.won,title:this.won?'Ewakuacja udana':`Przetrwane fale: ${this.done_}`}}
   mvp(){return this.rows()[0]}
   why(){return(this.won?this.fz?.ph===4?this.fz.D.end+'. ':'Śmigłowiec zabrał Was z miasta umarłych. ':this.why_==='boom'?'Zabił Cię wybuch. ':'Horda okazała się liczniejsza. ')+(this.rec?'To nowy rekord tej mapy.':`Rekord tej mapy: ${this.g.set.zr?.[this.w.map.id]?.w||0}.`)+(this.quest?.fin?' Tajna misja ukończona.':'')}
   tstats(){const y=this.you,T=this.all.reduce((a,b)=>a+b.tot,0);return[['Fale',this.done_],['Zabite zombie',y.kills],['Trafienia w głowę',y.hs],['Punkty',y.tot],...(this.sq>1?[['Punkty drużyny',T],['Uratowani',y.res]]:[]),['Bossowie',this.stats.boss],['Naprawione deski',this.stats.fix],...(this.x?[['Wykonane zlecenia',this.x.ok]]:[]),['Czas',`${Math.floor(this.lt/60)}:${String(Math.floor(this.lt%60)).padStart(2,'0')}`]]}
+  glory(){return glory(this)}
   board(){return`<table><thead><tr><th>Gracz</th><th>Poz.</th><th>Zab.</th><th>Głowy</th><th>Rat.</th><th>Pkt</th></tr></thead><tbody>${this.rows().map(x=>`<tr class="${x.me?'me':''}"><td>${esc(x.name)}${x.alive?'':' (nie żyje)'}</td><td class="lv"><b>${lvOf(this.g,x)}</b></td><td>${x.kills}</td><td>${x.hs}</td><td>${x.res}</td><td>${x.tot}</td></tr>`).join('')}</tbody></table>`}
   // ================================================================ pętla
   update(dt){const g=this.g,pl=g.pl,host=!this.nt?.guest;this.t+=dt;if(!this.fin)this.lt+=dt;if(this.x2>0)this.x2-=dt;if(this.czT>0)this.czT-=dt;if(this.sale>0)this.sale-=dt;

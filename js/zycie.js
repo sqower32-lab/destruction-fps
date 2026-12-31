@@ -18,7 +18,7 @@ export class Life{
   full(){const g=this.g,e=d.documentElement,on=d.fullscreenElement||d.webkitFullscreenElement;if(!g.phone_||!g.set.tfull||window.__TEST)return;const turn=()=>{if(g.set.tland)try{screen.orientation?.lock?.('landscape')?.catch?.(()=>{})}catch(x){}};if(on){turn();return}try{const p=(e.requestFullscreen||e.webkitRequestFullscreen)?.call(e,{navigationUI:'hide'});p?.then?.(turn,()=>{})}catch(x){}}
   // --- zapis trwającego meczu ---
   snap(){const g=this.g,a=g.arena,N=g.net;if(this.lo>1||!this.playing||!a||a.done||a.fin||g.rk?.on)return;let r={v:1,t:Date.now()};const y=a.you;
-    if(N?.on){const c=N.L.rtc?.code;if(!N.guest||!c)return;r.net=c;r.you=[y.kills,y.ass,y.deaths,y.pts];r.n=N.nameOf?.(N.hostId)||'';this.me={t:r.t,c,you:r.you}}
+    if(N?.on){const c=N.L.rtc?.code;if(!N.guest||!c)return;r.net=c;r.you=[y.kills,y.ass,y.deaths,y.pts];r.n=N.nameOf?.(N.hostId)||'';r.mid=N.cfg?.mid;this.me={t:r.t,c,you:r.you,mid:r.mid}}
     else{r.set={};const s=N?.bak?{...g.set,...N.bak}:g.set;for(const k of SET)if(s[k]!==undefined)r.set[k]=s[k];r.set.q=g.set.q;r.map=g.w.map.id;if(LIVE.has(a.mode)){r.team=[...a.team];r.time=a.time;r.you=[y.kills,y.ass,y.deaths,y.pts]}}
     this.put(r)}
   put(r){try{localStorage.setItem(KEY,JSON.stringify(r))}catch(e){}}
@@ -32,10 +32,10 @@ export class Life{
   // po wczytaniu gry: propozycja powrotu albo powrót od razu
   offer(){const r=this.read();if(!r||/^#[A-Z0-9]{5}$/i.test(location.hash)){this.drop();return}this.keep=r;if(r.auto){delete r.auto;this.back();return}const t=r.net?`Mecz kolegi${r.n?' ('+r.n+')':''} jeszcze trwa`:`${MATCH[r.set.mode]?.t||'Mecz'}, ${mapOf(r.map).t}${r.team&&r.set.mode!=='ffa'?', '+r.team.join(':'):''}`;$('bkt').textContent=t;$('bk').hidden=false}
   async back(){const g=this.g,r=this.keep;$('bk').hidden=true;if(!r)return;this.keep=null;
-    if(r.net){this.me={t:Date.now(),c:r.net,you:r.you};this.drop();for(let i=0;i<60&&g.net?.L?.st!=='on';i++)await wait(150);if(g.net){g.net.open();this.redial(r.net)}return}
+    if(r.net){this.me={t:Date.now(),c:r.net,you:r.you,mid:r.mid};this.drop();for(let i=0;i<60&&g.net?.L?.st!=='on';i++)await wait(150);if(g.net){g.net.open();this.redial(r.net)}return}
     Object.assign(g.set,r.set);g.pickUI();this.full();await g.start();const a=g.arena;if(!a||!r.you)return;const y=a.you;[y.kills,y.ass,y.deaths,y.pts]=r.you;if(r.team){a.team[0]=r.team[0];a.team[1]=r.team[1];a.time=Math.max(20,Math.min(a.time,r.time))}}
   // --- gość wraca do meczu po zerwanym połączeniu ---
   async redial(c,host){if(this.rd)return;const N=this.g.net,id=this.rd=Date.now();for(let i=1;i<=6;i++){const m=`Łączę ponownie z meczem, próba ${i} z 6`;N.note=m;N.view?.();await wait(i===1?900:3500);if(this.rd!==id||N.on||N.hosting||N.hostOf)break;if(N.L.rtc){await N.byCode(c);if(N.hostOf)break}else if(N.L.peers.get(host)?.d?.g){N.joinTo(host);break}}if(this.rd!==id)return;this.rd=0;if(!N.hostOf&&!N.on){N.note='Nie udało się wrócić do meczu';N.view?.()}}
-  // wynik gościa sprzed zerwania
-  mine(a,c){const m=this.me;this.me=null;if(!m||!a?.you||Date.now()-m.t>3e5||c&&m.c&&m.c!==c)return;[a.you.kills,a.you.ass,a.you.deaths,a.you.pts]=m.you}
+  // wynik gościa sprzed zerwania: tylko w tym samym meczu, bo następna gra w tym pokoju zaczyna się od zera
+  mine(a,c){const m=this.me;this.me=null;if(!m||!a?.you||Date.now()-m.t>3e5||c&&m.c&&m.c!==c||!m.mid||m.mid!==this.g.net?.cfg?.mid)return;[a.you.kills,a.you.ass,a.you.deaths,a.you.pts]=m.you}
 }

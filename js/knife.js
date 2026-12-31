@@ -91,7 +91,7 @@ export class Knife{
   fill(){if(!A.kn){knLoad().then(()=>A.kn&&this.fill());return}const G=A.kn[this.k];for(const n in this.n){this.n[n].geometry=G[n]||NOG;this.n[n].visible=!!G[n]}}
   play(n){const C=CLIP[this.k][n];C.R_??=trk(C.R(this.k));if(C.L)C.L_??=trk(C.L(this.k),1);this.cl=C;this.nm=n;this.tm=0;this.e=0;this.hitD=0;this.jump=1}
   // dobycie i schowanie
-  set(on,then){const w=this.wp;if(this.on===!!on)return;this.on=!!on;if(on){this.fill();w.gun.visible=false;w.st='idle';w.stT=0;w.ads=0;w.pl.aiming=false;w.scoped=false;w.pl.adsK=0;w.pl.swx=w.pl.swy=0;w.dot.visible=false;document.body.classList.remove('scoped');w.pl.mob=1.12;this.g.visible=true;this.first=1;this.adW=w.in.ads;this.cd=0;this.play('draw')}else{this.g.visible=false;w.gun.visible=true;w.st='up';w.stT=0;w.ev=0;w.pl.mob=w.d.sprint;this.cl=null;this.nm='';w.L.visible=w.R.visible=true}}
+  set(on,then){const w=this.wp;if(this.on===!!on)return;this.on=!!on;if(on){this.fill();w.gun.visible=false;w.st='idle';w.stT=0;w.ads=0;w.pl.aiming=false;w.scoped=false;w.pl.adsK=0;w.pl.swx=w.pl.swy=0;w.dot.visible=false;document.body.classList.remove('scoped');w.pl.mob=1.12;this.g.visible=true;this.first=1;this.adW=w.in.ads;this.cd=0;this.play('draw')}else{this.g.visible=false;w.gun.visible=true;w.st='up';w.stT=0;w.ev=0;w.pl.mob=w.d?.sprint||1;this.cl=null;this.nm='';w.L.visible=w.R.visible=true}}
   // schowaj, a potem zrób to, o co prosił gracz: zmiana broni, granat, sprzęt
   leave(k,then){if(CX.mel){this.wp.w.audio?.mech('dry');return}if(this.nm==='out')return;this.nx=k;this.th=then;this.play('out')}
   // zadanie ciosu; wspólne dla wszystkich noży
