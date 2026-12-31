@@ -36,7 +36,8 @@ export class Nav{
   // oba poziomy sprawdzane razem, pierścień po pierścieniu: inaczej bot na piętrze dostawał komórkę schodów zza ściany
   cell(p){let b=-1,bd=1e9;for(let r=0;r<5&&b<0;r++)for(const l of[0,1])for(let dx=-r;dx<=r;dx++)for(let dz=-r;dz<=r;dz++){if(Math.max(Math.abs(dx),Math.abs(dz))!==r)continue;const q=this.id(p.x+dx*.5,p.z+dz*.5,l);if(q<0||!this.ok(q))continue;const e=Math.abs(this.h[q]-p.y);if(e>1.3)continue;const d=dx*dx+dz*dz+e*4;if(d<bd){bd=d;b=q}}return b}
   pos(q,o=new THREE.Vector3()){return o.set(this.X(q),this.h[q],this.Z(q))}
-  *nb(q){const i=q%N,x=i%NX,z=i/NX|0,l=q/N|0,h=this.h[q];for(const[dx,dz,c]of D8){const X=x+dx,Z=z+dz;if(X<0||Z<0||X>=NX||Z>=NZ)continue;for(const L of[l,1-l]){const n=X+Z*NX+L*N;if(!this.ok(n)||Math.abs(this.h[n]-h)>.48)continue;if(dx&&dz&&(!this.ok(x+dx+z*NX+l*N)&&!this.ok(x+dx+z*NX+L*N)||!this.ok(x+Z*NX+l*N)&&!this.ok(x+Z*NX+L*N)))continue;yield[n,c]}}}
+  // sąsiedzi komórki; tablica jest wspólna, więc nie wolno jej trzymać
+  nb(q){const o=this.nb_||=[];o.length=0;const i=q%N,x=i%NX,z=i/NX|0,l=q/N|0,h=this.h[q];for(const[dx,dz]of D8){const X=x+dx,Z=z+dz;if(X<0||Z<0||X>=NX||Z>=NZ)continue;for(const L of[l,1-l]){const n=X+Z*NX+L*N;if(!this.ok(n)||Math.abs(this.h[n]-h)>.48)continue;if(dx&&dz&&(!this.ok(x+dx+z*NX+l*N)&&!this.ok(x+dx+z*NX+L*N)||!this.ok(x+Z*NX+l*N)&&!this.ok(x+Z*NX+L*N)))continue;o.push(n)}}return o}
   // A* z opcjonalną karą (np. unikanie pola widzenia gracza przy flankowaniu). Kopiec i znaczniki to stałe tablice, sąsiedzi liczeni w miejscu,
   // a lekko zawyżona odległość do celu prowadzi szukanie prosto: na mapie 20 na 20 trasa kosztuje ułamek milisekundy zamiast kilkudziesięciu
   // kara liczona raz na kwadrat 2 na 2 komórki, bo każda to promień przez mapę

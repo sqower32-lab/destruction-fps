@@ -38,6 +38,9 @@ const _v=new THREE.Vector3(),_m=new THREE.Matrix4();
 let CAP=60000,BP=new Float32Array(CAP*3),BN=new Float32Array(CAP*3),BU=new Float32Array(CAP*2),BL=new Uint8Array(CAP),BC=new Uint8Array(CAP*3),K=0;
 function grow(){const g=(a,T,n)=>{const b=new T(n);b.set(a);return b};CAP*=2;BP=g(BP,Float32Array,CAP*3);BN=g(BN,Float32Array,CAP*3);BU=g(BU,Float32Array,CAP*2);BL=g(BL,Uint8Array,CAP);BC=g(BC,Uint8Array,CAP*3)}
 export class Panel{
+  // ściany czekające na nową siatkę mają własną listę: przeglądanie wszystkich co klatkę kosztowało na wyspie więcej niż ich przebudowa
+  get meshDirty(){return this.md_===1}
+  set meshDirty(v){this.md_=v?1:0;v?this.w.mdq.add(this):this.w.mdq.delete(this)}
   constructor(w,o){Object.assign(this,o);this.w=w;this.mat=MATS[o.m];this.id=w.panels.length;w.panels.push(this);this.T=o.T;this.cells=null;this.alive=1;this.group=o.group||null;this.links=[];this.disp=null;
     const c=this.tf(this.W/2,this.H/2,0);this.cx=c[0];this.cy=c[1];this.cz=c[2];this.rad=Math.hypot(this.W,this.H)/2;
     this.col=w.addCol(this.colDesc(0,0,this.W,this.H),{t:'p',p:this},this.body)}

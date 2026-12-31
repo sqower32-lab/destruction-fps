@@ -26,8 +26,8 @@ export class Known{
     // co klatkę sprawdzamy dwa miejsca, więc promień leci najwyżej dwa razy
     if(pl.alive&&!pl.dn)for(let j=0;j<2;j++){const o=L[this.i++%L.length];if(o&&this.any(o)&&!this.has(o)&&!o.hid&&this.see(o))this.found(o)}
     const run=Z.st_==='run';let bst=null,bc=.982;for(const o of L){if(!this.any(o))continue;if(!ok||!this.has(o)||this.done(o)){const e=this.M.get(o);if(e)this.hide(e);continue}
-      const e=this.el(o),d=o.p.distanceTo(pl.eye);if(d<3.2||o.k==='gun'&&d>45||!g.ui.proj(o.p,e,false)){e.op=0;e.style.opacity=0;continue}
-      const f=pl.fwd,c=((o.p.x-pl.eye.x)*f.x+(o.p.y-pl.eye.y)*f.y+(o.p.z-pl.eye.z)*f.z)/d,on=this.top===o,op=on?1:(run?.42:.7)*(o.k==='gun'?.8:1)*clamp(1.25-d/90,.55,1);if(c>bc){bc=c;bst=o}e.style.opacity=op.toFixed(2);e.op=1;if(e.on!==on){e.on=on;e.classList.toggle('on',on)}if(on){const t=`${e.nm}, ${Math.round(d)} m`;if(e.tx!==t){e.tx=t;e.lastChild.textContent=t}}}
+      const e=this.el(o),d=o.p.distanceTo(pl.eye);if(d<3.2||o.k==='gun'&&d>45||!g.ui.proj(o.p,e,false)){e.op=0;g.ui.op(e,0);continue}
+      const f=pl.fwd,c=((o.p.x-pl.eye.x)*f.x+(o.p.y-pl.eye.y)*f.y+(o.p.z-pl.eye.z)*f.z)/d,on=this.top===o,op=on?1:(run?.42:.7)*(o.k==='gun'?.8:1)*clamp(1.25-d/90,.55,1);if(c>bc){bc=c;bst=o}g.ui.op(e,op);e.op=1;if(e.on!==on){e.on=on;e.classList.toggle('on',on)}if(on){const t=`${e.nm}, ${Math.round(d)} m`;if(e.tx!==t){e.tx=t;e.lastChild.textContent=t}}}
     // podpis ma tylko jeden znacznik: ten najbliżej celownika
     this.top=bst}
   // minimapa: bronie, ładunki i pułapki dochodzą po znalezieniu; reszta i tak na niej jest

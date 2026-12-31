@@ -23,7 +23,7 @@ export class ZUI{
   // finał misji zastępuje jej opis: co robić, ile jeszcze i pasek postępu
   final(F){const q=F.text(),k=q?q.join('|'):'';if(this.c.fz===k)return;this.c.fz=k;const e=this.qs;e.hidden=!q;if(q)e.innerHTML=`<b>${esc(q[0])}</b><span>${esc(q[1])}${q[2]?` <em>${esc(q[2])}</em>`:''}</span>${F.on&&F.D.k!=='baza'&&F.ph===2?`<i class="zfb${F.D.k==='reaktor'?F.v>65?' z':'':F.D.k!=='pociag'&&F.v<35?' z':''}" style="--v:${Math.round(F.v)}%"></i>`:''}`}
   set(k,v,f){if(this.c[k]===v)return;this.c[k]=v;f(v)}
-  mark(i,p,d,c,t,op=1){const e=this.mk[i];if(!e)return i;if(this.g.ui.proj(p,e,true)){const k=d+c;if(e.dataset.k!==k){e.dataset.k=k;e.firstChild.innerHTML=svg(d,c)}if(e.dataset.t!==t){e.dataset.t=t;e.lastChild.textContent=t}e.style.opacity=op}return i+1}
+  mark(i,p,d,c,t,op=1){const e=this.mk[i];if(!e)return i;if(this.g.ui.proj(p,e,true,op)){const k=d+c;if(e.dataset.k!==k){e.dataset.k=k;e.firstChild.innerHTML=svg(d,c)}if(e.dataset.t!==t){e.dataset.t=t;e.lastChild.textContent=t}}return i+1}
   frame(){const Z=this.Z,g=this.g,y=Z.you,pl=g.pl,X=Z.exit;this.kn?.frame();this.set('w',Z.wvn??Z.wave,v=>{this.wv.children[1].textContent=v||'–'});
     const s=Z.wvs?Z.wvs():X.on?X.st==='call'?`Śmigłowiec za ${Math.ceil(X.t)} s`:X.st==='land'?`W kręgu ${X.inn||0} z ${X.of||1}, odlot za ${Math.max(0,Math.ceil(X.t))} s`:'Odlot':Z.st_==='break'?`Następna za ${Math.max(0,Math.ceil(Z.bt))} s`:Z.left?`Zostało ${Z.left}`:'';this.set('s',s,v=>this.wv.children[2].textContent=v);this.set('br',X.on?'ex':Z.st_,v=>this.wv.className=v);
     this.set('p',y.pts,v=>this.pt.textContent=v);this.set('mn',Z.mines,v=>{$('zmn').querySelector('b').textContent=v;$('zmn').classList.toggle('z',!v)});

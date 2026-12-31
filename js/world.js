@@ -44,7 +44,7 @@ export class World{
     this.sbs=new Map();this.sbS=globalThis.__SBS??16;this.sbOf=(x,z,big)=>{const S=this.sbS,k=big||!S?'':Math.floor(x/S)+'/'+Math.floor(z/S);let b=this.sbs.get(k);if(!b)this.sbs.set(k,b=this.rw.createRigidBody(R.RigidBodyDesc.fixed()));return b};
     // drzewo zapytań (promienie, chód gracza) to najdroższa część fizyki: buduje się co drugi krok, a od razu, gdy przybyła nieruchoma bryła albo strzela gracz
     {const q=this.rw.queryPipeline,u=q.update.bind(q),mk=this.rw.createCollider.bind(this.rw);this.qs=0;this.qd=1;q.update=c=>{if(!this.lastStep)return;if(!this.qd&&!this.qs){this.qs=1;return}u(c);this.qs=this.qd=0};this.rw.createCollider=(d,b)=>{if(!b||!b.isDynamic())this.qd=1;return mk(d,b)};this.fresh=()=>{if(this.qs||this.qd){u(this.rw.colliders);this.qs=this.qd=0}}}
-    this.cols=new Map();this.panels=[];this.panes=[];this.props=[];this.doors=[];this.deco=[];this.lamps=[];this.slabs=[];this.batch=new Batch();this.matW=M.world;this.acc=0;this.time=0;this.tasks=[];this.touched=new Set();this.shake=0;this.boom=[];this.stats={broken:0,holes:0};
+    this.cols=new Map();this.mdq=new Set();this.panels=[];this.panes=[];this.props=[];this.doors=[];this.deco=[];this.lamps=[];this.slabs=[];this.batch=new Batch();this.matW=M.world;this.acc=0;this.time=0;this.tasks=[];this.touched=new Set();this.shake=0;this.boom=[];this.stats={broken:0,holes:0};
     this.ray_=new R.Ray({x:0,y:0,z:0},{x:0,y:0,z:1});this.walls=new Walls(this);this.debris=new Debris(this);this.bits=new Bits(this);this.rubble=new Rubble(this);this.moving=0;
   }
   // --- kolidery ---
@@ -80,7 +80,7 @@ export class World{
   settle(){ // zalewanie od podpór: co straciło oparcie, odpada
     // duży wybuch rusza wiele ścian naraz: liczone są po kolei, a gdy klatka robi się długa, reszta czeka na następną
     const runs=new Set(),done=new Set(),T0=performance.now();for(const p of this.touched)runs.add(p.run||p);
-    for(const r_ of runs){if(done.size&&performance.now()-T0>3.5)break;done.add(r_);const run=r_.length?r_:[r_],fr=run.filter(p=>p.cells);const seen=new Map(fr.map(p=>[p,new Uint8Array(p.cells.length)])),q=[];
+    for(const r_ of runs){if(done.size&&performance.now()-T0>3.5*this.pace)break;done.add(r_);const run=r_.length?r_:[r_],fr=run.filter(p=>p.cells);const seen=new Map(fr.map(p=>[p,new Uint8Array(p.cells.length)])),q=[];
       
       const ov=(p,c,o)=>o.o[1]<p.o[1]+c.v1&&o.o[1]+o.H>p.o[1]+c.v0;
       for(const p of fr)for(const c of p.cells)if(c.on&&(this.struct.anchored(p,c)||c.el&&p.pl?.some(o=>!o.cells&&ov(p,c,o))||c.er&&p.pr?.some(o=>!o.cells&&ov(p,c,o)))){seen.get(p)[c.i]=1;q.push([p,c])}
@@ -93,7 +93,7 @@ export class World{
   }
   dropIsland(p,is){
     if(is.length<3||p.T<.06&&p.m!=='wood'&&is.length<5){for(const c of is){c.on=false;c.dir=null;c.pow=.2}p.removed(is);this.spawnCells(p,is,.25);return}
-    let a=0,u=0,v=0;for(const c of is){a+=c.area;u+=c.u*c.area;v+=c.v*c.area}u/=a;v/=a;const g=islandGeo(p,is),ctr=p.tf(u,v,0),wp=p.world(u,v,0);g.translate(-ctr[0],-ctr[1],-ctr[2]);g.computeBoundingSphere();
+    let a=0,u=0,v=0;for(const c of is){a+=c.area;u+=c.u*c.area;v+=c.v*c.area}u/=a;v/=a;const g=islandGeo(p,is),ctr=p.tf(u,v,0),wp=p.world(u,v,0);{const a=g.attributes.position,P=a.array;if(a.isInterleavedBufferAttribute)g.translate(-ctr[0],-ctr[1],-ctr[2]);else{for(let i=0;i<P.length;i+=3){P[i]-=ctr[0];P[i+1]-=ctr[1];P[i+2]-=ctr[2]}}}g.computeBoundingSphere();
     const q=p.group?p.group.getWorldQuaternion(new THREE.Quaternion()):Q0;const bd=this.rw.createRigidBody(this.R.RigidBodyDesc.dynamic().setTranslation(wp.x,wp.y,wp.z).setRotation(q).setLinvel(rnd(-.25,.25),-.2,rnd(-.25,.25)).setAngvel({x:rnd(-.35,.35),y:0,z:rnd(-.35,.35)}).setAngularDamping(.4));
     if(p.fallen){bd.setAngvel({x:rnd(-.7,.7),y:0,z:rnd(-.7,.7)},true);bd.setLinvel({x:rnd(-.2,.2),y:-1.2,z:rnd(-.2,.2)},true)}const s={t:'slab',body:bd,m:p.m,cells:is,p,cu:u,cv:v,vel:0,age:0,hp:40*is.length,gen:0,cols:[]};const step=Math.max(1,Math.ceil(is.length/(this.q.shadow>1024?22:13)));for(let i=0;i<is.length;i+=step){const c=is[i];const[cc,h]=p.colDesc(c.u0,c.v0,c.u1,c.v1);const k=this.R.ColliderDesc.cuboid(Math.max(.01,h[0]*.92),Math.max(.01,h[1]*.92),Math.max(.01,h[2]*.92)).setTranslation(cc[0]-ctr[0],cc[1]-ctr[1],cc[2]-ctr[2]).setCollisionGroups(GRP.slab).setDensity(p.mat.density*step*.5).setFriction(.9);const cl=this.rw.createCollider(k,bd);this.cols.set(cl.handle,{t:'slab',s});s.cols.push(cl)}
     // płyta stropu przez chwilę z niczym nie koliduje, żeby nie zaklinowała się między sąsiednimi
@@ -168,7 +168,7 @@ export class World{
     if(ZIEL.has(this.map?.id)){for(const p of this.props)if(p.type==='tree'){let m=9;for(const h of[2.8,4.6])for(let i=0;i<12;i++){const a=i*Math.PI/6,c=Math.cos(a),s=Math.sin(a),t=march(p.x+c*.45,p.y+h,p.z+s*.45,c,0,s,4);if(t>=0)m=Math.min(m,t+.45)}const j=Math.abs(Math.round(p.x*7)+Math.round(p.z*11))%3,t=m>=1.7&&(j===0||m<2.5)?'brzoza':m>=3.5?'dab':m>=2.5?'dab_m':'';if(t){dabM();p.type=t;p.d=A.props.props[t];p.hp=PHP[t][0]}}}
     // regał z kartonami tylko tam, gdzie na starym nic nie stoi
     if(World.odm&&!this.map?.br&&A.props.props.rack_p)for(const p of this.props)if(p.type==='rack'&&!p.o.fixed&&!this.props.some(q=>q!==p&&q.y>p.y+.2&&q.y<p.y+3.2&&Math.hypot(q.x-p.x,q.z-p.z)<1.35)){p.type='rack_p';p.d=A.props.props.rack_p}
-    const by={};for(const p of this.props)(by[p.type]=by[p.type]||[]).push(p);for(const t in by)this.kindProps(t,by[t]);const big=this.map?.b.ck;this.bp=big?new BigProps(this):null;this.rend.onWin=big?(c,R)=>this.bp.window(c,R):null}
+    const by={};for(const p of this.props)(by[p.type]=by[p.type]||[]).push(p);for(const t in by)this.kindProps(t,by[t]);const big=this.map?.b.ck;this.bp=big?new BigProps(this):null;this.rend.onWin=big?(c,R,f)=>this.bp.window(c,R,f):null}
   // wszystkie sztuki jednego rodzaju; rekwizyty dostawione już po zbudowaniu mapy budują swój rodzaj od nowa
   lateProps(t){const o=this.im[t];if(o)for(const k of['sh','hi','lo','dy'])if(o[k]){o[k].removeFromParent();o[k].dispose()}const l=this.props.filter(p=>p.type===t);for(const p of l)p.aw=false;if(l.length)this.kindProps(t,l);this.rend.shDirty=true}
   kindProps(t,l){{const d=A.props.props[t],n=l.length,mk=(g,l)=>{const m=new THREE.InstancedMesh(g,this.cine&&CARS.test(t)?M.car:M.worldI,n);m.layers.set(l);m.count=n;m.frustumCulled=false;this.scene.add(m);return m},o={sh:mk(d.lodGeo,3),hi:mk(d.geo,0),lo:mk(d.lodGeo,0),l,r:Math.hypot(...d.h),aw:[]};if(PHP[t]?.[2]||TOPPLE.has(t)){o.dy=mk(d.lodGeo,4);o.dy.count=0;o.dy.visible=false}l.forEach((p,i)=>{p.i=i;p.mx=new THREE.Matrix4();p.vis=1;p.seen=9;p.ctr=V();this.setProp(p,o)});this.im[t]=o}}
@@ -228,6 +228,8 @@ export class World{
     for(const l of this.lamps)if(l.on&&Math.hypot(l.x-pos.x,l.y-pos.y,l.z-pos.z)<e.r*.85)this.lampOff(l);
     this.land?.dig?.(pos,e);this.fleet?.boom(pos,e,by);this.frail.blast(pos,e.sr*1.2);this.frail.boom(pos,e,by);this.debris.blast(pos,e);this.onTall?.(pos,e);if(type==='kan')this.jerry?.burn(pos);this.jerry?.boom(pos,e,by);this.onExplode?.(pos,e,by);this.rend.shDirty=true}
   // --- krok ---
+  // ile pracy na raty mieści się w klatce: 1 przy 60 na sekundę, mniej przy 144
+  get pace(){return clamp((this.rend.ft||16)/16.7,.42,1)}
   update(dt){
     this.time+=dt;for(let i=this.tasks.length-1;i>=0;i--)if(this.tasks[i][0]<=this.time){const f=this.tasks[i][1];this.tasks.splice(i,1);f()}
     if(this.fires)for(const f of[...this.fires]){f.t-=dt;if(!f.p.alive){this.fires.splice(this.fires.indexOf(f),1);continue}const t=f.p.body.translation();if(Math.random()<dt*30)this.fx?.fire(V(t.x+rnd(-.1,.1),t.y+.95,t.z+rnd(-.1,.1)));if(f.t<0){this.fires.splice(this.fires.indexOf(f),1);f.p.hp=0;this.hurtProp(f.p,1)}}
@@ -236,15 +238,15 @@ export class World{
     if(this.wat?.length)for(const f of[...this.wat]){if((f.t-=dt)<0){this.wat.splice(this.wat.indexOf(f),1);continue}const e=this.warm,d=e?Math.hypot(e.x-f.x,e.z-f.z):0;if(d>70||!this.fx)continue;const k=Math.min(1,f.t/5),n=dt*(d<30?95:40)*(this.q.parts>400?1:.45);for(let i=n*1.5+Math.random()|0;i>0;i--){const m=i%4===0;this.fx.add(V(f.x+rnd(-.05,.05),f.y,f.z+rnd(-.05,.05)),V(rnd(-.85,.85),rnd(5.8,7.8)*(.35+.65*k),rnd(-.85,.85)),m?{life:rnd(.9,1.3),s0:.03,s1:rnd(.08,.17),c:[.80,.88,.95],a:rnd(.25,.45),g:9.2,drag:.12}:{ty:2,life:rnd(1.1,1.6),s0:rnd(.007,.013),c:[.55,.72,.85],g:9.8,drag:.05,len:.035})}if(Math.random()<dt*7)this.fx.add(V(f.x+rnd(-1.3,1.3),f.y+.03,f.z+rnd(-1.3,1.3)),V(0,.35,0),{life:.7,s0:.08,s1:.5,c:[.75,.84,.92],a:.22,drag:2})}
     this.land?.update?.();this.struct.update(dt);if(this.touched.size)this.settle();this.frail.update(dt);
     // przebudowa siatek z budżetem czasu: najbliższe od razu, reszta w kolejnych klatkach pod osłoną błysku
-    const dp=this.panels.filter(p=>p.meshDirty);if(dp.length){const e=this.warm||V(),ds=p=>(p.cx-e.x)**2+(p.cz-e.z)**2;if(dp.length>1)dp.sort((a,b)=>ds(a)-ds(b));const t=performance.now();let n=0;for(const p of dp){p.build();if(++n>=2&&performance.now()-t>4)break}this.rend.shDirty=true}
+    if(this.mdq.size){const dp=[...this.mdq];const e=this.warm||V(),ds=p=>(p.cx-e.x)**2+(p.cz-e.z)**2;if(dp.length>1)dp.sort((a,b)=>ds(a)-ds(b));const t=performance.now();let n=0;for(const p of dp){p.build();if(++n>=(this.pace<.7?1:2)&&performance.now()-t>4*this.pace)break}this.rend.shDirty=true}
     this.acc=Math.min(this.acc+dt,.05);while(this.acc>=1/60){this.pre?.();this.lastStep=this.acc<2/60;this.rw.step();this.post?.();this.acc-=1/60;for(const s of[...this.slabs]){if(s.done)continue;s.age+=1/60;if(s.age>1&&s.body.translation().y<-25){this.shatter(s,1);continue}const v=s.body.linvel(),sp=Math.hypot(v.x,v.y,v.z);if(s.vel-sp>2.1&&s.age>.1){const vi=s.vel;s.vel=0;this.struct.crush(s,vi);this.fx&&(this.shake=Math.max(this.shake,Math.min(.35,s.cells.length*.012)));this.shatter(s);continue}s.vel=sp;
       // zaklinowane płyty też drgają w nieskończoność: gdy przez dwie sekundy nic się nie przesunęło, zasypiają
       if(s.age>4&&(s.jt=(s.jt||0)+1)>60){s.jt=0;const t=s.body.translation(),a=s.ja;if(a&&(t.x-a[0])**2+(t.y-a[1])**2+(t.z-a[2])**2<.004&&this.grav>.2){if(++s.jn>1&&!s.body.isSleeping()){s.body.setLinvel(Z0,false);s.body.setAngvel(Z0,false);s.body.sleep()}}else s.jn=0;s.ja=[t.x,t.y,t.z]}
       if(s.age>5&&s.body.isSleeping()){s.done=1;s.mesh.layers.set(1);this.rend.shDirty=true;this.nav?.slab(s)}}}
     let mv=0;for(const s of this.slabs)if(!s.done||!s.body.isSleeping()){s.mesh.position.copy(s.body.translation());s.mesh.quaternion.copy(s.body.rotation());mv=1}
     // co stoi w miejscu, zasypia razem z sąsiadami: osobno budziły się nawzajem w nieskończoność, a duża skrzynia na siatce krateru kosztuje kilka milisekund
-    const nap=this.nap_||=[];nap.length=0;let bed=0;
-    for(const p of this.props)if(p.alive&&p.dyn){const sl=p.body.isSleeping();if(!sl){const t0=p.body.translation(),r0=p.body.rotation(),L=p.lt;if(L&&(t0.x-L[0])**2+(t0.y-L[1])**2+(t0.z-L[2])**2<4e-6&&Math.abs(r0.x*L[3]+r0.y*L[4]+r0.z*L[5]+r0.w*L[6])>.999998){p.calm=(p.calm||0)+1;if(p.calm>8)nap.push(p);if(p.calm>40)bed=1;continue}p.calm=0;
+    const nap=this.nap_||=[];nap.length=0;let bed=0;const act=this.act_||=new Set();act.clear();this.rw.islands.forEachActiveRigidBodyHandle(this.actF||=h=>{act.add(h)});
+    for(const p of this.props)if(p.alive&&p.dyn&&(p.awake||act.has(p.body.handle))){const sl=p.body.isSleeping();if(!sl){const t0=p.body.translation(),r0=p.body.rotation(),L=p.lt;if(L&&(t0.x-L[0])**2+(t0.y-L[1])**2+(t0.z-L[2])**2<4e-6&&Math.abs(r0.x*L[3]+r0.y*L[4]+r0.z*L[5]+r0.w*L[6])>.999998){p.calm=(p.calm||0)+1;if(p.calm>8)nap.push(p);if(p.calm>40)bed=1;continue}p.calm=0;
       // sprzęt zaklinowany między ścianami drga w miejscu i zjada procesor: po dwóch i pół sekundy bez przesunięcia zasypia
       if((p.jt=(p.jt||0)+dt)>1.2){const a=p.ja;if(a&&this.grav>.2&&(t0.x-a[0])**2+(t0.y-a[1])**2+(t0.z-a[2])**2<.016){if(++p.jn>1){p.jn=0;p.jt=0;nap.push(p);bed=1;continue}}else p.jn=0;p.ja=[t0.x,t0.y,t0.z];p.jt=0}
       p.lt=[t0.x,t0.y,t0.z,r0.x,r0.y,r0.z,r0.w];this.roll(p,true);this.setProp(p);const o_=this.im[p.type];if(o_?.dy)o_.ch=1;else this.rend.shMove=true;p.awake=true;if(!p.o.ghost){const t=p.body.translation();p.x=t.x;p.y=t.y;p.z=t.z}mv=1;if(p.body.translation().y<-3)this.breakProp(p)}else if(p.awake){this.net?.rest(p);p.awake=false;p.lt=null;this.roll(p,false);this.setProp(p);this.nav?.prop(p)}}

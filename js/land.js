@@ -76,8 +76,8 @@ export class BigProps{
   put(p){p.bc=this.cell(p);this.c[p.bc].push(p);p.si=-1;p.far=(p.o.far??1)*clamp(Math.hypot(...p.d.h)*62,34,420)}
   drop(p){const l=this.c[p.bc],i=l.indexOf(p);if(i>=0)l.splice(i,1)}
   // siatka cieni zawiera tylko rekwizyty z okna wokół gracza; bez punktu: wszystko, co duże, do dalekiej mapy cieni
-  window(c,R){const im=this.w.im;for(const t in im)im[t].sn=0;const put=p=>{if(!p.alive||p.aw)return;const o=im[p.type];p.si=o.sn++;o.sh.setMatrixAt(p.si,p.mx)};for(const p of this.w.props)p.si=-1;
-    if(!c){for(const p of this.w.props)if(Math.hypot(...p.d.h)>1.4)put(p)}else{const r=R*1.45+30;for(let k=0;k<this.nz;k++)for(let i=0;i<this.nx;i++){const x=this.B.x0+(i+.5)*this.S,z=this.B.z0+(k+.5)*this.S;if(Math.hypot(x-c.x,z-c.z)<r+this.S*.7)for(const p of this.c[i+k*this.nx])if(p.ctr.distanceToSquared(c)<r*r)put(p)}}
+  window(c,R,fr){const im=this.w.im;for(const t in im)im[t].sn=0;const put=p=>{if(!p.alive||p.aw)return;const o=im[p.type];p.si=o.sn++;o.sh.setMatrixAt(p.si,p.mx)};for(const p of this.w.props)p.si=-1;
+    if(!c){for(const p of this.w.props){const h=p.d.h,r=Math.hypot(h[0],h[1],h[2]);if(r>1.4){if(fr){_sp.center.copy(p.ctr);_sp.radius=r+.5;if(!fr.intersectsSphere(_sp))continue}put(p)}}}else{const r=R*1.45+30;for(let k=0;k<this.nz;k++)for(let i=0;i<this.nx;i++){const x=this.B.x0+(i+.5)*this.S,z=this.B.z0+(k+.5)*this.S;if(Math.hypot(x-c.x,z-c.z)<r+this.S*.7)for(const p of this.c[i+k*this.nx])if(p.ctr.distanceToSquared(c)<r*r)put(p)}}
     for(const t in im){const o=im[t];o.sh.count=o.sn;o.sh.visible=o.sn>0;o.sh.instanceMatrix.needsUpdate=true}}
   set(p,o){if(p.bc===undefined)return this.put(p);if(p.si>=0&&!p.aw){o.sh.setMatrixAt(p.si,p.mx);o.sh.instanceMatrix.needsUpdate=true}const n=this.cell(p);if(n!==p.bc){this.drop(p);p.bc=n;this.c[n].push(p)}}
   cull(fr,e,dt,lod,unseen,cf){const w=this.w,im=w.im;let vis=0;for(const t in im){im[t].h_=0;im[t].l_=0}const S=this.S,zoom=w.zoom||1;

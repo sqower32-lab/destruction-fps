@@ -81,9 +81,9 @@ export class GI{
   dirty(x,y,z,r=7){this.log?.push([x,y,z,r]);for(const q of this.dq)if(Math.abs(q[0]-x)+Math.abs(q[1]-y)+Math.abs(q[2]-z)<1.6){q[3]=Math.max(q[3],r);return}this.dq.push([x,y,z,r])}
   mark_(x,y,z,r){const e=this.eye,far=e&&Math.hypot(e.x-x,e.z-z)>22,l=[];for(let k=Math.max(0,Math.floor((z-r-B.z0)/GS));k<Math.min(NZ,(z+r-B.z0)/GS);k++)for(let j=0;j<NY;j++)for(let i=Math.max(0,Math.floor((x-r-B.x0)/GS));i<Math.min(NX,(x+r-B.x0)/GS);i++){const d=Math.hypot((i+.5)*GS+B.x0-x,(j+.5)*PY-y,(k+.5)*GS+B.z0-z),p=i+NX*(j+NY*k);if(d<r&&this.mark[p]!==1&&(far?!this.mark[p]:1)){if(d>2.6){const X=(i+.5)*GS+B.x0,Y=(j+.5)*PY,W=(k+.5)*GS+B.z0;if(march(X,Y,W,(x-X)/d,(y-Y)/d,(z-W)/d,d-.75)>=0)continue}this.mark[p]=far?2:1;l.push(d,p)}}
     const n=l.length/2,o=Array.from({length:n},(_,i)=>i).sort((a,b)=>l[a*2]-l[b*2]),Q=far?this.q1:this.q0;for(const i of o)Q.push(l[i*2+1])}
-  update(budgetMs,eye){this.eye=eye||null;for(let i=0;i<2&&this.dq.length;i++)this.mark_(...this.dq.shift());const a=this.q0,b=this.q1;if(this.h0<a.length||this.h1<b.length){const t=performance.now();let n=0;
-      while(this.h0<a.length&&(n<8||performance.now()-t<budgetMs)){const p=a[this.h0++];this.mark[p]=0;this.probe(p);if(this.solid(p))this.fill(p);n++}if(this.h0>=a.length&&this.h0){a.length=0;this.h0=0}
-      if(n<8){const k=budgetMs*(n?.2:.4);n=0;while(this.h1<b.length&&(n<3||performance.now()-t<k)){const p=b[this.h1++];n++;if(this.mark[p]!==2)continue;this.mark[p]=0;this.probe(p)}if(this.h1>=b.length){b.length=0;this.h1=0}}
+  update(budgetMs,eye){this.eye=eye||null;for(let i=0;i<(budgetMs>1.5?2:1)&&this.dq.length;i++)this.mark_(...this.dq.shift());const a=this.q0,b=this.q1;if(this.h0<a.length||this.h1<b.length){const t=performance.now();let n=0;
+      while(this.h0<a.length&&(n<3||performance.now()-t<budgetMs)){const p=a[this.h0++];this.mark[p]=0;this.probe(p);if(this.solid(p))this.fill(p);n++}if(this.h0>=a.length&&this.h0){a.length=0;this.h0=0}
+      if(!this.h0&&n<8){const k=budgetMs*(n?.2:.4);n=0;while(this.h1<b.length&&(n<3||performance.now()-t<k)){const p=b[this.h1++];n++;if(this.mark[p]!==2)continue;this.mark[p]=0;this.probe(p)}if(this.h1>=b.length){b.length=0;this.h1=0}}
       this.up=1}
     // cała siatka idzie do karty graficznej najwyżej co trzecią klatkę
     if(this.up&&(this.sk=(this.sk||0)+1)>=(GS>1?4:3)){this.sk=0;this.up=0;this.t0.needsUpdate=this.t1.needsUpdate=true}}
