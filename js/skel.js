@@ -3,9 +3,9 @@ import * as THREE from 'three';
 import {A} from './assets.js';
 import {clamp,lerp} from './util.js';
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),Q=()=>new THREE.Quaternion();
-export let B,PA,ID,REST,INV,OFF; export const LIMB={}, UP=new Set(), LOW=new Set(), GRIP={};
+export let B,PA,ID,REST,INV,OFF; export const LIMB={}, UP=new Set(), LOW=new Set(), BODY=new Set(), LEGS=new Set(), GRIP={};
 export function initSkel(){const s=A.soldier;B=s.bones;PA=B.map(b=>b.p);ID=Object.fromEntries(B.map((b,i)=>[b.n,i]));OFF=B.map(b=>V(...b.o));REST=[];B.forEach((b,i)=>{REST[i]=OFF[i].clone();if(b.p>=0)REST[i].add(REST[b.p])});INV=REST.map(r=>new THREE.Matrix4().makeTranslation(-r.x,-r.y,-r.z));
-  for(const n of['spine','chest','neck','head','clavL','armL','foreL','handL','clavR','armR','foreR','handR','weapon'])UP.add(ID[n]);B.forEach((b,i)=>{if(!UP.has(i))LOW.add(i)});LOW.hp=1;
+  for(const n of['spine','chest','neck','head','clavL','armL','foreL','handL','clavR','armR','foreR','handR','weapon'])UP.add(ID[n]);B.forEach((b,i)=>{if(!UP.has(i))LOW.add(i)});LOW.hp=1;/* ciało bez rąk i broni; nogi z samym pochyleniem tułowia */for(const i of LOW){BODY.add(i);LEGS.add(i)}for(const n of['spine','chest','neck','head'])BODY.add(ID[n]);LEGS.add(ID.spine);BODY.hp=LEGS.hp=1;
   for(const[k,a,b,c,p]of[['armL','armL','foreL','handL',-1],['armR','armR','foreR','handR',-1],['legL','thighL','shinL','footL',1],['legR','thighR','shinR','footR',1]])LIMB[k]=limb(ID[a],ID[b],ID[c],V(p,0,0));
   for(const c of['L','R']){const g=s.grip[c];GRIP[c]={p:V(...g.p),q:Q().set(...g.q)}}}
 const basis=(o,d,n)=>{_a.copy(d).normalize();_b.copy(n).addScaledVector(_a,-n.dot(_a)).normalize();_c.crossVectors(_a,_b);return o.makeBasis(_a,_b,_c)};

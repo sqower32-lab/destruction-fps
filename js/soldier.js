@@ -7,13 +7,13 @@ import {GRP,WEAPONS} from './config.js';
 import {VIS} from './skins.js';
 import {clamp,lerp,damp,smooth,rnd,angDiff} from './util.js';
 import {begin,pre,post} from './przeskok.js';
-import {initSkel,Pose,B,PA,ID,REST,INV,LIMB,UP,LOW,GRIP} from './skel.js';
+import {initSkel,Pose,B,PA,ID,REST,INV,LIMB,UP,LOW,BODY,LEGS,GRIP} from './skel.js';
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),Q=()=>new THREE.Quaternion(),X=V(1,0,0),Y=V(0,1,0),Z=V(0,0,1);
 export const initSoldier=initSkel;
 // podchwyt lewej dłoni i dosunięcie kolby do barku dla każdej broni (układ broni: x do przodu, y w górę, z w prawo)
 const HOLD=fill({dmr:[.030,-.006,0],revolver:[-.262,-.066,.022],coil:[-.030,-.004,0],rifle:[0,0,0],smg:[-.045,-.004,0],shotgun:[.030,-.008,0],lmg:[.040,-.012,0],sniper:[.020,-.004,0],pistol:[-.262,-.062,.022],bazooka:[-.004,-.040,-.006]},{bp:[-.020,-.004,0],mk:[-.050,-.004,0],pm:[-.010,-.004,0],pp:[-.010,-.004,0]});
 const butt=k=>{const g=A.wpn[k].geo.low||A.wpn[k].geo.body;g.boundingBox||g.computeBoundingBox();return g.boundingBox.min.x};
-const I4=new THREE.Matrix4();
+const I4=new THREE.Matrix4(),ST={hit_f:'aj_stf',hit_b:'aj_stb',hit_l:'aj_str',hit_r:'aj_stl'};
 // czekający na model: po wczytaniu zmieniają wygląd od razu, chyba że zniknęli albo dostali coś innego
 const WAIT=new Set();onPost(k=>{for(const s of WAIT)if(!s.root.parent||s.want!==k){if(!s.root.parent||!s.want)WAIT.delete(s)}else{WAIT.delete(s);s.shape(k)}});
 // kto jak wygląda: broń wskazuje specjalistę, a zwykli żołnierze to po części nowe postacie, po części dawny żołnierz
@@ -29,7 +29,7 @@ export class Soldier{
     // żołnierz, którego nie widać ani w obrazie, ani w cieniu, nie potrzebuje macierzy 40 kości
     {const r=this.root,up=r.updateMatrixWorld;r.updateMatrixWorld=f=>{if(this.ly===5&&!f&&!this.rag){r.updateMatrix();r.matrixWorld.multiplyMatrices(r.parent?.matrixWorld||I4,r.matrix);return}up.call(r,f)}}
     this.ps=new Pose();this.old=new Pose();this.q=this.ps.q;this.w=this.ps.w;this.p=this.ps.p;this.sd=GS.has(kind);this.pull=butt('rifle')-butt(kind);this.hold=V(...(HOLD[kind]||HOLD.rifle));
-    this.ph=Math.random();this.t=Math.random()*9;this.cr=this.spd=this.wk=this.aim=this.pit=this.air=this.airT=this.sl=this.land=this.kick=this.lean=this.trn=0;this.dx=1;this.dz=0;this.act=null;this.hitT=9;this.dead=null;this.rag=null;this.yaw0=null}
+    this.ph=Math.random();this.t=Math.random()*9;this.cr=this.spd=this.wk=this.aim=this.pit=this.air=this.airT=this.sl=this.land=this.kick=this.lean=this.trn=0;this.dx=1;this.dz=0;this.act=null;this.hitT=9;this.dead=null;this.rag=null;this.yaw0=null;this.vl=null;this.vp=this.lw=0;this.bk=this.ld=-1}
   // kształt ciała: k = nazwa postaci, wszystko inne to żołnierz składany z części; postać, której jeszcze nie ma w pamięci, wskoczy po wczytaniu
   shape(k){if(this.sp)return;k=POST[k]?k:null;this.want=k;if(k&&!A.post[k]){postLoad(k);WAIT.add(this);k=null}if(this.shp!==k||!k){this.shp=k;const g=k?A.post[k]:A.soldier.geo[this.lk0];this.hi.geometry=g.hi;this.lo.geometry=g.lo}if(!this.fit)this.hi.material=this.lo.material=this.base(this.dropped)}
   // zwykły materiał ciała (bez stroju); dead = bez poświaty drużyny
@@ -44,7 +44,9 @@ export class Soldier{
   knife(k,id){k=k||null;if(k===(this.knk||null)&&(!k||id===this.kni))return;if(!k){this.knk=null;this.arm(this.kind);return}const g=A.kx?.geo(k);if(!g){A.knL?.();return}this.knk=k;this.kni=id;this.gun.geometry=g;this.gun.material=M.knife(VIS.w===2?id:'none')}
   cut(){this.kct=this.t}
   play(n,sp=1){this.act={c:A.soldier.clips[n],n,t:0,sp}}
-  hit(side){this.hitT=0;this.hitC=A.soldier.clips[side]}
+  // nogi i biodra z klipu; im mocniej ktoś celuje (a), tym dokładniej tułów i lufa zostają tam, gdzie były
+  legs(c,t,k,a){const q=this.ps.q;if(k<=0)return;_s.multiplyQuaternions(q[0],q[1]);this.ps.put(c,t,k,LEGS);if(a>.01){_r.multiplyQuaternions(q[0],q[1]).slerp(_s,a);q[1].copy(q[0]).invert().multiply(_r)}}
+  hit(side){this.hitS=side;this.hitT=0;this.hitC=A.soldier.clips[side]}
   recoil(k=1){this.kick=Math.min(1.6,this.kick+k)}
   // poza kierowcy liczona raz: biodra w punkcie zero, stopy przed fotelem, dłonie na kierownicy; hd = dłonie [x,y,±z]
   sit(hd=[.40,.24,.13],lg=[.50,-.24,.13]){const P=this.ps;P.begin();P.mix(A.soldier.clips.idle,0,1);P.hp.set(0,0,0);P.turn(0,Z,.10);P.turn(1,Z,-.06);P.fk();for(const[l,z]of[[LIMB.legL,-lg[2]],[LIMB.legR,lg[2]]])P.ik(l,_t.set(lg[0],lg[1],z),_q.identity(),_v.set(.32,.55,z*.6));for(const[l,z]of[[LIMB.armL,-1],[LIMB.armR,1]])P.ik(l,_t.set(hd[0],hd[1],hd[2]*z),_q.setFromAxisAngle(Z,.5),_v.set(.10,-.10,.34*z));this.write();this.gun.visible=false;this.root.visible=true}
@@ -65,7 +67,7 @@ export class Soldier{
     this.cr=damp(this.cr,o.crouch?1:0,9,dt);this.spd=damp(this.spd,o.speed,10,dt);this.aim=damp(this.aim,o.aim,9,dt);this.pit=damp(this.pit,o.pitch||0,10,dt);this.sl=damp(this.sl,o.slide?1:0,13,dt);this.wk=damp(this.wk,o.work?1:0,8,dt);this.kick=damp(this.kick,0,13,dt);
     if(o.vlt){if(!this.vf){this.vf=1;begin(this,o.vlt)}}else this.vf=0;
     // lot i lądowanie
-    if(o.air){if(!this.fly){this.fly=1;this.airT=0}this.airT+=dt;this.air=damp(this.air,1,16,dt)}else{if(this.fly){this.fly=0;this.land=Math.min(1,.45+this.airT*.7)}this.air=damp(this.air,0,18,dt)}this.land=damp(this.land,0,7.5,dt);
+    if(o.air){if(!this.fly){this.fly=1;this.airT=0;/* do susu wychodzi noga, która już jest z przodu */this.lj=P.p[LIMB.legL.c].x>P.p[LIMB.legR.c].x?'aj_leapl':'aj_leapr'}this.airT+=dt;this.air=damp(this.air,1,16,dt)}else{if(this.fly){this.fly=0;this.land=Math.min(1,.45+this.airT*.7);if(A.mv){if(this.lw>.5)this.ph=A.mv[this.lj].ph;else if(this.airT>.5&&o.speed<1.8){this.ld=0;this.land*=.3}}}this.air=damp(this.air,0,18,dt)}this.land=damp(this.land,0,7.5,dt);
     // skręt w miejscu: drobne kroki; skręt w biegu: przechył do środka łuku
     const yaw=this.root.rotation.y,yr=this.yaw0===null?0:clamp(angDiff(this.yaw0,yaw)/Math.max(dt,.004),-8,8);this.yaw0=yaw;this.trn=damp(this.trn,yr,9,dt);
     const v=this.spd,mv=clamp(v/.7),still=1-mv,step=still*clamp((Math.abs(this.trn)-.5)/2.2)*(1-this.cr)*.55;this.lean=damp(this.lean,clamp(-this.trn*v*.012,-.16,.16),8,dt);
@@ -73,14 +75,19 @@ export class Soldier{
     this.dx=damp(this.dx,Math.cos(o.dir||0),9,dt);this.dz=damp(this.dz,Math.sin(o.dir||0),9,dt);let f=Math.max(0,this.dx),b=Math.max(0,-this.dx),s=Math.abs(this.dz);const n=f+b+s||1;f/=n;b/=n;s/=n;const a=this.aim,c=this.cr,rw=clamp((v-2.05)/1.3),st=this.dz>=0?C.strafe_l:C.strafe_r;
     const G=this.G;let k=0;const g=(cl,w)=>{if(w>.01){G[k++]=cl;G[k++]=w}};
     if(mv>.01){const m=mv*(1-c);g(C.walk,m*f*(1-rw)*(1-a));g(C.walk_aim,m*f*(1-rw)*a);g(C.run,m*f*rw*(1-a));g(C.jog,m*f*rw*a);g(C.back,m*b);g(st,m*s);g(C.crouch_walk,mv*c)}
-    let sw=0,sd=0;for(let i=0;i<k;i+=2){sw+=G[i+1];sd+=G[i+1]*G[i].speed*G[i].T}
+    const MV=A.mv,sp=MV?clamp((v-4.5)/1.2)*mv*(1-c)*f*rw*(1-a):0;let sw=0,sd=0;for(let i=0;i<k;i+=2){sw+=G[i+1];sd+=G[i+1]*G[i].speed*G[i].T}if(sp>.02)sd+=sp*(MV.aj_sprint.v*MV.aj_sprint.T-C.run.speed*C.run.T);
     // wspólna faza kroku wynika z prędkości i długości kroku, więc stopy nie ślizgają się po podłożu
     const rev=c>.5&&this.dx<-.25?-1:1;if(sw>0)this.ph=(this.ph+rev*v*sw/sd*dt+1)%1;else if(step>.02)this.ph=(this.ph+(.7+Math.abs(this.trn)*.22)*dt)%1;
     P.begin();P.mix(C.idle,this.t,still*(1-c)*(1-a));P.mix(C.aim,this.t,still*(1-c)*a);P.mix(C.crouch,this.t,still*c);for(let i=0;i<k;i+=2)P.mix(G[i],this.ph*G[i].T,G[i+1]);if(step>.02)P.mix(this.trn>0?C.strafe_l:C.strafe_r,this.ph*C.strafe_l.T,step);
+    // sprint: dłuższy krok i mocniejsze pochylenie, broń zostaje w rękach tak jak w biegu
+    if(sp>.02)P.put(MV.aj_sprint,(this.ph+MV.aj_sprint.off)*MV.aj_sprint.T,sp,LEGS);
+    // nagłe zatrzymanie z biegu: noga hamuje z przodu, ciało dochodzi do pionu
+    {const s=o.speed;this.vp=damp(this.vp||0,s,s>this.vp?8:3.2,dt);if(MV&&this.vp>3.4&&s<.8){if(this.dx>.6&&c<.5&&!o.air&&!this.vl)this.bk=0;this.vp=0}if(this.bk>=0){this.bk+=dt;const w=smooth(clamp(this.bk/.08))*(1-smooth(clamp((this.bk-.42)/.30)))*(1-clamp(v/2.6))*(1-this.air);if(this.bk>.74||s>2.5)this.bk=-1;else this.legs(MV.aj_brake,this.bk,w,a)}}
     // ranny kuśtyka: nogi i biodra z nagranego chodu, a tułów dalej celuje
     this.hu=damp(this.hu||0,o.hurt&&A.mv?.limp_run?1:0,3.5,dt);if(this.hu>.02){const M_=A.mv,h=this.hu*(1-c)*(1-this.air)*(1-this.sl),r=clamp((v-1.4)/1.0),L_=r>.5?M_.limp_run:M_.limp_walk;_s.copy(P.q[0]);this.lp=((this.lp||0)+rev*Math.min(v/(r>.5?1.46:.97),2.1)*dt+1)%1;P.put(M_.hurt_idle,this.t,h*still,LOW);P.put(L_,this.lp*L_.T,h*mv*(f+b+s*.35),LOW);P.q[1].premultiply(_r.copy(P.q[0]).invert().multiply(_s));P.turn(1,Z,-.10*h);P.turn(ID.head,Z,.07*h)}
-    if(this.air>.02)P.put(C.jump,this.airT+.02,this.air);if(this.sl>.02)P.put(C.slide,this.t,this.sl);
-    if(this.act){const q=this.act;q.t+=dt*q.sp;P.put(q.c,q.t,clamp(Math.min(q.t*7,(q.c.T-q.t)*6)),UP);if(q.t>=q.c.T)this.act=null}
+    if(this.air>.02){P.put(C.jump,this.airT+.02,this.air);/* w biegu sus, przy długim locie nogi szukają ziemi */if(MV){this.lw=clamp((v-2.6)/1.4)*f*(1-c);if(this.lw>.02)this.legs(MV[this.lj||'aj_leapl'],Math.min(this.airT*.85,.52),this.air*this.lw,a);const w=this.air*smooth(clamp((this.airT-.62)/.35));if(w>.02)this.legs(MV.aj_fall,clamp(this.airT-.62)*.45,w,a)}}
+    if(this.ld>=0){this.ld+=dt;const w=smooth(clamp(this.ld/.07))*(1-smooth(clamp((this.ld-.28)/.45)))*(1-clamp(v/2.2))*(1-this.air)*(1-c*.6);if(this.ld>.73)this.ld=-1;else if(a>.5)this.legs(MV.aj_land,this.ld*1.1,w,a);else P.put(MV.aj_land,this.ld*1.1,w,BODY)}if(this.sl>.02)P.put(C.slide,this.t,this.sl);
+    if(this.act){const q=this.act;q.t+=dt*q.sp;P.put(q.c,q.t,clamp(Math.min(q.t*7,(q.c.T-q.t)*(q.m?3:6)))*(q.m?(1-c*.7)*(1-this.air)*(1-this.sl):1),q.m||UP);if(q.t>=q.c.T)this.act=null}
     this.hitT+=dt;if(this.hitC&&this.hitT<this.hitC.T)P.add(this.hitC,this.hitT,1);
     // przy kucaniu nogi obracają się w kierunku ruchu, tułów zostaje na celu
     if(c>.05&&mv>.05){const d=clamp(Math.atan2(this.dz*rev,Math.abs(this.dx)+.001),-1,1)*c*mv;_s.copy(P.q[0]);P.q[0].premultiply(_q.setFromAxisAngle(Y,d));P.q[1].premultiply(_r.copy(P.q[0]).invert().multiply(_s))}
@@ -96,7 +103,7 @@ export class Soldier{
     this.gd=damp(this.gd||0,far||this.air>.3||this.vl?0:clamp(this.gl_||0,-.16,0),9,dt);P.hp.y+=this.gd;const dip=this.land*.13-this.gd;P.hp.y-=this.land*.13;if(this.dnT!==undefined){this.old.copy(this.last);this.dnT=undefined;this.bl=.55}if(this.bl>0){this.bl-=dt;P.from(this.old,smooth(this.bl/.55))}P.fk();
     // przy bombie: dłonie pracują przy ziemi, a broń wisi na plecach
     if(wk){const T=this.t;for(const[l,z,f]of[[LIMB.armL,-1,0],[LIMB.armR,1,2.1]]){const m=Math.sin(T*(z>0?9:2.3)+f),g=_t.set(.52+.018*m*(z>0?1:.4),.30+.026*Math.max(0,m)*(z>0?1:.3),.085*z+.022*Math.sin(T*3.1+f)).lerp(P.p[l.c],1-wk);_q.copy(P.w[l.c]).slerp(z>0?WHR:WHL,wk);P.ik(l,g,_q)}}
-    if(!far){if(wk<.5)this.hands();const L=[LIMB.legL,LIMB.legR],gr=this.ground&&this.air<.3&&this.sl<.3;let lo=0;for(const l of L){const p=P.p[l.c];let dy=gr?this.ground(p):0;if(dy<lo)lo=dy;/* stopa w powietrzu patrzy krok dalej: na schodach kolano idzie wyżej, zanim stopa trafi na stopień */if(gr&&mv>.3&&p.y-this.gd>.15){const a=this.ground(_v.set(p.x+.20*this.dx,p.y,p.z+.20*this.dz));if(a>dy+.05&&a<.5)dy=a}const up=Math.max(dip+(Math.abs(dy)>.025?clamp(dy,-.3,.35):0),gr?.087+Math.max(0,dy)-p.y:-1);if(Math.abs(up)>.004){_t.copy(p);_t.y+=up;P.ik(l,_t)}}this.gl_=lo}
+    if(!far){if(wk<.5)this.hands();const L=[LIMB.legL,LIMB.legR],gr=this.ground&&this.air<.3&&this.sl<.3&&!this.vl;let lo=0;for(const l of L){const p=P.p[l.c];let dy=gr?this.ground(p):0;if(dy<lo)lo=dy;/* stopa w powietrzu patrzy krok dalej: na schodach kolano idzie wyżej, zanim stopa trafi na stopień */if(gr&&mv>.3&&p.y-this.gd>.15){const a=this.ground(_v.set(p.x+.20*this.dx,p.y,p.z+.20*this.dz));if(a>dy+.05&&a<.5)dy=a}const up=Math.max(dip+(Math.abs(dy)>.025?clamp(dy,-.3,.35):0),gr?.087+Math.max(0,dy)-p.y:-1);if(Math.abs(up)>.004){_t.copy(p);_t.y+=up;P.ik(l,_t)}}this.gl_=lo}
     if(this.vl)post(this,P);
     this.write()}
   // ranny: na kolanach i jednej ręce, drugą trzyma się za brzuch; w ruchu czołga się na czworakach
@@ -125,8 +132,8 @@ export class Soldier{
   mask(ly){this.ly=ly;if(this.hid){this.hi.visible=this.lo.visible=false;if(this.su)this.su.visible=false;this.gun.layers.set(ly);return}const n=this.nr&&ly===2;this.hi.visible=n;this.hi.layers.set(0);this.lo.visible=ly!==5;this.lo.layers.set(n?4:ly);if(this.su){this.su.visible=ly!==5;this.su.layers.set(ly)}this.gun.layers.set(ly)}
   muzzle(o){const m=A.wpn[this.kind].pts.muzzle;return o.set(m[0],m[1],m[2]).applyQuaternion(this.gun.quaternion).add(this.gun.position).applyMatrix4(this.root.matrixWorld)}
   dropGun(w){if(this.dropped)return;if(this.knk)this.knife(null);this.dropped=true;if(!this.fit)this.hi.material=this.lo.material=this.base(1);this.root.updateMatrixWorld(true);const p=V(),q=Q();this.gun.getWorldPosition(p);this.gun.getWorldQuaternion(q);this.root.remove(this.gun);this.scene.add(this.gun);this.gun.position.copy(p);this.gun.quaternion.copy(q);const R=w.R;this.gb=w.rw.createRigidBody(R.RigidBodyDesc.dynamic().setTranslation(p.x,p.y,p.z).setRotation(q).setLinvel(rnd(-1,1),1,rnd(-1,1)).setAngvel({x:rnd(-4,4),y:rnd(-4,4),z:rnd(-4,4)}).setAngularDamping(1));w.rw.createCollider(R.ColliderDesc.cuboid(.42,.05,.025).setTranslation(.1,0,0).setCollisionGroups(GRP.debris).setDensity(1).setFriction(.9),this.gb)}
-  // mocne trafienie, po którym ktoś stoi dalej: cały tułów odskakuje
-  stag(){const c=A.mv?.stagger_hit;if(c&&!this.act)this.act={c,n:'stag',t:0,sp:1.25}}
+  // mocne trafienie albo wybuch, po którym ktoś stoi dalej: traci równowagę w stronę, w którą go pchnęło, i łapie ją krokiem
+  stag(){const c=A.mv?.[this.spd>2.2&&this.dx>.3?'aj_stb':ST[this.hitS]||'aj_stf'];if(c&&!this.act)this.act={c,n:'stag',t:0,sp:1.3,m:BODY}}
   die(w,clip){this.old.copy(this.ps);this.dead={c:A.mv?.[clip]||A.soldier.clips[clip]||A.soldier.clips.death_back,t:0};this.dropGun(w)}
   // ragdoll Rapier: 10 brył, przeguby kuliste i zawiasowe z limitami
   ragdoll(w,imp,at){this.dropGun(w);this.root.updateMatrixWorld(true);const R=w.R,rq=Q(),rp=V();this.root.getWorldQuaternion(rq);this.root.getWorldPosition(rp);const D=[['hips','neck',.15,.24,.19,2.2,'chest'],['head',null,.09,.11,.09,.8],['armL','foreL',.05],['foreL','handL',.045],['armR','foreR',.05],['foreR','handR',.045],['thighL','shinL',.08],['shinL','footL',.06],['thighR','shinR',.08],['shinR','footR',.06]];this.rb={};
