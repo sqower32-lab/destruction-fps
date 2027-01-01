@@ -7,6 +7,7 @@ import {A} from './assets.js';
 import {GRP,WEAPONS,G} from './config.js';
 import {tune} from './loadout.js';
 import {sil} from './icons.js';
+import {Sito} from './sito.js';
 import {clamp,damp,lerp,rnd,pick,smooth,esc} from './util.js';
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),_m=new THREE.Matrix4(),_q=new THREE.Quaternion(),_e=new THREE.Euler(),_s=V(),_p=V(),UP=V(0,1,0);
 export const EL={prad:{t:'Prąd',c:[1.2,3.2,7],h:'#7fd0ff'},lod:{t:'Mróz',c:[2.4,4.6,6],h:'#c6f1ff'},ogien:{t:'Ogień',c:[7,2.4,.5],h:'#ff9a4a'},huk:{t:'Wybuch',c:[7,5,1.2],h:'#ffd95a'}};
@@ -38,7 +39,7 @@ const FNT='"Big Shoulders","Sofia Semi","Arial Narrow",sans-serif';
 const label=(t,col,ic)=>(x,W,H)=>{x.fillStyle='rgba(10,14,16,.92)';x.fillRect(0,0,W,H);x.strokeStyle=col;x.lineWidth=H*.05;x.strokeRect(H*.05,H*.05,W-H*.1,H-H*.1);let l=H*.2;if(ic){const s=H*.62/24;x.save();x.translate(H*.18,H*.19);x.scale(s,s);x.fillStyle=col;x.fill(new Path2D(ic));x.restore();l=H*.92}x.fillStyle=col;let f=H*.58;x.font=`800 ${f}px ${FNT}`;x.textBaseline='middle';const w=W-l-H*.2;f*=Math.min(1,w/x.measureText(t).width);x.font=`800 ${f}px ${FNT}`;x.fillText(t,l,H*.53)};
 // ---------------------------------------------------------------- barykady
 export class Bars{
-  constructor(Z,list){this.Z=Z;const w=this.w=Z.w,n=w.nav,H=Z.H;this.L=[];const N=6;this.m=new THREE.InstancedMesh(A.big.deska,M.world,Math.max(1,list.length*N));this.m.layers.set(2);this.m.frustumCulled=false;this.fly=[];
+  constructor(Z,list){this.Z=Z;const w=this.w=Z.w,n=w.nav,H=Z.H;this.L=[];const N=6;this.m=new THREE.InstancedMesh(A.big.deska,M.world,Math.max(1,list.length*N));this.m.layers.set(2);this.m.frustumCulled=false;this.si=new Sito(w,this.m,3.6);/* zapas na cień desek padający do środka */this.fly=[];
     for(const p of list){const x=p.ax==='x',nx=x?0:Math.sign(p.x-p.in[0])||1,nz=x?Math.sign(p.z-p.in[1])||1:0,out=n.cell(V(p.x+nx*.95,p.y0,p.z+nz*.95)),inn=n.cell(V(p.x-nx*.95,p.y0,p.z-nz*.95));if(out<0||inn<0)continue;
       const b={i:this.L.length,p:V(p.x,p.y,p.z),ax:p.ax,w:p.w,h:p.h,y:p.y-p.h/2,n:N,max:N,nx,nz,pl:[],hold:0};for(let i=0;i<N;i++)b.pl.push({on:1,k:1,r:rnd(-.13,.13)+(i===2?.5:i===4?-.46:0),u:rnd(-.05,.05),v:(i+.5)/N});
       b.l=H.addLink({a:out,b:inn,k:'bar',bar:b,yaw:Math.atan2(nz,-nx),mask:15,cost:m=>30+b.n*(m===1?7:20)});
@@ -46,7 +47,7 @@ export class Bars{
       const t=.14;b.col=w.rw.createCollider(w.R.ColliderDesc.cuboid(x?p.w/2:t,p.h/2+.1,x?t:p.w/2).setTranslation(p.x,p.y,p.z).setCollisionGroups(GRP.zbar));this.L.push(b)}
     this.draw();w.scene.add(this.m)}
   mat(b,i,o){const p=b.pl[i],x=b.ax==='x';_e.set(0,x?0:Math.PI/2,p.r,'YXZ');_q.setFromEuler(_e);const s=(b.w+.34)/Math.max(.86,Math.cos(p.r)*1.02);_p.set(b.p.x+(x?p.u:0)-b.nx*.13*(i%2?1:-1)*1,b.y+p.v*b.h,b.p.z+(x?0:p.u)-b.nz*.13*(i%2?1:-1));return o.compose(_p,_q,_s.set(s,1,1))}
-  draw(b){for(const q of b?[b]:this.L)for(let i=0;i<6;i++){if(q.pl[i].on)this.mat(q,i,_m);else _m.makeScale(0,0,0);this.m.setMatrixAt(q.i*6+i,_m)}this.m.instanceMatrix.needsUpdate=true;this.w.rend.shDirty=this.w.rend.shDirty||false}
+  draw(b){if(!b)this.si.set(this.L.length*6);for(const q of b?[b]:this.L)for(let i=0;i<6;i++){if(q.pl[i].on)this.mat(q,i,_m);else _m.makeScale(0,0,0);this.si.put(q.i*6+i,_m)}this.w.rend.shDirty=this.w.rend.shDirty||false}
   rip(b,k=1){for(let j=0;j<k&&b.n>0;j++){const L=b.pl.map((p,i)=>p.on?i:-1).filter(i=>i>=0),i=pick(L);b.pl[i].on=0;b.n--;this.mat(b,i,_m);const p=V().setFromMatrixPosition(_m),w=this.w;this.toss(b,i,p);w.fx?.puff(p,V(-b.nx,0,-b.nz),[.5,.4,.28],1);w.audio?.zom?.(p,'plank')}this.draw(b);this.Z.nt?.bar(b)}
   // oderwana deska leci do środka
   toss(b,i,p){if(this.fly.length>10){this.fly[0].m.removeFromParent();this.fly.shift()}const m=mesh('deska');this.mat(b,i,_m);_m.decompose(m.position,m.quaternion,m.scale);this.w.scene.add(m);this.fly.push({m,v:V(-b.nx*rnd(1.2,2.8)+rnd(-.5,.5),rnd(.6,2),-b.nz*rnd(1.2,2.8)+rnd(-.5,.5)),w:V(rnd(-4,4),rnd(-3,3),rnd(-4,4)),t:0,y:this.w.floorAt(p.x-b.nx*.6,p.y,p.z-b.nz*.6)+.03})}
@@ -57,7 +58,7 @@ export class Bars{
   mask(b){return b.pl.reduce((a,p,i)=>a|p.on<<i,0)}
   near(p,r=1.75){let o=null,bd=r;for(const b of this.L){const d=Math.hypot(b.p.x-p.x,b.p.z-p.z);if(d<bd&&Math.abs(b.p.y-p.y-1.5)<1.6){bd=d;o=b}}return o}
   update(dt){for(let i=this.fly.length-1;i>=0;i--){const f=this.fly[i];f.t+=dt;f.v.y-=9.8*dt;f.m.position.addScaledVector(f.v,dt);if(f.m.position.y<f.y){f.m.position.y=f.y;f.v.set(f.v.x*.5,-f.v.y*.2,f.v.z*.5);f.w.multiplyScalar(.5);if(Math.abs(f.v.y)<.4){f.m.rotation.x=Math.PI/2}}else{f.m.rotation.x+=f.w.x*dt;f.m.rotation.z+=f.w.z*dt}if(f.t>5){f.m.removeFromParent();this.fly.splice(i,1)}}}
-  end(){for(const f of this.fly)f.m.removeFromParent();this.m.removeFromParent();this.m.dispose();for(const b of this.L)this.w.rw.removeCollider(b.col,false);this.L=[]}
+  end(){for(const f of this.fly)f.m.removeFromParent();this.si.off();this.m.removeFromParent();this.m.dispose();for(const b of this.L)this.w.rw.removeCollider(b.col,false);this.L=[]}
 }
 // ---------------------------------------------------------------- wszystkie interakcje
 export class Stuff{

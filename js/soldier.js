@@ -6,6 +6,7 @@ import {M,U} from './render.js';
 import {GRP,WEAPONS} from './config.js';
 import {VIS} from './skins.js';
 import {clamp,lerp,damp,smooth,rnd,angDiff} from './util.js';
+import {begin,pre,post} from './przeskok.js';
 import {initSkel,Pose,B,PA,ID,REST,INV,LIMB,UP,LOW,GRIP} from './skel.js';
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),Q=()=>new THREE.Quaternion(),X=V(1,0,0),Y=V(0,1,0),Z=V(0,0,1);
 export const initSoldier=initSkel;
@@ -62,6 +63,7 @@ export class Soldier{
     if(this.dead){const d=this.dead;d.t+=dt;P.put(d.c,d.t,1);P.from(this.old,1-smooth(d.t/.16));P.fk();this.write();return}
     if(o.prone){this.prone_(dt,o);return}if(this.pnT!==undefined){this.old.copy(this.last);this.pnT=undefined;this.pn=0;this.bl=.5}
     this.cr=damp(this.cr,o.crouch?1:0,9,dt);this.spd=damp(this.spd,o.speed,10,dt);this.aim=damp(this.aim,o.aim,9,dt);this.pit=damp(this.pit,o.pitch||0,10,dt);this.sl=damp(this.sl,o.slide?1:0,13,dt);this.wk=damp(this.wk,o.work?1:0,8,dt);this.kick=damp(this.kick,0,13,dt);
+    if(o.vlt){if(!this.vf){this.vf=1;begin(this,o.vlt)}}else this.vf=0;
     // lot i lądowanie
     if(o.air){if(!this.fly){this.fly=1;this.airT=0}this.airT+=dt;this.air=damp(this.air,1,16,dt)}else{if(this.fly){this.fly=0;this.land=Math.min(1,.45+this.airT*.7)}this.air=damp(this.air,0,18,dt)}this.land=damp(this.land,0,7.5,dt);
     // skręt w miejscu: drobne kroki; skręt w biegu: przechył do środka łuku
@@ -89,10 +91,13 @@ export class Soldier{
     const wk=this.wk>.02?smooth(this.wk):0;if(wk){P.turn(1,Z,-.30*wk);P.turn(2,Z,-.24*wk);P.turn(ID.head,Z,-.16*wk)}
     // odrzut i dosunięcie kolby
     const wi=ID.weapon;_v.copy(X).applyQuaternion(P.q[wi]);P.wp.addScaledVector(_v,(this.sd?.02+.13*a:this.pull)-this.kick*.030);if(this.kick>.02){_q.setFromAxisAngle(Z,this.kick*.035);P.q[wi].multiply(_q)}
-    const dip=this.land*.13;P.hp.y-=dip;if(this.dnT!==undefined){this.old.copy(this.last);this.dnT=undefined;this.bl=.55}if(this.bl>0){this.bl-=dt;P.from(this.old,smooth(this.bl/.55))}P.fk();
+    if(this.vl)pre(this,dt,P);
+    // schodzenie: biodra opadają za niższą stopą, więc noga na dolnym stopniu nie wisi w powietrzu
+    this.gd=damp(this.gd||0,far||this.air>.3||this.vl?0:clamp(this.gl_||0,-.16,0),9,dt);P.hp.y+=this.gd;const dip=this.land*.13-this.gd;P.hp.y-=this.land*.13;if(this.dnT!==undefined){this.old.copy(this.last);this.dnT=undefined;this.bl=.55}if(this.bl>0){this.bl-=dt;P.from(this.old,smooth(this.bl/.55))}P.fk();
     // przy bombie: dłonie pracują przy ziemi, a broń wisi na plecach
     if(wk){const T=this.t;for(const[l,z,f]of[[LIMB.armL,-1,0],[LIMB.armR,1,2.1]]){const m=Math.sin(T*(z>0?9:2.3)+f),g=_t.set(.52+.018*m*(z>0?1:.4),.30+.026*Math.max(0,m)*(z>0?1:.3),.085*z+.022*Math.sin(T*3.1+f)).lerp(P.p[l.c],1-wk);_q.copy(P.w[l.c]).slerp(z>0?WHR:WHL,wk);P.ik(l,g,_q)}}
-    if(!far){if(wk<.5)this.hands();const L=[LIMB.legL,LIMB.legR],gr=this.ground&&this.air<.3&&this.sl<.3;for(const l of L){const p=P.p[l.c],dy=gr?this.ground(p):0,up=Math.max(dip+(Math.abs(dy)>.025?clamp(dy,-.3,.35):0),gr?.087+Math.max(0,dy)-p.y:-1);if(Math.abs(up)>.004){_t.copy(p);_t.y+=up;P.ik(l,_t)}}}
+    if(!far){if(wk<.5)this.hands();const L=[LIMB.legL,LIMB.legR],gr=this.ground&&this.air<.3&&this.sl<.3;let lo=0;for(const l of L){const p=P.p[l.c];let dy=gr?this.ground(p):0;if(dy<lo)lo=dy;/* stopa w powietrzu patrzy krok dalej: na schodach kolano idzie wyżej, zanim stopa trafi na stopień */if(gr&&mv>.3&&p.y-this.gd>.15){const a=this.ground(_v.set(p.x+.20*this.dx,p.y,p.z+.20*this.dz));if(a>dy+.05&&a<.5)dy=a}const up=Math.max(dip+(Math.abs(dy)>.025?clamp(dy,-.3,.35):0),gr?.087+Math.max(0,dy)-p.y:-1);if(Math.abs(up)>.004){_t.copy(p);_t.y+=up;P.ik(l,_t)}}this.gl_=lo}
+    if(this.vl)post(this,P);
     this.write()}
   // ranny: na kolanach i jednej ręce, drugą trzyma się za brzuch; w ruchu czołga się na czworakach
   downed(dt,o){const P=this.ps,q=P.q;if(this.dnT===undefined){this.old.copy(P);this.dnT=0;this.dk=0}this.dnT+=dt;const v=o.speed||0,T=this.t,k=smooth(this.dnT/.6),m=this.dk=damp(this.dk,v>.12?1:0,5,dt);this.ph=(this.ph+v*dt/.74)%1;const a=this.ph*6.283,s=Math.sin(a),c=Math.cos(a),b=Math.sin(T*2.3)*.007;

@@ -3,6 +3,7 @@
 import {WEAPONS} from './config.js';
 import * as THREE from 'three';
 import {Soldier} from './soldier.js';
+import {topAt} from './przeskok.js';
 import {FITS} from './career.js';
 import {U} from './render.js';
 import {clamp,angDiff,lerp,esc} from './util.js';
@@ -21,8 +22,8 @@ export class Replay{
   // --- zapis ---
   rec(dt){if(!this.on)return;const g=this.g,w=g.w,T=w.time;for(const c of this.ks.values())if(c.due&&T>=c.due){c.due=0;this.keep(c)}if((this.acc+=dt)<1/HZ)return;this.acc=Math.min(this.acc-1/HZ,1/HZ);
     const pl=g.pl,L=g.ai.list,id=[0],A=new Float32Array((L.length+1)*N),c=g.rend.cam,p=c.position,q=c.quaternion,yf=pl.yaw+Math.PI/2,sp=Math.hypot(pl.v.x,pl.v.z);
-    A.set([pl.p.x,pl.p.y,pl.p.z,yf,sp,sp>.3?angDiff(yf,Math.atan2(-pl.v.z,pl.v.x)):0,pl.cr>.5?1:0,pl.sprint?0:1,pl.pitch,pl.gr?0:1,pl.slide>0?1:pl.pr>.5?2:0,pl.alive?pl.veh?2:1:0],0);let k=1;
-    for(const e of L){if(e.s.gone)continue;if(!this.info.has(e.id))this.info.set(e.id,{kind:e.kind,team:e.s.team,look:e.s.look,name:e.name});const a=e.an||{};id.push(e.id);A.set([e.p.x,e.p.y+(e.hop||0),e.p.z,e.yaw,a.speed||0,a.dir||0,a.crouch?1:0,a.aim||0,a.pitch||0,a.air?1:0,a.slide?1:a.prone?2:0,e.alive?e.veh?2:1:0],k++*N)}
+    A.set([pl.p.x,pl.p.y,pl.p.z,yf,sp,sp>.3?angDiff(yf,Math.atan2(-pl.v.z,pl.v.x)):0,pl.cr>.5?1:0,pl.sprint?0:1,pl.pitch,pl.gr?0:1,pl.mant?3:pl.slide>0?1:pl.pr>.5?2:0,pl.alive?pl.veh?2:1:0],0);let k=1;
+    for(const e of L){if(e.s.gone)continue;if(!this.info.has(e.id))this.info.set(e.id,{kind:e.kind,team:e.s.team,look:e.s.look,name:e.name});const a=e.an||{};id.push(e.id);A.set([e.p.x,e.p.y+(e.hop||0),e.p.z,e.yaw,a.speed||0,a.dir||0,a.crouch?1:0,a.aim||0,a.pitch||0,a.air?1:0,a.vlt?3:a.slide?1:a.prone?2:0,e.alive?e.veh?2:1:0],k++*N)}
     const vh=[],kd=[g.wp.cur];for(const e of L)if(!e.s.gone)kd.push(e.kind);for(const v of g.veh.list)if(!v.gone)vh.push(v,...v.root.position.toArray(),...v.root.quaternion.toArray());
     this.fr.push({t:T,id,A,kd,vh,cam:[p.x,p.y,p.z,q.x,q.y,q.z,q.w,c.fov],sc:g.wp.scoped?g.wp.d.scope:0,uv:U.uVM.value,vm:pl.alive&&!pl.veh?this.tree():null,cur:g.wp.cur});
     const old=T-KEEP;while(this.fr.length&&this.fr[0].t<old)this.fr.shift();let i=0;while(i<this.ev.length&&this.ev[i].t<old)i++;if(i)this.ev.splice(0,i)}
@@ -45,7 +46,7 @@ export class Replay{
   apply(dt){const g=this.g,w=g.w,b=this.best,F=b.fr,f=F[this.i],h=F[this.i+1],k=clamp((this.T-f.t)/Math.max(.001,h.t-f.t)),c=g.rend.cam,S=new Set(),by=this.by=this.who(this.T),star=f.id.indexOf(by),sx=star<0?f.cam[0]:f.A[star*N],sz=star<0?f.cam[2]:f.A[star*N+2];
     f.id.forEach((id,i)=>{const o=i*N,A=f.A,st=A[o+11];if(id===0&&b.me)return;let s=this.gh.get(id);if(s?.dead&&st===1){s.remove(w);this.gh.delete(id);s=null}/* ten sam gracz wrócił po odrodzeniu */if(!s){if(st!==1||Math.hypot(A[o]-sx,A[o+2]-sz)>75||this.gh.size>=34&&!this.pri.has(id))return;const q=id===0?{kind:GUNS.has(f.cur)?f.cur:'rifle',team:g.pl.team===1?1:0,look:FITS[this.g?.car?.v.on]?.post||'face'}:this.info.get(id);if(!q)return;s=new Soldier(w.scene,q.kind,q.team,q.look);s.gy=A[o+1];s.setGround(p=>{const y=s.root.rotation.y,c=Math.cos(y),n=Math.sin(y),R=s.root.position;return w.nav.hAt(R.x+p.x*c+p.z*n,R.z-p.x*n+p.z*c,s.gy)-s.gy});this.gh.set(id,s)}S.add(id);{const q=f.kd[i];if(!s.dead&&s.kind!==q&&GUNS.has(q))s.arm(q)}
       const j=h.id.indexOf(id)*N,B=j<0?A:h.A,m=j<0?o:j;if(!s.dead){s.gy=lerp(A[o+1],B[m+1],k);s.root.position.set(lerp(A[o],B[m],k),s.gy,lerp(A[o+2],B[m+2],k));s.root.rotation.y=A[o+3]+angDiff(A[o+3],B[m+3])*k;s.root.visible=s.gun.visible=st!==2}
-      if(!st&&!s.dead){const q=b.ks.find(q=>q.id===id);s.die(w,q?.head?'death_head':s.spd>3?'death_run':'death_back')}s.update(dt,{speed:A[o+4],dir:A[o+5],crouch:A[o+6]>0,aim:A[o+7],pitch:A[o+8],air:A[o+9]>0,slide:A[o+10]===1,prone:A[o+10]===2});s.lod(Math.hypot(s.root.position.x-c.position.x,s.root.position.z-c.position.z),w.q.lod)});
+      if(!st&&!s.dead){const q=b.ks.find(q=>q.id===id);s.die(w,q?.head?'death_head':s.spd>3?'death_run':'death_back')}s.update(dt,{speed:A[o+4],dir:A[o+5],crouch:A[o+6]>0,aim:A[o+7],pitch:A[o+8],air:A[o+9]>0,slide:A[o+10]===1,prone:A[o+10]===2,vlt:A[o+10]===3?(s.vT||=topAt(w,s.root.position,s.root.rotation.y)):(s.vT=0)});s.lod(Math.hypot(s.root.position.x-c.position.x,s.root.position.z-c.position.z),w.q.lod)});
     for(const[id,s]of this.gh)if(!S.has(id)){s.remove(w);this.gh.delete(id)}
     for(let i=0;i<f.vh.length;i+=8){const v=f.vh[i],n=h.vh[i]===v?h.vh:f.vh;if(!v.root.parent)continue;v.root.position.set(lerp(f.vh[i+1],n[i+1],k),lerp(f.vh[i+2],n[i+2],k),lerp(f.vh[i+3],n[i+3],k));v.root.quaternion.set(f.vh[i+4],f.vh[i+5],f.vh[i+6],f.vh[i+7]).slerp(_r.set(n[i+4],n[i+5],n[i+6],n[i+7]),k);v.root.visible=true}
     // strzały, błyski, wybuchy i dźwięki o tej samej porze co w meczu
