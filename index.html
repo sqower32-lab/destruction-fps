@@ -158,11 +158,11 @@
 <script>
 window.fail=e=>{const m=document.getElementById('lmsg'),l=document.getElementById('load');if(window.failed)return;window.failed=1;console.error(e);document.querySelectorAll('.scr').forEach(s=>s.hidden=s!==l);document.body.className='menu';const en=window.LANG==='en';m.textContent=en?/webgl|context/i.test(String(e))?'This browser does not provide WebGL 2, which the game needs. Try Chrome, Edge or Safari on another device.':'The game stopped because of an error: '+(e&&e.message||e)+'. Refresh the page to try again.':/webgl|context/i.test(String(e))?'Ta przeglądarka nie udostępnia WebGL 2, którego gra potrzebuje. Spróbuj w Chrome, Edge lub Safari na innym urządzeniu.':'Gra zatrzymała się przez błąd: '+(e&&e.message||e)+'. Odśwież stronę, żeby spróbować ponownie.'};
 addEventListener('error',e=>{if(e.target&&e.target.tagName==='SCRIPT')window.fail(new Error('nie udało się pobrać plików gry'))},true);
-/*SIZES*/window.SIZES={hi:49742699,lo:27454267,mid:40607130};/*END*/
+/*SIZES*/window.SIZES={hi:49744225,lo:27455793,mid:40608656};/*END*/
 </script>
 <script type="module">
 /* VER wpisuje tools/ver.py przy wgrywaniu na stronę: skróty treści plików i wersja pamięci podręcznej (sw.js). Bez niej gra ładuje się zwyczajnie. */
-const V=window.VER=/*VER*/{"sw":"6cf347d6f80b","pl":"?v=0c3a3bcfdd23","en":"?v=346d8f284ff6","boot":"?v=a0efbbe6e712"}/*END*/,en=window.LANG==='en';
+const V=window.VER=/*VER*/{"sw":"845e830aa738","pl":"?v=882efcb63a12","en":"?v=04f49faf3580","boot":"?v=a0efbbe6e712"}/*END*/,en=window.LANG==='en';
 /* przy drugiej wizycie wszystko, co się nie zmieniło, przychodzi z pamięci urządzenia */
 const keep=async()=>{const S=navigator.serviceWorker;if(!V?.sw||!S)return;const u='sw.js?v='+V.sw,ok=()=>S.controller?.scriptURL.endsWith(u);if(ok())return;const r=await S.register(u);if(ok()||r.active?.scriptURL.endsWith(u))return;await Promise.race([new Promise(f=>S.addEventListener('controllerchange',()=>ok()&&f())),new Promise(f=>setTimeout(f,3000))])};
 keep().catch(()=>{}).then(()=>import(en?'./js/en/boot.js'+(V?.boot||''):window.__TEST!==undefined&&!window.__PAK?'./js/main.js':'./js/pl/main.js'+(V?.pl||''))).catch(e=>{document.documentElement.classList.remove('trw');window.fail(e)});
