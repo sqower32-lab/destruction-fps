@@ -18,7 +18,7 @@ export const ZK={
   wsp:{t:'Wspinacz',m:['wspinacz'],hp:115,dmg:24,sp:[4.2,4.9],fl:2,r:.32,pts:100},
   pan:{t:'Pancerny',m:['pancerz'],hp:240,dmg:30,sp:[1.6,2.4],fl:0,r:.38,pts:160},
   plu:{t:'Pluwacz',m:['pluwacz'],hp:150,dmg:22,sp:[3.2,3.8],fl:0,r:.30,pts:120},
-  brz:{t:'Burzer',m:['pancerz'],hp:260,dmg:30,sp:[2.6,3.2],fl:1,r:.40,pts:170,ram:1},
+  brz:{t:'Burzer',m:['burzer'],hp:260,dmg:30,sp:[2.6,3.2],fl:1,r:.40,pts:170,ram:1},
   cie:{t:'Cień',m:['lowca'],hp:10,dmg:14,sp:[5.4,6.0],fl:0,r:.40,pts:20},
   // bossowie
   bur:{t:'Burzyciel',m:['brutal'],hp:11000,dmg:52,sp:[2.3,2.3],fl:1,r:1.0,pts:2000,big:2,boss:1},

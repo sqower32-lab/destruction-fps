@@ -5,9 +5,9 @@ import {patch,U,M} from './render.js';
 import {b64} from './util.js';
 import {img} from './assets.js';
 export const Z={};
-const NB=22,ORD=['cywil','pacjent','robol','zolnierz','biegacz','czolg','wybuch','krzyk','lekarz','pelzacz','wspinacz','pancerz','brutal','lowca','ohyda','krolowa','pluwacz'];
+const NB=22,ORD=['cywil','pacjent','robol','zolnierz','biegacz','czolg','wybuch','krzyk','lekarz','pelzacz','wspinacz','pancerz','brutal','lowca','ohyda','krolowa','pluwacz','burzer'];
 // rodzaje z własnym plikiem i własnymi teksturami
-const OWN=['pluwacz'];
+const OWN=['pluwacz','burzer'];
 // miejsca cięcia: grupa wierzchołków -> staw, do którego zapada się odcięta część, i kość, która go niesie
 const CUT=[null,['head',3],['armL',5],['armR',9],['shinL',13],['shinR',16]];
 export const LAY=5,SHL=6;
